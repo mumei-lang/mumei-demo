@@ -1,0 +1,2493 @@
+{
+  "success": true,
+  "source_dir": "specimens/go/go-03-auth-gateway",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `seedUsers`",
+        "spec precondition assumed, not enforced, by `newUser`",
+        "spec precondition assumed, not enforced, by `hashPassword`",
+        "spec precondition assumed, not enforced, by `passwordMatches`",
+        "spec precondition assumed, not enforced, by `tokenMatches`",
+        "spec precondition assumed, not enforced, by `sessionUser`",
+        "spec precondition assumed, not enforced, by `allowAttempt`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 932-965, conditional at Position 1738-1790, conditional at Position 2485-2534",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 932-965",
+            "conditional at Position 1738-1790",
+            "conditional at Position 2485-2534"
+          ],
+          "subject_count": 3,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 932-965",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 932-965"
+              ],
+              "display": "conditional at Position 932-965"
+            },
+            {
+              "function": "conditional at Position 1738-1790",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1738-1790"
+              ],
+              "display": "conditional at Position 1738-1790"
+            },
+            {
+              "function": "conditional at Position 2485-2534",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2485-2534"
+              ],
+              "display": "conditional at Position 2485-2534"
+            }
+          ],
+          "subject_group_count": 3,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "conditional at Position 932-965",
+              "conditional at Position 1738-1790",
+              "conditional at Position 2485-2534"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 3
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 7,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `seedUsers`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "888eb74895b6c1a71036b94b8ff7bd9459443b3d233f1a89c7ffd875faea9ac9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `newUser`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ea74fd41eb65d4aad88718562baab39cabe8390f99d57d770659a69651bb2dcc"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `hashPassword`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d2c0c4ca4c4ff6840f1de1c636f6fecc308d79e46261155e5b14aab6f071382f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `passwordMatches`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d941192ecf10368f13b03b83db02d00fbe75175cd7f361084719310f87947179"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `tokenMatches`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "86553da85116926a885babc95fef95767dd2edfa16cf4e91affcf929d49385c4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `sessionUser`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "dd03258cca6f42d6410fc1163b7f71bb0b1de462dd911869900213e45f6c3fc7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `allowAttempt`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "548fc544d8fbedcc75a9442ffb04da97d01e4cc5fd213763e9875872bdf2587d"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/go/go-03-auth-gateway/auth.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5438,
+        "completion_tokens": 4955,
+        "total_tokens": 10393
+      },
+      "function_verification": {
+        "randomHex": "unverifiable",
+        "seedUsers": "unverifiable",
+        "newUser": "unverifiable",
+        "hashPassword": "unverifiable",
+        "passwordMatches": "unverifiable",
+        "tokenMatches": "unverifiable",
+        "sessionUser": "unverifiable",
+        "bearerUser": "unverifiable",
+        "allowAttempt": "unverifiable"
+      },
+      "spec_provenance": {
+        "randomHex": {
+          "requires": [
+            {
+              "clause": "n >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "n <= i64::MAX / 2",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.byte_len == 2 * n",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_lowercase_hex(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "seedUsers": {
+          "requires": [
+            {
+              "clause": "admin_password.byte_len >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "has_user(result, \"Alice\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_user(result, \"Bob\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_role(result, \"Alice\") == \"reader\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_role(result, \"Bob\") == \"reader\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "same_password(result, \"Alice\", \"Bob\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_stores_derived_hash(result, \"Alice\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_stores_derived_hash(result, \"Bob\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((admin_password.byte_len > 0) => (has_user(result, \"admin\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_role(result, \"admin\") == \"admin\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_stores_derived_hash(result, \"admin\")))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((admin_password.byte_len == 0) => !has_user(result, \"admin\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "newUser": {
+          "requires": [
+            {
+              "clause": "username.byte_len > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "role.byte_len > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.username == username",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.role == role",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.salt.byte_len == 16",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.password_hash.byte_len == 32",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.password_hash == pbkdf2_hmac_sha256(password, result.salt, 100000, 32)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.stored_password != password",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "hashPassword": {
+          "requires": [
+            {
+              "clause": "salt.byte_len > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.byte_len == 32",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == pbkdf2_hmac_sha256(password, salt, 100000, 32)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "passwordMatches": {
+          "requires": [
+            {
+              "clause": "account.salt.byte_len > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account.password_hash.byte_len > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(account.password_hash.byte_len == 32 => result == constant_time_eq_flag(pbkdf2_hmac_sha256(password, account.salt, 100000, 32), account.password_hash))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(account.password_hash.byte_len != 32 => result == false)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "tokenMatches": {
+          "requires": [
+            {
+              "clause": "presented_token.byte_len >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stored_token.byte_len >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(presented_token.byte_len == stored_token.byte_len => result == constant_time_eq_flag(presented_token, stored_token))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(presented_token.byte_len != stored_token.byte_len => result == false)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sessionUser": {
+          "requires": [
+            {
+              "clause": "token.byte_len >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(session_has_token(sessions, token) => result == session_username(sessions, token))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!session_has_token(sessions, token) => result == \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "bearerUser": {
+          "requires": [
+            {
+              "clause": "request.is_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(starts_with(request.authorization, \"Bearer \")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "request.authorization.byte_len > 7",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "session_has_token(sessions, substring(request.authorization, 7, request.authorization.byte_len))) => result == session_username(sessions, substring(request.authorization, 7, request.authorization.byte_len)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((!starts_with(request.authorization, \"Bearer \") || request.authorization.byte_len <= 7 || !session_has_token(sessions, substring(request.authorization, 7, request.authorization.byte_len))) => result == \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "allowAttempt": {
+          "requires": [
+            {
+              "clause": "address.byte_len >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "let key = host_rate_limit_key(address); let had_entry = map_contains_key(rate_limits_before, key); let old_start = rate_window_start(rate_limits_before, key); let old_count = rate_attempt_count(rate_limits_before, key); let new_window = !had_entry || (now >= old_start",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "now - old_start > 60); let allowed = new_window || old_count < 5; result == allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_contains_key(rate_limits_after, key)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rate_attempt_count(rate_limits_after, key) == (if new_window then 1 else if allowed then old_count + 1 else old_count)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rate_window_start(rate_limits_after, key) == (if new_window then now else old_start)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 7,
+        "actionable": 7,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 7
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 7,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 7 spec diagnostics to review: specimens/go/go-03-auth-gateway/auth.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `seedUsers`', 'spec precondition assumed, not enforced, by `newUser`', 'spec precondition assumed, not enforced, by `hashPassword`', 'spec precondition assumed, not enforced, by `passwordMatches`', 'spec precondition assumed, not enforced, by `tokenMatches`', 'spec precondition assumed, not enforced, by `sessionUser`', 'spec precondition assumed, not enforced, by `allowAttempt`']\nfinding_counts: code=0, confirmed=0, spec=7, model_limitations=0, errors=0\nevidence_tiers: spec_quality=7\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 932-965, conditional at Position 1738-1790, conditional at Position 2485-2534\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `loginHandler`",
+        "spec precondition assumed, not enforced, by `profileHandler`",
+        "spec precondition assumed, not enforced, by `proxyHandler`",
+        "spec precondition assumed, not enforced, by `rotateHandler`",
+        "spec precondition assumed, not enforced, by `healthHandler`",
+        "spec precondition assumed, not enforced, by `writeJSON`",
+        "spec precondition assumed, not enforced, by `publicAddress`",
+        "spec precondition assumed, not enforced, by `localPath`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 3595-3608, conditional at Position 7125-7151",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 3595-3608",
+            "conditional at Position 7125-7151"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 3595-3608",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3595-3608"
+              ],
+              "display": "conditional at Position 3595-3608"
+            },
+            {
+              "function": "conditional at Position 7125-7151",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 7125-7151"
+              ],
+              "display": "conditional at Position 7125-7151"
+            }
+          ],
+          "subject_group_count": 2,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "conditional at Position 3595-3608",
+              "conditional at Position 7125-7151"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 2
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 8,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `loginHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e2c1935f63c885eb6e3e013ce640647b5ce398797903308d20115e8d740269a1"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `profileHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b428ff6db59dda7ee4c3a3f536c82b31c96332c4805fc31d286b2d3bb32e4499"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `proxyHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e9b4b83dc0b614429c1e857f4adffb127f3c90251df90ac035eca023eecfc762"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `rotateHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "44580db2e5329fe8feaa77edc19fb0c191cb11e54f26429e1c82ea856428853a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `healthHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a586b769ad0cb326c966a80f8300b94568d98c757e054a2cd7aac369d06afe0f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `writeJSON`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "eae68e0e33ee4e4087ae825f5973432b999384115710c6a135f019f067447ecd"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `publicAddress`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2f0a921e962ddb2836ee3f6e7e7a94189f45d644db1efbac5db1ea47b3853532"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `localPath`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6301eb23ccfbdd3df58293efb2ffd3e5937451d5db4f0ad7e583a20e15481030"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/go/go-03-auth-gateway/handlers.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 13254,
+        "completion_tokens": 10800,
+        "total_tokens": 24054
+      },
+      "function_verification": {
+        "loginHandler": "unverifiable",
+        "profileHandler": "unverifiable",
+        "proxyHandler": "unverifiable",
+        "rotateHandler": "unverifiable",
+        "healthHandler": "unverifiable",
+        "writeJSON": "unverifiable",
+        "publicAddress": "unverifiable",
+        "localPath": "unverifiable"
+      },
+      "spec_provenance": {
+        "loginHandler": {
+          "requires": [
+            {
+              "clause": "remote_address_available",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(username) <= 256",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(next_path) <= 4096",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!attempts_allowed => result.status == 429",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.body_decoded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.session_created)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!body_decodes => result.status == 400",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.body_decoded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.session_created)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decodes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!username_known => result.status == 401",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.dummy_password_checked",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.error_message == \"invalid credentials\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.session_created)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decodes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "username_known",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!password_valid => result.status == 401",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.dummy_password_checked",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.error_message == \"invalid credentials\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.session_created)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decodes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "username_known",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "password_valid => result.session_created",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.session_lock_used",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.session_username == username",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result.token) > 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decodes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "username_known",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "password_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "next_present",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.next_path_valid => result.status == 400",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.session_created)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decodes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "username_known",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "password_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "next_present",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.next_path_valid => result.status == 302",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.redirect_location == next_path",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.token_in_response)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(attempts_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decodes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "username_known",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "password_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!next_present => result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_token == result.token",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_username == username)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "profileHandler": {
+          "requires": [
+            {
+              "clause": "len(caller_name) <= 256",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(caller_role) <= 64",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(requested_name) <= 256",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(selected_account_name) <= 256",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(selected_account_role) <= 64",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!authenticated => result.status == 401",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.profile_data_included)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!user_parameter_present => result.selected_name == caller_name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_parameter_present => result.selected_name == requested_name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.selected_name != caller_name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_role != \"admin\" => result.status == 403",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.profile_data_included)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(result.selected_name == caller_name || caller_role == \"admin\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!selected_account_exists => result.status == 404",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.profile_data_included)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(result.selected_name == caller_name || caller_role == \"admin\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "selected_account_exists => result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.profile_data_included",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_name == selected_account_name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_role == selected_account_role)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "proxyHandler": {
+          "requires": [
+            {
+              "clause": "connection_count >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "connection_count <= len(connection_addresses)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "upstream_status >= 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "upstream_status <= 599",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!authenticated => result.status == 401",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.target_processed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.outbound_request_made)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!target_parseable || (target_scheme != \"http\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_scheme != \"https\") || !target_has_hostname) => result.status == 400",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.outbound_request_made)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_parseable",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(target_scheme == \"http\" || target_scheme == \"https\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_has_hostname",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "blocked_address_reported => result.status == 403",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.non_public_address_rejected)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_parseable",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(target_scheme == \"http\" || target_scheme == \"https\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_has_hostname",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!blocked_address_reported",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "upstream_request_error => result.status == 502)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_parseable",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(target_scheme == \"http\" || target_scheme == \"https\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "target_has_hostname",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!blocked_address_reported",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!upstream_request_error => result.status == upstream_status",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.upstream_headers_copied",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.upstream_body_copied",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.upstream_body_closed)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(result.outbound_request_made => result.authentication_checked_before_target",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.redirects_followed == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.overall_timeout_seconds == 10",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.dial_timeout_seconds == 5",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.connection_checks_before_connect)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, connection_count, 0 <= i",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i < len(connection_addresses))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "rotateHandler": {
+          "requires": [
+            {
+              "clause": "len(caller_name) <= 256",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "epoch >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "epoch < i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "session_count >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!authenticated || caller_name != \"admin\") => result.status == 403",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.rotation_performed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.epoch == epoch",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.sessions_cleared == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.configuration_lock_used",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!result.session_lock_used)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_name == \"admin\" => result.status == 204",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.rotation_performed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.epoch == epoch + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.signing_key_generated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.configuration_lock_used",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.session_lock_used",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.sessions_cleared == session_count)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "healthHandler": {
+          "requires": [
+            {
+              "clause": "epoch >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_status == \"ok\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_epoch == epoch",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.configuration_read_lock_used",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "writeJSON": {
+          "requires": [
+            {
+              "clause": "status_code >= 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "status_code <= 599",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.content_type == \"application/json\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.status_written == status_code",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.encoding_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "publicAddress": {
+          "requires": [
+            {
+              "clause": "address.is_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (is_global_unicast_after_unmap",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!is_private_after_unmap",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!is_loopback_after_unmap",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!is_link_local_after_unmap",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!in_0_0_0_0_8",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!in_100_64_0_0_10",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!in_192_0_0_0_24",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!in_198_18_0_0_15",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!in_240_0_0_0_4)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "localPath": {
+          "requires": [
+            {
+              "clause": "len(path) <= 4096",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (starts_with_slash",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!starts_with_double_slash",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!contains_backslash",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!contains_cr_or_lf",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "url_parseable",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!has_scheme",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!has_host)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 8,
+        "actionable": 8,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 8
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 8,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 8 spec diagnostics to review: specimens/go/go-03-auth-gateway/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `loginHandler`', 'spec precondition assumed, not enforced, by `profileHandler`', 'spec precondition assumed, not enforced, by `proxyHandler`', 'spec precondition assumed, not enforced, by `rotateHandler`', 'spec precondition assumed, not enforced, by `healthHandler`', 'spec precondition assumed, not enforced, by `writeJSON`', 'spec precondition assumed, not enforced, by `publicAddress`', 'spec precondition assumed, not enforced, by `localPath`']\nfinding_counts: code=0, confirmed=0, spec=8, model_limitations=0, errors=0\nevidence_tiers: spec_quality=8\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 3595-3608, conditional at Position 7125-7151\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/go/go-03-auth-gateway/main.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 2,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-03-auth-gateway/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-03-auth-gateway/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/go/go-03-auth-gateway/main.go"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 6,
+        "prompt_tokens": 17284,
+        "completion_tokens": 12855,
+        "total_tokens": 30139
+      },
+      "function_verification": {
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 2,
+        "actionable": 2,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 2
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 2,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 2 spec diagnostics to review: specimens/go/go-03-auth-gateway/main.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=2, model_limitations=0, errors=0\nevidence_tiers: spec_quality=2\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/go/go-03-auth-gateway\n  auth.go: 0 violations, 7 gaps\n  handlers.go: 0 violations, 8 gaps\n  main.go: 0 violations, 2 gaps\nSummary: 3 files, 0 files with issues, 3 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=17, model_limitations=0, errors=0\nevidence_tiers: spec_quality=17\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=2, unverifiable=1\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 5件（5グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 3,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 3,
+  "verification_status": "unverifiable",
+  "spec_health_issues": [],
+  "verification_violations": [],
+  "cross_validation_gaps": [
+    "auth.go: spec precondition assumed, not enforced, by `seedUsers`",
+    "auth.go: spec precondition assumed, not enforced, by `newUser`",
+    "auth.go: spec precondition assumed, not enforced, by `hashPassword`",
+    "auth.go: spec precondition assumed, not enforced, by `passwordMatches`",
+    "auth.go: spec precondition assumed, not enforced, by `tokenMatches`",
+    "auth.go: spec precondition assumed, not enforced, by `sessionUser`",
+    "auth.go: spec precondition assumed, not enforced, by `allowAttempt`",
+    "handlers.go: spec precondition assumed, not enforced, by `loginHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `profileHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `proxyHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `rotateHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `healthHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `writeJSON`",
+    "handlers.go: spec precondition assumed, not enforced, by `publicAddress`",
+    "handlers.go: spec precondition assumed, not enforced, by `localPath`",
+    "main.go: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 5件（5グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 17,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `seedUsers`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "888eb74895b6c1a71036b94b8ff7bd9459443b3d233f1a89c7ffd875faea9ac9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `newUser`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ea74fd41eb65d4aad88718562baab39cabe8390f99d57d770659a69651bb2dcc"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `hashPassword`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d2c0c4ca4c4ff6840f1de1c636f6fecc308d79e46261155e5b14aab6f071382f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `passwordMatches`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d941192ecf10368f13b03b83db02d00fbe75175cd7f361084719310f87947179"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `tokenMatches`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "86553da85116926a885babc95fef95767dd2edfa16cf4e91affcf929d49385c4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `sessionUser`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "dd03258cca6f42d6410fc1163b7f71bb0b1de462dd911869900213e45f6c3fc7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `allowAttempt`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "548fc544d8fbedcc75a9442ffb04da97d01e4cc5fd213763e9875872bdf2587d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `loginHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e2c1935f63c885eb6e3e013ce640647b5ce398797903308d20115e8d740269a1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `profileHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b428ff6db59dda7ee4c3a3f536c82b31c96332c4805fc31d286b2d3bb32e4499"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `proxyHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e9b4b83dc0b614429c1e857f4adffb127f3c90251df90ac035eca023eecfc762"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `rotateHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "44580db2e5329fe8feaa77edc19fb0c191cb11e54f26429e1c82ea856428853a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `healthHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a586b769ad0cb326c966a80f8300b94568d98c757e054a2cd7aac369d06afe0f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `writeJSON`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "eae68e0e33ee4e4087ae825f5973432b999384115710c6a135f019f067447ecd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `publicAddress`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2f0a921e962ddb2836ee3f6e7e7a94189f45d644db1efbac5db1ea47b3853532"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `localPath`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6301eb23ccfbdd3df58293efb2ffd3e5937451d5db4f0ad7e583a20e15481030"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-03-auth-gateway/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-03-auth-gateway/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/go/go-03-auth-gateway/auth.go",
+      "specimens/go/go-03-auth-gateway/handlers.go"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/go/go-03-auth-gateway/main.go"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 2,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 17,
+    "actionable": 17,
+    "non_actionable": 0,
+    "by_bucket": {
+      "spec_review": 17
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 17,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 6,
+    "prompt_tokens": 17284,
+    "completion_tokens": 12855,
+    "total_tokens": 30139
+  },
+  "function_verification": {
+    "auth.go": {
+      "randomHex": "unverifiable",
+      "seedUsers": "unverifiable",
+      "newUser": "unverifiable",
+      "hashPassword": "unverifiable",
+      "passwordMatches": "unverifiable",
+      "tokenMatches": "unverifiable",
+      "sessionUser": "unverifiable",
+      "bearerUser": "unverifiable",
+      "allowAttempt": "unverifiable"
+    },
+    "handlers.go": {
+      "loginHandler": "unverifiable",
+      "profileHandler": "unverifiable",
+      "proxyHandler": "unverifiable",
+      "rotateHandler": "unverifiable",
+      "healthHandler": "unverifiable",
+      "writeJSON": "unverifiable",
+      "publicAddress": "unverifiable",
+      "localPath": "unverifiable"
+    },
+    "main.go": {
+      "main": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 3,
+    "full_count": 3,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/go/go-03-auth-gateway/auth.go",
+      "specimens/go/go-03-auth-gateway/handlers.go",
+      "specimens/go/go-03-auth-gateway/main.go"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

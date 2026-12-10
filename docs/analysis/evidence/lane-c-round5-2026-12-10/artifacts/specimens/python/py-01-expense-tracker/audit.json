@@ -1,0 +1,2484 @@
+{
+  "success": false,
+  "source_dir": "specimens/python/py-01-expense-tracker",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: create_expense: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: list_expenses: unknown_type: unknown type annotation 'Expense []' on param 'expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Python function `create_expense` acquires `DB` resource but has a return path before release, so the resource can leak"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `Handler.create_expense`",
+        "spec precondition assumed, not enforced, by `Handler.list_expenses`",
+        "spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+        "spec ambiguity (missing_requirement): row_to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+        "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 380-407, conditional at Position 2698-2808, conditional at Position 3214-3227, conditional at Position 4611-4662, log_message.requires+ensures, do_POST.requires+ensures, summary.requires+ensures, set_budget.requires+ensures, create_report.requires+ensures, export.requires+ensures 他7グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 380-407",
+            "conditional at Position 2698-2808",
+            "conditional at Position 3214-3227",
+            "conditional at Position 4611-4662",
+            "log_message.requires",
+            "log_message.ensures",
+            "do_POST.requires",
+            "do_POST.ensures",
+            "summary.requires",
+            "summary.ensures",
+            "set_budget.requires",
+            "set_budget.ensures",
+            "create_report.requires",
+            "create_report.ensures",
+            "export.requires",
+            "export.ensures",
+            "admin_stats.requires",
+            "admin_stats.ensures",
+            "health.requires",
+            "health.ensures",
+            "main.requires",
+            "main.ensures",
+            "_read_json.requires",
+            "_read_json.ensures",
+            "_respond.requires",
+            "_respond.ensures",
+            "_respond_text.requires",
+            "_respond_text.ensures",
+            "_dispatch.requires",
+            "_dispatch.ensures"
+          ],
+          "subject_count": 30,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 380-407",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 380-407"
+              ],
+              "display": "conditional at Position 380-407"
+            },
+            {
+              "function": "conditional at Position 2698-2808",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2698-2808"
+              ],
+              "display": "conditional at Position 2698-2808"
+            },
+            {
+              "function": "conditional at Position 3214-3227",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3214-3227"
+              ],
+              "display": "conditional at Position 3214-3227"
+            },
+            {
+              "function": "conditional at Position 4611-4662",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 4611-4662"
+              ],
+              "display": "conditional at Position 4611-4662"
+            },
+            {
+              "function": "log_message",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log_message.requires",
+                "log_message.ensures"
+              ],
+              "display": "log_message.requires+ensures"
+            },
+            {
+              "function": "do_POST",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_POST.requires",
+                "do_POST.ensures"
+              ],
+              "display": "do_POST.requires+ensures"
+            },
+            {
+              "function": "summary",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "summary.requires",
+                "summary.ensures"
+              ],
+              "display": "summary.requires+ensures"
+            },
+            {
+              "function": "set_budget",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "set_budget.requires",
+                "set_budget.ensures"
+              ],
+              "display": "set_budget.requires+ensures"
+            },
+            {
+              "function": "create_report",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "create_report.requires",
+                "create_report.ensures"
+              ],
+              "display": "create_report.requires+ensures"
+            },
+            {
+              "function": "export",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "export.requires",
+                "export.ensures"
+              ],
+              "display": "export.requires+ensures"
+            },
+            {
+              "function": "admin_stats",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "admin_stats.requires",
+                "admin_stats.ensures"
+              ],
+              "display": "admin_stats.requires+ensures"
+            },
+            {
+              "function": "health",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "health.requires",
+                "health.ensures"
+              ],
+              "display": "health.requires+ensures"
+            },
+            {
+              "function": "main",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "main.requires",
+                "main.ensures"
+              ],
+              "display": "main.requires+ensures"
+            },
+            {
+              "function": "_read_json",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_read_json.requires",
+                "_read_json.ensures"
+              ],
+              "display": "_read_json.requires+ensures"
+            },
+            {
+              "function": "_respond",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond.requires",
+                "_respond.ensures"
+              ],
+              "display": "_respond.requires+ensures"
+            },
+            {
+              "function": "_respond_text",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond_text.requires",
+                "_respond_text.ensures"
+              ],
+              "display": "_respond_text.requires+ensures"
+            },
+            {
+              "function": "_dispatch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_dispatch.requires",
+                "_dispatch.ensures"
+              ],
+              "display": "_dispatch.requires+ensures"
+            }
+          ],
+          "subject_group_count": 17,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_text.requires",
+              "_respond_text.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "summary.requires",
+              "summary.ensures",
+              "set_budget.requires",
+              "set_budget.ensures",
+              "create_report.requires",
+              "create_report.ensures",
+              "export.requires",
+              "export.ensures",
+              "admin_stats.requires",
+              "admin_stats.ensures",
+              "health.requires",
+              "health.ensures",
+              "main.requires",
+              "main.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 380-407",
+              "conditional at Position 2698-2808",
+              "conditional at Position 3214-3227",
+              "conditional at Position 4611-4662"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 26,
+              "unknown": 4
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 26件 / unknown 4件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_text.requires",
+              "_respond_text.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "summary.requires",
+              "summary.ensures",
+              "set_budget.requires",
+              "set_budget.ensures",
+              "create_report.requires",
+              "create_report.ensures",
+              "export.requires",
+              "export.ensures",
+              "admin_stats.requires",
+              "admin_stats.ensures",
+              "health.requires",
+              "health.ensures",
+              "main.requires",
+              "main.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 380-407",
+              "conditional at Position 2698-2808",
+              "conditional at Position 3214-3227",
+              "conditional at Position 4611-4662"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 26,
+              "unknown": 4
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 8,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Python function `create_expense` acquires `DB` resource but has a return path before release, so the resource can leak",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "97b01c599c2b8c7b1be1163e7f1e6ffbb0c40e6e99c730f7617508c6157fae27"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: create_expense: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b72d7a97447dd656fe25262c8dedd3ed927d9d36f0582d73121cdb4562fce617"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: list_expenses: unknown_type: unknown type annotation 'Expense []' on param 'expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ef6dc4e81b173c5c0f2e9af474fb0ee4eec23e4850e26f7c16e4cb3331c71af3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `Handler.create_expense`",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "87707fb30a5a21841a081dfb575b546f03bfa218eecc2b241e89dfb5f8ca92c8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `Handler.list_expenses`",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "fe5e7d8bbee1faa553b3b628224d95f5de1b479051960784bed07dde5f213cd5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1529e330c830f72a4a9dc8344c38b34c5523d8e58b2a27d47a9c1cf6144721b7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): row_to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e39fb9a5cbb221bd81aba8c4c07bfd84335f39261b71188a50f2b129f1497c39"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": 81,
+          "triage_bucket": "informational",
+          "fingerprint": "8043336662dca31e09f11237506c662912f74368dea01456ec28f4720d175da1"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": 94,
+          "triage_bucket": "informational",
+          "fingerprint": "726a6ef09823b07448e859b6ec34e685a605fda53fedeb1f274716533ae7f261"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": 99,
+          "triage_bucket": "informational",
+          "fingerprint": "a1b2e62a75e5c0c1e7a33048d59cb1da675606bf928b66ef36cb034ac686d05f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (sql_injection_construction_sink): Python function `list_expenses` passes dynamically constructed SQL to a database execute method; possible SQL injection if any component is caller-controlled — exact SQL-construction sink shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+          "source_file": "specimens/python/py-01-expense-tracker/app.py",
+          "line": 126,
+          "triage_bucket": "informational",
+          "fingerprint": "dcc350a7c424d20b0d1f1ccbb73c4493451a77f7db790ee4f58f2ee0cbabdba8"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 81,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 94,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 99,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "sql_injection_construction_sink",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 126,
+          "detail": "Python function `list_expenses` passes dynamically constructed SQL to a database execute method; possible SQL injection if any component is caller-controlled — exact SQL-construction sink shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+          "not_established": "caller-controlled reachability and exploitability are not_established — the row is never proof that SQL injection is present or absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-01-expense-tracker/app.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 7151,
+        "completion_tokens": 5874,
+        "total_tokens": 13025
+      },
+      "function_verification": {
+        "row_to_dict": "unverifiable",
+        "main": "unverifiable",
+        "log_message": "unverifiable",
+        "_read_json": "unverifiable",
+        "_respond": "unverifiable",
+        "_respond_text": "unverifiable",
+        "_dispatch": "unverifiable",
+        "do_GET": "unverifiable",
+        "do_POST": "unverifiable",
+        "create_expense": "unverifiable",
+        "list_expenses": "unverifiable",
+        "summary": "unverifiable",
+        "set_budget": "unverifiable",
+        "create_report": "unverifiable",
+        "export": "unverifiable",
+        "admin_stats": "unverifiable",
+        "health": "unverifiable"
+      },
+      "spec_provenance": {
+        "row_to_dict": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "log_message": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_read_json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_text": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_dispatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_GET": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_POST": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_expense": {
+          "requires": [
+            {
+              "clause": "content_length_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(user_header_present => effective_user == user_header)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!user_header_present => effective_user == \"anonymous\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!json_valid || !date_valid) => result.status == 400",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(json_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "date_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount_accepted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "database_insert_succeeded) => result.status == 201",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.inserted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.committed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.recorded_amount == amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.user == effective_user",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.content_length >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_content_type",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "list_expenses": {
+          "requires": [
+            {
+              "clause": "len(expenses) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(expenses), expenses[i].user == query_user)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.json_content_type",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.content_length >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result.expenses) == len(expenses)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(result.expenses), result.expenses[i].user == query_user)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(result.expenses) - 1, result.expenses[i].day <= result.expenses[i + 1].day)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "summary": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "set_budget": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_report": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "export": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "admin_stats": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "health": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 13,
+        "actionable": 9,
+        "non_actionable": 4,
+        "by_bucket": {
+          "code_review": 1,
+          "informational": 4,
+          "spec_review": 8
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 8,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 4,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/python/py-01-expense-tracker/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: create_expense: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: list_expenses: unknown_type: unknown type annotation 'Expense []' on param 'expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Python function `create_expense` acquires `DB` resource but has a return path before release, so the resource can leak']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `Handler.create_expense`', 'spec precondition assumed, not enforced, by `Handler.list_expenses`', 'spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.', 'spec ambiguity (missing_requirement): row_to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row_to_dict; none was stated.', 'spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.']\nfinding_counts: code=1, confirmed=0, spec=8, model_limitations=0, errors=0\nevidence_tiers: spec_quality=8 unsupported_extraction=4 verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 380-407, conditional at Position 2698-2808, conditional at Position 3214-3227, conditional at Position 4611-4662, log_message.requires+ensures, do_POST.requires+ensures, summary.requires+ensures, set_budget.requires+ensures, create_report.requires+ensures, export.requires+ensures 他7グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 26件 / unknown 4件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/python/py-01-expense-tracker/config.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source",
+          "source_file": "specimens/python/py-01-expense-tracker/config.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "8b4e351bafc754a9c8a2fda93b2ea6778eba0e11d4d30719c5665b41a0f136f7"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-01-expense-tracker/config.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 7151,
+        "completion_tokens": 5874,
+        "total_tokens": 13025
+      },
+      "function_verification": null,
+      "spec_provenance": null,
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/python/py-01-expense-tracker/config.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: ['Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source']\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Python function `daily_average` can divide by `days` without an enforced non-zero precondition (Z3 counterexample: days=0)",
+        "Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "daily_average",
+          "counterexample": {
+            "days": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `daily_average`",
+        "spec precondition assumed, not enforced, by `average_expense`",
+        "spec precondition assumed, not enforced, by `is_over_budget`",
+        "spec precondition assumed, not enforced, by `subcategory`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 882-901, conditional at Position 1777-1870",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 882-901",
+            "conditional at Position 1777-1870"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 882-901",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 882-901"
+              ],
+              "display": "conditional at Position 882-901"
+            },
+            {
+              "function": "conditional at Position 1777-1870",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1777-1870"
+              ],
+              "display": "conditional at Position 1777-1870"
+            }
+          ],
+          "subject_group_count": 2,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "conditional at Position 882-901",
+              "conditional at Position 1777-1870"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 2
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 2,
+        "confirmed": 0,
+        "spec": 4,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "llm_hypothesis",
+          "message": "Python function `daily_average` can divide by `days` without an enforced non-zero precondition (Z3 counterexample: days=0)",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "6e14460bd8c8a6d3b22e48b2dc842757652f34f4586e68d5d200515b18c2ef5c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "e6af970d1de173801e8a199350eab937236f3cb1e1c82196048186ed4daa0e31"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `daily_average`",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "55a2c33d3a3297c1180e9c811f906b4978516d3c3b45b5b0d0af9f60672726ed"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `average_expense`",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c301d8221a4c61c6fa485dbea12bf4bc6f57ec0040d2e4559a9b4acbdc76a9a7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `is_over_budget`",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "39f59d85035883022331f1beaedf994b3b5598ae4b67e58a6e033e89ddb0635a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `subcategory`",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "9aeff0c366cacd0c8b73cbff9df27878445d8e4387313a65bb793975f2684f85"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): daily_average",
+          "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1a6fb31e023055991ebf6930439d7eadf2c33e12b0bc4be7eb32fb39e69a46e7"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "specimens/python/py-01-expense-tracker/ledger.py"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 5,
+        "prompt_tokens": 16667,
+        "completion_tokens": 11395,
+        "total_tokens": 28062
+      },
+      "function_verification": {
+        "parse_amount": "unverifiable",
+        "daily_average": "refuted",
+        "average_expense": "unverifiable",
+        "is_over_budget": "unverifiable",
+        "subcategory": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_amount": {
+          "requires": [
+            {
+              "clause": "python_int_convertible(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i64::MIN <= python_int(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "python_int(value) <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == python_int(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "daily_average": {
+          "requires": [
+            {
+              "clause": "days != 0",
+              "source": "inference",
+              "quote": "return total_cents // days",
+              "line": null
+            },
+            {
+              "clause": "!(total_cents == i64::MIN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "days == -1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == total_cents // days",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "average_expense": {
+          "requires": [
+            {
+              "clause": "len(amounts) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(k, 0, len(amounts) + 1, i64::MIN <= sum_range(amounts, 0, k)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "sum_range(amounts, 0, k) <= i64::MAX)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == python_round(sum_range(amounts, 0, len(amounts)) / len(amounts))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_over_budget": {
+          "requires": [
+            {
+              "clause": "i64::MIN <= spent_cents",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "spent_cents <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i64::MIN <= limit_cents",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "limit_cents <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (spent_cents > limit_cents)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "subcategory": {
+          "requires": [
+            {
+              "clause": "contains(label, \":\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "1 < len(split(label, \":\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == split(label, \":\")[1]",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 7,
+        "actionable": 7,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 2,
+          "spec_review": 5
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 1,
+          "spec_quality": 4,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/python/py-01-expense-tracker/ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Python function `daily_average` can divide by `days` without an enforced non-zero precondition (Z3 counterexample: days=0)', 'Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard']\ncounterexample_values: [{'function_name': 'daily_average', 'counterexample': {'days': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `daily_average`', 'spec precondition assumed, not enforced, by `average_expense`', 'spec precondition assumed, not enforced, by `is_over_budget`', 'spec precondition assumed, not enforced, by `subcategory`']\nfinding_counts: code=2, confirmed=0, spec=4, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=4 spec_refinement_candidate=1 verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 882-901, conditional at Position 1777-1870\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/python/py-01-expense-tracker/store.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1479-1490, acquire.requires+ensures, release.requires+ensures, __init__.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 1479-1490",
+            "acquire.requires",
+            "acquire.ensures",
+            "release.requires",
+            "release.ensures",
+            "__init__.requires",
+            "__init__.ensures"
+          ],
+          "subject_count": 7,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 1479-1490",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1479-1490"
+              ],
+              "display": "conditional at Position 1479-1490"
+            },
+            {
+              "function": "acquire",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "acquire.requires",
+                "acquire.ensures"
+              ],
+              "display": "acquire.requires+ensures"
+            },
+            {
+              "function": "release",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "release.requires",
+                "release.ensures"
+              ],
+              "display": "release.requires+ensures"
+            },
+            {
+              "function": "__init__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__init__.requires",
+                "__init__.ensures"
+              ],
+              "display": "__init__.requires+ensures"
+            }
+          ],
+          "subject_group_count": 4,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "__init__.requires",
+              "__init__.ensures",
+              "acquire.requires",
+              "acquire.ensures",
+              "release.requires",
+              "release.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 1479-1490"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 6,
+              "unknown": 1
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 6件 / unknown 1件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "__init__.requires",
+              "__init__.ensures",
+              "acquire.requires",
+              "acquire.ensures",
+              "release.requires",
+              "release.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 1479-1490"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 6,
+              "unknown": 1
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-01-expense-tracker/store.py",
+          "line": 48,
+          "triage_bucket": "informational",
+          "fingerprint": "540e744d529d4acec2e96c2ec396731e9adf6f4e58d71197233245eb926cfc62"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 48,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-01-expense-tracker/store.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 7,
+        "prompt_tokens": 21466,
+        "completion_tokens": 14482,
+        "total_tokens": 35948
+      },
+      "function_verification": {
+        "__init__": "unverifiable",
+        "acquire": "unverifiable",
+        "release": "unverifiable",
+        "open_count": "unverifiable"
+      },
+      "spec_provenance": {
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "acquire": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "release": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "open_count": {
+          "requires": [
+            {
+              "clause": "tracked_open_count >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == tracked_open_count",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 0,
+        "non_actionable": 1,
+        "by_bucket": {
+          "informational": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 1,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/python/py-01-expense-tracker/store.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: unsupported_extraction=1\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1479-1490, acquire.requires+ensures, release.requires+ensures, __init__.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 6件 / unknown 1件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/python/py-01-expense-tracker\n  app.py: 1 violation, 6 gaps\n  config.py: 1 violation, 0 gaps\n  ledger.py: 2 violations, 4 gaps\n  store.py: 0 violations, 0 gaps\nSummary: 4 files, 3 files with issues, 2 files with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=12, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=12 spec_refinement_candidate=1 unsupported_extraction=5 verified_defect_evidence=3\nevidence_lanes: verified_defect_evidence=3 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=1, verified=0, unverifiable=3\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 39件（23グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 4,
+  "files_with_issues": 3,
+  "files_with_spec_diagnostics": 2,
+  "verification_status": "refuted",
+  "spec_health_issues": [
+    "app.py: contradiction: create_expense: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "app.py: contradiction: list_expenses: unknown_type: unknown type annotation 'Expense []' on param 'expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "app.py: Python function `create_expense` acquires `DB` resource but has a return path before release, so the resource can leak",
+    "config.py: Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source",
+    "ledger.py: Python function `daily_average` can divide by `days` without an enforced non-zero precondition (Z3 counterexample: days=0)",
+    "ledger.py: Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard"
+  ],
+  "cross_validation_gaps": [
+    "app.py: spec precondition assumed, not enforced, by `Handler.create_expense`",
+    "app.py: spec precondition assumed, not enforced, by `Handler.list_expenses`",
+    "app.py: spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): row_to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+    "ledger.py: spec precondition assumed, not enforced, by `daily_average`",
+    "ledger.py: spec precondition assumed, not enforced, by `average_expense`",
+    "ledger.py: spec precondition assumed, not enforced, by `is_over_budget`",
+    "ledger.py: spec precondition assumed, not enforced, by `subcategory`"
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 39件（23グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 4,
+    "confirmed": 0,
+    "spec": 12,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python function `create_expense` acquires `DB` resource but has a return path before release, so the resource can leak",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "97b01c599c2b8c7b1be1163e7f1e6ffbb0c40e6e99c730f7617508c6157fae27"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: create_expense: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b72d7a97447dd656fe25262c8dedd3ed927d9d36f0582d73121cdb4562fce617"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: list_expenses: unknown_type: unknown type annotation 'Expense []' on param 'expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ef6dc4e81b173c5c0f2e9af474fb0ee4eec23e4850e26f7c16e4cb3331c71af3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `Handler.create_expense`",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "87707fb30a5a21841a081dfb575b546f03bfa218eecc2b241e89dfb5f8ca92c8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `Handler.list_expenses`",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "fe5e7d8bbee1faa553b3b628224d95f5de1b479051960784bed07dde5f213cd5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1529e330c830f72a4a9dc8344c38b34c5523d8e58b2a27d47a9c1cf6144721b7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): row_to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e39fb9a5cbb221bd81aba8c4c07bfd84335f39261b71188a50f2b129f1497c39"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": 81,
+      "triage_bucket": "informational",
+      "fingerprint": "8043336662dca31e09f11237506c662912f74368dea01456ec28f4720d175da1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": 94,
+      "triage_bucket": "informational",
+      "fingerprint": "726a6ef09823b07448e859b6ec34e685a605fda53fedeb1f274716533ae7f261"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": 99,
+      "triage_bucket": "informational",
+      "fingerprint": "a1b2e62a75e5c0c1e7a33048d59cb1da675606bf928b66ef36cb034ac686d05f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (sql_injection_construction_sink): Python function `list_expenses` passes dynamically constructed SQL to a database execute method; possible SQL injection if any component is caller-controlled — exact SQL-construction sink shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+      "source_file": "specimens/python/py-01-expense-tracker/app.py",
+      "line": 126,
+      "triage_bucket": "informational",
+      "fingerprint": "dcc350a7c424d20b0d1f1ccbb73c4493451a77f7db790ee4f58f2ee0cbabdba8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source",
+      "source_file": "specimens/python/py-01-expense-tracker/config.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "8b4e351bafc754a9c8a2fda93b2ea6778eba0e11d4d30719c5665b41a0f136f7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "llm_hypothesis",
+      "message": "Python function `daily_average` can divide by `days` without an enforced non-zero precondition (Z3 counterexample: days=0)",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "6e14460bd8c8a6d3b22e48b2dc842757652f34f4586e68d5d200515b18c2ef5c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "e6af970d1de173801e8a199350eab937236f3cb1e1c82196048186ed4daa0e31"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `daily_average`",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "55a2c33d3a3297c1180e9c811f906b4978516d3c3b45b5b0d0af9f60672726ed"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `average_expense`",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c301d8221a4c61c6fa485dbea12bf4bc6f57ec0040d2e4559a9b4acbdc76a9a7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `is_over_budget`",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "39f59d85035883022331f1beaedf994b3b5598ae4b67e58a6e033e89ddb0635a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `subcategory`",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "9aeff0c366cacd0c8b73cbff9df27878445d8e4387313a65bb793975f2684f85"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): daily_average",
+      "source_file": "specimens/python/py-01-expense-tracker/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1a6fb31e023055991ebf6930439d7eadf2c33e12b0bc4be7eb32fb39e69a46e7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-01-expense-tracker/store.py",
+      "line": 48,
+      "triage_bucket": "informational",
+      "fingerprint": "540e744d529d4acec2e96c2ec396731e9adf6f4e58d71197233245eb926cfc62"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "specimens/python/py-01-expense-tracker/ledger.py"
+    ],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/python/py-01-expense-tracker/app.py",
+        "specimens/python/py-01-expense-tracker/config.py",
+        "specimens/python/py-01-expense-tracker/store.py"
+      ]
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 0,
+      "unverifiable": 3,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 3
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 22,
+    "actionable": 17,
+    "non_actionable": 5,
+    "by_bucket": {
+      "code_review": 4,
+      "informational": 5,
+      "spec_review": 13
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 1,
+      "spec_quality": 12,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 5,
+      "verified_defect_evidence": 3
+    },
+    "not_established_files": 3,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 7,
+    "prompt_tokens": 21466,
+    "completion_tokens": 14482,
+    "total_tokens": 35948
+  },
+  "function_verification": {
+    "app.py": {
+      "row_to_dict": "unverifiable",
+      "main": "unverifiable",
+      "log_message": "unverifiable",
+      "_read_json": "unverifiable",
+      "_respond": "unverifiable",
+      "_respond_text": "unverifiable",
+      "_dispatch": "unverifiable",
+      "do_GET": "unverifiable",
+      "do_POST": "unverifiable",
+      "create_expense": "unverifiable",
+      "list_expenses": "unverifiable",
+      "summary": "unverifiable",
+      "set_budget": "unverifiable",
+      "create_report": "unverifiable",
+      "export": "unverifiable",
+      "admin_stats": "unverifiable",
+      "health": "unverifiable"
+    },
+    "ledger.py": {
+      "parse_amount": "unverifiable",
+      "daily_average": "refuted",
+      "average_expense": "unverifiable",
+      "is_over_budget": "unverifiable",
+      "subcategory": "unverifiable"
+    },
+    "store.py": {
+      "__init__": "unverifiable",
+      "acquire": "unverifiable",
+      "release": "unverifiable",
+      "open_count": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 4,
+    "full_count": 4,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/python/py-01-expense-tracker/app.py",
+      "specimens/python/py-01-expense-tracker/config.py",
+      "specimens/python/py-01-expense-tracker/ledger.py",
+      "specimens/python/py-01-expense-tracker/store.py"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "specimen": "py-07-seq-posting",
+  "language": "python",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 1,
+  "files_with_issues": 0,
+  "counts": {
+    "total": 1,
+    "detected": 0,
+    "function_flagged": 1,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "PY07-D01",
+      "file": "posting_seq.py",
+      "function": "apply_posting",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: apply_posting: unknown_type: unknown type annotation 'PostingResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `apply_posting`"
+      ]
+    }
+  ],
+  "unmatched_findings": [],
+  "findings": [
+    {
+      "file": "posting_seq.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: apply_posting: unknown_type: unknown type annotation 'PostingResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "posting_seq.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `apply_posting`",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 2,
+    "defect_evidence": 0,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 2
+  },
+  "reviews_used": [],
+  "source_hash": "dca59cf10b5c4907be1cdb5d6c1d4b15f7b9a1ff48d061c35bdc0066e05f39a5",
+  "provenance_version": 2,
+  "input_hash": "1e5144f649f0eda1fb62cd075fd2933d142bd23c3eeceaa0bdbac836ca9180c2",
+  "defect_catalog_hash": "f564316719334534d608a708a2d6986e008bae366831ca2161b35411d2f401a3",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:40:45Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  }
+}

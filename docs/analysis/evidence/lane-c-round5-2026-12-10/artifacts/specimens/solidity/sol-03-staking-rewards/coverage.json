@@ -1,0 +1,810 @@
+{
+  "specimen": "sol-03-staking-rewards",
+  "language": "solidity",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 4,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 10,
+    "detected": 6,
+    "function_flagged": 2,
+    "missed": 2
+  },
+  "defects": [
+    {
+      "id": "SOL03-D01",
+      "file": "src/StakingRewards.sol",
+      "function": "rewardPerToken",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `rewardPerToken` can divide or modulo by mutable state variable `totalSupply` without an enforced non-zero guard",
+        "contradiction: rewardPerToken: division_by_zero: divisor may be zero under requires (constraints: [\"stored_reward_per_token >= 0 && reward_rate >= 0 && applicable_time >= 0 && last_update_time >= 0 && applicable_time >= last_update_time && total_supply >= 0 &&(reward_rate == 0 || total_supply > 0)\", \"result == stored_reward_per_token +(reward_rate *(applicable_time - last_update_time) * 1000000000000000000 / total_supply) ||(reward_rate == 0 && result == stored_reward_per_token)\"])"
+      ]
+    },
+    {
+      "id": "SOL03-D02",
+      "file": "src/StakingRewards.sol",
+      "function": "earned",
+      "category": "integer-underflow",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `earned` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+      ]
+    },
+    {
+      "id": "SOL03-D03",
+      "file": "src/StakingRewards.sol",
+      "function": "notifyRewardAmount",
+      "category": "access-control",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `notifyRewardAmount` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless"
+      ]
+    },
+    {
+      "id": "SOL03-D04",
+      "file": "src/StakingRewards.sol",
+      "function": "stake",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "SOL03-D05",
+      "file": "src/StakingRewards.sol",
+      "function": "emergencyWithdraw",
+      "category": "reentrancy",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `emergencyWithdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+        "counterexample for `emergencyWithdraw`: {\"guard\": \"absent\", \"reentrancy_trace\": [\"externalCall: stakingToken.transfer(msg.sender, amount),\", \"stateWrite: balances[msg.sender]\"]}"
+      ]
+    },
+    {
+      "id": "SOL03-D06",
+      "file": "src/StakingRewards.sol",
+      "function": "rewardPerToken",
+      "category": "rounding-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Solidity function `rewardPerToken` can divide or modulo by mutable state variable `totalSupply` without an enforced non-zero guard",
+        "contradiction: rewardPerToken: division_by_zero: divisor may be zero under requires (constraints: [\"stored_reward_per_token >= 0 && reward_rate >= 0 && applicable_time >= 0 && last_update_time >= 0 && applicable_time >= last_update_time && total_supply >= 0 &&(reward_rate == 0 || total_supply > 0)\", \"result == stored_reward_per_token +(reward_rate *(applicable_time - last_update_time) * 1000000000000000000 / total_supply) ||(reward_rate == 0 && result == stored_reward_per_token)\"])",
+        "spec precondition assumed, not enforced, by `rewardPerToken`"
+      ]
+    },
+    {
+      "id": "SOL03-D07",
+      "file": "src/StakingRewards.sol",
+      "function": "constructor",
+      "category": "invariant-violation",
+      "class": "design",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "SOL03-D08",
+      "file": "src/StakingRewards.sol",
+      "function": "getReward",
+      "category": "unchecked-call",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `getReward` discards the boolean return of an ERC20-like token transfer at line 139"
+      ]
+    },
+    {
+      "id": "SOL03-D09",
+      "file": "src/StakingRewards.sol",
+      "function": "claimFor",
+      "category": "missing-authorization",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "detected",
+      "findings": [
+        "Solidity function `claimFor` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless"
+      ]
+    },
+    {
+      "id": "SOL03-D10",
+      "file": "src/StakingRewards.sol",
+      "function": "claimBonus",
+      "category": "signature-replay",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `claimBonus`"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "src/StakeToken.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: onTokenReceived: unknown_type: unknown type annotation 'Bool' on param 'enabled': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "src/StakeToken.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): notifyReceiver.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering notifyReceiver; none was stated."
+    },
+    {
+      "file": "src/StakeToken.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): notifyReceiver.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering notifyReceiver; none was stated."
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `lastTimeRewardApplicable`"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `setPayoutAddress`"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `setOperator`"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): balanceOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering balanceOf; none was stated."
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): balanceOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering balanceOf; none was stated."
+    },
+    {
+      "file": "test/TestBase.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: panicCode: unknown_type: unknown type annotation 'bytes' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: deal: unknown_type: unknown type annotation 'Address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: stopPrank: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: warp: unknown_type: unknown type annotation 'Nat' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: roll: unknown_type: unknown type annotation 'Nat' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: load: unknown_type: unknown type annotation 'Address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: sign: unknown_type: unknown type annotation 'Nat' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: addr: unknown_type: unknown type annotation 'Nat' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    }
+  ],
+  "findings": [
+    {
+      "file": "src/StakeToken.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: onTokenReceived: unknown_type: unknown type annotation 'Bool' on param 'enabled': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakeToken.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): notifyReceiver.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering notifyReceiver; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakeToken.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): notifyReceiver.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering notifyReceiver; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `earned` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `earned` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "false_positive",
+      "reason": "earned is a `view` function, so it is not state-mutating and needs no access control."
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `emergencyWithdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `claimFor` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `notifyRewardAmount` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `getReward` discards the boolean return of an ERC20-like token transfer at line 139",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `rewardPerToken` can divide or modulo by mutable state variable `totalSupply` without an enforced non-zero guard",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: rewardPerToken: division_by_zero: divisor may be zero under requires (constraints: [\"stored_reward_per_token >= 0 && reward_rate >= 0 && applicable_time >= 0 && last_update_time >= 0 && applicable_time >= last_update_time && total_supply >= 0 &&(reward_rate == 0 || total_supply > 0)\", \"result == stored_reward_per_token +(reward_rate *(applicable_time - last_update_time) * 1000000000000000000 / total_supply) ||(reward_rate == 0 && result == stored_reward_per_token)\"])",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `lastTimeRewardApplicable`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `rewardPerToken`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `emergencyWithdraw`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `getReward`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `setPayoutAddress`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `claimFor`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `claimBonus`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `notifyRewardAmount`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `setOperator`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): balanceOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering balanceOf; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): balanceOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering balanceOf; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/TestBase.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: panicCode: unknown_type: unknown type annotation 'bytes' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: deal: unknown_type: unknown type annotation 'Address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: stopPrank: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: warp: unknown_type: unknown type annotation 'Nat' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: roll: unknown_type: unknown type annotation 'Nat' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: load: unknown_type: unknown type annotation 'Address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: sign: unknown_type: unknown type annotation 'Nat' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: addr: unknown_type: unknown type annotation 'Nat' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 36,
+    "defect_evidence": 7,
+    "real": 0,
+    "false_positive": 1,
+    "unreviewed": 28
+  },
+  "reviews_used": [
+    [
+      "sol-03-staking-rewards",
+      "src/StakingRewards.sol",
+      "Solidity function `earned` is an externally callable state-mutating function with no access-control guard"
+    ]
+  ],
+  "source_hash": "43cf94281eb7b1fc324c24c7529726d100f9f62e5b24741bdc3284eee4d494ff",
+  "provenance_version": 2,
+  "input_hash": "692e5affba65d07c1763a91b17166b7fdffce8d003babf9a0f540a1595f15bba",
+  "defect_catalog_hash": "5bbc6a25d852f0df77622de32f3cb185c77d8da3bde5dc0d1d3f50eab4166436",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:46:35Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 10,
+    "still_reported": [],
+    "still_function_flagged": [
+      "SOL03-D01",
+      "SOL03-D02",
+      "SOL03-D03",
+      "SOL03-D04",
+      "SOL03-D05",
+      "SOL03-D06",
+      "SOL03-D08",
+      "SOL03-D09",
+      "SOL03-D10"
+    ],
+    "false_alarms": 47,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "spec_health_issues": 24,
+      "cross_validation_gaps": 23
+    },
+    "findings": [
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: onTokenReceived: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): setReceiveHook.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering setReceiveHook; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): setReceiveHook.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering setReceiveHook; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): move.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering move; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): move.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering move; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): notifyReceiver.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering notifyReceiver; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakeToken.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): notifyReceiver.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering notifyReceiver; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: stake: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: withdraw: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: emergencyWithdraw: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: getReward: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: setPayoutAddress: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: claimFor: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: claimBonus: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: notifyRewardAmount: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: setOperator: unknown_type: unknown type annotation 'Address' on param 'caller': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `stake`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `withdraw`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `emergencyWithdraw`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `getReward`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec non-zero precondition assumed, not enforced, by `setPayoutAddress`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `claimFor`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `claimBonus`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `notifyRewardAmount`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `setOperator`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): balanceOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering balanceOf; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): balanceOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering balanceOf; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): lastTimeRewardApplicable.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering lastTimeRewardApplicable; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): lastTimeRewardApplicable.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering lastTimeRewardApplicable; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): rewardPerToken.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering rewardPerToken; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): rewardPerToken.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering rewardPerToken; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): earned.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering earned; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/StakingRewards.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): earned.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering earned; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/TestBase.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: panicCode: unknown_type: unknown type annotation 'bytes' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'msgSender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'msgSender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'msgSender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'msgSender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: stopPrank: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'blockNumber': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'privateKey': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'privateKey': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 47,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 47
+    },
+    "reviews_used": []
+  }
+}

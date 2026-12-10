@@ -1,0 +1,3913 @@
+{
+  "success": false,
+  "source_dir": "specimens/solidity/sol-01-token-vault",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: distributeRewards: unknown_type: unknown type annotation 'Array<i64>' on param 'entry_shares': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+        "Solidity function `setWithdrawFeeBps` authorizes with `tx.origin`; use `msg.sender` because `tx.origin` authentication is exploitable through intermediary contracts",
+        "Solidity function `_payFee` discards the success flag of a low-level value call at line 171",
+        "Solidity function `sharePrice` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+        "Solidity function `withdraw` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+        "Solidity function `distributeRewards` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `deposit`",
+        "spec precondition assumed, not enforced, by `sharePrice`",
+        "spec precondition assumed, not enforced, by `withdraw`",
+        "spec precondition assumed, not enforced, by `distributeRewards`",
+        "spec precondition assumed, not enforced, by `claimRewards`",
+        "spec precondition assumed, not enforced, by `setFeeRecipient`",
+        "spec precondition assumed, not enforced, by `setWithdrawFeeBps`",
+        "spec precondition assumed, not enforced, by `pause`",
+        "spec precondition assumed, not enforced, by `unpause`",
+        "spec ambiguity (missing_requirement): previewDeposit.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+        "spec ambiguity (missing_requirement): previewDeposit.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+        "spec ambiguity (missing_requirement): sharesOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesOf; none was stated.",
+        "spec ambiguity (missing_requirement): sharesOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesOf; none was stated.",
+        "spec ambiguity (missing_requirement): holderCount.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering holderCount; none was stated.",
+        "spec ambiguity (missing_requirement): holderCount.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering holderCount; none was stated.",
+        "spec ambiguity (missing_requirement): sharesFor.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesFor; none was stated.",
+        "spec ambiguity (missing_requirement): sharesFor.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesFor; none was stated.",
+        "spec ambiguity (missing_requirement): payFee.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering payFee; none was stated.",
+        "spec ambiguity (missing_requirement): payFee.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering payFee; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: payout.requires+ensures, conditional at Position 922-946, conditional at Position 1573-1594, conditional at Position 2056-2088, conditional at Position 3577-3652, conditional at Position 4593-4619",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "payout.requires",
+            "payout.ensures",
+            "conditional at Position 922-946",
+            "conditional at Position 1573-1594",
+            "conditional at Position 2056-2088",
+            "conditional at Position 3577-3652",
+            "conditional at Position 4593-4619"
+          ],
+          "subject_count": 7,
+          "subject_groups": [
+            {
+              "function": "payout",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "payout.requires",
+                "payout.ensures"
+              ],
+              "display": "payout.requires+ensures"
+            },
+            {
+              "function": "conditional at Position 922-946",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 922-946"
+              ],
+              "display": "conditional at Position 922-946"
+            },
+            {
+              "function": "conditional at Position 1573-1594",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1573-1594"
+              ],
+              "display": "conditional at Position 1573-1594"
+            },
+            {
+              "function": "conditional at Position 2056-2088",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2056-2088"
+              ],
+              "display": "conditional at Position 2056-2088"
+            },
+            {
+              "function": "conditional at Position 3577-3652",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3577-3652"
+              ],
+              "display": "conditional at Position 3577-3652"
+            },
+            {
+              "function": "conditional at Position 4593-4619",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 4593-4619"
+              ],
+              "display": "conditional at Position 4593-4619"
+            }
+          ],
+          "subject_group_count": 6,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "payout.requires",
+              "payout.ensures",
+              "conditional at Position 922-946",
+              "conditional at Position 1573-1594",
+              "conditional at Position 2056-2088",
+              "conditional at Position 3577-3652",
+              "conditional at Position 4593-4619"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 7
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 6,
+        "confirmed": 0,
+        "spec": 20,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "d381c153a045bff748c3580b828d71a8fb28258b4ad3787a2ba7a873831f5fb7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `setWithdrawFeeBps` authorizes with `tx.origin`; use `msg.sender` because `tx.origin` authentication is exploitable through intermediary contracts",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "906644f33a17dac9bfcf453ceaef22a89666a2d6f3269a16c6f791ba3e13acfa"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `_payFee` discards the success flag of a low-level value call at line 171",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "e4bc4a58bed29c38c9b120a8afc4a8cd75a0eadf1b8ea9e208da5ecc95738f98"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `sharePrice` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "227455a6ad230c21155ba5fbb6bda0b4e8e3d71609d0e2afb6d72a514875bc48"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `withdraw` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "080b9a108df0e69ce3117111f164c1ea45178ac8d3199ed743205fb0b7b4bd77"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `distributeRewards` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "9254a576b72e61cff3dc3fc84d6a984b9bdf60e5f70bb6a08f4dd2b8272512bc"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: distributeRewards: unknown_type: unknown type annotation 'Array<i64>' on param 'entry_shares': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "44150b44a6bd73723aebef17b4f759b2b61b35bf0b2a4621a2f99cfc1a91b4cb"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `deposit`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "862be595791e2faf6fb8ff5a807e0961260f50f9972791ed3e50b892cf6a6809"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `sharePrice`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "140d56383a35ccba8cf0cd2f83f643602aaeef8673d8b3931fce727e186a1554"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `withdraw`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b7f84a61fbe5922c8b9b1271da8a489919bd7299e7fe987d545f64f23dbfbb02"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `distributeRewards`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6abbf22dec3962129368881999ca54bef9390a686b0d48693d5e00f81b729d0c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `claimRewards`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "eb6d4896d4327a345906597736769d5a406e356bac5dbc29a36688b45e78029f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `setFeeRecipient`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "10405dbe28faa7c25fd99d77224229c8ce61d1767da10e4dde00e9b148b9a7f8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `setWithdrawFeeBps`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "739bcafcc26c7d7bf28a5cfd1c0ceb40363ee65247cbe512909f62a5909e8990"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `pause`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "28a58b1b889289c0bc5513a449e94e35f2df68b9484f543a668dc136d201687f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `unpause`",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7545d64f3b3541752b2f6c47ed1d434f1ffc1915b0a00965c91375263b12a9b1"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): previewDeposit.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "dfc8d6cf6e3771c2d6706a7aba0e33ef3415f8b8fd1320fe8dbca97ff652aa9d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): previewDeposit.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5335d78a1e4cc41082c9e9725482fc0b2447901dec8b3f50439838eea70c2267"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sharesOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesOf; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "38bb4f18ad1129fb6033eb06cf080798e33062e073b10fe2f391d6b7161c8162"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sharesOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesOf; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "237a5d87d7ddadae4fac3b503167ed0c7cd7305c32cb4494811255da7e2ad6c7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): holderCount.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering holderCount; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1f0d9004a457bbb52611e688764affa09cafb920cd0032fe6226d1ac4630a08d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): holderCount.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering holderCount; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ed3cf5717ee7a924369060d16e17ca8c72a2a29defa90495536c243a6dafde00"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sharesFor.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesFor; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7d83e4c9b8fa70b96112f5a583c297ef1088c5635f2a7d374a567b94573299b0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sharesFor.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesFor; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d61bc1349099203d6f42bb3608bb48105351fc3d4812f9afd1f8238915435567"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): payFee.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering payFee; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bae14a8a446e7090f6bf15e5f3e56774b3025b0c1450d23ceb873d61856a214f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): payFee.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering payFee; none was stated.",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d02283f60b0a45559b53484d762037dc8743581a6d874e71a84499229d4c887b"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/solidity/sol-01-token-vault/src/RewardVault.sol"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 6569,
+        "completion_tokens": 6177,
+        "total_tokens": 12746
+      },
+      "function_verification": {
+        "deposit": "unverifiable",
+        "previewDeposit": "unverifiable",
+        "totalAssets": "unverifiable",
+        "sharePrice": "unverifiable",
+        "sharesOf": "unverifiable",
+        "withdraw": "unverifiable",
+        "distributeRewards": "unverifiable",
+        "claimRewards": "unverifiable",
+        "setFeeRecipient": "unverifiable",
+        "setWithdrawFeeBps": "unverifiable",
+        "pause": "unverifiable",
+        "unpause": "unverifiable",
+        "holderCount": "unverifiable",
+        "sharesFor": "unverifiable",
+        "payout": "unverifiable",
+        "payFee": "unverifiable"
+      },
+      "spec_provenance": {
+        "deposit": {
+          "requires": [
+            {
+              "clause": "!paused",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "deposit_amount > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "backing_assets_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_shares_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "holder_count_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "timestamp >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(total_shares_before == 0 || backing_assets_before > 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(total_shares_before == 0 || shares_minted == deposit_amount * total_shares_before / backing_assets_before)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(total_shares_before != 0 || shares_minted == deposit_amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_shares_before <= i64::MAX - shares_minted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_before <= i64::MAX - shares_minted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "holder_count_before < i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == shares_minted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_shares_after == caller_shares_before + shares_minted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_after == total_shares_before + shares_minted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "last_deposit_time_after == timestamp",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "holder_count_after == holder_count_before + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "previewDeposit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "totalAssets": {
+          "requires": [
+            {
+              "clause": "contract_eth_balance >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "contract_eth_balance >= rewards_owed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == contract_eth_balance - rewards_owed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sharePrice": {
+          "requires": [
+            {
+              "clause": "total_assets >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "price_scale > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_assets <= i64::MAX / price_scale",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (total_assets * price_scale) / total_shares",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sharesOf": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "withdraw": {
+          "requires": [
+            {
+              "clause": "!paused",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "requested_shares > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_shares_before >= requested_shares",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_before >= requested_shares",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_before > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_assets_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "gross_assets == requested_shares * total_assets_before / total_shares_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "fee_bps >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "fee_bps <= 1000",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "fee_amount >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "fee_amount * 10 <= gross_assets",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_rewards_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_before >= caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "contract_eth_balance >= gross_assets - fee_amount + caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_payout == gross_assets - fee_amount + caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "user_payout_succeeded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_shares_before <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_before <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == user_payout",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_shares_after == caller_shares_before - requested_shares",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares_after == total_shares_before - requested_shares",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_rewards_after == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_after == rewards_owed_before - caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "distributeRewards": {
+          "requires": [
+            {
+              "clause": "caller_is_owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "supplied_eth >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total_shares > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "holder_count >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(entry_shares) == holder_count",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(entry_credits) == holder_count",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, holder_count, entry_shares[i] >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "entry_credits[i] == (supplied_eth / total_shares) * entry_shares[i])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "credited_total >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "credited_total <= supplied_eth",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_before <= i64::MAX - credited_total",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == supplied_eth",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_after == rewards_owed_before + credited_total",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "claimRewards": {
+          "requires": [
+            {
+              "clause": "caller_rewards_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_before >= caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "contract_eth_balance >= caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "payout_succeeded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller_rewards_after == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "rewards_owed_after == rewards_owed_before - caller_rewards_before",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "setFeeRecipient": {
+          "requires": [
+            {
+              "clause": "requested_recipient >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "recipient_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "recipient_after == requested_recipient",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == requested_recipient",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "setWithdrawFeeBps": {
+          "requires": [
+            {
+              "clause": "origin_is_owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "requested_fee_bps >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "requested_fee_bps <= 1000",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "fee_bps_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "fee_bps_before <= 1000",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "fee_bps_after == requested_fee_bps",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == requested_fee_bps",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "pause": {
+          "requires": [
+            {
+              "clause": "caller_is_owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "paused_after",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == paused_after",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "unpause": {
+          "requires": [
+            {
+              "clause": "caller_is_owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "!paused_after",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == paused_after",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "holderCount": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sharesFor": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "payout": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "payFee": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 26,
+        "actionable": 26,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 6,
+          "spec_review": 20
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 20,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 6
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-10T15:44:17.349137Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+        "atoms": [
+          {
+            "name": "payout_guard_trace",
+            "z3_check_result": "unknown",
+            "content_hash": "305e85a3488186453046e529a263b11055c86f85a8dc3af11570787044b42f34",
+            "status": "unknown",
+            "proof_hash": "b765f4646f35e2326f3c554dcb945dfe5bf86127e7aa36da577e7b8d57b6a725",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "guard trace proof for an unguarded external call",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_guard_trace",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "guard_trace"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runGuard GuardState.Unlocked [GuardOp.externalCall] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 162,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_guard_trace_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete guard trace with SmartContract.runGuard"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_external_call_without_lock"
+              ],
+              "obligation_class": "smart_contract_guard_trace_obligation",
+              "guard_trace": {
+                "ops": [
+                  "externalCall"
+                ],
+                "expected_outcome": "none"
+              },
+              "guard_trace_ops": [
+                "externalCall"
+              ],
+              "guard_trace_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "payFee_guard_trace",
+            "z3_check_result": "unknown",
+            "content_hash": "9b3bae6c8a55ff8d4f113f0bc15df0f8c42d5c7254395cc89521379d5df4e48b",
+            "status": "unknown",
+            "proof_hash": "89178fcbfd3830b5f041d73a1b0443c204b667da51fda3ec50bb5e90e317e62e",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "guard trace proof for an unguarded external call",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_guard_trace",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "guard_trace"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runGuard GuardState.Unlocked [GuardOp.externalCall] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 167,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_guard_trace_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete guard trace with SmartContract.runGuard"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_external_call_without_lock"
+              ],
+              "obligation_class": "smart_contract_guard_trace_obligation",
+              "guard_trace": {
+                "ops": [
+                  "externalCall"
+                ],
+                "expected_outcome": "none"
+              },
+              "guard_trace_ops": [
+                "externalCall"
+              ],
+              "guard_trace_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "deposit_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "333955b88290f4a343379aead0f4589275e5b6761c5d613e14a1b4816275069a",
+            "status": "unknown",
+            "proof_hash": "66f7a4c4550e523ab39b3591f666ebf5efb198d84dcad2a6fff60cf26368a1a6",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 53,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "withdraw_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "7f0a8c98d7b08d682e247f0c9b8c8c93e77266f9e30222f2de371e1d252e1645",
+            "status": "unknown",
+            "proof_hash": "6c7219c1246ca2de0fb9ff69e98cf0791e60a6bf7653dbffaffc63fe95ae3bbf",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 85,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "distributeRewards_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "db7d0e7779f990b3ebdf0cca618696b4db947cc543bd9305f970e8123fbeefd7",
+            "status": "unknown",
+            "proof_hash": "f3ac5f3deecf30cc559f2074dd28c83b15a1d59d91ceb6c8aea931084a39a61a",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for a guarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.authCheck, AccessOp.stateWrite] = some AccessState.Checked",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 106,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "authCheck",
+                  "stateWrite"
+                ],
+                "expected_outcome": "safe"
+              },
+              "access_control_ops": [
+                "authCheck",
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "safe"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "claimRewards_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "e05cb17434206cf5904a83a763c6ff5ba0926374a246d0fe8699d35d13dbb2e0",
+            "status": "unknown",
+            "proof_hash": "a6b1e408e678a135de10e4255685ff3cc65a7ce9e822a1ad745ef65d204ae0de",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 120,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "setFeeRecipient_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "8a3010187e119068424a25b8ecc9201fc63a966bae05a852a977602f55e92e71",
+            "status": "unknown",
+            "proof_hash": "c5513ab53b3e15c87dcd97a6f8fa492d7f7a683f0e0fb56b8f4e6657de5e8452",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 129,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "setWithdrawFeeBps_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "46413ec072e830519167de8dce6d62d5c2cd9a0bbaab9f4940074959d1c9d434",
+            "status": "unknown",
+            "proof_hash": "b083b9715aadd325354bc9289aea2e930a6e510f41c87f2c8ac77da696479775",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 134,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "pause_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "5e55f11c1f16e91ea4f80b0b8e0e23a267080239987ecdfb2b7f81dbc64f0526",
+            "status": "unknown",
+            "proof_hash": "c93df011cc9ce74521b6bc15eb0114e663b5890623c95687e664d4f280402ab8",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for a guarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.authCheck, AccessOp.stateWrite] = some AccessState.Checked",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 141,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "authCheck",
+                  "stateWrite"
+                ],
+                "expected_outcome": "safe"
+              },
+              "access_control_ops": [
+                "authCheck",
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "safe"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "unpause_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "1032084917f1c53a5c6a456e41de22ef4a9af695335e0a8ed9112c3681c2c91e",
+            "status": "unknown",
+            "proof_hash": "b7514c1b9f73a79b0babcb40f79a350c8e74749bf2621cd62b1a3d2abf97ca55",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for a guarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.authCheck, AccessOp.stateWrite] = some AccessState.Checked",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+                "line": 146,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "authCheck",
+                  "stateWrite"
+                ],
+                "expected_outcome": "safe"
+              },
+              "access_control_ops": [
+                "authCheck",
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "safe"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          }
+        ],
+        "package_name": "RewardVault",
+        "package_version": "0",
+        "certificate_hash": "695836bfb2175c63aebc62cd2cb477a4e7be08b30258cdaa132d2734f549f458",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/solidity/sol-01-token-vault/src/RewardVault.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: distributeRewards: unknown_type: unknown type annotation 'Array<i64>' on param 'entry_shares': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `setWithdrawFeeBps` authorizes with `tx.origin`; use `msg.sender` because `tx.origin` authentication is exploitable through intermediary contracts', 'Solidity function `_payFee` discards the success flag of a low-level value call at line 171', 'Solidity function `sharePrice` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard', 'Solidity function `withdraw` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard', 'Solidity function `distributeRewards` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `deposit`', 'spec precondition assumed, not enforced, by `sharePrice`', 'spec precondition assumed, not enforced, by `withdraw`', 'spec precondition assumed, not enforced, by `distributeRewards`', 'spec precondition assumed, not enforced, by `claimRewards`', 'spec precondition assumed, not enforced, by `setFeeRecipient`', 'spec precondition assumed, not enforced, by `setWithdrawFeeBps`', 'spec precondition assumed, not enforced, by `pause`', 'spec precondition assumed, not enforced, by `unpause`', 'spec ambiguity (missing_requirement): previewDeposit.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering previewDeposit; none was stated.', 'spec ambiguity (missing_requirement): previewDeposit.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering previewDeposit; none was stated.', 'spec ambiguity (missing_requirement): sharesOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesOf; none was stated.', 'spec ambiguity (missing_requirement): sharesOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesOf; none was stated.', 'spec ambiguity (missing_requirement): holderCount.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering holderCount; none was stated.', 'spec ambiguity (missing_requirement): holderCount.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering holderCount; none was stated.', 'spec ambiguity (missing_requirement): sharesFor.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesFor; none was stated.', 'spec ambiguity (missing_requirement): sharesFor.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesFor; none was stated.', 'spec ambiguity (missing_requirement): payFee.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering payFee; none was stated.', 'spec ambiguity (missing_requirement): payFee.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering payFee; none was stated.']\nfinding_counts: code=6, confirmed=0, spec=20, model_limitations=0, errors=0\nevidence_tiers: spec_quality=20 verified_defect_evidence=6\nevidence_lanes: verified_defect_evidence=6 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: payout.requires+ensures, conditional at Position 922-946, conditional at Position 1573-1594, conditional at Position 2056-2088, conditional at Position 3577-3652, conditional at Position 4593-4619\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Solidity function `transferFrom` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: mint.requires+ensures, transfer.requires, approve.requires, transferFrom.requires, move.requires+ensures, vague_adjective at Position 515-525, conditional at Position 1682-1706, conditional at Position 2245-2338",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "mint.requires",
+            "mint.ensures",
+            "transfer.requires",
+            "approve.requires",
+            "transferFrom.requires",
+            "move.requires",
+            "move.ensures",
+            "vague_adjective at Position 515-525",
+            "conditional at Position 1682-1706",
+            "conditional at Position 2245-2338"
+          ],
+          "subject_count": 10,
+          "subject_groups": [
+            {
+              "function": "mint",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "mint.requires",
+                "mint.ensures"
+              ],
+              "display": "mint.requires+ensures"
+            },
+            {
+              "function": "transfer",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "transfer.requires"
+              ],
+              "display": "transfer.requires"
+            },
+            {
+              "function": "approve",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "approve.requires"
+              ],
+              "display": "approve.requires"
+            },
+            {
+              "function": "transferFrom",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "transferFrom.requires"
+              ],
+              "display": "transferFrom.requires"
+            },
+            {
+              "function": "move",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "move.requires",
+                "move.ensures"
+              ],
+              "display": "move.requires+ensures"
+            },
+            {
+              "function": "vague_adjective at Position 515-525",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "vague_adjective at Position 515-525"
+              ],
+              "display": "vague_adjective at Position 515-525"
+            },
+            {
+              "function": "conditional at Position 1682-1706",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1682-1706"
+              ],
+              "display": "conditional at Position 1682-1706"
+            },
+            {
+              "function": "conditional at Position 2245-2338",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2245-2338"
+              ],
+              "display": "conditional at Position 2245-2338"
+            }
+          ],
+          "subject_group_count": 8,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "mint.requires",
+              "mint.ensures",
+              "transfer.requires",
+              "approve.requires",
+              "transferFrom.requires",
+              "move.requires",
+              "move.ensures",
+              "vague_adjective at Position 515-525",
+              "conditional at Position 1682-1706",
+              "conditional at Position 2245-2338"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 10
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `transferFrom` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "87e45176ca35a9b77ac7360e5a43273c58979f430a4f039a3f975a9127927db1"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/solidity/sol-01-token-vault/src/VaultToken.sol"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 11351,
+        "completion_tokens": 11830,
+        "total_tokens": 23181
+      },
+      "function_verification": {
+        "mint": "unverifiable",
+        "transfer": "unverifiable",
+        "approve": "unverifiable",
+        "transferFrom": "unverifiable",
+        "move": "unverifiable"
+      },
+      "spec_provenance": {
+        "mint": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transfer": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "approve": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transferFrom": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "move": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-10T15:44:56.447570Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+        "atoms": [
+          {
+            "name": "mint_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "e25fad97d8deb30780d1db095b1b4933654f6990cc83cbf7d8d594a849876637",
+            "status": "unknown",
+            "proof_hash": "e49f8b8d9fc510d7879c50ab9ea415e04adf3c8fc655e3e4db302fff92ea951f",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for a guarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.authCheck, AccessOp.stateWrite] = some AccessState.Checked",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+                "line": 32,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "authCheck",
+                  "stateWrite"
+                ],
+                "expected_outcome": "safe"
+              },
+              "access_control_ops": [
+                "authCheck",
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "safe"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "approve_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "12b2e7bf16b7807f9cc235a26895c2b0b0fefd35546145fd181e4de97c1bbd32",
+            "status": "unknown",
+            "proof_hash": "3806383334807e5adbb15f5a8a0888a23d49e45af43f1bced5b6bc34bfd0e955",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+                "line": 45,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          },
+          {
+            "name": "transferFrom_access_control",
+            "z3_check_result": "unknown",
+            "content_hash": "f4b30dab55ab272a9f0dcbaaddc84b2c30de83451f16d2e53b690c93a0b5dfc6",
+            "status": "unknown",
+            "proof_hash": "6e7312bb601981c81c7ce8937ef4b3bcd815ee53cb0818771bc522de90908d73",
+            "requires": "true",
+            "ensures": "true",
+            "body_expr": "",
+            "body_summary": "access-control proof for an unguarded state mutation",
+            "z3_result_class": "unknown",
+            "escalation_reason": "sc",
+            "logic_fragment_tag": "smart_contract_access_control",
+            "logic_fragment_tags": [
+              "smart_contract",
+              "access_control"
+            ],
+            "translator_version": "mumei-lean-translator-ir-v2",
+            "binder_mapping": {},
+            "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+            "translator_ir": {
+              "sort": "contract_obligation",
+              "binders": [],
+              "theorem_goal": "runAccess AccessState.Unchecked [AccessOp.stateWrite] = none",
+              "provenance_span": {
+                "file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+                "line": 52,
+                "col": 1,
+                "len": 0
+              },
+              "lowering_rules": [
+                "smart_contract_access_control_lowering"
+              ],
+              "proof_trace_hints": [
+                "use the concrete access-control trace with SmartContract.runAccess"
+              ],
+              "requires_bridge_lemmas": [
+                "MumeiLean.SmartContract.no_state_write_without_auth"
+              ],
+              "obligation_class": "smart_contract_access_control_obligation",
+              "access_control": {
+                "ops": [
+                  "stateWrite"
+                ],
+                "expected_outcome": "none"
+              },
+              "access_control_ops": [
+                "stateWrite"
+              ],
+              "access_control_expected_outcome": "none"
+            },
+            "unknown_obligation_domain": "smart_contract"
+          }
+        ],
+        "package_name": "VaultToken",
+        "package_version": "0",
+        "certificate_hash": "8e1744e91430754ea163d0691fb8cac1ec3276a549a7434491ba6cffc77eb6f5",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/solidity/sol-01-token-vault/src/VaultToken.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Solidity function `transferFrom` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant']\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: mint.requires+ensures, transfer.requires, approve.requires, transferFrom.requires, move.requires+ensures, vague_adjective at Position 515-525, conditional at Position 1682-1706, conditional at Position 2245-2338\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [
+        "contradiction: panicCode: unknown_type: unknown type annotation 'Array<u8>' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 1,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: panicCode: unknown_type: unknown type annotation 'Array<u8>' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "efb32ddaadb09b76c88fcaed0a4c537db2793c4754ca003789c2aef950056bef"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/solidity/sol-01-token-vault/test/TestBase.sol"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 6,
+        "prompt_tokens": 15243,
+        "completion_tokens": 14979,
+        "total_tokens": 30222
+      },
+      "function_verification": {
+        "panicCode": "unverifiable"
+      },
+      "spec_provenance": {
+        "panicCode": {
+          "requires": [
+            {
+              "clause": "forall(i, 0, len(data), data[i] >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "data[i] <= 255)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(len(data) < 36 => result == u256::MAX)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(len(data) >= 36",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, 4, (0 <= i",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i < len(data))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((i == 0 => data[i] == 78)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == 1 => data[i] == 72)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == 2 => data[i] == 123)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == 3 => data[i] == 113))) => result == u256_from_bytes_be(data, 4, 32))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(len(data) >= 36",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!(forall(i, 0, 4, (0 <= i",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i < len(data))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((i == 0 => data[i] == 78)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == 1 => data[i] == 72)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == 2 => data[i] == 123)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == 3 => data[i] == 113)))) => result == u256::MAX)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 1,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-10T15:45:20.984836Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
+        "atoms": [],
+        "package_name": "TestBase",
+        "package_version": "0",
+        "certificate_hash": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit passed with 1 spec diagnostic to review: specimens/solidity/sol-01-token-vault/test/TestBase.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: [\"contradiction: panicCode: unknown_type: unknown type annotation 'Array<u8>' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=1, model_limitations=0, errors=0\nevidence_tiers: spec_quality=1\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [
+        "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: stopPrank: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 13,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ef2d4eaa7d891769b3cc719a615bcb30a437c55aa2593df09db8d8c6e612de34"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5fc01f311c24e3849b8398c2cbfca838b424665e8d355d7910791857d3bc5687"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5fc01f311c24e3849b8398c2cbfca838b424665e8d355d7910791857d3bc5687"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "254420bb9a162cf5d8c40e08efc345863572c4eeb26f045f6a9f92598aec0633"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "254420bb9a162cf5d8c40e08efc345863572c4eeb26f045f6a9f92598aec0633"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: stopPrank: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "13b5cdd5e35bf1150943dc7de60a47f394b0b41eeb4193a3ac15cc0bd27898c6"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6c7f1d27a090b388e7fe2ebeb6fe57a97c2b1cf1ff641bab9d49c11447993ad5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3e630651a632ba9fafc85fbda1fdc3f44d51fb6d53230fb41af81604c1f2d154"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e5ffabd25dcb755eac44825296593bfba9cdf3a5e07548d9cece8f066ea7e9b5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "61be23bf4f9517afab44f6cdf8d2137b8dcf42c03c71ee038a5219e52495c229"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8f110a245766d1b8200c7a1b42b27affc0c12079bd4cd51ef0171979384d7e24"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0dd1d61019d75c296e69aac88c52b497f5fd0c5e8a462e4c3c2048530c8facc8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0dd1d61019d75c296e69aac88c52b497f5fd0c5e8a462e4c3c2048530c8facc8"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/solidity/sol-01-token-vault/test/Vm.sol"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 8,
+        "prompt_tokens": 19529,
+        "completion_tokens": 18272,
+        "total_tokens": 37801
+      },
+      "function_verification": {
+        "deal": "verified",
+        "prank": "verified",
+        "startPrank": "verified",
+        "stopPrank": "verified",
+        "warp": "verified",
+        "roll": "verified",
+        "load": "verified",
+        "sign": "verified",
+        "addr": "verified",
+        "expectRevert": "verified"
+      },
+      "spec_provenance": {
+        "deal": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"deal\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "simulated_balance(account) == amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "prank": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"prank\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "next_call_sender == sender",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "startPrank": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"startPrank\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "active_prank_sender == sender",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "prank_mode_active",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "stopPrank": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"stopPrank\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "!prank_mode_active",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "warp": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"warp\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "simulated_timestamp == timestamp",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "roll": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"roll\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "simulated_block_number == block_number",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"load\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == storage_value(account, slot)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sign": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"sign\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "signature_matches(result, digest, private_key)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "addr": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"addr\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == address_derived_from(private_key)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "expectRevert": {
+          "requires": [
+            {
+              "clause": "foundry_cheatcode_available(\"expectRevert\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "revert_expectation_active",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "expected_revert_selector_is_unrestricted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 13,
+        "actionable": 13,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 13
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 13,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-10T15:45:44.535893Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+        "atoms": [],
+        "package_name": "Vm",
+        "package_version": "0",
+        "certificate_hash": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit passed with 13 spec diagnostics to review: specimens/solidity/sol-01-token-vault/test/Vm.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: [\"contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: stopPrank: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=13, model_limitations=0, errors=0\nevidence_tiers: spec_quality=13\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/solidity/sol-01-token-vault\n  src/RewardVault.sol: 6 violations, 19 gaps\n  src/VaultToken.sol: 1 violation, 0 gaps\n  test/TestBase.sol: 0 violations, 0 gaps\n  test/Vm.sol: 0 violations, 0 gaps\nSummary: 4 files, 2 files with issues, 3 files with spec diagnostics\nfinding_counts: code=7, confirmed=0, spec=34, model_limitations=0, errors=0\nevidence_tiers: spec_quality=34 verified_defect_evidence=7\nevidence_lanes: verified_defect_evidence=7 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=3, unverifiable=1\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 17件（14グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 4,
+  "files_with_issues": 2,
+  "files_with_spec_diagnostics": 3,
+  "verification_status": "unverifiable",
+  "spec_health_issues": [
+    "src/RewardVault.sol: contradiction: distributeRewards: unknown_type: unknown type annotation 'Array<i64>' on param 'entry_shares': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/TestBase.sol: contradiction: panicCode: unknown_type: unknown type annotation 'Array<u8>' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: stopPrank: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "test/Vm.sol: contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "src/RewardVault.sol: Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+    "src/RewardVault.sol: Solidity function `setWithdrawFeeBps` authorizes with `tx.origin`; use `msg.sender` because `tx.origin` authentication is exploitable through intermediary contracts",
+    "src/RewardVault.sol: Solidity function `_payFee` discards the success flag of a low-level value call at line 171",
+    "src/RewardVault.sol: Solidity function `sharePrice` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+    "src/RewardVault.sol: Solidity function `withdraw` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+    "src/RewardVault.sol: Solidity function `distributeRewards` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+    "src/VaultToken.sol: Solidity function `transferFrom` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+  ],
+  "cross_validation_gaps": [
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `deposit`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `sharePrice`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `withdraw`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `distributeRewards`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `claimRewards`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `setFeeRecipient`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `setWithdrawFeeBps`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `pause`",
+    "src/RewardVault.sol: spec precondition assumed, not enforced, by `unpause`",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): previewDeposit.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): previewDeposit.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): sharesOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesOf; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): sharesOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesOf; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): holderCount.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering holderCount; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): holderCount.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering holderCount; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): sharesFor.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesFor; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): sharesFor.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesFor; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): payFee.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering payFee; none was stated.",
+    "src/RewardVault.sol: spec ambiguity (missing_requirement): payFee.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering payFee; none was stated."
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 17件（14グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 7,
+    "confirmed": 0,
+    "spec": 34,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "d381c153a045bff748c3580b828d71a8fb28258b4ad3787a2ba7a873831f5fb7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `setWithdrawFeeBps` authorizes with `tx.origin`; use `msg.sender` because `tx.origin` authentication is exploitable through intermediary contracts",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "906644f33a17dac9bfcf453ceaef22a89666a2d6f3269a16c6f791ba3e13acfa"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `_payFee` discards the success flag of a low-level value call at line 171",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "e4bc4a58bed29c38c9b120a8afc4a8cd75a0eadf1b8ea9e208da5ecc95738f98"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `sharePrice` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "227455a6ad230c21155ba5fbb6bda0b4e8e3d71609d0e2afb6d72a514875bc48"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `withdraw` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "080b9a108df0e69ce3117111f164c1ea45178ac8d3199ed743205fb0b7b4bd77"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `distributeRewards` can divide or modulo by mutable state variable `totalShares` without an enforced non-zero guard",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "9254a576b72e61cff3dc3fc84d6a984b9bdf60e5f70bb6a08f4dd2b8272512bc"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: distributeRewards: unknown_type: unknown type annotation 'Array<i64>' on param 'entry_shares': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "44150b44a6bd73723aebef17b4f759b2b61b35bf0b2a4621a2f99cfc1a91b4cb"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `deposit`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "862be595791e2faf6fb8ff5a807e0961260f50f9972791ed3e50b892cf6a6809"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `sharePrice`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "140d56383a35ccba8cf0cd2f83f643602aaeef8673d8b3931fce727e186a1554"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `withdraw`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b7f84a61fbe5922c8b9b1271da8a489919bd7299e7fe987d545f64f23dbfbb02"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `distributeRewards`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6abbf22dec3962129368881999ca54bef9390a686b0d48693d5e00f81b729d0c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `claimRewards`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "eb6d4896d4327a345906597736769d5a406e356bac5dbc29a36688b45e78029f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `setFeeRecipient`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "10405dbe28faa7c25fd99d77224229c8ce61d1767da10e4dde00e9b148b9a7f8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `setWithdrawFeeBps`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "739bcafcc26c7d7bf28a5cfd1c0ceb40363ee65247cbe512909f62a5909e8990"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `pause`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "28a58b1b889289c0bc5513a449e94e35f2df68b9484f543a668dc136d201687f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `unpause`",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7545d64f3b3541752b2f6c47ed1d434f1ffc1915b0a00965c91375263b12a9b1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): previewDeposit.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "dfc8d6cf6e3771c2d6706a7aba0e33ef3415f8b8fd1320fe8dbca97ff652aa9d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): previewDeposit.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering previewDeposit; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5335d78a1e4cc41082c9e9725482fc0b2447901dec8b3f50439838eea70c2267"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sharesOf.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesOf; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "38bb4f18ad1129fb6033eb06cf080798e33062e073b10fe2f391d6b7161c8162"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sharesOf.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesOf; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "237a5d87d7ddadae4fac3b503167ed0c7cd7305c32cb4494811255da7e2ad6c7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): holderCount.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering holderCount; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1f0d9004a457bbb52611e688764affa09cafb920cd0032fe6226d1ac4630a08d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): holderCount.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering holderCount; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ed3cf5717ee7a924369060d16e17ca8c72a2a29defa90495536c243a6dafde00"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sharesFor.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sharesFor; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7d83e4c9b8fa70b96112f5a583c297ef1088c5635f2a7d374a567b94573299b0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sharesFor.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sharesFor; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d61bc1349099203d6f42bb3608bb48105351fc3d4812f9afd1f8238915435567"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): payFee.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering payFee; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bae14a8a446e7090f6bf15e5f3e56774b3025b0c1450d23ceb873d61856a214f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): payFee.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering payFee; none was stated.",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d02283f60b0a45559b53484d762037dc8743581a6d874e71a84499229d4c887b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `transferFrom` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "87e45176ca35a9b77ac7360e5a43273c58979f430a4f039a3f975a9127927db1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: panicCode: unknown_type: unknown type annotation 'Array<u8>' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "efb32ddaadb09b76c88fcaed0a4c537db2793c4754ca003789c2aef950056bef"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ef2d4eaa7d891769b3cc719a615bcb30a437c55aa2593df09db8d8c6e612de34"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5fc01f311c24e3849b8398c2cbfca838b424665e8d355d7910791857d3bc5687"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5fc01f311c24e3849b8398c2cbfca838b424665e8d355d7910791857d3bc5687"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "254420bb9a162cf5d8c40e08efc345863572c4eeb26f045f6a9f92598aec0633"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "254420bb9a162cf5d8c40e08efc345863572c4eeb26f045f6a9f92598aec0633"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: stopPrank: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "13b5cdd5e35bf1150943dc7de60a47f394b0b41eeb4193a3ac15cc0bd27898c6"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6c7f1d27a090b388e7fe2ebeb6fe57a97c2b1cf1ff641bab9d49c11447993ad5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3e630651a632ba9fafc85fbda1fdc3f44d51fb6d53230fb41af81604c1f2d154"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e5ffabd25dcb755eac44825296593bfba9cdf3a5e07548d9cece8f066ea7e9b5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "61be23bf4f9517afab44f6cdf8d2137b8dcf42c03c71ee038a5219e52495c229"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8f110a245766d1b8200c7a1b42b27affc0c12079bd4cd51ef0171979384d7e24"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0dd1d61019d75c296e69aac88c52b497f5fd0c5e8a462e4c3c2048530c8facc8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: expectRevert: unknown_type: unknown type annotation 'void' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0dd1d61019d75c296e69aac88c52b497f5fd0c5e8a462e4c3c2048530c8facc8"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+      "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
+      "specimens/solidity/sol-01-token-vault/test/Vm.sol"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/solidity/sol-01-token-vault/src/RewardVault.sol"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 3,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 41,
+    "actionable": 41,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 7,
+      "spec_review": 34
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 34,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 7
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 8,
+    "prompt_tokens": 19529,
+    "completion_tokens": 18272,
+    "total_tokens": 37801
+  },
+  "function_verification": {
+    "src/RewardVault.sol": {
+      "deposit": "unverifiable",
+      "previewDeposit": "unverifiable",
+      "totalAssets": "unverifiable",
+      "sharePrice": "unverifiable",
+      "sharesOf": "unverifiable",
+      "withdraw": "unverifiable",
+      "distributeRewards": "unverifiable",
+      "claimRewards": "unverifiable",
+      "setFeeRecipient": "unverifiable",
+      "setWithdrawFeeBps": "unverifiable",
+      "pause": "unverifiable",
+      "unpause": "unverifiable",
+      "holderCount": "unverifiable",
+      "sharesFor": "unverifiable",
+      "payout": "unverifiable",
+      "payFee": "unverifiable"
+    },
+    "src/VaultToken.sol": {
+      "mint": "unverifiable",
+      "transfer": "unverifiable",
+      "approve": "unverifiable",
+      "transferFrom": "unverifiable",
+      "move": "unverifiable"
+    },
+    "test/TestBase.sol": {
+      "panicCode": "unverifiable"
+    },
+    "test/Vm.sol": {
+      "deal": "verified",
+      "prank": "verified",
+      "startPrank": "verified",
+      "stopPrank": "verified",
+      "warp": "verified",
+      "roll": "verified",
+      "load": "verified",
+      "sign": "verified",
+      "addr": "verified",
+      "expectRevert": "verified"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 4,
+    "full_count": 4,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
+      "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
+      "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
+      "specimens/solidity/sol-01-token-vault/test/Vm.sol"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "specimen": "ts-03-invoice-cli",
+  "language": "typescript",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 2,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 10,
+    "detected": 4,
+    "function_flagged": 6,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "TS03-D01",
+      "file": "pricing.ts",
+      "function": "subtotal",
+      "category": "float-money",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: subtotal: unknown_type: unknown type annotation 'Iterable<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `subtotal`"
+      ]
+    },
+    {
+      "id": "TS03-D02",
+      "file": "invoice.ts",
+      "function": "renderInvoice",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: renderInvoice: unknown_type: unknown type annotation 'JsonArray' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `renderInvoice`"
+      ]
+    },
+    {
+      "id": "TS03-D03",
+      "file": "pricing.ts",
+      "function": "effectiveTaxRate",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "contradiction: effectiveTaxRate: division_by_zero: divisor may be zero under requires (constraints: [\"is_number(tax) && is_number(net) && net != 0\", \"result ==(tax / net) * 100\"])"
+      ]
+    },
+    {
+      "id": "TS03-D04",
+      "file": "pricing.ts",
+      "function": "parseItem",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `parseItem`"
+      ]
+    },
+    {
+      "id": "TS03-D05",
+      "file": "pricing.ts",
+      "function": "pageFooters",
+      "category": "out-of-bounds",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `pageFooters`"
+      ]
+    },
+    {
+      "id": "TS03-D06",
+      "file": "invoice.ts",
+      "function": "invoiceId",
+      "category": "weak-crypto",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.",
+        "spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated."
+      ]
+    },
+    {
+      "id": "TS03-D07",
+      "file": "invoice.ts",
+      "function": "writeInvoice",
+      "category": "command-injection",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: writeInvoice: unknown_type: unknown type annotation 'Bool' on param 'has_write_permission': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `writeInvoice`"
+      ]
+    },
+    {
+      "id": "TS03-D08",
+      "file": "pricing.ts",
+      "function": "parseItems",
+      "category": "error-handling",
+      "class": "design",
+      "in_target_category": false,
+      "status": "detected",
+      "findings": [
+        "TypeScript function `parseItems` swallows an exception while parsing input inside a loop, so malformed entries can be silently skipped"
+      ]
+    },
+    {
+      "id": "TS03-D09",
+      "file": "pricing.ts",
+      "function": "applyDiscount",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `applyDiscount`"
+      ]
+    },
+    {
+      "id": "TS03-D10",
+      "file": "pricing.ts",
+      "function": "taxAmount",
+      "category": "rounding-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `taxAmount`"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parseArgs.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseArgs; none was stated."
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parseArgs.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseArgs; none was stated."
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated."
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated."
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: lineTotal: unknown_type: unknown type annotation 'LineItem' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: computeTotals: unknown_type: unknown type annotation 'Iterable<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `lineTotal`"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `computeTotals`"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `money`"
+    }
+  ],
+  "findings": [
+    {
+      "file": "invoice.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: renderInvoice: unknown_type: unknown type annotation 'JsonArray' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: writeInvoice: unknown_type: unknown type annotation 'Bool' on param 'has_write_permission': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `renderInvoice`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `writeInvoice`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parseArgs.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseArgs; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parseArgs.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseArgs; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "invoice.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "verification_violations",
+      "text": "TypeScript function `parseItems` swallows an exception while parsing input inside a loop, so malformed entries can be silently skipped",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: parseItem: unknown_type: unknown type annotation 'Unknown' on param 'raw': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: parseItems: unknown_type: unknown type annotation 'Iterable<Unknown>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: lineTotal: unknown_type: unknown type annotation 'LineItem' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: subtotal: unknown_type: unknown type annotation 'Iterable<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: computeTotals: unknown_type: unknown type annotation 'Iterable<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: effectiveTaxRate: division_by_zero: divisor may be zero under requires (constraints: [\"is_number(tax) && is_number(net) && net != 0\", \"result ==(tax / net) * 100\"])",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `parseItem`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `parseItems`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `lineTotal`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `subtotal`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `applyDiscount`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `taxAmount`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `computeTotals`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `effectiveTaxRate`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `pageFooters`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "pricing.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `money`",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 30,
+    "defect_evidence": 4,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 26
+  },
+  "reviews_used": [],
+  "source_hash": "1abd4fc0c48bf3f9a690ebbbd3b389db65e21b56bfd21ff714becd7211dee58b",
+  "provenance_version": 2,
+  "input_hash": "6826a9fee544857d385172a12ce2ce6405e9766291f320fc039cb2ddef57d4a1",
+  "defect_catalog_hash": "333e9defdc75d04bba5ed13494a9a54ae0f6d08d70e47ebd5c7380109b8831ee",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:53:06Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 10,
+    "still_reported": [
+      "TS03-D09"
+    ],
+    "still_function_flagged": [
+      "TS03-D01",
+      "TS03-D02",
+      "TS03-D03",
+      "TS03-D05",
+      "TS03-D06",
+      "TS03-D07",
+      "TS03-D10"
+    ],
+    "false_alarms": 19,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "spec_health_issues": 1,
+      "cross_validation_gaps": 18
+    },
+    "findings": [
+      {
+        "file": "invoice.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: renderInvoice: unknown_type: unknown type annotation 'Invoice' on param 'invoice': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `invoiceId`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `renderInvoice`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): parseArgs.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseArgs; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): parseArgs.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseArgs; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): writeInvoice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeInvoice; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "invoice.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `toCents`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `lineTotal`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `subtotal`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `applyDiscount`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `taxAmount`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `computeTotals`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `effectiveTaxRate`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `pageFooters`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "pricing.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `money`",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 19,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 19
+    },
+    "reviews_used": []
+  }
+}

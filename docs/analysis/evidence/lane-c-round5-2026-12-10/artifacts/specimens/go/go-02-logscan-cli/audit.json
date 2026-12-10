@@ -1,0 +1,960 @@
+{
+  "success": false,
+  "source_dir": "specimens/go/go-02-logscan-cli",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)",
+        "Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued",
+        "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "formatSummary",
+          "counterexample": {
+            "int64(len(records))": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+        "spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+        "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+        "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.",
+        "spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+        "spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.",
+        "spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.",
+        "spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.",
+        "spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+        "spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: run.requires+ensures, conditional at Position 1154-1351, conditional at Position 1418-1481",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "run.requires",
+            "run.ensures",
+            "conditional at Position 1154-1351",
+            "conditional at Position 1418-1481"
+          ],
+          "subject_count": 4,
+          "subject_groups": [
+            {
+              "function": "run",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "run.requires",
+                "run.ensures"
+              ],
+              "display": "run.requires+ensures"
+            },
+            {
+              "function": "conditional at Position 1154-1351",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1154-1351"
+              ],
+              "display": "conditional at Position 1154-1351"
+            },
+            {
+              "function": "conditional at Position 1418-1481",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1418-1481"
+              ],
+              "display": "conditional at Position 1418-1481"
+            }
+          ],
+          "subject_group_count": 3,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "run.requires",
+              "run.ensures",
+              "conditional at Position 1154-1351",
+              "conditional at Position 1418-1481"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 4
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 3,
+        "confirmed": 0,
+        "spec": 12,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "llm_hypothesis",
+          "message": "Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "836ec1bc0d570a15be0f0e133cfe69b544c13b13df0aa84e877f21523817db52"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "0eb4519ca324b6f4b824cecfc663525763f8178d7206c50ad77e3600e6f097f4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "9844e3e1323f12d32a8074d5498d472845cbb461eb82d69e3c8ceff003697605"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "711909e6cc2a74392391aa536d5b12ae485eae44b307d35feada3ccadd9e1504"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "615e2521c7ef7e159c354a51b1d10fb7e77662cd83bf894b1fa0ed4a65e58f2a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5dfc5bed8ec7f575bf8d1a702ad511a2595a4f5c7c680c2ca8d8c8b26dfcd03c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d72ff6c2a33ae9b7a76820e98a9bcc8da2e5d5131b4d39067f97feff474549a7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6fbaa0f1b49b01afe01b18f88640f542b13ccaf1c28bdfadf483d15b8d40c1aa"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7dd372ab07eba8bb7f9a1c3cbeb881d9856c16c0f65d764e56af181dbe2317a9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6c981e93ec17589adfab53f66591b4a81165f54f94b4cbcede22b3be4f10464c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0a28c35952a3f63705ead3e676bf43c157f8ff86f5c5c7cdc1c5aa95bcfb89d0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "68d05d21e1511d46c6f1562ac4b569a3a6fef690473a05ece63c419a074fa949"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated.",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b867f34f5082ecda093310e4fc426bd34f526749ccacf03267e7e03a1e5793e9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): formatSummary",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e1d834726e154b7a5b724d8dd2242a3adb67653fd619f188f186681e947a6fbb"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (shell_command_injection_sink): Go function `run` passes a dynamically concatenated command string to a shell; possible command injection if any component is caller-controlled — exact shell-construction sink shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+          "source_file": "specimens/go/go-02-logscan-cli/main.go",
+          "line": null,
+          "triage_bucket": "informational",
+          "fingerprint": "4a89885799cfe9f1fb55d4c9659778f17fb3ac7e8fb02ab9e00d6110cc9bb3df"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "shell_command_injection_sink",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": null,
+          "detail": "Go function `run` passes a dynamically concatenated command string to a shell; possible command injection if any component is caller-controlled — exact shell-construction sink shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+          "not_established": "caller-controlled reachability and exploitability are not_established — the row is never proof that command injection is present or absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "specimens/go/go-02-logscan-cli/main.go"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5944,
+        "completion_tokens": 5327,
+        "total_tokens": 11271
+      },
+      "function_verification": {
+        "main": "unverifiable",
+        "run": "unverifiable",
+        "parsePercentiles": "unverifiable",
+        "readFiles": "unverifiable",
+        "parseFile": "unverifiable",
+        "formatSummary": "refuted",
+        "percentileAt": "unverifiable"
+      },
+      "spec_provenance": {
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "run": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parsePercentiles": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "readFiles": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parseFile": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "formatSummary": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "percentileAt": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 17,
+        "actionable": 16,
+        "non_actionable": 1,
+        "by_bucket": {
+          "code_review": 3,
+          "informational": 1,
+          "spec_review": 13
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 1,
+          "spec_quality": 12,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 1,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/go/go-02-logscan-cli/main.go\nlanguage: go\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)', 'Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued', 'Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak']\ncounterexample_values: [{'function_name': 'formatSummary', 'counterexample': {'int64(len(records))': 0}}]\ncross_validation_gaps: ['spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.', 'spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated.', 'spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.', 'spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.', 'spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.', 'spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.', 'spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.', 'spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.', 'spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.', 'spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated.']\nfinding_counts: code=3, confirmed=0, spec=12, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=12 spec_refinement_candidate=1 unsupported_extraction=1 verified_defect_evidence=2\nevidence_lanes: verified_defect_evidence=2 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: run.requires+ensures, conditional at Position 1154-1351, conditional at Position 1418-1481\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/go/go-02-logscan-cli\n  main.go: 3 violations, 12 gaps\nSummary: 1 file, 1 file with issues, 1 file with spec diagnostics\nfinding_counts: code=3, confirmed=0, spec=12, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=12 spec_refinement_candidate=1 unsupported_extraction=1 verified_defect_evidence=2\nevidence_lanes: verified_defect_evidence=2 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=1, verified=0, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 4件（3グループ） / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 1,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 1,
+  "verification_status": "refuted",
+  "spec_health_issues": [],
+  "verification_violations": [
+    "main.go: Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)",
+    "main.go: Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued",
+    "main.go: Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak"
+  ],
+  "cross_validation_gaps": [
+    "main.go: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated."
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 4件（3グループ） / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 3,
+    "confirmed": 0,
+    "spec": 12,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "llm_hypothesis",
+      "message": "Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "836ec1bc0d570a15be0f0e133cfe69b544c13b13df0aa84e877f21523817db52"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "0eb4519ca324b6f4b824cecfc663525763f8178d7206c50ad77e3600e6f097f4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "9844e3e1323f12d32a8074d5498d472845cbb461eb82d69e3c8ceff003697605"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "711909e6cc2a74392391aa536d5b12ae485eae44b307d35feada3ccadd9e1504"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "615e2521c7ef7e159c354a51b1d10fb7e77662cd83bf894b1fa0ed4a65e58f2a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5dfc5bed8ec7f575bf8d1a702ad511a2595a4f5c7c680c2ca8d8c8b26dfcd03c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d72ff6c2a33ae9b7a76820e98a9bcc8da2e5d5131b4d39067f97feff474549a7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6fbaa0f1b49b01afe01b18f88640f542b13ccaf1c28bdfadf483d15b8d40c1aa"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7dd372ab07eba8bb7f9a1c3cbeb881d9856c16c0f65d764e56af181dbe2317a9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6c981e93ec17589adfab53f66591b4a81165f54f94b4cbcede22b3be4f10464c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0a28c35952a3f63705ead3e676bf43c157f8ff86f5c5c7cdc1c5aa95bcfb89d0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "68d05d21e1511d46c6f1562ac4b569a3a6fef690473a05ece63c419a074fa949"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated.",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b867f34f5082ecda093310e4fc426bd34f526749ccacf03267e7e03a1e5793e9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): formatSummary",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e1d834726e154b7a5b724d8dd2242a3adb67653fd619f188f186681e947a6fbb"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (shell_command_injection_sink): Go function `run` passes a dynamically concatenated command string to a shell; possible command injection if any component is caller-controlled — exact shell-construction sink shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+      "source_file": "specimens/go/go-02-logscan-cli/main.go",
+      "line": null,
+      "triage_bucket": "informational",
+      "fingerprint": "4a89885799cfe9f1fb55d4c9659778f17fb3ac7e8fb02ab9e00d6110cc9bb3df"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "specimens/go/go-02-logscan-cli/main.go"
+    ],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 0,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 17,
+    "actionable": 16,
+    "non_actionable": 1,
+    "by_bucket": {
+      "code_review": 3,
+      "informational": 1,
+      "spec_review": 13
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 1,
+      "spec_quality": 12,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 1,
+      "verified_defect_evidence": 2
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 2,
+    "prompt_tokens": 5944,
+    "completion_tokens": 5327,
+    "total_tokens": 11271
+  },
+  "function_verification": {
+    "main.go": {
+      "main": "unverifiable",
+      "run": "unverifiable",
+      "parsePercentiles": "unverifiable",
+      "readFiles": "unverifiable",
+      "parseFile": "unverifiable",
+      "formatSummary": "refuted",
+      "percentileAt": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 1,
+    "full_count": 1,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/go/go-02-logscan-cli/main.go"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

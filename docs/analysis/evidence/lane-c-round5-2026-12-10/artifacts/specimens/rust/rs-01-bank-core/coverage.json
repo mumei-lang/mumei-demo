@@ -1,0 +1,605 @@
+{
+  "specimen": "rs-01-bank-core",
+  "language": "rust",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 3,
+  "files_with_issues": 2,
+  "counts": {
+    "total": 12,
+    "detected": 5,
+    "function_flagged": 6,
+    "missed": 1
+  },
+  "defects": [
+    {
+      "id": "RS01-D01",
+      "file": "src/bank.rs",
+      "function": "accrue_interest",
+      "category": "float-money",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D02",
+      "file": "src/bank.rs",
+      "function": "remaining_daily_allowance",
+      "category": "integer-underflow",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `remaining_daily_allowance`"
+      ]
+    },
+    {
+      "id": "RS01-D03",
+      "file": "src/bank.rs",
+      "function": "request_transfer",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `request_transfer`"
+      ]
+    },
+    {
+      "id": "RS01-D04",
+      "file": "src/bank.rs",
+      "function": "split_payment",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Rust function `split_payment` can divide by `recipients.len()` without an enforced non-zero precondition (Z3 counterexample: recipients.len()=0)"
+      ]
+    },
+    {
+      "id": "RS01-D05",
+      "file": "src/bank.rs",
+      "function": "account_at",
+      "category": "out-of-bounds",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `account_at`"
+      ]
+    },
+    {
+      "id": "RS01-D06",
+      "file": "src/bank.rs",
+      "function": "request_transfer",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `request_transfer`"
+      ]
+    },
+    {
+      "id": "RS01-D07",
+      "file": "src/bank.rs",
+      "function": "close_account",
+      "category": "invalid-state-transition",
+      "class": "design",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `close_account`"
+      ]
+    },
+    {
+      "id": "RS01-D08",
+      "file": "src/bank.rs",
+      "function": "record_audit",
+      "category": "unbounded-resource",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `record_audit`"
+      ]
+    },
+    {
+      "id": "RS01-D09",
+      "file": "src/main.rs",
+      "function": "parse_cents",
+      "category": "error-handling",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "detected",
+      "findings": [
+        "Rust function `parse_cents` uses `parse::<...>().unwrap()`, so malformed input reaches a panic path instead of a handled error"
+      ]
+    },
+    {
+      "id": "RS01-D10",
+      "file": "src/bank.rs",
+      "function": "OPERATOR_TOKEN",
+      "category": "hardcoded-secret",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source"
+      ]
+    },
+    {
+      "id": "RS01-D11",
+      "file": "src/main.rs",
+      "function": "write_statement",
+      "category": "path-traversal",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: write_statement: unknown_type: unknown type annotation 'Array<AuditEntry>' on param 'recent_audit_entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `write_statement`"
+      ]
+    },
+    {
+      "id": "RS01-D12",
+      "file": "src/bank.rs",
+      "function": "charge_fee",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+        "spec precondition assumed, not enforced, by `charge_fee`"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `find_index`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `get_mut`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `open_account`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `deposit`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `settle`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `apply_interest`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `adjust`"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `recent_audit`"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `operator_token`"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `balance_of`"
+    },
+    {
+      "file": "src/store.rs",
+      "kind": "spec_health_issues",
+      "text": "contradiction: load: unknown_type: unknown type annotation 'Path' on param 'path': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "src/store.rs",
+      "kind": "spec_health_issues",
+      "text": "contradiction: save: unknown_type: unknown type annotation 'Path' on param 'path': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    }
+  ],
+  "findings": [
+    {
+      "file": "src/bank.rs",
+      "kind": "verification_violations",
+      "text": "Rust function `split_payment` can divide by `recipients.len()` without an enforced non-zero precondition (Z3 counterexample: recipients.len()=0)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "verification_violations",
+      "text": "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "verification_violations",
+      "text": "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `remaining_daily_allowance`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `split_payment`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `find_index`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `get_mut`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `account_at`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `open_account`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `deposit`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `request_transfer`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `settle`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `close_account`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `charge_fee`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `apply_interest`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `adjust`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `record_audit`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `recent_audit`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "verification_violations",
+      "text": "Rust function `parse_cents` uses `parse::<...>().unwrap()`, so malformed input reaches a panic path instead of a handled error",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "spec_health_issues",
+      "text": "contradiction: write_statement: unknown_type: unknown type annotation 'Array<AuditEntry>' on param 'recent_audit_entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `operator_token`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `balance_of`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `write_statement`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/store.rs",
+      "kind": "spec_health_issues",
+      "text": "contradiction: load: unknown_type: unknown type annotation 'Path' on param 'path': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/store.rs",
+      "kind": "spec_health_issues",
+      "text": "contradiction: save: unknown_type: unknown type annotation 'Path' on param 'path': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 25,
+    "defect_evidence": 6,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 19
+  },
+  "reviews_used": [],
+  "source_hash": "fe7137004e570167dbad85442a6d6deb6c8a7fdb794407c883a6cd6806dd519a",
+  "provenance_version": 2,
+  "input_hash": "dd9520db0a56cb88cae1c05ff6516215a1a56aa08818a4c9829bc04e2c47f21a",
+  "defect_catalog_hash": "34e750cc71fcd6f46e4b7f20c4ec95197597c5972d6138c9ec12a575ee507af8",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:41:22Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 12,
+    "still_reported": [
+      "RS01-D03",
+      "RS01-D12"
+    ],
+    "still_function_flagged": [
+      "RS01-D01",
+      "RS01-D02",
+      "RS01-D04",
+      "RS01-D05",
+      "RS01-D06",
+      "RS01-D07",
+      "RS01-D08",
+      "RS01-D11"
+    ],
+    "false_alarms": 29,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "spec_health_issues": 14,
+      "cross_validation_gaps": 15
+    },
+    "findings": [
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "encoding-gap: split_payment: spec_lowering_failed: failed to lower ensures clause 'recipient_count == 0 => result.is_err': Type Error: Expected bool operand (constraints: [\"recipient_count == 0 => result.is_err\"])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: find_index: unknown_type: unknown type annotation 'Array<Account>' on param 'accounts': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: account_at: unknown_type: unknown type annotation 'Array<Account>' on param 'accounts': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: open_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: deposit: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: request_transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: charge_fee: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: apply_interest: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: adjust: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: record_audit: unknown_type: unknown type annotation 'Array<AuditEntry>' on param 'audit': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: recent_audit: unknown_type: unknown type annotation 'Array<AuditEntry>' on param 'audit': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `accrue_interest`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `remaining_daily_allowance`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `split_payment`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `find_index`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `account_at`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `open_account`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `deposit`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `request_transfer`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `close_account`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `charge_fee`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `apply_interest`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `adjust`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/bank.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `recent_audit`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `write_statement`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/store.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: load: unknown_type: unknown type annotation 'Path' on param 'path': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/store.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: save: unknown_type: unknown type annotation 'Path' on param 'path': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/store.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `save`",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 29,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 29
+    },
+    "reviews_used": []
+  }
+}

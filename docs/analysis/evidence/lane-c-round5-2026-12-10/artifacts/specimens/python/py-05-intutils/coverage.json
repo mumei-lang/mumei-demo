@@ -1,0 +1,52 @@
+{
+  "specimen": "py-05-intutils",
+  "language": "python",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "verified",
+  "files_audited": 1,
+  "files_with_issues": 0,
+  "counts": {
+    "total": 1,
+    "detected": 0,
+    "function_flagged": 0,
+    "missed": 1
+  },
+  "defects": [
+    {
+      "id": "PY05-D01",
+      "file": "intutils.py",
+      "function": "clamp_int",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    }
+  ],
+  "unmatched_findings": [],
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "defect_evidence": 0,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 0
+  },
+  "reviews_used": [],
+  "source_hash": "4664bf0feffe033ed6b05751d5f03ac9a48c5e8cc4e6cc963d89153a66b1e4cb",
+  "provenance_version": 2,
+  "input_hash": "ba23a6d0a8099106269b867d9476a7963be1f46b55940cdb34f079d554d17d6a",
+  "defect_catalog_hash": "d56fab81e28665fc5d40a21152013a3da327fc073e799d8162d9246db6ce3a1f",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:39:23Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  }
+}
