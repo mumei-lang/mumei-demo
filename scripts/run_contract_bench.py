@@ -106,6 +106,7 @@ PORT_SYSTEM = (
     "Reply with JSON only: {\"body\": \"<the statements that go inside body: { ... }>\"}."
 )
 
+CONTRACT_REPLY_INSTRUCTION = 'Reply with JSON only: {"requires": "<expression>", "ensures": "<expression>"}.'
 CONTRACT_SYSTEM = (
     "You write the formal contract of one function from its written requirement, without seeing its code. "
     "The contract is in Mumei, over a model of the function's inputs and state; the modelling notes say how "
@@ -127,8 +128,20 @@ CONTRACT_SYSTEM = (
     "never invented, never narrower, and never broader than the requirement. When the requirement is "
     "silent, `requires` is `true`, and the contract must still be written so that the implementation's "
     "own internal calls can be verified. "
-    'Reply with JSON only: {"requires": "<expression>", "ensures": "<expression>"}.'
+    + CONTRACT_REPLY_INSTRUCTION
 )
+CONTRACT_SYSTEM_ROUND2 = CONTRACT_SYSTEM
+CONTRACT_ROUND3_ADDITION = (
+    'Separate successful-result invariants from acceptance promises. If the written requirement states a '
+    'property of a returned result without restricting that property to valid inputs, encode it for every '
+    'successful result (normally `result.ok => ...`) and never place it behind an input-validity antecedent. '
+    'Acceptance promises of the form "every input satisfying the stated condition is accepted" only require '
+    'success on that condition; they do not make output correctness conditional on it. If invalid inputs are '
+    'unspecified, leave rejection unspecified rather than inventing it, but never use that silence to excuse '
+    'a successful result from the stated output properties. '
+)
+CONTRACT_SYSTEM_ROUND3 = (CONTRACT_SYSTEM_ROUND2[:-len(CONTRACT_REPLY_INSTRUCTION)]
+                          + CONTRACT_ROUND3_ADDITION + CONTRACT_REPLY_INSTRUCTION)
 CLAUSE_FORBIDDEN = re.compile(r";|\b(requires|ensures|body)\s*:|\batom\s|\btrusted\b")
 
 
@@ -1836,6 +1849,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--arm", action="append", choices=ARMS, help="arm to run (repeatable)")
     p.add_argument("--only", action="append", help="limit to these defect ids")
     p.add_argument("--runs", type=int, default=1, help="runs per LLM arm (seed = run number)")
+    p.add_argument("--contract-prompt-round", type=int, choices=(2, 3), default=2,
+                   help="llm-contract prompt round to use (default: 2, the pinned production prompt)")
     p.add_argument("--jobs", type=int, default=4, help="cases run in parallel")
     p.add_argument("--timeout", type=int, default=120, help="per-verification timeout in seconds")
     p.add_argument("--mumei-bin", default=os.environ.get("MUMEI_BIN") or shutil.which("mumei"),
@@ -1852,8 +1867,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main(argv: list[str], provider=None) -> int:
-    args = build_parser().parse_args(argv)
+def _main_with_args(args, provider=None) -> int:
     cases, errors = load_cases()
     if args.check:
         results = load_results()
@@ -1966,6 +1980,19 @@ def main(argv: list[str], provider=None) -> int:
         print(f"{arm}: {score(json.loads(path.read_text())['runs'][0])} -> {path.relative_to(REPO_ROOT)}")
     render_all(load_cases()[0], write=True)
     return 0
+
+
+def main(argv: list[str], provider=None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.contract_prompt_round != 3:
+        return _main_with_args(args, provider)
+    global CONTRACT_SYSTEM
+    previous = CONTRACT_SYSTEM
+    CONTRACT_SYSTEM = CONTRACT_SYSTEM_ROUND3
+    try:
+        return _main_with_args(args, provider)
+    finally:
+        CONTRACT_SYSTEM = previous
 
 
 if __name__ == "__main__":

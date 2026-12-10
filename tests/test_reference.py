@@ -270,7 +270,8 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--round1-agent-prefix",
         ],
         "scripts/capture_openrouter_preflight.py": ["--output-dir", "--base-url", "--model", "--timeout"],
-        "scripts/run_contract_bench.py": ["--arm", "--only", "--runs", "--jobs", "--timeout", "--mumei-bin", "--lean-bridge", "--check", "--render-only", "--fidelity-rescore", "--reverify"],
+        "scripts/run_prompt_round3.py": ["--output-dir", "--mumei-bin", "--jobs", "--timeout"],
+        "scripts/run_contract_bench.py": ["--arm", "--only", "--runs", "--contract-prompt-round", "--jobs", "--timeout", "--mumei-bin", "--lean-bridge", "--check", "--render-only", "--fidelity-rescore", "--reverify"],
         "scripts/recheck_lean_dual_checks.py": ["--timeout", "--results"],
         "scripts/run_machine_tv_bench.py": [
             "--mumei-bin",
