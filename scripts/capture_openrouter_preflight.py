@@ -71,6 +71,7 @@ def _error_param(raw: bytes) -> str:
 
 
 def _adapt_compat(body: dict, raw: bytes, dropped: list[str]) -> bool:
+    # Mirrors Provider.complete's one-shot legacy-parameter compatibility path.
     param = _error_param(raw)
     if param == "max_tokens" and "max_tokens" not in dropped and "max_tokens" in body:
         body["max_completion_tokens"] = body.pop("max_tokens")

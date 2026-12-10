@@ -486,6 +486,23 @@ def test_preflight_capture_withholds_body_when_key_is_echoed(tmp_path):
     assert SENTINEL_KEY not in metadata and "withheld" in metadata
 
 
+def test_preflight_capture_secret_echo_stops_compatibility_retry(tmp_path):
+    payload = json.dumps({"error": {"param": "max_tokens", "message": SENTINEL_KEY}}).encode()
+    error = urllib.error.HTTPError(
+        "https://openrouter.ai/api/v1/chat/completions", 400, "bad request", {}, io.BytesIO(payload),
+    )
+    opener = Opener(error, FakeResponse(b'{"id":"must-not-be-used"}'))
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 2 and meta["attempts"] == 1 and len(opener.requests) == 1
+    assert meta["compatibility_dropped"] == []
+    assert not (out / "response-body.bin").exists()
+    assert SENTINEL_KEY not in (out / "metadata.json").read_text()
+
+
 def test_preflight_capture_transport_error_writes_metadata_without_body(tmp_path):
     out = tmp_path / "preflight"
     code, meta = preflight.capture(
