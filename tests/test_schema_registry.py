@@ -29,11 +29,16 @@ def test_status_vocabulary_exact():
         assert e["status"] in {"active", "deprecated", "frozen"}, e
 
 
-def test_semantic_copy_layout_spec_digest_bound():
+def test_every_layout_spec_digest_is_bound_to_current_bytes():
     registry = json.loads((ROOT / "schemas" / "registry.json").read_text())
-    entry = next(e for e in registry["entries"] if e["id"] == "mumei-demo.iteration2-semantic-copy-measurement/v0")
-    spec_bytes = (ROOT / entry["layout_spec"]).read_bytes()
-    assert entry["layout_spec_sha256"] == hashlib.sha256(spec_bytes).hexdigest()
+    mismatches = []
+    for entry in registry["entries"]:
+        if entry["layout_spec"] is None:
+            continue
+        spec_bytes = (ROOT / entry["layout_spec"]).read_bytes()
+        if entry["layout_spec_sha256"] != hashlib.sha256(spec_bytes).hexdigest():
+            mismatches.append(entry["id"])
+    assert mismatches == []
 
 
 def test_regeneration_is_byte_deterministic():

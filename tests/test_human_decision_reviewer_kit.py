@@ -97,6 +97,36 @@ def test_t7c2_reviewer_kit_cli_flags_match_parser() -> None:
     assert gen_args.command == "generate"
     assert gen_args.out_dir == "/private/path/t7c2_bundle"
 
+    seed_args = parser.parse_args(
+        [
+            "generate-from-seed",
+            "--seed-file",
+            "/private/path/t7c2_seed.json",
+            "--out-dir",
+            "/private/path/t7c2_bundle",
+            "--answer-key-out",
+            "/private/path/t7c2_answer_key.json",
+            "--cohort-out",
+            "/private/path/t7c2_built_cohort.json",
+            "--salt",
+            "v075-external-cohort-1",
+        ]
+    )
+    assert seed_args.command == "generate-from-seed"
+    assert seed_args.cohort_out == "/private/path/t7c2_built_cohort.json"
+
+    build_args = parser.parse_args(
+        [
+            "build-cohort",
+            "--seed-file",
+            "/private/path/t7c2_seed.json",
+            "--output",
+            "/private/path/t7c2_built_cohort.json",
+        ]
+    )
+    assert build_args.command == "build-cohort"
+    assert build_args.output == "/private/path/t7c2_built_cohort.json"
+
     score_args = parser.parse_args(
         [
             "score",
@@ -116,7 +146,11 @@ def test_t7c2_reviewer_kit_cli_flags_match_parser() -> None:
 
     assert "--out-dir" in kit_text
     assert "--answer-key-out" in kit_text
+    assert "--seed-file" in kit_text
+    assert "--cohort-out" in kit_text
     assert "--salt" in kit_text
+    assert "generate-from-seed" in kit_text
+    assert "build-cohort" in kit_text
     assert "packets_manifest.json" in kit_text
     assert "--output-dir" not in kit_text
     assert "--cohort-id" not in kit_text
