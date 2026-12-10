@@ -108,7 +108,7 @@ def mean(values: list[float]) -> float | None:
 
 
 def artifact_rows(path: Path) -> list[dict]:
-    doc = json.loads(path.read_text())
+    doc = round3.load_strict_json(path)
     return doc["runs"][0]
 
 
@@ -201,8 +201,8 @@ def run_mutation_report(artifact: Path, output: Path, mumei_bin: str, timeout: i
     if not output.is_file():
         raise ValueError(f"offline mutation measurement produced no report for {artifact.name}")
     try:
-        report = json.loads(output.read_text())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        report = round3.load_strict_json(output)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise ValueError(f"offline mutation report is not parseable for {artifact.name}: {type(exc).__name__}") from None
     if report.get("schema") != "mumei-demo.negative-domain-mutation-sensitivity/v0":
         raise ValueError(f"offline mutation report schema mismatch for {artifact.name}")
@@ -219,8 +219,8 @@ def run_mutation_report(artifact: Path, output: Path, mumei_bin: str, timeout: i
 def load_measurement(evidence_dir: Path) -> tuple[dict, list[dict], dict]:
     manifest_path = evidence_dir / "manifest.json"
     try:
-        manifest = json.loads(manifest_path.read_text())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        manifest = round3.load_strict_json(manifest_path)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise ValueError(f"measurement manifest is not parseable: {type(exc).__name__}") from None
     if not isinstance(manifest, dict) or manifest.get("schema") != round3.SCHEMA:
         raise ValueError("measurement manifest schema mismatch")
@@ -247,8 +247,8 @@ def load_measurement(evidence_dir: Path) -> tuple[dict, list[dict], dict]:
         evidence_dir / "preflight" / "response-body.bin", preflight["response_body"], "preflight response body")
     input_pins["preflight_response_body"]["path"] = "preflight/response-body.bin"
     try:
-        preflight_metadata = json.loads((evidence_dir / "preflight" / "metadata.json").read_text())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        preflight_metadata = round3.load_strict_json(evidence_dir / "preflight" / "metadata.json")
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise ValueError(f"preflight metadata bytes are not parseable: {type(exc).__name__}") from None
     if (preflight_metadata.get("status") != 200 or preflight_metadata.get("ok") is not True
             or "temperature" in (preflight_metadata.get("compatibility_dropped") or [])):

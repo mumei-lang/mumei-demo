@@ -1,12 +1,16 @@
 """Unit tests for scripts/run_contract_bench.py.
 
-No model and no mumei binary are called: the provider is a stub and
-verification is replaced where a test needs it."""
+No real model and no real mumei binary are called: the provider is a stub or a
+loopback fixture, and verification is replaced where a test needs it."""
 
+import contextlib
+import http.server
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -2400,6 +2404,21 @@ def test_round3_execute_never_attempts_a_round_more_than_twice(tmp_path, monkeyp
     assert len(manifest["rounds"][0]["attempts"]) == 2
 
 
+def test_round3_strict_json_rejects_duplicate_nonfinite_and_oversized_inputs(tmp_path):
+    duplicate = tmp_path / "duplicate.json"
+    duplicate.write_text('{"arm": "llm-contract", "arm": "llm-contract", "runs": [[]]}')
+    assert round3.validate_artifact(duplicate, "A", []) == ["artifact is not parseable JSON (ValueError)"]
+
+    nonfinite = tmp_path / "nonfinite.json"
+    nonfinite.write_text('{"arm": "llm-contract", "cost": NaN, "runs": [[]]}')
+    assert round3.validate_artifact(nonfinite, "A", []) == ["artifact is not parseable JSON (ValueError)"]
+
+    oversized = tmp_path / "oversized.json"
+    oversized.write_text("{  } ")
+    with pytest.raises(ValueError, match="exceeds 4 bytes"):
+        round3.load_strict_json(oversized, max_bytes=4)
+
+
 def test_round3_validate_artifact_fails_closed_for_nonobject_or_mistyped_ids(tmp_path):
     root = tmp_path / "root.json"
     root.write_text("[]")
@@ -2537,6 +2556,325 @@ def test_round3_execute_uses_vendored_preflight_metadata_for_start_decision(tmp_
     assert calls == []
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["not_started_reason"] == "provider preflight did not return HTTP 200"
+
+
+# --- prompt-round-3 loopback fixture transport -------------------------------
+
+FIXTURE_TRANSPORT_SCRIPT_NAMES = (
+    "run_contract_bench.py",
+    "run_llm_only.py",
+    "run_baselines.py",
+    "mumei_verify.py",
+    "port_fidelity.py",
+    "run_specimen_audits.py",
+)
+
+
+class _FixtureChatHandler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, _format, *args):
+        return
+
+    def do_POST(self):
+        if self.path != "/v1/chat/completions":
+            self.send_error(404)
+            return
+        try:
+            length = int(self.headers.get("content-length") or "0")
+        except ValueError:
+            self.send_error(400)
+            return
+        body = self.rfile.read(length)
+        self.server.fixture_requests.append({"body": body, "headers": dict(self.headers)})
+        mode = self.server.fixture_mode
+        request_number = len(self.server.fixture_requests)
+        if mode == "http400":
+            payload = json.dumps({"error": {"message": "fixture rejection", "param": "unknown"}}).encode()
+            self.send_response(400)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        if mode == "malformed":
+            content = "not-json"
+        elif mode == "echo-key":
+            content = json.dumps({"requires": SENTINEL_KEY, "ensures": "true"})
+        else:
+            content = json.dumps({"requires": "true", "ensures": "true"})
+        payload_doc = {
+            "id": None if mode == "missing-ids" else f"gen-fixture-{request_number}",
+            "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 3, "cost": 0},
+        }
+        payload = json.dumps(payload_doc).encode()
+        self.send_response(200)
+        if mode != "missing-ids":
+            self.send_header("x-request-id", f"req-fixture-{request_number}")
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+
+@contextlib.contextmanager
+def _fixture_openai_server(mode="valid"):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _FixtureChatHandler)
+    server.fixture_mode = mode
+    server.fixture_requests = []
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server, f"http://127.0.0.1:{server.server_port}/v1"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def _write_round3_transport_fixture_repo(root: Path) -> Path:
+    scripts_dir = root / "scripts"
+    scripts_dir.mkdir(parents=True)
+    for name in FIXTURE_TRANSPORT_SCRIPT_NAMES:
+        shutil.copy2(REPO_ROOT / "scripts" / name, scripts_dir / name)
+
+    sdir = root / "specimens" / "python" / "py-09-x"
+    sdir.mkdir(parents=True)
+    (sdir / "app.py").write_text(APP)
+    (sdir / "fixed.patch").write_text(PATCH)
+    (sdir / "DEFECTS.json").write_text(json.dumps(DEFECTS))
+    cdir = root / "proofs" / "python" / "py-09-x" / "PY09-D01"
+    cdir.mkdir(parents=True)
+    (cdir / "contract.json").write_text(json.dumps(CONTRACT))
+    (cdir / "buggy.mm").write_text(BUGGY)
+    (cdir / "fixed.mm").write_text(FIXED)
+    (cdir / "replay.json").write_text(json.dumps({"inputs": [{"name": "witness", "values": {"total": 1, "days": 0}}]}))
+    (root / "README.md").write_text(f"# fixture\n\n{cb.README_START}\nold\n{cb.README_END}\n")
+
+    fake_mumei = root / "fake-mumei"
+    fake_mumei.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, sys\n"
+        "if '--version' in sys.argv:\n"
+        "    print('mumei fixture verifier 0.0')\n"
+        "    raise SystemExit(0)\n"
+        "if len(sys.argv) >= 2 and sys.argv[1] == 'verify':\n"
+        "    print(json.dumps({'status': 'failed', 'unverifiable': 0, 'infra_errors': 0,\n"
+        "        'diagnostics': [{'severity': 'error', 'atom': 'fixture', 'code': 'postcondition',\n"
+        "                         'message': 'Verification Error: Postcondition failed'}]}))\n"
+        "    raise SystemExit(1)\n"
+        "raise SystemExit(2)\n"
+    )
+    fake_mumei.chmod(0o755)
+    return fake_mumei
+
+
+def _init_fixture_git_repo(root: Path) -> str:
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True)
+
+    git("init", "-q")
+    git("add", ".")
+    git("-c", "user.name=Round3 Fixture", "-c", "user.email=round3-fixture@example.invalid", "commit", "-qm", "fixture")
+    return git("rev-parse", "HEAD").stdout.strip()
+
+
+def _patch_round3_fixture_source(monkeypatch, fixture_repo: Path) -> None:
+    # This is a one-case operational fixture, not the pre-registered 71-case
+    # production corpus. The fake verifier always refutes; these tests exercise
+    # transport, vending and fail-closed mechanics, never semantic quality.
+    monkeypatch.setattr(round3, "REPO_ROOT", fixture_repo)
+    monkeypatch.setattr(round3.bench, "REPO_ROOT", fixture_repo)
+    monkeypatch.setattr(round3.bench, "PROOFS_ROOT", fixture_repo / "proofs")
+    monkeypatch.setattr(round3.bench, "SPECIMENS_ROOT", fixture_repo / "specimens")
+    monkeypatch.setattr(round3, "EXPECTED_CASE_COUNT", 1)
+    monkeypatch.setattr(round3, "ROUND_COUNT", 1)
+
+
+def _run_round3_fixture_arm(tmp_path, monkeypatch, arm, mode):
+    fixture_repo = tmp_path / "fixture-repo"
+    fake_mumei = _write_round3_transport_fixture_repo(fixture_repo)
+    with _fixture_openai_server(mode) as (server, base_url):
+        monkeypatch.setattr(round3, "BASE_URL", base_url)
+        monkeypatch.setattr(round3, "EXPECTED_CASE_COUNT", 1)
+        monkeypatch.setenv("LLM_API_KEY", SENTINEL_KEY)
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        out = tmp_path / "evidence"
+        result = round3.run_arm(
+            fixture_repo, out, 1, 1, arm, str(fake_mumei), 1, 10, ["PY09-D01"],
+        )
+    return result, server, out, fixture_repo
+
+
+@pytest.mark.parametrize("arm,expect_round3_addition", [("A", False), ("B", True)])
+def test_round3_fixture_transport_end_to_end_prompt_binding_and_vending(tmp_path, monkeypatch, arm, expect_round3_addition):
+    result, server, out, fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, arm, "valid")
+    assert result["returncode"] == 0, result
+    assert result["operational_failure"] is False, result
+    assert result["validation_problems"] == []
+
+    produced = fixture_repo / round3.RESULT_RELATIVE_PATH
+    vendored = out / result["artifact"]["path"]
+    assert vendored.read_bytes() == produced.read_bytes()
+    assert result["artifact"]["sha256"] == round3.sha256_bytes(produced.read_bytes())
+    assert result["artifact"]["bytes"] == len(produced.read_bytes())
+    assert result["stdout"]["sha256"] == round3.sha256_bytes((out / result["stdout"]["path"]).read_bytes())
+    if result["stderr"] is not None:
+        assert result["stderr"]["sha256"] == round3.sha256_bytes((out / result["stderr"]["path"]).read_bytes())
+
+    doc = json.loads(vendored.read_text())
+    assert doc["model"] == round3.MODEL
+    assert doc["prompt_hash"] == round3.EXPECTED_PROMPT_HASHES[arm]
+    row = doc["runs"][0][0]
+    assert row["id"] == "PY09-D01"
+    assert row["usage"]["llm_response_id"] == "gen-fixture-1"
+    assert row["usage"]["llm_request_id"] == "req-fixture-1"
+    assert row["usage"]["attempts"] == 1
+    assert SENTINEL_KEY not in vendored.read_text(errors="replace")
+
+    assert len(server.fixture_requests) == 1
+    request = json.loads(server.fixture_requests[0]["body"])
+    assert request["model"] == round3.MODEL
+    assert request["temperature"] == 0 and request["seed"] == 0
+    system_prompt = request["messages"][0]["content"]
+    assert ("Separate successful-result invariants" in system_prompt) is expect_round3_addition
+    assert round3.EXPECTED_PROMPT_HASHES[arm] != round3.EXPECTED_PROMPT_HASHES["B" if arm == "A" else "A"]
+
+
+def test_round3_fixture_transport_records_explicit_null_provider_ids(tmp_path, monkeypatch):
+    result, _server, out, _fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, "A", "missing-ids")
+    assert result["operational_failure"] is False, result
+    assert result["validation_problems"] == []
+    row = json.loads((out / result["artifact"]["path"]).read_text())["runs"][0][0]
+    assert row["usage"]["llm_response_id"] is None
+    assert row["usage"]["llm_request_id"] is None
+    assert "llm_response_id" in row["usage"] and "llm_request_id" in row["usage"]
+
+
+def test_round3_fixture_transport_malformed_model_content_is_measurement_outcome(tmp_path, monkeypatch):
+    result, _server, out, _fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, "A", "malformed")
+    assert result["returncode"] == 0, result
+    assert result["operational_failure"] is False, result
+    assert result["validation_problems"] == []
+    row = json.loads((out / result["artifact"]["path"]).read_text())["runs"][0][0]
+    assert row["buggy"]["outcome"] == "inconclusive" and row["buggy"]["status"] == "no-contract"
+    assert row["fixed"]["outcome"] == "inconclusive" and row["fixed"]["status"] == "no-contract"
+    assert row["usage"]["llm_response_id"] == "gen-fixture-1"
+
+
+def test_round3_fixture_transport_http_error_is_operational_not_measurement(tmp_path, monkeypatch):
+    result, _server, out, _fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, "A", "http400")
+    assert result["returncode"] == 0, result
+    assert result["operational_failure"] is True
+    assert any("generation usage evidence is missing or malformed" in problem for problem in result["validation_problems"])
+    row = json.loads((out / result["artifact"]["path"]).read_text())["runs"][0][0]
+    assert row["usage"] is None
+    assert row["buggy"]["status"].startswith("LLM request failed")
+    assert SENTINEL_KEY not in row["buggy"]["status"]
+
+
+def test_round3_execute_end_to_end_loopback_fixture_transport(tmp_path, monkeypatch):
+    fixture_repo = tmp_path / "fixture-repo"
+    fake_mumei = _write_round3_transport_fixture_repo(fixture_repo)
+    commit = _init_fixture_git_repo(fixture_repo)
+    _patch_round3_fixture_source(monkeypatch, fixture_repo)
+    monkeypatch.setenv("LLM_API_KEY", SENTINEL_KEY)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    out = tmp_path / "evidence"
+    with _fixture_openai_server("valid") as (server, base_url):
+        monkeypatch.setattr(round3, "BASE_URL", base_url)
+        assert round3.execute(out, mumei_bin=str(fake_mumei), jobs=1, timeout=10) == 0
+
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "completed"
+    assert manifest["endpoint_host"] == "127.0.0.1"
+    assert manifest["configuration"]["mumei_demo_commit"] == commit
+    assert manifest["configuration"]["mumei_demo_tracked_dirty"] is False
+    assert manifest["configuration"]["case_count"] == 1
+    assert manifest["configuration"]["case_ids"] == ["PY09-D01"]
+    assert manifest["verifier"]["version"] == "mumei fixture verifier 0.0"
+    assert manifest["metrics"]["paired_rounds"] == 1
+    assert manifest["metrics"]["armA_raw_false_acceptance"] == [0]
+    assert manifest["metrics"]["armB_raw_false_acceptance"] == [0]
+    assert manifest["metrics"]["armA_both_right"] == [0]
+    assert manifest["metrics"]["armB_both_right"] == [0]
+    assert manifest["rounds"][0]["status"] == "measured"
+    assert len(manifest["rounds"][0]["attempts"]) == 1
+
+    body = (out / "preflight" / "response-body.bin").read_bytes()
+    assert manifest["preflight"]["response_body"]["sha256"] == round3.sha256_bytes(body)
+    assert manifest["preflight"]["response_body"]["bytes"] == len(body)
+    assert manifest["preflight"]["ok"] is True
+    for arm in ("A", "B"):
+        pin = manifest["rounds"][0]["attempts"][-1][arm]["artifact"]
+        artifact = out / pin["path"]
+        assert pin["sha256"] == round3.sha256_bytes(artifact.read_bytes())
+        assert pin["bytes"] == len(artifact.read_bytes())
+        doc = json.loads(artifact.read_text())
+        assert doc["prompt_hash"] == round3.EXPECTED_PROMPT_HASHES[arm]
+        usage = doc["runs"][0][0]["usage"]
+        assert usage["llm_response_id"] in {"gen-fixture-2", "gen-fixture-3"}
+        assert usage["llm_request_id"] in {"req-fixture-2", "req-fixture-3"}
+
+    assert len(server.fixture_requests) == 3
+    generation_requests = [json.loads(request["body"]) for request in server.fixture_requests[1:]]
+    assert sorted("Separate successful-result invariants" in request["messages"][0]["content"] for request in generation_requests) == [False, True]
+    assert all(request["model"] == round3.MODEL and request["temperature"] == 0 for request in generation_requests)
+    assert SENTINEL_KEY not in (out / "manifest.json").read_text(errors="replace")
+
+
+def test_round3_execute_loopback_preflight_error_stops_before_generation(tmp_path, monkeypatch):
+    fixture_repo = tmp_path / "fixture-repo"
+    fake_mumei = _write_round3_transport_fixture_repo(fixture_repo)
+    _init_fixture_git_repo(fixture_repo)
+    _patch_round3_fixture_source(monkeypatch, fixture_repo)
+    monkeypatch.setenv("LLM_API_KEY", SENTINEL_KEY)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    out = tmp_path / "evidence"
+    with _fixture_openai_server("http400") as (server, base_url):
+        monkeypatch.setattr(round3, "BASE_URL", base_url)
+        assert round3.execute(out, mumei_bin=str(fake_mumei), jobs=1, timeout=10) == 2
+
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "not_started"
+    assert manifest["not_started_reason"] == "provider preflight did not return HTTP 200"
+    assert manifest["rounds"] == []
+    assert not (out / "rounds").exists()
+    assert len(server.fixture_requests) == 1
+    metadata = json.loads((out / "preflight" / "metadata.json").read_text())
+    assert metadata["status"] == 400
+    assert metadata["ok"] is False
+    assert (out / "preflight" / "response-body.bin").is_file()
+
+
+def test_round3_preflight_uses_loopback_http_bytes_and_provider_ids(tmp_path):
+    with _fixture_openai_server("valid") as (_server, base_url):
+        code, meta = round3.preflight.capture(
+            tmp_path / "preflight", base_url=base_url, model=round3.MODEL, timeout=5,
+            environ={"LLM_API_KEY": SENTINEL_KEY},
+        )
+    assert code == 0 and meta["status"] == 200 and meta["ok"] is True
+    body = (tmp_path / "preflight" / "response-body.bin").read_bytes()
+    assert meta["response_body_sha256"] == round3.sha256_bytes(body)
+    assert meta["response_body_bytes"] == len(body)
+    assert meta["llm_response_id"] == "gen-fixture-1"
+    assert meta["llm_request_id"] == "req-fixture-1"
+    written = json.loads((tmp_path / "preflight" / "metadata.json").read_text())
+    assert written["response_body_sha256"] == meta["response_body_sha256"]
+    assert SENTINEL_KEY not in json.dumps(written)
+
+
+def test_round3_preflight_secret_echo_withholds_loopback_body(tmp_path):
+    with _fixture_openai_server("echo-key") as (_server, base_url):
+        code, meta = round3.preflight.capture(
+            tmp_path / "preflight", base_url=base_url, model=round3.MODEL, timeout=5,
+            environ={"LLM_API_KEY": SENTINEL_KEY},
+        )
+    assert code == 2 and meta["ok"] is False
+    assert meta["error"] == "provider key echoed in response body; raw body withheld"
+    assert not (tmp_path / "preflight" / "response-body.bin").exists()
+    written = (tmp_path / "preflight" / "metadata.json").read_text()
+    assert SENTINEL_KEY not in written
 
 
 # --- prompt-round-3 analysis/report ------------------------------------------

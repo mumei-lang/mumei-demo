@@ -50,6 +50,31 @@ EXPECTED_CASE_COUNT = 71
 ARM_PROMPTS = {"A": 2, "B": 3}
 EXPECTED_PROMPT_HASHES = {"A": "2c7a4b1d1b47d493", "B": "ae9f64c97089b8f0"}
 RESULT_RELATIVE_PATH = Path("proofs/results") / f"llm-contract-{bench.llm_only.model_slug(MODEL)}.json"
+MAX_JSON_BYTES = 16 * 1024 * 1024
+
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"non-finite JSON constant {value}")
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError("duplicate JSON object key")
+        out[key] = value
+    return out
+
+
+def load_strict_json(path: Path, *, max_bytes: int = MAX_JSON_BYTES):
+    payload = path.read_bytes()
+    if len(payload) > max_bytes:
+        raise ValueError(f"JSON input exceeds {max_bytes} bytes")
+    return json.loads(
+        payload.decode("utf-8"),
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_constant=_reject_json_constant,
+    )
 
 
 def utc_now() -> str:
@@ -159,8 +184,8 @@ def z3_configuration(binary: Path) -> dict:
 def validate_artifact(path: Path, arm: str, expected_case_ids: list[str]) -> list[str]:
     problems = []
     try:
-        doc = json.loads(path.read_text())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        doc = load_strict_json(path)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
         return [f"artifact is not parseable JSON ({type(exc).__name__})"]
     if not isinstance(doc, dict):
         return ["artifact root is not an object"]
@@ -309,7 +334,7 @@ def run_round(commit: str, output_dir: Path, round_no: int, attempt: int,
 
 
 def artifact_metrics(path: Path) -> dict:
-    doc = json.loads(path.read_text())
+    doc = load_strict_json(path)
     rows = doc["runs"][0]
     return {
         "raw_false_acceptance": sum(isinstance(row.get("buggy"), dict) and row["buggy"].get("outcome") == "proven" for row in rows),
@@ -402,8 +427,8 @@ def execute(output_dir: Path, *, mumei_bin: str, jobs: int, timeout: int) -> int
     body_path = output_dir / "preflight" / "response-body.bin"
     preflight_evidence["response_body"] = pin_file(body_path) if body_path.exists() else None
     try:
-        recorded_meta = json.loads(metadata_path.read_text())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        recorded_meta = load_strict_json(metadata_path)
+    except (OSError, UnicodeDecodeError, ValueError):
         recorded_meta = None
     preflight_evidence["ok"] = isinstance(recorded_meta, dict) and recorded_meta.get("ok") is True
     manifest["preflight"] = preflight_evidence
