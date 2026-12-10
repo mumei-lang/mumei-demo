@@ -143,6 +143,11 @@ def test_report_is_bounded_generation_quality_evidence_without_provider_credenti
     assert "generation-quality measurement" in text
     assert "not semantic" in text
     assert "correctness" in text
+    assert "Provenance limitations" in text
+    assert "not from retained raw provider wire bytes" in text
+    assert "provider `x-request-id` headers were absent" in text
+    assert "Offline mutation report bytes do not embed verifier/Z3 identity" in text
+    assert "not exhaustive case or bucket coverage" in text
     assert "production" not in text.lower() or "production acceptance" not in text.lower()
     for artifact in EVIDENCE.rglob("*"):
         if artifact.is_file():

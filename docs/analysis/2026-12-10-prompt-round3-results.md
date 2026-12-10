@@ -15,6 +15,15 @@ Analysis status: `complete`.
 - prompt hashes: arm A `2c7a4b1d1b47d493`, arm B `ae9f64c97089b8f0`
 - verifier: `mumei 0.7.4`; binary sha256 `42065c84ab23de407d2814aee1ec0499ef1e836c9f0e3ed45e72a74505143cd6`
 
+## Provenance limitations
+
+- `temperature: 0` is established from the fixed runner request configuration and preflight evidence,
+  not from retained raw provider wire bytes for each of the 1420 generation calls. Per-generation
+  rows carry `llm_response_id`; provider `x-request-id` headers were absent (`llm_request_id: null`).
+- Offline mutation report bytes do not embed verifier/Z3 identity. Their execution-environment binding is
+  producer-generated `analysis.json` metadata: verifier binary sha256 `42065c84ab23de407d2814aee1ec0499ef1e836c9f0e3ed45e72a74505143cd6`;
+  Z3 `4.14.1.0` at `/opt/z3-4.14.1/z3-4.14.1-x64-glibc-2.35/bin/libz3.so` with sha256 `a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4`.
+
 ## Primary results
 
 | metric per round | arm A control | arm B intervention |
@@ -35,6 +44,8 @@ Paired measured rounds: 10/10. Pre-registered reading: `exit_target_met_reductio
 Antecedent-vacuity mutation outcomes are report-only mechanistic evidence. Invalid/timeout
 mutants are not kills and do not rescue or downgrade the primary result.
 Mutation-report status: `performed`.
+Mutation case selection is stratified and incomplete where a report's `cohort_coverage` marks a bucket
+as sampled; the table is not exhaustive case or bucket coverage.
 
 | round | arm A survived/killed/invalid | arm B survived/killed/invalid |
 | --- | --- | --- |
