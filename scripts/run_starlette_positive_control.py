@@ -128,6 +128,7 @@ def validate_environment(args: argparse.Namespace, manifest: dict) -> dict[str, 
     python_executable = Path(args.python_executable)
 
     python_version = run_capture([str(python_executable), "-c", "import platform; print(platform.python_version())"])
+    require(sha256_path(mumei_bin) == toolchain["mumei_binary_sha256"], "mumei binary sha256 mismatch")
     binary_version = run_capture([str(mumei_bin), "--version"])
     agent_commit = run_capture(["git", "-C", str(mumei_agent), "rev-parse", "HEAD"])
     agent_status = run_capture(["git", "-C", str(mumei_agent), "status", "--porcelain"])

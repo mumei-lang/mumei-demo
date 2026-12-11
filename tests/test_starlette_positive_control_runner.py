@@ -407,3 +407,10 @@ def test_build_triage_partial_extraction_surface_is_inconclusive_without_failure
     }
     triage = build_triage(manifest, tmp_path, outputs)
     assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_runner_validates_binary_hash_before_executing_binary() -> None:
+    source = Path("scripts/run_starlette_positive_control.py").read_text(encoding="utf-8")
+    hash_index = source.index('require(sha256_path(mumei_bin) == toolchain["mumei_binary_sha256"]')
+    exec_index = source.index('binary_version = run_capture([str(mumei_bin), "--version"])')
+    assert hash_index < exec_index
