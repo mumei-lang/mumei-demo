@@ -1,0 +1,35 @@
+{
+  "ended_at": "2026-12-11T02:59:32Z",
+  "pins": {
+    "llm_base_url_host": "openrouter.ai",
+    "llm_key_set": true,
+    "llm_model": "openai/gpt-6-luna",
+    "llm_temperature": "0",
+    "mumei_agent_commit": "b0cd42a6d65469e655913cb3bcdac06797dd3d0c",
+    "mumei_bin_sha256": "cea02126aaf1edb4c77cfe6bf259a3d2cf0be8ac5363bff2b61b655ec89e8947",
+    "mumei_commit": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+    "mumei_demo_commit": "fa660b35894748fbd1cd483896fd1cf95d38ccc2",
+    "mumei_version": "mumei 0.7.4",
+    "openai_api_key_set": false
+  },
+  "protocol": {
+    "audit_timeout": 900,
+    "command": "<python> scripts/run_specimen_audits.py --with-llm --mumei-bin <mumei-bin> --mumei-agent-repo <mumei-agent> --mumei-repo <mumei> --timeout 900 --llm-provenance <specimen>",
+    "invocation_timeout": 3900,
+    "jobs": 1,
+    "llm_provenance_capture": true,
+    "llm_temperature": 0.0,
+    "max_attempts": 2,
+    "prior_not_measured": [
+      "specimens/rust/rs-01-bank-core",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/typescript/ts-03-invoice-cli"
+    ],
+    "specimens": [
+      "specimens/python/py-05-intutils"
+    ]
+  },
+  "started_at": "2026-12-11T02:58:58Z"
+}
