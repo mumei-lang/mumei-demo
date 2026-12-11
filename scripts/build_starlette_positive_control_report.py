@@ -39,6 +39,70 @@ def counter_text(counter: Counter) -> str:
     return "{" + ", ".join(f"{key}: {counter[key]}" for key in sorted(counter)) + "}"
 
 
+CONCLUSIVE_VERIFICATION_STATUSES = {"verified", "refuted"}
+
+
+def function_statuses(mapping: object) -> list[str]:
+    if not isinstance(mapping, dict):
+        return []
+    statuses = []
+    for value in mapping.values():
+        if isinstance(value, str):
+            statuses.append(value)
+        elif isinstance(value, dict):
+            statuses.extend(item for item in value.values() if isinstance(item, str))
+    return statuses
+
+
+def non_empty_conclusive_function_projection(value: object) -> bool:
+    if not isinstance(value, dict) or not value:
+        return False
+    return all(isinstance(status, str) and status in CONCLUSIVE_VERIFICATION_STATUSES for status in value.values())
+
+
+def non_empty_conclusive_directory_projection(value: object) -> bool:
+    if not isinstance(value, dict) or not value:
+        return False
+    return all(non_empty_conclusive_function_projection(mapping) for mapping in value.values())
+
+
+def verification_conclusive_for_miss(audit: dict) -> bool:
+    directory_status = audit.get("verification_status")
+    if directory_status not in CONCLUSIVE_VERIFICATION_STATUSES:
+        return False
+    directory_mapping = audit.get("function_verification")
+    if directory_status == "refuted" and not non_empty_conclusive_directory_projection(directory_mapping):
+        return False
+    file_results = audit.get("file_results")
+    if not isinstance(file_results, list):
+        return False
+    for row in file_results:
+        if not isinstance(row, dict) or row.get("verification_status") not in CONCLUSIVE_VERIFICATION_STATUSES:
+            return False
+        if row.get("verification_status") == "refuted" and not non_empty_conclusive_function_projection(row.get("function_verification")):
+            return False
+        if any(status not in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(row.get("function_verification"))):
+            return False
+    return all(status in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(directory_mapping))
+
+
+def extraction_surface_complete(audit: dict) -> bool:
+    extraction = audit.get("extraction_summary") if isinstance(audit.get("extraction_summary"), dict) else {}
+    return (
+        extraction.get("status") == "full_success"
+        and not audit.get("errors")
+        and not audit.get("skipped_rate_limited_files")
+    )
+
+
+def operational_surface_complete(audit: dict, run_row: dict) -> bool:
+    return (
+        run_row.get("exit_code") == 0
+        and extraction_surface_complete(audit)
+        and verification_conclusive_for_miss(audit)
+    )
+
+
 def build_report(repo_root: Path) -> str:
     root = repo_root / ARTIFACT_ROOT
     manifest = load_json(root / "target_manifest.json")
@@ -135,14 +199,40 @@ def build_report(repo_root: Path) -> str:
     ]
     for run_id in RUN_IDS:
         bucket_counts = Counter(row["bucket"] for row in triage["rows"] if row["run_id"] == run_id)
+        candidate_count, unadjudicated_count, unsupported_count, environment_count = (
+            bucket_counts[bucket] for bucket in CANONICAL_PRE_ADJUDICATION_BUCKETS
+        )
         lines.append(
-            f"| `{run_id}` | {bucket_counts['positive_control_candidate_unconfirmed']} | "
-            f"{bucket_counts['unadjudicated_machine_finding']} | {bucket_counts['unsupported_or_inconclusive']} | "
-            f"{bucket_counts['environment_or_budget_failure']} |"
+            f"| `{run_id}` | {candidate_count} | {unadjudicated_count} | {unsupported_count} | {environment_count} |"
         )
 
     candidate_rows = [row for row in triage["rows"] if row["run_id"] == RUN_IDS[0] and row["candidate_match"] is True]
     patched_rows = [row for row in triage["rows"] if row["run_id"] == RUN_IDS[1]]
+    run_rows = {row["run_id"]: row for row in run_manifest["runs"]}
+    vulnerable_audit = audits[RUN_IDS[0]]
+    patched_audit = audits[RUN_IDS[1]]
+    patched_complete = operational_surface_complete(patched_audit, run_rows[RUN_IDS[1]])
+    if patched_complete:
+        patched_count_note = "complete operational surface for the pinned machine output; not proof of correctness or defect absence"
+    else:
+        patched_count_note = "incomplete operational surface; not a complete noise-surface count"
+
+    detection_explanation = None
+    if triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction":
+        reasons = []
+        if any(row["run_id"] == RUN_IDS[0] and row["bucket"] == "unsupported_or_inconclusive" for row in triage["rows"]):
+            reasons.append("unsupported-or-inconclusive rows")
+        if any(row["run_id"] == RUN_IDS[0] and row["bucket"] == "environment_or_budget_failure" for row in triage["rows"]):
+            reasons.append("environment/budget failure rows")
+        if not extraction_surface_complete(vulnerable_audit):
+            reasons.append("incomplete extraction surface")
+        if run_rows[RUN_IDS[0]].get("exit_code") != 0:
+            reasons.append("nonzero vulnerable process exit")
+        if not verification_conclusive_for_miss(vulnerable_audit):
+            reasons.append("incomplete per-function verification surface")
+        if reasons:
+            detection_explanation = "; ".join(reasons)
+
     lines += [
         "",
         "## 4. Positive-control endpoint",
@@ -150,8 +240,12 @@ def build_report(repo_root: Path) -> str:
         f"- positive-control detection state: `{triage['positive_control_detection_state']}`",
         f"- adjudication state: `{triage['adjudication_state']}`",
         f"- vulnerable-run pre-registered machine candidates: {len(candidate_rows)}",
-        f"- patched-run machine findings before human adjudication: {len(patched_rows)}",
+        f"- patched-run machine findings before human adjudication: {len(patched_rows)} ({patched_count_note})",
         "- patched-run final true/false-positive split after human adjudication: not established because independent human adjudication is pending",
+    ]
+    if detection_explanation is not None:
+        lines.append(f"- detection-state explanation: vulnerable-run machine-surface miss classification is blocked by {detection_explanation}")
+    lines += [
         "",
         "`candidate_unadjudicated` means at least one machine finding matched the pre-registered",
         "candidate-selection surface. It does not mean the semantic signature was confirmed.",
@@ -178,6 +272,25 @@ def build_report(repo_root: Path) -> str:
         )
 
     lines += [
+        "",
+        "### 5.1 Per-function verification surface",
+        "",
+        "| run | file | function verification status counts |",
+        "|---|---|---|",
+    ]
+    for run_id in RUN_IDS:
+        file_results = audits[run_id].get("file_results") if isinstance(audits[run_id].get("file_results"), list) else []
+        for row in file_results:
+            if not isinstance(row, dict):
+                continue
+            source_file = row.get("source_file")
+            label = str(source_file).replace("\\", "/").rstrip("/").split("/")[-1] if isinstance(source_file, str) else "<missing>"
+            lines.append(
+                f"| `{run_id}` | `{label}` | `{counter_text(Counter(function_statuses(row.get('function_verification'))))}` |"
+            )
+    lines += [
+        "",
+        "Per-function counts are machine-surface completeness evidence only; a `refuted` status is not defect truth before independent human adjudication.",
         "",
         "## 6. Digest-pin section",
         "",

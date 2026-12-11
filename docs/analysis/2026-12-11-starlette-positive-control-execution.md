@@ -79,8 +79,9 @@ Toolchain object in `run_manifest.json` is an exact echo of the pre-registered
 - positive-control detection state: `inconclusive_environment_or_extraction`
 - adjudication state: `pending_independent_human`
 - vulnerable-run pre-registered machine candidates: 0
-- patched-run machine findings before human adjudication: 19
+- patched-run machine findings before human adjudication: 19 (incomplete operational surface; not a complete noise-surface count)
 - patched-run final true/false-positive split after human adjudication: not established because independent human adjudication is pending
+- detection-state explanation: vulnerable-run machine-surface miss classification is blocked by unsupported-or-inconclusive rows; incomplete per-function verification surface
 
 `candidate_unadjudicated` means at least one machine finding matched the pre-registered
 candidate-selection surface. It does not mean the semantic signature was confirmed.
@@ -95,6 +96,17 @@ miss classification.
 |---|---|---:|---:|---|---|
 | `starlette_form_vulnerable` | `full_success` | 2/0/0 | 0 | `refuted` | `{refuted: 1, verified: 1}` |
 | `starlette_form_patched` | `full_success` | 2/0/0 | 0 | `refuted` | `{refuted: 1, verified: 1}` |
+
+### 5.1 Per-function verification surface
+
+| run | file | function verification status counts |
+|---|---|---|
+| `starlette_form_vulnerable` | `formparsers.py` | `{verified: 15}` |
+| `starlette_form_vulnerable` | `requests.py` | `{refuted: 1, unverifiable: 29}` |
+| `starlette_form_patched` | `formparsers.py` | `{verified: 15}` |
+| `starlette_form_patched` | `requests.py` | `{refuted: 1, unverifiable: 29}` |
+
+Per-function counts are machine-surface completeness evidence only; a `refuted` status is not defect truth before independent human adjudication.
 
 ## 6. Digest-pin section
 
