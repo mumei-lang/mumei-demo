@@ -569,9 +569,16 @@ def validate(
             and row.get("bucket") in {"environment_or_budget_failure", "unsupported_or_inconclusive"}
             for row in rows
         )
+        vulnerable_audit = audits.get("starlette_form_vulnerable", {})
+        vulnerable_extraction = vulnerable_audit.get("extraction_summary") if isinstance(vulnerable_audit.get("extraction_summary"), dict) else {}
+        vulnerable_incomplete_surface = (
+            vulnerable_extraction.get("status") != "full_success"
+            or bool(vulnerable_audit.get("errors"))
+            or bool(vulnerable_audit.get("skipped_rate_limited_files"))
+        )
         if candidate_count:
             expected_state = "candidate_unadjudicated"
-        elif vulnerable_failure_rows:
+        elif vulnerable_failure_rows or vulnerable_incomplete_surface:
             expected_state = "inconclusive_environment_or_extraction"
         else:
             expected_state = "missed_no_machine_candidate"

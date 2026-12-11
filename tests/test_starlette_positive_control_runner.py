@@ -162,7 +162,18 @@ def test_build_triage_missed_state_when_no_vulnerable_candidate(tmp_path: Path) 
         "positive_control": {"candidate_match_terms": ["max_fields"]},
         "targets": [{"run_id": "starlette_form_vulnerable", "role": "vulnerable_positive_control"}],
     }
-    triage = build_triage(manifest, tmp_path, {"starlette_form_vulnerable": {"findings": []}})
+    triage = build_triage(
+        manifest,
+        tmp_path,
+        {
+            "starlette_form_vulnerable": {
+                "findings": [],
+                "errors": [],
+                "skipped_rate_limited_files": [],
+                "extraction_summary": {"status": "full_success"},
+            }
+        },
+    )
     assert triage["positive_control_detection_state"] == "missed_no_machine_candidate"
     assert triage["rows"] == []
 
@@ -378,3 +389,21 @@ def test_build_triage_inconclusive_when_vulnerable_failure_rows_exist(tmp_path: 
 def test_preregistration_merge_commit_requires_exact_frozen_commit(tmp_path: Path) -> None:
     with pytest.raises(ProtocolError, match="exact frozen commit"):
         validate_preregistration_merged(tmp_path, "dfc354fb36d24f974d43d6f81b8948758af196a9")
+
+
+def test_build_triage_partial_extraction_surface_is_inconclusive_without_failure_row(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b'{"schema":"x"}')
+    manifest = {
+        "positive_control": {"candidate_match_terms": ["max_fields"]},
+        "targets": [{"run_id": "starlette_form_vulnerable", "role": "vulnerable_positive_control"}],
+    }
+    outputs = {
+        "starlette_form_vulnerable": {
+            "findings": [],
+            "errors": [],
+            "skipped_rate_limited_files": [],
+            "extraction_summary": {"status": "partial"},
+        }
+    }
+    triage = build_triage(manifest, tmp_path, outputs)
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"

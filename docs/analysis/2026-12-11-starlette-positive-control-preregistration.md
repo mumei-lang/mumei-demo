@@ -349,7 +349,9 @@ Positive-control detection state is exactly one of:
   failure rows; this is a machine-surface miss for this control without needing
   human confirmation;
 - `inconclusive_environment_or_extraction` — no pre-registered machine candidate
-  exists in the vulnerable run, but at least one vulnerable-run machine finding
+  exists in the vulnerable run, but the vulnerable-run extraction/failure surface
+  is incomplete (`extraction_summary.status` is not `full_success`, errors or
+  rate-limited skips are present) or at least one vulnerable-run machine finding
   is classified `environment_or_budget_failure` or `unsupported_or_inconclusive`;
   this is not a machine-surface miss and not a detection;
 - `candidate_unadjudicated` — at least one candidate exists but no valid

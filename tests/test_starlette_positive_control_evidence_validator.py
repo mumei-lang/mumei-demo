@@ -687,3 +687,33 @@ def test_vulnerable_failure_rows_make_detection_inconclusive_not_missed(tmp_path
     result = validate_fixture(root)
     assert result["outcome"] == "verified"
     assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_partial_extraction_surface_prevents_machine_surface_miss(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    for run_id in RUN_IDS:
+        path = root / f"{run_id}.audit.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["findings"] = []
+        if run_id == RUN_IDS[0]:
+            partial_source = data["file_results"][0]["source_file"]
+            data["file_results"][0]["extraction_status"] = "partial"
+            data["extraction_summary"] = {
+                "status": "partial",
+                "total_files": 2,
+                "full_count": 1,
+                "partial_count": 1,
+                "failed_count": 0,
+                "full_files": [data["file_results"][1]["source_file"]],
+                "partial_files": [partial_source],
+                "failed_files": [],
+            }
+        write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"] = []
+    triage["positive_control_detection_state"] = "inconclusive_environment_or_extraction"
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"

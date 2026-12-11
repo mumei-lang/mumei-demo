@@ -460,9 +460,16 @@ def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, d
         and row["bucket"] in {"environment_or_budget_failure", "unsupported_or_inconclusive"}
         for row in rows
     )
+    vulnerable_audit = audit_outputs.get("starlette_form_vulnerable", {})
+    vulnerable_extraction = vulnerable_audit.get("extraction_summary") if isinstance(vulnerable_audit.get("extraction_summary"), dict) else {}
+    vulnerable_incomplete_surface = (
+        vulnerable_extraction.get("status") != "full_success"
+        or bool(vulnerable_audit.get("errors"))
+        or bool(vulnerable_audit.get("skipped_rate_limited_files"))
+    )
     if vulnerable_candidates:
         detection_state = "candidate_unadjudicated"
-    elif vulnerable_failure_rows:
+    elif vulnerable_failure_rows or vulnerable_incomplete_surface:
         detection_state = "inconclusive_environment_or_extraction"
     else:
         detection_state = "missed_no_machine_candidate"
