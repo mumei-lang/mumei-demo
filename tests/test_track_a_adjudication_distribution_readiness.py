@@ -195,6 +195,8 @@ def test_report_preserves_human_evidence_boundary() -> None:
         "real independent human review",
         "private random salt",
         "not a public\nreconstruction procedure",
+        "producer-side\noperational evidence with digest pinning",
+        "not consumer-independent inspection",
     ):
         assert required in text
     assert "status: measured" not in text.lower()

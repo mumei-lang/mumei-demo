@@ -72,7 +72,13 @@ Because blinded packet ordering and identifiers use a private random salt, the
 exact zip cannot be reconstructed from public inputs alone. The digest pins in
 this report are integrity pins for this generated instance, not a public
 reconstruction procedure. That limitation is intentional: publishing the salt or
-coordinator materials would weaken the operational blinding protocol.
+coordinator materials would weaken the operational blinding protocol. Moreover,
+the package report and other generated private materials are not public bytes.
+The generation and validation facts in this report are therefore producer-side
+operational evidence with digest pinning, not consumer-independent inspection of
+the private package contents or independent re-execution of the generation step.
+A recipient can verify that a received zip matches the pinned digest, but that
+check alone does not verify how the zip was produced.
 
 The next blocking prerequisite is real independent human review. The coordinator
 must distribute only the reviewer-safe zip and fresh copies of the empty verdict
