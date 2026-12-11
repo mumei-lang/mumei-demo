@@ -1,0 +1,77 @@
+{
+  "specimen": "py-05-intutils",
+  "language": "python",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "verified",
+  "files_audited": 1,
+  "files_with_issues": 0,
+  "counts": {
+    "total": 1,
+    "detected": 0,
+    "function_flagged": 0,
+    "missed": 1
+  },
+  "defects": [
+    {
+      "id": "PY05-D01",
+      "file": "intutils.py",
+      "function": "clamp_int",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    }
+  ],
+  "unmatched_findings": [],
+  "findings": [],
+  "finding_counts": {
+    "total": 0,
+    "defect_evidence": 0,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 0
+  },
+  "reviews_used": [],
+  "source_hash": "4664bf0feffe033ed6b05751d5f03ac9a48c5e8cc4e6cc963d89153a66b1e4cb",
+  "provenance_version": 2,
+  "input_hash": "ba23a6d0a8099106269b867d9476a7963be1f46b55940cdb34f079d554d17d6a",
+  "defect_catalog_hash": "d56fab81e28665fc5d40a21152013a3da327fc073e799d8162d9246db6ce3a1f",
+  "meta": {
+    "mumei_agent_commit": "4bd93e39687621f74a34ffe72ec00b2a803249f3",
+    "mumei_commit": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+    "mumei_version": "mumei 0.7.4",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never --llm-provenance-output <invocation-sidecar-jsonl> --llm-provenance-schema-version 2",
+    "generated_at": "2026-12-11T06:44:20Z",
+    "llm_provenance_capture": true,
+    "llm_provenance_capture_schema": "mumei-agent.llm-provenance/v2",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "llm_provenance": {
+    "schema": "mumei-demo.lane-c-llm-provenance-binding/v1",
+    "capture_schema": "mumei-agent.llm-provenance/v2",
+    "evidence_boundary": "operational provenance only; not correctness, defect absence, finding truth or falsity, approval, adequacy, semantic-equivalence, or production-acceptance evidence",
+    "artifacts": [
+      {
+        "output": "audit.json",
+        "path": "llm-provenance.jsonl",
+        "sha256": "7bf54b00890168af93dac09e7b1ac7497da3155f875ab9fc006e7b66b0a7829e",
+        "bytes": 2464,
+        "run_id": "04d72105ea1d4c9988f333e5769a6fc3",
+        "event_count": 2
+      },
+      {
+        "output": "audit.md",
+        "path": "llm-provenance.markdown.jsonl",
+        "sha256": "ccc1bff6994fb6bec24ef707b5f76c9aabfcc01fb73455890508c35d9885e9b9",
+        "bytes": 2464,
+        "run_id": "8f50dd44978f442c9f70824724d61f4b",
+        "event_count": 2
+      }
+    ]
+  }
+}

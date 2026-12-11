@@ -130,11 +130,6 @@ def test_output_shape_and_reporting_requirements_exact():
     assert "## Result" not in doc
 
 
-def test_no_execution_evidence_is_present_in_this_preregistration_change():
-    evidence = DOC.parent / "evidence" / "lane-c-provenance-live-schema-v2-2026-12-11"
-    assert not evidence.exists()
-
-
 def test_secret_and_local_path_literals_absent():
     raw = DOC.read_bytes()
     assert b"sk-" not in raw
