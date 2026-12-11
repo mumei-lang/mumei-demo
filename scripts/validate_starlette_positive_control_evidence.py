@@ -326,7 +326,7 @@ def validate(
                 root_tail = f"/{ARTIFACT_ROOT_SUFFIX}/"
                 audit_tail = f"{root_tail}{run_id}.audit.json"
                 artifact_prefix = None
-                if audit_output and audit_output.endswith(audit_tail):
+                if audit_output and audit_output.startswith("/") and audit_output.endswith(audit_tail):
                     artifact_prefix = audit_output[: -len(audit_tail)]
                 if artifact_prefix is None:
                     problems.append(f"run command --output is not under the artifact root for {run_id}")

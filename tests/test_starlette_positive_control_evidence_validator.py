@@ -495,3 +495,17 @@ def test_finding_induced_failure_status_is_not_operational_failure(tmp_path: Pat
     result = validate_fixture(root)
     assert result["outcome"] == "verified"
     assert result["problems"] == []
+
+
+def test_relative_evidence_output_path_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["command"] = data["runs"][0]["command"].replace(
+        "/tmp/producer/proofs/oss_positive_control_starlette_form_limit/",
+        "producer/proofs/oss_positive_control_starlette_form_limit/",
+    )
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("--output is not under the artifact root" in p for p in result["problems"])

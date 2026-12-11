@@ -78,6 +78,20 @@ def build_report(repo_root: Path) -> str:
 
     lines += [
         "",
+        "Exact command invocations:",
+    ]
+    for row in run_manifest["runs"]:
+        lines += [
+            "",
+            f"`{row['run_id']}`:",
+            "",
+            "```bash",
+            row["command"],
+            "```",
+        ]
+
+    lines += [
+        "",
         "## 2. Environment and toolchain checks",
         "",
         "| check | value |",
