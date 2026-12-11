@@ -342,6 +342,8 @@ def test_layout_spec_and_registry_registration_are_digest_bound() -> None:
     assert entry["owner"] == [
         "proofs/oss_positive_control_starlette_form_limit/target_manifest.json",
         "scripts/build_schema_registry.py",
+        "scripts/run_starlette_positive_control.py",
+        "scripts/validate_starlette_positive_control_evidence.py",
     ]
     assert entry["status"] == "active"
 

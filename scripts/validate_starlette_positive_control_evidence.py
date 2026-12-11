@@ -1,0 +1,441 @@
+"""Closed-world validator for Starlette positive-control execution evidence."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shlex
+import sys
+from pathlib import Path
+
+SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
+RUN_IDS = ["starlette_form_vulnerable", "starlette_form_patched"]
+INPUT_ROW_KEYS = {
+    "run_id",
+    "artifact_path",
+    "source_path",
+    "source_commit",
+    "upstream_git_blob_sha1",
+    "bytes",
+    "sha256",
+}
+RUN_ROW_KEYS = {
+    "run_id",
+    "order",
+    "command",
+    "workdir",
+    "input_dir",
+    "audit_json",
+    "sarif_json",
+    "stdout",
+    "stderr",
+    "exit_code",
+    "duration_seconds",
+    "external_timeout_seconds",
+}
+TRIAGE_ROW_KEYS = {
+    "run_id",
+    "file",
+    "finding_index",
+    "fingerprint",
+    "bucket",
+    "candidate_match",
+    "adjudicator",
+    "source_lines",
+    "rationale",
+}
+ENVIRONMENT_CHECK_KEYS = {
+    "llm_api_key_absent",
+    "openai_api_key_absent",
+    "mumei_spec_cache_dir_empty",
+    "python_dotenv_disabled",
+    "dotenv_absent_in_mumei_agent_checkout",
+    "mumei_binary_sha256_match",
+    "uv_lock_sha256_match",
+    "pyproject_sha256_match",
+    "python_version_match",
+}
+ALLOWED_PENDING_BUCKETS = {"positive_control_candidate_unconfirmed", "unadjudicated_machine_finding"}
+FORBIDDEN_SECRET_PATTERNS = ["sk-or-", "Bearer ", "OPENROUTER_API_KEY=", "OPENAI_API_KEY=", "LLM_API_KEY="]
+FORBIDDEN_FLAGS = ["--enable-native-replay", "--enable-body-port", "--auto-heal", "--auto-migrate"]
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_path(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def strict_json_bytes(data: bytes, label: str, problems: list[str]) -> dict | list | None:
+    def no_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate key {key}")
+            result[key] = value
+        return result
+
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        problems.append(f"{label}: malformed or duplicate-key JSON: {exc}")
+        return None
+
+
+def load_json(path: Path, problems: list[str]) -> dict | None:
+    if not path.is_file():
+        problems.append(f"missing JSON artifact: {path.name}")
+        return None
+    value = strict_json_bytes(path.read_bytes(), path.name, problems)
+    if not isinstance(value, dict):
+        problems.append(f"{path.name}: root must be an object")
+        return None
+    return value
+
+
+def normalize_candidate_text(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
+def candidate_file_match(finding: dict) -> bool:
+    source_file = finding.get("source_file")
+    if not isinstance(source_file, str):
+        return False
+    normalized = source_file.replace("\\", "/").rstrip("/")
+    return normalized.endswith(
+        (
+            "inputs/vulnerable/starlette/formparsers.py",
+            "inputs/vulnerable/starlette/requests.py",
+        )
+    )
+
+
+def candidate_match(finding: dict, terms: list[str]) -> bool:
+    if not isinstance(finding, dict):
+        return False
+    fields = []
+    for key in ["message", "rule_id", "title", "description", "evidence"]:
+        value = finding.get(key)
+        fields.append(value if isinstance(value, str) else "")
+    haystack = normalize_candidate_text("\x1f".join(fields))
+    needles = [normalize_candidate_text(term) for term in terms]
+    return candidate_file_match(finding) and any(needle in haystack for needle in needles)
+
+
+def zero_llm_usage(value: object) -> bool:
+    if value is None:
+        return True
+    return isinstance(value, dict) and type(value.get("calls")) is int and value.get("calls") == 0
+
+
+def validate(root: Path, report: Path | None = None) -> dict:
+    problems: list[str] = []
+    target_path = root / "target_manifest.json"
+    manifest = load_json(target_path, problems)
+    if manifest is None:
+        return {"outcome": "not_established", "problems": problems}
+
+    if manifest.get("schema") != SCHEMA:
+        problems.append("target manifest schema mismatch")
+    artifact_policy = manifest.get("artifact_policy")
+    if not isinstance(artifact_policy, dict):
+        problems.append("artifact_policy missing or not object")
+        return {"outcome": "not_established", "problems": problems}
+    expected_files = set(artifact_policy.get("exact_execution_files", []))
+    present = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    if present != expected_files:
+        problems.append(f"closed artifact set mismatch: missing={sorted(expected_files - present)} extra={sorted(present - expected_files)}")
+
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        data = path.read_bytes()
+        text = data.decode("utf-8", errors="ignore")
+        for token in FORBIDDEN_SECRET_PATTERNS:
+            if token in text:
+                problems.append(f"secret-shaped token in {path.relative_to(root).as_posix()}")
+
+    license_pin = manifest.get("license_file", {})
+    license_path = root / license_pin.get("path", "starlette-LICENSE.md")
+    if license_path.is_file():
+        license_bytes = license_path.read_bytes()
+        if len(license_bytes) != license_pin.get("bytes") or sha256_bytes(license_bytes) != license_pin.get("sha256"):
+            problems.append("license bytes do not match target manifest pin")
+    else:
+        problems.append("missing license artifact")
+
+    targets = manifest.get("targets", [])
+    if [t.get("run_id") for t in targets] != RUN_IDS:
+        problems.append("target run order is not the pre-registered vulnerable-then-patched order")
+    target_by_run = {t.get("run_id"): t for t in targets if isinstance(t, dict)}
+    policy_runs = artifact_policy.get("runs", [])
+    policy_input_dirs = {
+        row.get("run_id"): row.get("input_dir")
+        for row in policy_runs
+        if isinstance(row, dict)
+    }
+
+    input_manifest = load_json(root / "input_snapshot_manifest.json", problems)
+    if input_manifest is not None:
+        if set(input_manifest) != {"target_manifest_sha256", "extracted_at_utc", "extraction_method", "files"}:
+            problems.append("input_snapshot_manifest top-level keys mismatch")
+        if input_manifest.get("target_manifest_sha256") != sha256_path(target_path):
+            problems.append("input snapshot target manifest sha256 mismatch")
+        if input_manifest.get("extraction_method") != "git-show-read-only":
+            problems.append("input extraction method mismatch")
+        rows = input_manifest.get("files")
+        if not isinstance(rows, list):
+            problems.append("input snapshot files is not an array")
+            rows = []
+        expected_input_rows = []
+        for target in targets:
+            input_dir = policy_input_dirs.get(target.get("run_id"), "")
+            for pin in target.get("files", []):
+                artifact_path = f"{input_dir}/{pin['path'].split('/')[-1]}"
+                expected_input_rows.append((target["run_id"], artifact_path, pin))
+        if len(rows) != len(expected_input_rows):
+            problems.append("input snapshot row count mismatch")
+        for row, (run_id, artifact_path, pin) in zip(rows, expected_input_rows, strict=False):
+            if set(row) != INPUT_ROW_KEYS:
+                problems.append(f"input snapshot row keys mismatch for {artifact_path}")
+                continue
+            input_path = root / artifact_path
+            data = input_path.read_bytes() if input_path.is_file() else b""
+            expected_row = {
+                "run_id": run_id,
+                "artifact_path": artifact_path,
+                "source_path": pin["path"],
+                "source_commit": target_by_run[run_id]["commit_sha"],
+                "upstream_git_blob_sha1": pin["git_blob_sha1"],
+                "bytes": pin["bytes"],
+                "sha256": pin["sha256"],
+            }
+            if row != expected_row:
+                problems.append(f"input snapshot row mismatch for {artifact_path}")
+            if len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
+                problems.append(f"vendored input bytes mismatch for {artifact_path}")
+
+    run_input_paths: dict[str, str] = {}
+    run_manifest = load_json(root / "run_manifest.json", problems)
+    run_rows: list[dict] = []
+    if run_manifest is not None:
+        if set(run_manifest) != {
+            "target_manifest_sha256",
+            "started_at_utc",
+            "completed_at_utc",
+            "mumei_demo_commit",
+            "toolchain",
+            "environment_checks",
+            "runs",
+        }:
+            problems.append("run_manifest top-level keys mismatch")
+        if run_manifest.get("target_manifest_sha256") != sha256_path(target_path):
+            problems.append("run manifest target manifest sha256 mismatch")
+        if run_manifest.get("toolchain") != manifest.get("toolchain"):
+            problems.append("run manifest toolchain does not echo target manifest exactly")
+        env_checks = run_manifest.get("environment_checks")
+        if not isinstance(env_checks, dict) or set(env_checks) != ENVIRONMENT_CHECK_KEYS or not all(v is True for v in env_checks.values()):
+            problems.append("environment checks are not exactly the required true boolean set")
+        if not re.fullmatch(r"[0-9a-f]{40}", str(run_manifest.get("mumei_demo_commit", ""))):
+            problems.append("mumei_demo_commit is not a full lowercase commit sha")
+        rows = run_manifest.get("runs")
+        if not isinstance(rows, list):
+            problems.append("run_manifest runs is not an array")
+            rows = []
+        run_rows = rows
+        if [row.get("run_id") for row in rows] != RUN_IDS or [row.get("order") for row in rows] != [1, 2]:
+            problems.append("run rows are not exactly vulnerable order 1 then patched order 2")
+        for row in rows:
+            run_id = row.get("run_id", "<unknown>")
+            if set(row) != RUN_ROW_KEYS:
+                problems.append(f"run row keys mismatch for {run_id}")
+                continue
+            expected_input_dir = policy_input_dirs.get(run_id)
+            if not isinstance(expected_input_dir, str) or row["input_dir"] != expected_input_dir:
+                problems.append(f"run input_dir is not the artifact-relative pinned input directory for {run_id}")
+            if row["external_timeout_seconds"] != 600:
+                problems.append(f"external timeout is not 600 for {run_id}")
+            if type(row["exit_code"]) is not int or type(row["duration_seconds"]) not in {int, float}:
+                problems.append(f"run row exit/duration types invalid for {run_id}")
+            for required in [
+                "env -u LLM_API_KEY -u OPENAI_API_KEY",
+                "MUMEI_SPEC_CACHE_DIR=",
+                "PYTHON_DOTENV_DISABLED=1",
+                "MUMEI_BIN=",
+                "PYTHONPATH=",
+                "-m agent audit",
+                "--language python",
+                "--format json",
+                "--fail-on never",
+            ]:
+                if required not in row["command"]:
+                    problems.append(f"run command missing required fragment for {run_id}: {required}")
+            try:
+                tokens = shlex.split(row["command"])
+            except ValueError:
+                tokens = []
+                problems.append(f"run command is not shell-parseable for {run_id}")
+            def option_value(option: str) -> str | None:
+                if option in tokens and tokens.index(option) + 1 < len(tokens):
+                    return tokens[tokens.index(option) + 1]
+                return None
+            code_file = option_value("--code-file")
+            if code_file is not None:
+                run_input_paths[run_id] = code_file
+            audit_output = option_value("--output")
+            sarif_output = option_value("--sarif-output")
+            stdout_path = tokens[tokens.index(">") + 1] if ">" in tokens and tokens.index(">") + 1 < len(tokens) else None
+            stderr_path = tokens[tokens.index("2>") + 1] if "2>" in tokens and tokens.index("2>") + 1 < len(tokens) else None
+            expected_paths = {
+                "--code-file": (code_file, f"/{expected_input_dir or ''}"),
+                "--output": (audit_output, f"/{run_id}.audit.json"),
+                "--sarif-output": (sarif_output, f"/{run_id}.sarif.json"),
+                "stdout redirect": (stdout_path, f"/{run_id}.stdout.txt"),
+                "stderr redirect": (stderr_path, f"/{run_id}.stderr.txt"),
+            }
+            for label, (actual, suffix) in expected_paths.items():
+                if actual is None or not actual.startswith("/") or not actual.endswith(suffix):
+                    problems.append(f"run command {label} is not the direct absolute evidence path for {run_id}")
+            for forbidden in FORBIDDEN_FLAGS:
+                if forbidden in row["command"]:
+                    problems.append(f"forbidden flag in command for {run_id}: {forbidden}")
+            for shell_control in [";", "&&", "||", "|", "`", "$("]:
+                if shell_control in row["command"]:
+                    problems.append(f"unexpected shell control syntax in command for {run_id}: {shell_control}")
+            if tokens[:7] != ["env", "-u", "LLM_API_KEY", "-u", "OPENAI_API_KEY", "MUMEI_SPEC_CACHE_DIR=", "PYTHON_DOTENV_DISABLED=1"]:
+                problems.append(f"run command environment prefix is not exact for {run_id}")
+            for key in ["audit_json", "sarif_json", "stdout", "stderr"]:
+                if row[key] != f"{run_id}.{ {'audit_json':'audit.json','sarif_json':'sarif.json','stdout':'stdout.txt','stderr':'stderr.txt'}[key] }":
+                    problems.append(f"run artifact filename mismatch for {run_id}:{key}")
+
+    audits: dict[str, dict] = {}
+    total_findings = 0
+    patched_findings = 0
+    for run_id in RUN_IDS:
+        audit = load_json(root / f"{run_id}.audit.json", problems)
+        sarif_value = strict_json_bytes((root / f"{run_id}.sarif.json").read_bytes(), f"{run_id}.sarif.json", problems) if (root / f"{run_id}.sarif.json").is_file() else None
+        if sarif_value is not None and not isinstance(sarif_value, dict):
+            problems.append(f"{run_id}.sarif.json root must be an object")
+        if audit is None:
+            continue
+        audits[run_id] = audit
+        if not zero_llm_usage(audit.get("llm_usage")):
+            problems.append(f"unacceptable recorded LLM usage in {run_id}")
+        file_results = audit.get("file_results")
+        if not isinstance(file_results, list):
+            problems.append(f"file_results is not an array in {run_id}")
+            file_results = []
+        for file_result in file_results:
+            if not isinstance(file_result, dict) or file_result.get("spec_extraction_llm") is not False:
+                problems.append(f"spec_extraction_llm is not exactly false in {run_id}")
+        findings = audit.get("findings", [])
+        if not isinstance(findings, list):
+            problems.append(f"findings is not an array in {run_id}")
+            findings = []
+        input_prefix = run_input_paths.get(run_id, "")
+        for index, finding in enumerate(findings):
+            if isinstance(finding, dict) and finding.get("evidence_tier") == "llm_hypothesis":
+                problems.append(f"llm_hypothesis evidence tier in {run_id}[{index}]")
+            source_file = finding.get("source_file") if isinstance(finding, dict) else None
+            if isinstance(source_file, str) and input_prefix and not source_file.startswith(input_prefix.rstrip("/") + "/"):
+                problems.append(f"finding source_file escapes pinned input directory for {run_id}[{index}]")
+        total_findings += len(findings)
+        if run_id == "starlette_form_patched":
+            patched_findings = len(findings)
+
+    triage = load_json(root / "triage_verdicts.json", problems)
+    detection_state = None
+    candidate_count = 0
+    if triage is not None:
+        if set(triage) != {"target_manifest_sha256", "adjudication_state", "positive_control_detection_state", "rows"}:
+            problems.append("triage top-level keys mismatch")
+        if triage.get("target_manifest_sha256") != sha256_path(target_path):
+            problems.append("triage target manifest sha256 mismatch")
+        if triage.get("adjudication_state") != "pending_independent_human":
+            problems.append("adjudication_state is not pending_independent_human")
+        rows = triage.get("rows")
+        if not isinstance(rows, list):
+            problems.append("triage rows is not an array")
+            rows = []
+        if len(rows) != total_findings:
+            problems.append("triage row count does not equal total machine findings")
+        detection_state = triage.get("positive_control_detection_state")
+        terms = manifest.get("positive_control", {}).get("candidate_match_terms", [])
+        expected_rows = []
+        for run_id in RUN_IDS:
+            audit_findings = audits.get(run_id, {}).get("findings", [])
+            if not isinstance(audit_findings, list):
+                audit_findings = []
+            for index, finding in enumerate(audit_findings):
+                matched = bool(run_id == "starlette_form_vulnerable" and candidate_match(finding, terms))
+                expected_rows.append((run_id, index, finding, matched))
+        for row, (run_id, index, finding, matched) in zip(rows, expected_rows, strict=False):
+            if set(row) != TRIAGE_ROW_KEYS:
+                problems.append(f"triage row keys mismatch for {run_id}[{index}]")
+                continue
+            if row["run_id"] != run_id or row["finding_index"] != index:
+                problems.append(f"triage row ordering mismatch for {run_id}[{index}]")
+            if not isinstance(finding, dict):
+                problems.append(f"finding is not an object for {run_id}[{index}]")
+                continue
+            if row["file"] != finding.get("source_file") or row["fingerprint"] != finding.get("fingerprint"):
+                problems.append(f"triage row does not bind source file/fingerprint for {run_id}[{index}]")
+            if row["candidate_match"] is not matched:
+                problems.append(f"candidate_match recomputation mismatch for {run_id}[{index}]")
+            expected_bucket = "positive_control_candidate_unconfirmed" if matched else "unadjudicated_machine_finding"
+            if row["bucket"] != expected_bucket:
+                problems.append(f"pending bucket mismatch for {run_id}[{index}]")
+            if row["bucket"] not in ALLOWED_PENDING_BUCKETS:
+                problems.append(f"human truth bucket present before adjudication for {run_id}[{index}]")
+            if row["adjudicator"] is not None or row["source_lines"] != [] or "pending" not in row["rationale"]:
+                problems.append(f"pending adjudication boundary mismatch for {run_id}[{index}]")
+        candidate_count = sum(1 for row in rows if row.get("run_id") == "starlette_form_vulnerable" and row.get("candidate_match") is True)
+        expected_state = "candidate_unadjudicated" if candidate_count else "missed_no_machine_candidate"
+        if detection_state != expected_state:
+            problems.append("positive_control_detection_state recomputation mismatch")
+
+    if report is not None:
+        report_text = report.read_text(encoding="utf-8")
+        for path in sorted(p for p in root.rglob("*") if p.is_file()):
+            rel = path.relative_to(root).as_posix()
+            sha = sha256_path(path)
+            size = len(path.read_bytes())
+            if sha not in report_text or str(size) not in report_text or rel not in report_text:
+                problems.append(f"report missing digest/name/size pin for {rel}")
+        for required in [
+            "not proof of correctness",
+            "not proof of defect absence",
+            "independent human adjudication",
+            "`.mumei/execution-log.jsonl` was not vendored",
+        ]:
+            if required not in report_text:
+                problems.append(f"report missing boundary statement: {required}")
+
+    outcome = "verified" if not problems else "not_established"
+    return {
+        "outcome": outcome,
+        "problems": problems,
+        "counts": {
+            "artifact_files": len(present),
+            "machine_findings": total_findings,
+            "vulnerable_candidates": candidate_count,
+            "patched_findings": patched_findings,
+        },
+        "positive_control_detection_state": detection_state,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("artifact_root", type=Path)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args(argv)
+    result = validate(args.artifact_root, args.report)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["outcome"] == "verified" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
