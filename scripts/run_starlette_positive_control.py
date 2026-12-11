@@ -19,6 +19,17 @@ SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
 EXTERNAL_TIMEOUT_SECONDS = 600
 TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
 PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
+VERIFICATION_STATUSES = {"verified", "refuted", "unverifiable", "no_runtime_atoms"}
+FUNCTION_VERIFICATION_STATUSES = {"verified", "refuted", "unverifiable", "blocked"}
+SOLVER_ENVIRONMENT_MARKERS = ("timeout", "timed out", "deadline exceeded")
+SOLVER_INCONCLUSIVE_MARKERS = (
+    "mumei verify failed",
+    "status=unknown",
+    "solver unknown",
+    "z3 unknown",
+    "input_error",
+    "inconclusive",
+)
 
 
 class ProtocolError(RuntimeError):
@@ -33,6 +44,10 @@ def sha256_path(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def reject_non_json_constant(value: str) -> None:
+    raise ValueError(f"non-JSON constant {value}")
+
+
 def strict_json(path: Path) -> dict:
     def no_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
@@ -43,8 +58,8 @@ def strict_json(path: Path) -> dict:
         return result
 
     try:
-        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
-    except json.JSONDecodeError as exc:
+        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates, parse_constant=reject_non_json_constant)
+    except ValueError as exc:
         raise ProtocolError(f"malformed JSON {path}: {exc}") from exc
     if not isinstance(value, dict):
         raise ProtocolError(f"JSON root must be object: {path}")
@@ -293,6 +308,70 @@ def string_list(value: object) -> list[str] | None:
     return list(value)
 
 
+def solver_failure_bucket(finding: dict) -> str | None:
+    message = finding.get("message")
+    if not isinstance(message, str):
+        return None
+    text = normalize_candidate_text(message)
+    solver_context = any(marker in text for marker in ("mumei", "z3", "solver", "verify", "verification"))
+    if "mumei verify failed to start" in text or (solver_context and any(marker in text for marker in SOLVER_ENVIRONMENT_MARKERS)):
+        return "environment_or_budget_failure"
+    if any(marker in text for marker in SOLVER_INCONCLUSIVE_MARKERS):
+        return "unsupported_or_inconclusive"
+    return None
+
+
+def validate_function_verification_mapping(value: object, label: str, run_id: str) -> None:
+    if value is None:
+        return
+    require(isinstance(value, dict), f"{label} function_verification is not an object for {run_id}")
+    for key, status in value.items():
+        require(isinstance(key, str), f"{label} function_verification key is not a string for {run_id}")
+        require(status in FUNCTION_VERIFICATION_STATUSES, f"{label} function_verification status is not recognized for {run_id}")
+
+
+def validate_verification_surface(audit: dict, run_id: str) -> None:
+    require(audit.get("verification_status") in VERIFICATION_STATUSES, f"audit verification status is not recognized for {run_id}")
+    file_results = audit.get("file_results")
+    require(isinstance(file_results, list), f"file_results is not an array for {run_id}")
+    for row in file_results:
+        require(isinstance(row, dict), f"file_results row is not an object for {run_id}")
+        require(row.get("verification_status") in VERIFICATION_STATUSES, f"file verification status is not recognized for {run_id}")
+        validate_function_verification_mapping(row.get("function_verification"), "per-file", run_id)
+    directory_mapping = audit.get("function_verification")
+    if directory_mapping is not None:
+        require(isinstance(directory_mapping, dict), f"directory function_verification is not an object for {run_id}")
+        for key, mapping in directory_mapping.items():
+            require(isinstance(key, str), f"directory function_verification file key is not a string for {run_id}")
+            validate_function_verification_mapping(mapping, "directory", run_id)
+
+
+def function_statuses(mapping: object) -> list[str]:
+    if not isinstance(mapping, dict):
+        return []
+    statuses = []
+    for value in mapping.values():
+        if isinstance(value, str):
+            statuses.append(value)
+        elif isinstance(value, dict):
+            statuses.extend(item for item in value.values() if isinstance(item, str))
+    return statuses
+
+
+def verification_complete_for_miss(audit: dict) -> bool:
+    if audit.get("verification_status") != "verified":
+        return False
+    file_results = audit.get("file_results")
+    if not isinstance(file_results, list):
+        return False
+    for row in file_results:
+        if not isinstance(row, dict) or row.get("verification_status") != "verified":
+            return False
+        if any(status != "verified" for status in function_statuses(row.get("function_verification"))):
+            return False
+    return all(status == "verified" for status in function_statuses(audit.get("function_verification")))
+
+
 def extraction_totals(file_results: list[dict]) -> dict[str, object]:
     statuses = {row.get("source_file"): row.get("extraction_status") for row in file_results}
     full_files = sorted(path for path, status in statuses.items() if status == "full")
@@ -364,6 +443,7 @@ def validate_audit_coverage(audit: dict, input_dir: Path, run_id: str) -> None:
     for key, expected in expected_summary.items():
         require(extraction.get(key) == expected, f"extraction summary {key} mismatch for {run_id}")
     require(not hidden_operational_errors(audit), f"operational errors are not surfaced as environment findings for {run_id}")
+    validate_verification_surface(audit, run_id)
 
 
 def load_audit_outputs(artifact_root: Path, run_rows: list[dict]) -> dict[str, dict]:
@@ -423,6 +503,9 @@ def candidate_match(finding: dict, terms: list[str]) -> bool:
 def pre_adjudication_bucket(finding: dict, matched: bool) -> str:
     if matched:
         return "positive_control_candidate_unconfirmed"
+    solver_bucket = solver_failure_bucket(finding)
+    if solver_bucket is not None:
+        return solver_bucket
     if finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational":
         return "environment_or_budget_failure"
     if finding.get("evidence_tier") == "unsupported_extraction" or finding.get("triage_bucket") == "model_limitation":
@@ -430,7 +513,7 @@ def pre_adjudication_bucket(finding: dict, matched: bool) -> str:
     return "unadjudicated_machine_finding"
 
 
-def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, dict]) -> dict:
+def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, dict], run_rows: list[dict]) -> dict:
     rows = []
     terms = manifest["positive_control"]["candidate_match_terms"]
     for target in manifest["targets"]:
@@ -468,9 +551,14 @@ def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, d
         or bool(vulnerable_audit.get("errors"))
         or bool(vulnerable_audit.get("skipped_rate_limited_files"))
     )
+    vulnerable_process_failure = any(
+        isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("exit_code") != 0
+        for row in run_rows
+    )
+    vulnerable_verification_incomplete = not verification_complete_for_miss(vulnerable_audit)
     if vulnerable_candidates:
         detection_state = "candidate_unadjudicated"
-    elif vulnerable_failure_rows or vulnerable_incomplete_surface:
+    elif vulnerable_failure_rows or vulnerable_incomplete_surface or vulnerable_process_failure or vulnerable_verification_incomplete:
         detection_state = "inconclusive_environment_or_extraction"
     else:
         detection_state = "missed_no_machine_candidate"
@@ -523,7 +611,7 @@ def execute(args: argparse.Namespace) -> dict:
         "runs": run_rows,
     }
     write_json(artifact_root / "run_manifest.json", run_manifest)
-    write_json(artifact_root / "triage_verdicts.json", build_triage(manifest, artifact_root, audit_outputs))
+    write_json(artifact_root / "triage_verdicts.json", build_triage(manifest, artifact_root, audit_outputs, run_rows))
     validate_closed_artifact_set(manifest, artifact_root)
     return run_manifest
 

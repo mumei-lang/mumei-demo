@@ -19,6 +19,18 @@
 > machine-surface miss classification. This amendment does not alter target
 > selection, pinned inputs, candidate terms, command shape, artifact shape, or
 > the independent human adjudication boundary.
+>
+> **Pre-execution amendment 2:** before any audit invocation on the pinned
+> Starlette inputs and before any measurement output existed, the operational
+> failure/verification surface interpretation was conservatively tightened.
+> Solver/tool timeout or startup-failure text is classified as
+> `environment_or_budget_failure`; solver unknown/input-error/inconclusive text
+> is classified as `unsupported_or_inconclusive`; a nonzero audit process exit
+> prevents a machine-surface miss; and `missed_no_machine_candidate` requires a
+> complete conclusive verification surface (`verified` at directory/file level
+> and no non-`verified` per-function status when that projection is present).
+> This amendment does not alter target selection, pinned inputs, candidate terms,
+> command shape, artifact shape, or the independent human adjudication boundary.
 
 ## 1. Objective
 
@@ -271,7 +283,12 @@ do not themselves establish correctness or finding truth.
   `duration_seconds`, and `external_timeout_seconds`; `input_dir` is the
   artifact-relative pinned input directory (`inputs/vulnerable/starlette` or
   `inputs/patched/starlette`); `<absolute-artifact-input-dir>` is exactly the
-  absolute path to that directory
+  absolute path to that directory. With `--fail-on never`, zero is the expected
+  process exit code; a nonzero exit code is process/operational failure surface
+  and prevents a vulnerable-run machine-surface miss. `duration_seconds` must be
+  nonnegative and must not exceed `external_timeout_seconds`; exceeding the
+  external wall-clock bound is inconsistent with the runner contract and is
+  fail-closed evidence/void surface, not a machine-surface miss
 
 `triage_verdicts.json` exact top-level keys:
 
@@ -290,6 +307,15 @@ finding fingerprint copied verbatim. `candidate_match` is boolean and records
 only the pre-registered candidate-selection rule, never truth. `source_lines`
 is an array of pinned source line references and is empty before adjudication.
 `rationale` is a non-empty string.
+
+The pinned audit output must expose a recognized verification-status surface:
+directory and per-file `verification_status` values in exactly `verified`,
+`refuted`, `unverifiable`, or `no_runtime_atoms`; optional per-file
+`function_verification` values in exactly `verified`, `refuted`, `unverifiable`,
+or `blocked`; and optional directory `function_verification` as a mapping from
+file label to that same per-function mapping. Missing, malformed, or unknown
+verification-status vocabulary is malformed evidence/void surface, never a
+machine-surface miss.
 
 Before human adjudication, `adjudicator` must be null, `bucket` must not be
 `positive_control_true_positive`, `positive_control_candidate_refuted`,
@@ -344,36 +370,54 @@ Every machine finding is classified into exactly one row in
 
 Before independent human adjudication, bucket assignment is deterministic and
 uses only the machine finding plus the pre-registered candidate rule: a
-vulnerable-run candidate is `positive_control_candidate_unconfirmed`; otherwise
-`evidence_tier: environment` or `triage_bucket: operational` maps to
-`environment_or_budget_failure`; otherwise `evidence_tier: unsupported_extraction` or `triage_bucket: model_limitation` maps to
-`unsupported_or_inconclusive`; every other machine finding is
+vulnerable-run candidate is `positive_control_candidate_unconfirmed`. Otherwise,
+the finding `message` is normalized with the same casefold/whitespace rule as
+candidate matching. If it contains `mumei verify failed to start`, or contains
+one of `timeout`, `timed out`, or `deadline exceeded` together with one of
+`mumei`, `z3`, `solver`, `verify`, or `verification`, it maps to
+`environment_or_budget_failure`. Otherwise, if it contains `mumei verify failed`,
+`status=unknown`, `solver unknown`, `z3 unknown`, `input_error`, or
+`inconclusive`, it maps to `unsupported_or_inconclusive`. Otherwise `evidence_tier: environment` or
+`triage_bucket: operational` maps to `environment_or_budget_failure`; otherwise
+`evidence_tier: unsupported_extraction` or `triage_bucket: model_limitation`
+maps to `unsupported_or_inconclusive`; every other machine finding is
 `unadjudicated_machine_finding`. This operational mapping is not human truth
 adjudication and does not confirm or refute any finding.
 
 Positive-control detection state is exactly one of:
 
 - `missed_no_machine_candidate` — no pre-registered machine candidate exists in
-  the vulnerable run, the vulnerable-run extraction/failure surface is complete
+  the vulnerable run; the vulnerable-run extraction/failure surface is complete
   (`extraction_summary.status` is `full_success`, with no errors or rate-limited
-  skips), and the vulnerable run has no environment/extraction failure rows;
-  this is a machine-surface miss for this control without needing human
-  confirmation;
+  skips); the vulnerable audit process exit code is zero; the vulnerable run has
+  no environment/extraction failure rows; and its verification surface is
+  complete and conclusive (directory `verification_status` is `verified`, every
+  file result is `verified`, and every present per-function status is
+  `verified`). Recognized directory/file verification statuses are exactly
+  `verified`, `refuted`, `unverifiable`, and `no_runtime_atoms`; recognized
+  per-function statuses are exactly `verified`, `refuted`, `unverifiable`, and
+  `blocked`. This is a machine-surface miss for this control without needing
+  human confirmation;
 - `inconclusive_environment_or_extraction` — no pre-registered machine candidate
   exists in the vulnerable run, but the vulnerable-run extraction/failure surface
   is incomplete (`extraction_summary.status` is not `full_success`, errors or
-  rate-limited skips are present) or at least one vulnerable-run machine finding
-  is classified `environment_or_budget_failure` or `unsupported_or_inconclusive`;
-  this is not a machine-surface miss and not a detection;
+  rate-limited skips are present), the vulnerable audit process exit code is
+  nonzero, the verification surface is incomplete or inconclusive under the rule
+  above, or at least one vulnerable-run machine finding is classified
+  `environment_or_budget_failure` or `unsupported_or_inconclusive`; this is not
+  a machine-surface miss and not a detection;
 - `candidate_unadjudicated` — at least one candidate exists but no valid
   independent human adjudication exists;
 - `confirmed_detected` — at least one candidate is independently confirmed;
 - `candidates_refuted` — all candidates are independently refuted.
 
 The patched-run noise endpoint is the count and tier breakdown of findings on
-`starlette_form_patched`, reported before and after human adjudication. Zero
-findings on the patched run is not proof of correctness or defect absence; it
-is only zero machine findings in this narrow scope.
+`starlette_form_patched`, reported before and after human adjudication. If the
+patched process exit is nonzero or its extraction/verification surface is
+incomplete, that count is reported only as an incomplete operational surface,
+not as a complete noise-surface measurement. Zero findings on the patched run
+is not proof of correctness or defect absence; it is only zero machine findings
+in this narrow scope.
 
 ## 10. Independent human adjudication boundary
 

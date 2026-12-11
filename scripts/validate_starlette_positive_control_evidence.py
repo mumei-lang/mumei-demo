@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import shlex
 import sys
@@ -68,6 +69,17 @@ FORBIDDEN_FLAGS = ["--enable-native-replay", "--enable-body-port", "--auto-heal"
 TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
 ARTIFACT_ROOT_SUFFIX = "proofs/oss_positive_control_starlette_form_limit"
 PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
+VERIFICATION_STATUSES = {"verified", "refuted", "unverifiable", "no_runtime_atoms"}
+FUNCTION_VERIFICATION_STATUSES = {"verified", "refuted", "unverifiable", "blocked"}
+SOLVER_ENVIRONMENT_MARKERS = ("timeout", "timed out", "deadline exceeded")
+SOLVER_INCONCLUSIVE_MARKERS = (
+    "mumei verify failed",
+    "status=unknown",
+    "solver unknown",
+    "z3 unknown",
+    "input_error",
+    "inconclusive",
+)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -76,6 +88,10 @@ def sha256_bytes(data: bytes) -> str:
 
 def sha256_path(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
+
+
+def reject_non_json_constant(value: str) -> None:
+    raise ValueError(f"non-JSON constant {value}")
 
 
 def strict_json_bytes(data: bytes, label: str, problems: list[str]) -> dict | list | None:
@@ -88,7 +104,7 @@ def strict_json_bytes(data: bytes, label: str, problems: list[str]) -> dict | li
         return result
 
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates)
+        return json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates, parse_constant=reject_non_json_constant)
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         problems.append(f"{label}: malformed or duplicate-key JSON: {exc}")
         return None
@@ -146,6 +162,76 @@ def string_list(value: object) -> list[str] | None:
     return list(value)
 
 
+def solver_failure_bucket(finding: dict) -> str | None:
+    message = finding.get("message")
+    if not isinstance(message, str):
+        return None
+    text = normalize_candidate_text(message)
+    solver_context = any(marker in text for marker in ("mumei", "z3", "solver", "verify", "verification"))
+    if "mumei verify failed to start" in text or (solver_context and any(marker in text for marker in SOLVER_ENVIRONMENT_MARKERS)):
+        return "environment_or_budget_failure"
+    if any(marker in text for marker in SOLVER_INCONCLUSIVE_MARKERS):
+        return "unsupported_or_inconclusive"
+    return None
+
+
+def function_verification_mapping_valid(value: object) -> bool:
+    if value is None:
+        return True
+    if not isinstance(value, dict):
+        return False
+    return all(isinstance(key, str) and status in FUNCTION_VERIFICATION_STATUSES for key, status in value.items())
+
+
+def verification_surface_valid(audit: dict) -> bool:
+    if audit.get("verification_status") not in VERIFICATION_STATUSES:
+        return False
+    file_results = audit.get("file_results")
+    if not isinstance(file_results, list):
+        return False
+    for row in file_results:
+        if not isinstance(row, dict):
+            return False
+        if row.get("verification_status") not in VERIFICATION_STATUSES:
+            return False
+        if not function_verification_mapping_valid(row.get("function_verification")):
+            return False
+    directory_mapping = audit.get("function_verification")
+    if directory_mapping is not None:
+        if not isinstance(directory_mapping, dict):
+            return False
+        for key, mapping in directory_mapping.items():
+            if not isinstance(key, str) or not function_verification_mapping_valid(mapping):
+                return False
+    return True
+
+
+def function_statuses(mapping: object) -> list[str]:
+    if not isinstance(mapping, dict):
+        return []
+    statuses = []
+    for value in mapping.values():
+        if isinstance(value, str):
+            statuses.append(value)
+        elif isinstance(value, dict):
+            statuses.extend(item for item in value.values() if isinstance(item, str))
+    return statuses
+
+
+def verification_complete_for_miss(audit: dict) -> bool:
+    if audit.get("verification_status") != "verified":
+        return False
+    file_results = audit.get("file_results")
+    if not isinstance(file_results, list):
+        return False
+    for row in file_results:
+        if not isinstance(row, dict) or row.get("verification_status") != "verified":
+            return False
+        if any(status != "verified" for status in function_statuses(row.get("function_verification"))):
+            return False
+    return all(status == "verified" for status in function_statuses(audit.get("function_verification")))
+
+
 def extraction_totals(file_results: list[dict]) -> dict[str, object]:
     statuses = {row.get("source_file"): row.get("extraction_status") for row in file_results}
     full_files = sorted(path for path, status in statuses.items() if status == "full")
@@ -173,6 +259,9 @@ def extraction_totals(file_results: list[dict]) -> dict[str, object]:
 def pre_adjudication_bucket(finding: dict, matched: bool) -> str:
     if matched:
         return "positive_control_candidate_unconfirmed"
+    solver_bucket = solver_failure_bucket(finding)
+    if solver_bucket is not None:
+        return solver_bucket
     if finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational":
         return "environment_or_budget_failure"
     if finding.get("evidence_tier") == "unsupported_extraction" or finding.get("triage_bucket") == "model_limitation":
@@ -350,10 +439,14 @@ def _validate(
             expected_input_dir = policy_input_dirs.get(run_id)
             if not isinstance(expected_input_dir, str) or row["input_dir"] != expected_input_dir:
                 problems.append(f"run input_dir is not the artifact-relative pinned input directory for {run_id}")
-            if row["external_timeout_seconds"] != 600:
-                problems.append(f"external timeout is not 600 for {run_id}")
-            if type(row["exit_code"]) is not int or type(row["duration_seconds"]) not in {int, float}:
+            if type(row["external_timeout_seconds"]) is not int or row["external_timeout_seconds"] != 600:
+                problems.append(f"external timeout is not exactly integer 600 for {run_id}")
+            if type(row["exit_code"]) is not int or type(row["duration_seconds"]) not in {int, float} or not math.isfinite(row["duration_seconds"]):
                 problems.append(f"run row exit/duration types invalid for {run_id}")
+            elif type(row["external_timeout_seconds"]) in {int, float} and (
+                row["duration_seconds"] < 0 or row["duration_seconds"] > row["external_timeout_seconds"]
+            ):
+                problems.append(f"run duration violates the external wall-clock bound for {run_id}")
             command = row["command"]
             if not isinstance(command, str):
                 problems.append(f"run command is not a string for {run_id}")
@@ -499,6 +592,8 @@ def _validate(
                     problems.append(f"extraction summary {key} mismatch in {run_id}")
         if hidden_operational_errors(audit):
             problems.append(f"operational errors are not surfaced as environment findings in {run_id}")
+        if not verification_surface_valid(audit):
+            problems.append(f"verification status surface is missing, malformed, or outside the recognized vocabulary in {run_id}")
         findings = audit.get("findings", [])
         if not isinstance(findings, list):
             problems.append(f"findings is not an array in {run_id}")
@@ -576,9 +671,14 @@ def _validate(
             or bool(vulnerable_audit.get("errors"))
             or bool(vulnerable_audit.get("skipped_rate_limited_files"))
         )
+        vulnerable_process_failure = any(
+            isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("exit_code") != 0
+            for row in run_rows
+        )
+        vulnerable_verification_incomplete = not verification_complete_for_miss(vulnerable_audit)
         if candidate_count:
             expected_state = "candidate_unadjudicated"
-        elif vulnerable_failure_rows or vulnerable_incomplete_surface:
+        elif vulnerable_failure_rows or vulnerable_incomplete_surface or vulnerable_process_failure or vulnerable_verification_incomplete:
             expected_state = "inconclusive_environment_or_extraction"
         else:
             expected_state = "missed_no_machine_candidate"
@@ -613,6 +713,12 @@ def _validate(
             "machine_findings": total_findings,
             "vulnerable_candidates": candidate_count,
             "patched_findings": patched_findings,
+            "vulnerable_process_failures": sum(
+                1 for row in run_rows if isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("exit_code") != 0
+            ),
+            "patched_process_failures": sum(
+                1 for row in run_rows if isinstance(row, dict) and row.get("run_id") == "starlette_form_patched" and row.get("exit_code") != 0
+            ),
         },
         "positive_control_detection_state": detection_state,
     }
@@ -630,7 +736,14 @@ def validate(
         return {
             "outcome": "not_established",
             "problems": [f"validator internal error fail-closed: {type(exc).__name__}"],
-            "counts": {"artifact_files": 0, "machine_findings": 0, "vulnerable_candidates": 0, "patched_findings": 0},
+            "counts": {
+                "artifact_files": 0,
+                "machine_findings": 0,
+                "vulnerable_candidates": 0,
+                "patched_findings": 0,
+                "vulnerable_process_failures": 0,
+                "patched_process_failures": 0,
+            },
             "positive_control_detection_state": None,
         }
 

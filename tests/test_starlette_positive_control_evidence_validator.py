@@ -186,6 +186,7 @@ def make_fixture(tmp_path: Path, *, extra_file: bool = False, tamper_input: bool
                 "source_file": source,
                 "success": True,
                 "extraction_status": "full",
+                "verification_status": "verified",
                 "errors": [],
                 "spec_extraction_llm": False,
                 "llm_usage": None,
@@ -199,6 +200,7 @@ def make_fixture(tmp_path: Path, *, extra_file: bool = False, tamper_input: bool
                 "source_dir": input_dir,
                 "language": "python",
                 "total_files": 2,
+                "verification_status": "verified",
                 "errors": [],
                 "skipped_rate_limited_files": [],
                 "llm_usage": None if index == 0 else {"calls": 0},
@@ -728,3 +730,194 @@ def test_missing_target_pin_keys_fail_closed_without_validator_crash(tmp_path: P
     result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert result["problems"]
+
+
+def make_empty_surface_fixture(root: Path, state: str) -> None:
+    for run_id in RUN_IDS:
+        path = root / f"{run_id}.audit.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["findings"] = []
+        write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"] = []
+    triage["positive_control_detection_state"] = state
+    write_json(triage_path, triage)
+
+
+def test_unverifiable_vulnerable_run_is_inconclusive_not_missed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "inconclusive_environment_or_extraction")
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verification_status"] = "unverifiable"
+    data["file_results"][0]["verification_status"] = "unverifiable"
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_unverifiable_vulnerable_run_still_rejects_missed_state(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "missed_no_machine_candidate")
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verification_status"] = "unverifiable"
+    data["file_results"][0]["verification_status"] = "unverifiable"
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("detection_state recomputation mismatch" in p for p in result["problems"])
+
+
+def test_blocked_function_verification_prevents_machine_surface_miss(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "inconclusive_environment_or_extraction")
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["file_results"][0]["function_verification"] = {"parse_multipart": "blocked"}
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_unrecognized_verification_status_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verification_status"] = "mostly verified"
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("verification status surface" in p for p in result["problems"])
+
+
+def test_solver_unknown_text_is_deterministically_inconclusive(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    finding = {
+        "source_file": data["file_results"][0]["source_file"],
+        "fingerprint": "solver-unknown",
+        "message": "mumei verify failed: status=unknown",
+        "evidence_tier": "verified_defect_evidence",
+        "triage_bucket": "code_review",
+    }
+    data["findings"].append(finding)
+    write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"].insert(2, {
+        "run_id": RUN_IDS[0],
+        "file": finding["source_file"],
+        "finding_index": 2,
+        "fingerprint": finding["fingerprint"],
+        "bucket": "unsupported_or_inconclusive",
+        "candidate_match": False,
+        "adjudicator": None,
+        "source_lines": [],
+        "rationale": "Independent human adjudication is pending.",
+    })
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+
+
+def test_solver_timeout_text_is_deterministically_environment_failure(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    finding = {
+        "source_file": data["file_results"][0]["source_file"],
+        "fingerprint": "solver-timeout",
+        "message": "z3 solver timeout while running verification",
+        "evidence_tier": "verified_defect_evidence",
+        "triage_bucket": "code_review",
+    }
+    data["findings"].append(finding)
+    write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"].insert(2, {
+        "run_id": RUN_IDS[0],
+        "file": finding["source_file"],
+        "finding_index": 2,
+        "fingerprint": finding["fingerprint"],
+        "bucket": "environment_or_budget_failure",
+        "candidate_match": False,
+        "adjudicator": None,
+        "source_lines": [],
+        "rationale": "Independent human adjudication is pending.",
+    })
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+
+
+def test_nonzero_vulnerable_exit_is_process_failure_surface_not_missed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "inconclusive_environment_or_extraction")
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["exit_code"] = 2
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+    assert result["counts"]["vulnerable_process_failures"] == 1
+
+
+def test_nonzero_vulnerable_exit_still_rejects_missed_state(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "missed_no_machine_candidate")
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["exit_code"] = 124
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("detection_state recomputation mismatch" in p for p in result["problems"])
+
+
+def test_duration_above_external_timeout_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["duration_seconds"] = 600.001
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("external wall-clock bound" in p for p in result["problems"])
+
+
+def test_nonfinite_duration_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    text = path.read_text(encoding="utf-8")
+    text = text.replace('"duration_seconds": 1.0', '"duration_seconds": NaN', 1)
+    path.write_text(text, encoding="utf-8")
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("malformed or duplicate-key JSON" in p or "exit/duration types invalid" in p for p in result["problems"])
+
+
+def test_non_integer_external_timeout_fails_closed_without_type_crash(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["external_timeout_seconds"] = "600"
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("external timeout is not exactly integer 600" in p for p in result["problems"])
+    assert not any("validator internal error" in p for p in result["problems"])
+
+
+def test_complete_conclusive_surface_can_verify_machine_surface_miss(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "missed_no_machine_candidate")
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["positive_control_detection_state"] == "missed_no_machine_candidate"

@@ -125,7 +125,7 @@ def test_build_triage_preserves_pending_human_boundary(tmp_path: Path) -> None:
             ]
         },
     }
-    triage = build_triage(manifest, artifact_root, outputs)
+    triage = build_triage(manifest, artifact_root, outputs, [])
     assert set(triage) == {
         "target_manifest_sha256",
         "adjudication_state",
@@ -171,8 +171,11 @@ def test_build_triage_missed_state_when_no_vulnerable_candidate(tmp_path: Path) 
                 "errors": [],
                 "skipped_rate_limited_files": [],
                 "extraction_summary": {"status": "full_success"},
+                "verification_status": "verified",
+                "file_results": [{"verification_status": "verified"}],
             }
         },
+        [],
     )
     assert triage["positive_control_detection_state"] == "missed_no_machine_candidate"
     assert triage["rows"] == []
@@ -296,7 +299,7 @@ def test_build_triage_maps_pre_registered_failure_buckets(tmp_path: Path) -> Non
             ]
         }
     }
-    triage = build_triage(manifest, artifact_root, outputs)
+    triage = build_triage(manifest, artifact_root, outputs, [])
     assert [row["bucket"] for row in triage["rows"]] == [
         "environment_or_budget_failure",
         "unsupported_or_inconclusive",
@@ -312,11 +315,12 @@ def test_validate_audit_coverage_accepts_consistent_partial_extraction(tmp_path:
         "source_dir": str(input_dir),
         "language": "python",
         "total_files": 2,
+        "verification_status": "unverifiable",
         "errors": [],
         "skipped_rate_limited_files": [],
         "file_results": [
-            {"source_file": sources[0], "extraction_status": "partial", "errors": [], "llm_usage": None},
-            {"source_file": sources[1], "extraction_status": "full", "errors": [], "llm_usage": None},
+            {"source_file": sources[0], "extraction_status": "partial", "verification_status": "unverifiable", "errors": [], "llm_usage": None},
+            {"source_file": sources[1], "extraction_status": "full", "verification_status": "verified", "errors": [], "llm_usage": None},
         ],
         "extraction_summary": {
             "status": "partial",
@@ -341,10 +345,11 @@ def test_validate_audit_coverage_rejects_hidden_operational_error(tmp_path: Path
         "source_dir": str(input_dir),
         "language": "python",
         "total_files": 2,
+        "verification_status": "verified",
         "errors": ["hidden failure"],
         "skipped_rate_limited_files": [],
         "file_results": [
-            {"source_file": source, "extraction_status": "full", "errors": [], "llm_usage": None}
+            {"source_file": source, "extraction_status": "full", "verification_status": "verified", "errors": [], "llm_usage": None}
             for source in sources
         ],
         "extraction_summary": {
@@ -382,7 +387,7 @@ def test_build_triage_inconclusive_when_vulnerable_failure_rows_exist(tmp_path: 
             ]
         }
     }
-    triage = build_triage(manifest, tmp_path, outputs)
+    triage = build_triage(manifest, tmp_path, outputs, [])
     assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
 
 
@@ -405,7 +410,7 @@ def test_build_triage_partial_extraction_surface_is_inconclusive_without_failure
             "extraction_summary": {"status": "partial"},
         }
     }
-    triage = build_triage(manifest, tmp_path, outputs)
+    triage = build_triage(manifest, tmp_path, outputs, [])
     assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
 
 
@@ -414,3 +419,122 @@ def test_runner_validates_binary_hash_before_executing_binary() -> None:
     hash_index = source.index('require(sha256_path(mumei_bin) == toolchain["mumei_binary_sha256"]')
     exec_index = source.index('binary_version = run_capture([str(mumei_bin), "--version"])')
     assert hash_index < exec_index
+
+
+def verified_empty_audit() -> dict:
+    return {
+        "findings": [],
+        "errors": [],
+        "skipped_rate_limited_files": [],
+        "extraction_summary": {"status": "full_success"},
+        "verification_status": "verified",
+        "file_results": [{"verification_status": "verified"}],
+    }
+
+
+def triage_manifest() -> dict:
+    return {
+        "positive_control": {"candidate_match_terms": ["max_fields"]},
+        "targets": [{"run_id": "starlette_form_vulnerable", "role": "vulnerable_positive_control"}],
+    }
+
+
+def test_build_triage_solver_unknown_text_maps_to_inconclusive(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    outputs = {"starlette_form_vulnerable": verified_empty_audit()}
+    finding = {
+        "source_file": "/artifact/inputs/vulnerable/starlette/requests.py",
+        "fingerprint": "solver",
+        "message": "mumei verify failed: status=unknown",
+        "evidence_tier": "verified_defect_evidence",
+        "triage_bucket": "code_review",
+    }
+    outputs["starlette_form_vulnerable"]["findings"] = [finding]
+    triage = build_triage(triage_manifest(), tmp_path, outputs, [{"run_id": "starlette_form_vulnerable", "exit_code": 0}])
+    assert triage["rows"][0]["bucket"] == "unsupported_or_inconclusive"
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_build_triage_solver_timeout_text_maps_to_environment_failure(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    outputs = {"starlette_form_vulnerable": verified_empty_audit()}
+    finding = {
+        "source_file": "/artifact/inputs/vulnerable/starlette/requests.py",
+        "fingerprint": "timeout",
+        "message": "z3 solver timeout during verification",
+        "evidence_tier": "verified_defect_evidence",
+        "triage_bucket": "code_review",
+    }
+    outputs["starlette_form_vulnerable"]["findings"] = [finding]
+    triage = build_triage(triage_manifest(), tmp_path, outputs, [{"run_id": "starlette_form_vulnerable", "exit_code": 0}])
+    assert triage["rows"][0]["bucket"] == "environment_or_budget_failure"
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_build_triage_unverifiable_surface_prevents_missed(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    audit = verified_empty_audit()
+    audit["verification_status"] = "unverifiable"
+    audit["file_results"][0]["verification_status"] = "unverifiable"
+    triage = build_triage(
+        triage_manifest(),
+        tmp_path,
+        {"starlette_form_vulnerable": audit},
+        [{"run_id": "starlette_form_vulnerable", "exit_code": 0}],
+    )
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_build_triage_blocked_function_surface_prevents_missed(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    audit = verified_empty_audit()
+    audit["file_results"][0]["function_verification"] = {"parse": "blocked"}
+    triage = build_triage(
+        triage_manifest(),
+        tmp_path,
+        {"starlette_form_vulnerable": audit},
+        [{"run_id": "starlette_form_vulnerable", "exit_code": 0}],
+    )
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_build_triage_nonzero_exit_prevents_missed(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    triage = build_triage(
+        triage_manifest(),
+        tmp_path,
+        {"starlette_form_vulnerable": verified_empty_audit()},
+        [{"run_id": "starlette_form_vulnerable", "exit_code": 2}],
+    )
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_validate_audit_coverage_rejects_unrecognized_verification_status(tmp_path: Path) -> None:
+    input_dir = tmp_path / "inputs/vulnerable/starlette"
+    input_dir.mkdir(parents=True)
+    sources = [str(input_dir / "formparsers.py"), str(input_dir / "requests.py")]
+    audit = {
+        "source_dir": str(input_dir),
+        "language": "python",
+        "total_files": 2,
+        "verification_status": "mostly verified",
+        "errors": [],
+        "skipped_rate_limited_files": [],
+        "file_results": [
+            {"source_file": source, "extraction_status": "full", "verification_status": "verified", "errors": [], "llm_usage": None}
+            for source in sources
+        ],
+        "extraction_summary": {
+            "status": "full_success",
+            "total_files": 2,
+            "full_count": 2,
+            "partial_count": 0,
+            "failed_count": 0,
+            "full_files": sources,
+            "partial_files": [],
+            "failed_files": [],
+        },
+        "findings": [],
+    }
+    with pytest.raises(ProtocolError, match="verification status is not recognized"):
+        validate_audit_coverage(audit, input_dir, "starlette_form_vulnerable")

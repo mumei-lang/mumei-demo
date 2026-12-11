@@ -39,6 +39,8 @@ def build_report(repo_root: Path) -> str:
     run_manifest = load_json(root / "run_manifest.json")
     triage = load_json(root / "triage_verdicts.json")
     audits = {run_id: load_json(root / f"{run_id}.audit.json") for run_id in RUN_IDS}
+    preregistration_doc = repo_root / "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md"
+    preregistration_doc_sha256 = sha256_path(preregistration_doc) if preregistration_doc.is_file() else "not-present-in-report-build-checkout"
 
     artifact_rows = []
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
@@ -62,12 +64,14 @@ def build_report(repo_root: Path) -> str:
         "## 1. Execution facts",
         "",
         f"- pre-registration merge commit: `{PREREGISTRATION_MERGE_COMMIT}`",
+        f"- pre-registration document SHA-256 in the execution checkout: `{preregistration_doc_sha256}`",
         f"- pre-registered target manifest SHA-256: `{TARGET_MANIFEST_SHA256}`",
         f"- mumei-demo execution commit: `{run_manifest['mumei_demo_commit']}`",
         f"- started: `{run_manifest['started_at_utc']}`",
         f"- completed: `{run_manifest['completed_at_utc']}`",
         "- attempts: exactly one audit invocation per run; vulnerable first, patched second",
         "- external timeout: 600 seconds per audit process",
+        "- nonzero process exit is operational failure surface; on the vulnerable run it prevents a machine-surface miss, and on the patched run it means the finding count is not a complete noise-surface count",
         "- `.mumei/execution-log.jsonl` was not vendored; it remained only in the ephemeral working directories and is not measurement evidence",
         "",
         "| run | order | exit | duration seconds | input dir |",
@@ -132,19 +136,25 @@ def build_report(repo_root: Path) -> str:
         "candidate-selection surface. It does not mean the semantic signature was confirmed.",
         "`missed_no_machine_candidate` would be a machine-surface miss for this pinned control,",
         "not proof that no defect exists. `inconclusive_environment_or_extraction` means",
-        "environment/extraction failure rows prevented a machine-surface miss classification.",
+        "environment/extraction/process/verification failure surfaces prevented a machine-surface",
+        "miss classification.",
         "",
-        "## 5. Extraction and failure surface",
+        "## 5. Extraction, verification, and failure surface",
         "",
-        "| run | extraction status | extraction full/partial/failed | top-level errors |",
-        "|---|---|---:|---:|",
+        "| run | extraction status | extraction full/partial/failed | top-level errors | verification status | file verification statuses |",
+        "|---|---|---:|---:|---|---|",
     ]
     for run_id in RUN_IDS:
         audit = audits[run_id]
         extraction = audit.get("extraction_summary") or {}
         epf = f"{extraction.get('full_count')}/{extraction.get('partial_count')}/{extraction.get('failed_count')}"
         errors = audit.get("errors", [])
-        lines.append(f"| `{run_id}` | `{extraction.get('status')}` | {epf} | {len(errors) if isinstance(errors, list) else 'non-array'} |")
+        file_results = audit.get("file_results") if isinstance(audit.get("file_results"), list) else []
+        file_statuses = sorted(str(row.get("verification_status")) for row in file_results if isinstance(row, dict))
+        lines.append(
+            f"| `{run_id}` | `{extraction.get('status')}` | {epf} | {len(errors) if isinstance(errors, list) else 'non-array'} | "
+            f"`{audit.get('verification_status')}` | `{counter_text(Counter(file_statuses))}` |"
+        )
 
     lines += [
         "",
@@ -169,8 +179,10 @@ def build_report(repo_root: Path) -> str:
         "```",
         "",
         "The validator checks the closed artifact set, exact operational shapes, input pins,",
-        "command shape, zero recorded LLM usage representation, absence of LLM-influenced extraction/evidence-tier indicators, candidate recomputation, pending human",
-        "adjudication boundaries, secret-shaped tokens, and this report's digest/name/size pins.",
+        "command shape, process exit/duration surface, verification-status vocabulary and completeness,",
+        "zero recorded LLM usage representation, absence of LLM-influenced extraction/evidence-tier indicators,",
+        "candidate recomputation, pending human adjudication boundaries, secret-shaped tokens, and this",
+        "report's digest/name/size pins.",
         "",
         "## 8. Non-establishment boundaries",
         "",
