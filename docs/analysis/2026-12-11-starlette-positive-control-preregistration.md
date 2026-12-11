@@ -28,8 +28,8 @@
 > is classified as `unsupported_or_inconclusive`; a nonzero audit process exit
 > prevents a machine-surface miss; and `missed_no_machine_candidate` requires a
 > complete conclusive verification surface (`verified` or `refuted` at
-> directory/file level and every present per-function status also `verified`
-> or `refuted`).
+> directory/file level, every present per-function status also `verified` or
+> `refuted`, and non-empty function projections for any `refuted` surface).
 > This amendment does not alter target selection, pinned inputs, candidate terms,
 > command shape, artifact shape, or the independent human adjudication boundary.
 
@@ -37,9 +37,12 @@
 > the pinned Starlette inputs and before any measurement output existed, the
 > amendment-2 completeness rule was corrected so `refuted` counts as a
 > conclusive machine verification outcome rather than an incomplete surface.
-> This prevents unrelated non-candidate machine findings from destroying the
-> machine-surface miss endpoint; it does not treat those findings as true or
-> false and does not weaken the independent human adjudication boundary.
+> Because a bare `refuted` file/directory status does not prove that every
+> function projection is complete, a `refuted` surface additionally requires a
+> non-empty function projection whose statuses are all conclusive. This prevents
+> unrelated non-candidate machine findings from destroying the machine-surface
+> miss endpoint; it does not treat those findings as true or false and does not
+> weaken the independent human adjudication boundary.
 
 ## 1. Objective
 
@@ -402,14 +405,18 @@ Positive-control detection state is exactly one of:
   no environment/extraction failure rows; and its verification surface is
   complete and conclusive (directory `verification_status` is `verified` or
   `refuted`, every file result is `verified` or `refuted`, and every present
-  per-function status is `verified` or `refuted`). Recognized directory/file
-  verification statuses are exactly `verified`, `refuted`, `unverifiable`, and
-  `no_runtime_atoms`; recognized per-function statuses are exactly `verified`,
-  `refuted`, `unverifiable`, and `blocked`. `refuted` is a conclusive machine
-  outcome for verification-surface completeness, not confirmation of defect
-  truth; `unverifiable`, `blocked`, and `no_runtime_atoms` are incomplete or
-  inconclusive for this endpoint. This is a machine-surface miss for this
-  control without needing human confirmation;
+  per-function status is `verified` or `refuted`). If the directory status is
+  `refuted`, a non-empty directory `function_verification` projection with only
+  conclusive statuses is required; if a file status is `refuted`, a non-empty
+  per-file `function_verification` projection with only conclusive statuses is
+  required. Recognized directory/file verification statuses are exactly
+  `verified`, `refuted`, `unverifiable`, and `no_runtime_atoms`; recognized
+  per-function statuses are exactly `verified`, `refuted`, `unverifiable`, and
+  `blocked`. `refuted` is a conclusive machine outcome for verification-surface
+  completeness, not confirmation of defect truth; `unverifiable`, `blocked`,
+  and `no_runtime_atoms` are incomplete or inconclusive for this endpoint.
+  This is a machine-surface miss for this control without needing human
+  confirmation;
 - `inconclusive_environment_or_extraction` — no pre-registered machine candidate
   exists in the vulnerable run, but the vulnerable-run extraction/failure surface
   is incomplete (`extraction_summary.status` is not `full_success`, errors or

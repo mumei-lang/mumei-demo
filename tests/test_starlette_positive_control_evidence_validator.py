@@ -931,7 +931,36 @@ def test_refuted_vulnerable_surface_can_verify_machine_surface_miss(tmp_path: Pa
     data["verification_status"] = "refuted"
     data["file_results"][0]["verification_status"] = "refuted"
     data["file_results"][0]["function_verification"] = {"unrelated": "refuted"}
+    data["function_verification"] = {"formparsers.py": {"unrelated": "refuted"}}
     write_json(path, data)
     result = validate_fixture(root)
     assert result["outcome"] == "verified"
     assert result["positive_control_detection_state"] == "missed_no_machine_candidate"
+
+
+def test_refuted_without_function_projection_rejects_machine_surface_miss(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "missed_no_machine_candidate")
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verification_status"] = "refuted"
+    data["file_results"][0]["verification_status"] = "refuted"
+    data["function_verification"] = {"formparsers.py": {"unrelated": "refuted"}}
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("detection_state recomputation mismatch" in p for p in result["problems"])
+
+
+def test_refuted_without_directory_projection_rejects_machine_surface_miss(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    make_empty_surface_fixture(root, "missed_no_machine_candidate")
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["verification_status"] = "refuted"
+    data["file_results"][0]["verification_status"] = "refuted"
+    data["file_results"][0]["function_verification"] = {"unrelated": "refuted"}
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("detection_state recomputation mismatch" in p for p in result["problems"])

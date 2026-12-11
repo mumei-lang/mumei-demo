@@ -546,6 +546,7 @@ def test_build_triage_refuted_surface_is_conclusive_enough_for_missed(tmp_path: 
     audit["verification_status"] = "refuted"
     audit["file_results"][0]["verification_status"] = "refuted"
     audit["file_results"][0]["function_verification"] = {"unrelated": "refuted"}
+    audit["function_verification"] = {"formparsers.py": {"unrelated": "refuted"}}
     triage = build_triage(
         triage_manifest(),
         tmp_path,
@@ -553,3 +554,33 @@ def test_build_triage_refuted_surface_is_conclusive_enough_for_missed(tmp_path: 
         [{"run_id": "starlette_form_vulnerable", "exit_code": 0}],
     )
     assert triage["positive_control_detection_state"] == "missed_no_machine_candidate"
+
+
+def test_build_triage_refuted_without_function_projection_prevents_missed(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    audit = verified_empty_audit()
+    audit["verification_status"] = "refuted"
+    audit["file_results"][0]["verification_status"] = "refuted"
+    audit["function_verification"] = {"formparsers.py": {"unrelated": "refuted"}}
+    triage = build_triage(
+        triage_manifest(),
+        tmp_path,
+        {"starlette_form_vulnerable": audit},
+        [{"run_id": "starlette_form_vulnerable", "exit_code": 0}],
+    )
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_build_triage_refuted_without_directory_projection_prevents_missed(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b"{}")
+    audit = verified_empty_audit()
+    audit["verification_status"] = "refuted"
+    audit["file_results"][0]["verification_status"] = "refuted"
+    audit["file_results"][0]["function_verification"] = {"unrelated": "refuted"}
+    triage = build_triage(
+        triage_manifest(),
+        tmp_path,
+        {"starlette_form_vulnerable": audit},
+        [{"run_id": "starlette_form_vulnerable", "exit_code": 0}],
+    )
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"

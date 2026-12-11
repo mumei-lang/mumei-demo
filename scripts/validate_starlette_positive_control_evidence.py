@@ -219,8 +219,24 @@ def function_statuses(mapping: object) -> list[str]:
     return statuses
 
 
+def non_empty_conclusive_function_projection(value: object) -> bool:
+    if not isinstance(value, dict) or not value:
+        return False
+    return all(isinstance(status, str) and status in CONCLUSIVE_VERIFICATION_STATUSES for status in value.values())
+
+
+def non_empty_conclusive_directory_projection(value: object) -> bool:
+    if not isinstance(value, dict) or not value:
+        return False
+    return all(non_empty_conclusive_function_projection(mapping) for mapping in value.values())
+
+
 def verification_conclusive_for_miss(audit: dict) -> bool:
-    if audit.get("verification_status") not in CONCLUSIVE_VERIFICATION_STATUSES:
+    directory_status = audit.get("verification_status")
+    if directory_status not in CONCLUSIVE_VERIFICATION_STATUSES:
+        return False
+    directory_mapping = audit.get("function_verification")
+    if directory_status == "refuted" and not non_empty_conclusive_directory_projection(directory_mapping):
         return False
     file_results = audit.get("file_results")
     if not isinstance(file_results, list):
@@ -228,9 +244,11 @@ def verification_conclusive_for_miss(audit: dict) -> bool:
     for row in file_results:
         if not isinstance(row, dict) or row.get("verification_status") not in CONCLUSIVE_VERIFICATION_STATUSES:
             return False
+        if row.get("verification_status") == "refuted" and not non_empty_conclusive_function_projection(row.get("function_verification")):
+            return False
         if any(status not in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(row.get("function_verification"))):
             return False
-    return all(status in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(audit.get("function_verification")))
+    return all(status in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(directory_mapping))
 
 
 def extraction_totals(file_results: list[dict]) -> dict[str, object]:
