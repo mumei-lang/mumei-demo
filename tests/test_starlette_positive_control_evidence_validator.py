@@ -135,9 +135,9 @@ def make_fixture(tmp_path: Path, *, extra_file: bool = False, tamper_input: bool
     for order, run_id in enumerate(RUN_IDS, start=1):
         command = (
             "env -u LLM_API_KEY -u OPENAI_API_KEY MUMEI_SPEC_CACHE_DIR= PYTHON_DOTENV_DISABLED=1 MUMEI_BIN=/mumei "
-            f"PYTHONPATH=/agent /python -m agent audit --code-file /artifact/inputs/{'vulnerable' if run_id == RUN_IDS[0] else 'patched'}/starlette --language python --format json "
-            f"--output /artifact/{run_id}.audit.json --sarif-output /artifact/{run_id}.sarif.json --fail-on never "
-            f"> /artifact/{run_id}.stdout.txt 2> /artifact/{run_id}.stderr.txt"
+            f"PYTHONPATH=/agent /python -m agent audit --code-file /tmp/producer/proofs/oss_positive_control_starlette_form_limit/inputs/{'vulnerable' if run_id == RUN_IDS[0] else 'patched'}/starlette --language python --format json "
+            f"--output /tmp/producer/proofs/oss_positive_control_starlette_form_limit/{run_id}.audit.json --sarif-output /tmp/producer/proofs/oss_positive_control_starlette_form_limit/{run_id}.sarif.json --fail-on never "
+            f"> /tmp/producer/proofs/oss_positive_control_starlette_form_limit/{run_id}.stdout.txt 2> /tmp/producer/proofs/oss_positive_control_starlette_form_limit/{run_id}.stderr.txt"
         )
         run_rows.append(
             {
@@ -169,15 +169,53 @@ def make_fixture(tmp_path: Path, *, extra_file: bool = False, tamper_input: bool
     )
 
     vulnerable_findings = [
-        {"source_file": "/artifact/inputs/vulnerable/starlette/requests.py", "fingerprint": "abc", "message": "max_fields not forwarded"},
-        {"source_file": "/artifact/inputs/vulnerable/starlette/formparsers.py", "fingerprint": "def", "message": "unrelated arithmetic"},
+        {"source_file": "/tmp/producer/proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette/requests.py", "fingerprint": "abc", "message": "max_fields not forwarded"},
+        {"source_file": "/tmp/producer/proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette/formparsers.py", "fingerprint": "def", "message": "unrelated arithmetic"},
     ]
     patched_findings = [
-        {"source_file": "/artifact/inputs/patched/starlette/formparsers.py", "fingerprint": "ghi", "message": "unrelated arithmetic"}
+        {"source_file": "/tmp/producer/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py", "fingerprint": "ghi", "message": "unrelated arithmetic"}
     ]
-    file_results = [{"spec_extraction_llm": False}, {"spec_extraction_llm": False}]
-    write_json(root / f"{RUN_IDS[0]}.audit.json", {"llm_usage": None, "file_results": file_results, "findings": vulnerable_findings})
-    write_json(root / f"{RUN_IDS[1]}.audit.json", {"llm_usage": {"calls": 0}, "file_results": file_results, "findings": patched_findings})
+    for index, (run_id, findings, role) in enumerate([
+        (RUN_IDS[0], vulnerable_findings, "vulnerable"),
+        (RUN_IDS[1], patched_findings, "patched"),
+    ]):
+        input_dir = f"/tmp/producer/proofs/oss_positive_control_starlette_form_limit/inputs/{role}/starlette"
+        source_files = [f"{input_dir}/formparsers.py", f"{input_dir}/requests.py"]
+        file_results = [
+            {
+                "source_file": source,
+                "success": True,
+                "extraction_status": "full",
+                "errors": [],
+                "spec_extraction_llm": False,
+                "llm_usage": None,
+            }
+            for source in source_files
+        ]
+        write_json(
+            root / f"{run_id}.audit.json",
+            {
+                "success": True,
+                "source_dir": input_dir,
+                "language": "python",
+                "total_files": 2,
+                "errors": [],
+                "skipped_rate_limited_files": [],
+                "llm_usage": None if index == 0 else {"calls": 0},
+                "file_results": file_results,
+                "extraction_summary": {
+                    "status": "full_success",
+                    "total_files": 2,
+                    "full_count": 2,
+                    "partial_count": 0,
+                    "failed_count": 0,
+                    "full_files": source_files,
+                    "partial_files": [],
+                    "failed_files": [],
+                },
+                "findings": findings,
+            },
+        )
     for run_id in RUN_IDS:
         write_json(root / f"{run_id}.sarif.json", {"version": "2.1.0", "runs": []})
         (root / f"{run_id}.stdout.txt").write_text("", encoding="utf-8")
@@ -214,8 +252,12 @@ def make_fixture(tmp_path: Path, *, extra_file: bool = False, tamper_input: bool
     return root
 
 
+def validate_fixture(root: Path) -> dict:
+    return validate(root, expected_target_manifest_sha256=sha((root / "target_manifest.json").read_bytes()))
+
+
 def test_valid_fixture_verifies(tmp_path: Path) -> None:
-    result = validate(make_fixture(tmp_path))
+    result = validate_fixture(make_fixture(tmp_path))
     assert result["outcome"] == "verified"
     assert result["problems"] == []
     assert result["counts"]["machine_findings"] == 3
@@ -224,13 +266,13 @@ def test_valid_fixture_verifies(tmp_path: Path) -> None:
 
 
 def test_extra_file_fails_closed(tmp_path: Path) -> None:
-    result = validate(make_fixture(tmp_path, extra_file=True))
+    result = validate_fixture(make_fixture(tmp_path, extra_file=True))
     assert result["outcome"] == "not_established"
     assert any("closed artifact set mismatch" in p for p in result["problems"])
 
 
 def test_tampered_input_fails_closed(tmp_path: Path) -> None:
-    result = validate(make_fixture(tmp_path, tamper_input=True))
+    result = validate_fixture(make_fixture(tmp_path, tamper_input=True))
     assert result["outcome"] == "not_established"
     assert any("vendored input bytes mismatch" in p for p in result["problems"])
 
@@ -241,7 +283,7 @@ def test_nonzero_llm_usage_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["llm_usage"] = {"calls": 1}
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("LLM usage" in p for p in result["problems"])
 
@@ -252,7 +294,7 @@ def test_human_truth_bucket_before_adjudication_fails_closed(tmp_path: Path) -> 
     data = json.loads(path.read_text(encoding="utf-8"))
     data["rows"][0]["bucket"] = "positive_control_true_positive"
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("pending bucket mismatch" in p for p in result["problems"])
 
@@ -263,7 +305,7 @@ def test_candidate_recomputation_mismatch_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["rows"][0]["candidate_match"] = False
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("candidate_match recomputation mismatch" in p for p in result["problems"])
 
@@ -271,7 +313,7 @@ def test_candidate_recomputation_mismatch_fails_closed(tmp_path: Path) -> None:
 def test_duplicate_key_json_fails_closed(tmp_path: Path) -> None:
     root = make_fixture(tmp_path)
     (root / "run_manifest.json").write_text('{"runs": [], "runs": []}', encoding="utf-8")
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("duplicate-key JSON" in p for p in result["problems"])
 
@@ -282,7 +324,7 @@ def test_finding_source_escape_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["findings"][0]["source_file"] = "/tmp/unrelated/starlette/requests.py"
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("escapes pinned input directory" in p for p in result["problems"])
 
@@ -293,7 +335,7 @@ def test_dotenv_disabled_check_false_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["environment_checks"]["python_dotenv_disabled"] = False
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("environment checks" in p for p in result["problems"])
 
@@ -304,7 +346,7 @@ def test_llm_spec_extraction_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["file_results"][0]["spec_extraction_llm"] = True
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("spec_extraction_llm" in p for p in result["problems"])
 
@@ -315,7 +357,7 @@ def test_llm_hypothesis_evidence_tier_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["findings"][0]["evidence_tier"] = "llm_hypothesis"
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("llm_hypothesis evidence tier" in p for p in result["problems"])
 
@@ -326,7 +368,7 @@ def test_missing_dotenv_assignment_in_command_fails_closed(tmp_path: Path) -> No
     data = json.loads(path.read_text(encoding="utf-8"))
     data["runs"][0]["command"] = data["runs"][0]["command"].replace("PYTHON_DOTENV_DISABLED=1 ", "")
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("PYTHON_DOTENV_DISABLED=1" in p for p in result["problems"])
 
@@ -337,7 +379,7 @@ def test_shell_control_appendix_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["runs"][0]["command"] += "; echo extra"
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("shell control syntax" in p for p in result["problems"])
 
@@ -348,7 +390,7 @@ def test_non_array_findings_fail_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["findings"] = {"unexpected": True}
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("findings is not an array" in p for p in result["problems"])
 
@@ -359,7 +401,7 @@ def test_input_dir_leaf_mismatch_fails_closed(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["runs"][0]["input_dir"] = "inputs/vulnerable"
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("input_dir" in p for p in result["problems"])
 
@@ -370,6 +412,86 @@ def test_non_object_finding_fails_closed_without_validator_crash(tmp_path: Path)
     data = json.loads(path.read_text(encoding="utf-8"))
     data["findings"][0] = "malformed"
     write_json(path, data)
-    result = validate(root)
+    result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert result["problems"]
+
+
+def test_per_file_nonzero_llm_usage_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["file_results"][0]["llm_usage"] = {"calls": 1}
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("per-file LLM usage" in p for p in result["problems"])
+
+
+def test_empty_failed_audit_is_not_machine_surface_miss(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    for run_id in RUN_IDS:
+        path = root / f"{run_id}.audit.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["file_results"] = []
+        data["findings"] = []
+        data["errors"] = ["simulated operational failure"]
+        write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"] = []
+    triage["positive_control_detection_state"] = "missed_no_machine_candidate"
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("file_results does not cover exactly two files" in p for p in result["problems"])
+    assert any("audit operational errors" in p for p in result["problems"])
+
+
+def test_target_manifest_must_match_merged_preregistration_digest_by_default(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    result = validate(root)
+    assert result["outcome"] == "not_established"
+    assert any("merged pre-registration digest" in p for p in result["problems"])
+
+
+def test_llm_provenance_output_option_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["command"] = data["runs"][0]["command"].replace(
+        "--fail-on never", "--llm-provenance-output /tmp/provenance.jsonl --fail-on never"
+    )
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("--llm-provenance-output" in p for p in result["problems"])
+    assert any("exact frozen token shape" in p for p in result["problems"])
+
+
+def test_input_outside_evidence_artifact_root_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["command"] = data["runs"][0]["command"].replace(
+        "/tmp/producer/proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette",
+        "/fake/inputs/vulnerable/starlette",
+    )
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("--code-file is not the direct absolute evidence path" in p for p in result["problems"])
+
+
+def test_finding_induced_failure_status_is_not_operational_failure(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    for run_id in RUN_IDS:
+        path = root / f"{run_id}.audit.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["success"] = False
+        for row in data["file_results"]:
+            row["success"] = False
+        write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["problems"] == []

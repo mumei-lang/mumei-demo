@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 from pathlib import Path
 
 from scripts.build_starlette_positive_control_report import ARTIFACT_ROOT, build_report
 from scripts.validate_starlette_positive_control_evidence import validate
 from tests.test_starlette_positive_control_evidence_validator import make_fixture
+
+
+def validate_fixture_with_report(artifact: Path, report: Path) -> dict:
+    expected = hashlib.sha256((artifact / "target_manifest.json").read_bytes()).hexdigest()
+    return validate(artifact, report, expected_target_manifest_sha256=expected)
 
 
 def install_fixture_repo(tmp_path: Path) -> tuple[Path, Path]:
@@ -25,7 +31,7 @@ def test_generated_report_passes_closed_world_validator(tmp_path: Path) -> None:
     report = repo / "docs/analysis/2026-12-11-starlette-positive-control-execution.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(report_text, encoding="utf-8")
-    result = validate(artifact, report)
+    result = validate_fixture_with_report(artifact, report)
     assert result["outcome"] == "verified"
     assert result["problems"] == []
 

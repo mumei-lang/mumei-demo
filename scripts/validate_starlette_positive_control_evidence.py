@@ -59,7 +59,9 @@ ENVIRONMENT_CHECK_KEYS = {
 }
 ALLOWED_PENDING_BUCKETS = {"positive_control_candidate_unconfirmed", "unadjudicated_machine_finding"}
 FORBIDDEN_SECRET_PATTERNS = ["sk-or-", "Bearer ", "OPENROUTER_API_KEY=", "OPENAI_API_KEY=", "LLM_API_KEY="]
-FORBIDDEN_FLAGS = ["--enable-native-replay", "--enable-body-port", "--auto-heal", "--auto-migrate"]
+FORBIDDEN_FLAGS = ["--enable-native-replay", "--enable-body-port", "--auto-heal", "--auto-migrate", "--llm-provenance-output"]
+TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
+ARTIFACT_ROOT_SUFFIX = "proofs/oss_positive_control_starlette_form_limit"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -132,13 +134,20 @@ def zero_llm_usage(value: object) -> bool:
     return isinstance(value, dict) and type(value.get("calls")) is int and value.get("calls") == 0
 
 
-def validate(root: Path, report: Path | None = None) -> dict:
+def validate(
+    root: Path,
+    report: Path | None = None,
+    *,
+    expected_target_manifest_sha256: str = TARGET_MANIFEST_SHA256,
+) -> dict:
     problems: list[str] = []
     target_path = root / "target_manifest.json"
     manifest = load_json(target_path, problems)
     if manifest is None:
         return {"outcome": "not_established", "problems": problems}
 
+    if target_path.is_file() and sha256_path(target_path) != expected_target_manifest_sha256:
+        problems.append("target manifest does not match the merged pre-registration digest")
     if manifest.get("schema") != SCHEMA:
         problems.append("target manifest schema mismatch")
     artifact_policy = manifest.get("artifact_policy")
@@ -277,27 +286,63 @@ def validate(root: Path, report: Path | None = None) -> dict:
             except ValueError:
                 tokens = []
                 problems.append(f"run command is not shell-parseable for {run_id}")
-            def option_value(option: str) -> str | None:
-                if option in tokens and tokens.index(option) + 1 < len(tokens):
-                    return tokens[tokens.index(option) + 1]
-                return None
-            code_file = option_value("--code-file")
-            if code_file is not None:
-                run_input_paths[run_id] = code_file
-            audit_output = option_value("--output")
-            sarif_output = option_value("--sarif-output")
-            stdout_path = tokens[tokens.index(">") + 1] if ">" in tokens and tokens.index(">") + 1 < len(tokens) else None
-            stderr_path = tokens[tokens.index("2>") + 1] if "2>" in tokens and tokens.index("2>") + 1 < len(tokens) else None
-            expected_paths = {
-                "--code-file": (code_file, f"/{expected_input_dir or ''}"),
-                "--output": (audit_output, f"/{run_id}.audit.json"),
-                "--sarif-output": (sarif_output, f"/{run_id}.sarif.json"),
-                "stdout redirect": (stdout_path, f"/{run_id}.stdout.txt"),
-                "stderr redirect": (stderr_path, f"/{run_id}.stderr.txt"),
+            fixed_tokens = {
+                0: "env",
+                1: "-u",
+                2: "LLM_API_KEY",
+                3: "-u",
+                4: "OPENAI_API_KEY",
+                5: "MUMEI_SPEC_CACHE_DIR=",
+                6: "PYTHON_DOTENV_DISABLED=1",
+                10: "-m",
+                11: "agent",
+                12: "audit",
+                13: "--code-file",
+                15: "--language",
+                16: "python",
+                17: "--format",
+                18: "json",
+                19: "--output",
+                21: "--sarif-output",
+                23: "--fail-on",
+                24: "never",
+                25: ">",
+                27: "2>",
             }
-            for label, (actual, suffix) in expected_paths.items():
-                if actual is None or not actual.startswith("/") or not actual.endswith(suffix):
-                    problems.append(f"run command {label} is not the direct absolute evidence path for {run_id}")
+            if len(tokens) != 29 or any(index < len(tokens) and tokens[index] != expected for index, expected in fixed_tokens.items()):
+                problems.append(f"run command does not match the exact frozen token shape for {run_id}")
+            code_file = tokens[14] if len(tokens) == 29 else None
+            audit_output = tokens[20] if len(tokens) == 29 else None
+            sarif_output = tokens[22] if len(tokens) == 29 else None
+            stdout_path = tokens[26] if len(tokens) == 29 else None
+            stderr_path = tokens[28] if len(tokens) == 29 else None
+            if len(tokens) == 29:
+                if not tokens[7].startswith("MUMEI_BIN=/"):
+                    problems.append(f"run command MUMEI_BIN is not an absolute assignment for {run_id}")
+                if not tokens[8].startswith("PYTHONPATH=/"):
+                    problems.append(f"run command PYTHONPATH is not an absolute assignment for {run_id}")
+                if not tokens[9].startswith("/"):
+                    problems.append(f"run command python executable is not absolute for {run_id}")
+                root_tail = f"/{ARTIFACT_ROOT_SUFFIX}/"
+                audit_tail = f"{root_tail}{run_id}.audit.json"
+                artifact_prefix = None
+                if audit_output and audit_output.endswith(audit_tail):
+                    artifact_prefix = audit_output[: -len(audit_tail)]
+                if artifact_prefix is None:
+                    problems.append(f"run command --output is not under the artifact root for {run_id}")
+                else:
+                    evidence_prefix = artifact_prefix + root_tail
+                    expected_exact = {
+                        "--code-file": (code_file, evidence_prefix + (expected_input_dir or "")),
+                        "--sarif-output": (sarif_output, evidence_prefix + f"{run_id}.sarif.json"),
+                        "stdout redirect": (stdout_path, evidence_prefix + f"{run_id}.stdout.txt"),
+                        "stderr redirect": (stderr_path, evidence_prefix + f"{run_id}.stderr.txt"),
+                    }
+                    for label, (actual, expected) in expected_exact.items():
+                        if actual != expected:
+                            problems.append(f"run command {label} is not the direct absolute evidence path for {run_id}")
+                    if code_file == evidence_prefix + (expected_input_dir or ""):
+                        run_input_paths[run_id] = code_file
             for forbidden in FORBIDDEN_FLAGS:
                 if forbidden in row["command"]:
                     problems.append(f"forbidden flag in command for {run_id}: {forbidden}")
@@ -323,18 +368,54 @@ def validate(root: Path, report: Path | None = None) -> dict:
         audits[run_id] = audit
         if not zero_llm_usage(audit.get("llm_usage")):
             problems.append(f"unacceptable recorded LLM usage in {run_id}")
+        input_prefix = run_input_paths.get(run_id, "")
+        expected_sources = sorted(input_prefix.rstrip("/") + "/" + name for name in ["formparsers.py", "requests.py"]) if input_prefix else []
+        if input_prefix and audit.get("source_dir") != input_prefix:
+            problems.append(f"audit source_dir does not match pinned input directory in {run_id}")
+        if audit.get("language") != "python":
+            problems.append(f"audit language is not python in {run_id}")
+        if audit.get("total_files") != 2:
+            problems.append(f"audit does not cover exactly two files in {run_id}")
+        if audit.get("errors") != []:
+            problems.append(f"audit operational errors present in {run_id}")
+        if audit.get("skipped_rate_limited_files") != []:
+            problems.append(f"rate-limited files present in {run_id}")
         file_results = audit.get("file_results")
         if not isinstance(file_results, list):
             problems.append(f"file_results is not an array in {run_id}")
             file_results = []
+        if len(file_results) != 2:
+            problems.append(f"file_results does not cover exactly two files in {run_id}")
+        actual_sources = sorted(row.get("source_file") for row in file_results if isinstance(row, dict))
+        if expected_sources and actual_sources != expected_sources:
+            problems.append(f"file_results source coverage mismatch in {run_id}")
         for file_result in file_results:
             if not isinstance(file_result, dict) or file_result.get("spec_extraction_llm") is not False:
                 problems.append(f"spec_extraction_llm is not exactly false in {run_id}")
+            if not isinstance(file_result, dict) or not zero_llm_usage(file_result.get("llm_usage")):
+                problems.append(f"per-file LLM usage is not zero/absent/null in {run_id}")
+            if not isinstance(file_result, dict) or file_result.get("extraction_status") != "full":
+                problems.append(f"file extraction is not full in {run_id}")
+            if not isinstance(file_result, dict) or file_result.get("errors") != []:
+                problems.append(f"file operational errors present in {run_id}")
+        extraction = audit.get("extraction_summary")
+        if not isinstance(extraction, dict):
+            problems.append(f"extraction summary missing in {run_id}")
+        else:
+            if extraction.get("status") != "full_success":
+                problems.append(f"extraction summary is not full_success in {run_id}")
+            if extraction.get("total_files") != 2 or extraction.get("full_count") != 2:
+                problems.append(f"extraction summary does not cover exactly two full files in {run_id}")
+            if extraction.get("partial_count") != 0 or extraction.get("failed_count") != 0:
+                problems.append(f"extraction summary has partial or failed files in {run_id}")
+            if expected_sources and sorted(extraction.get("full_files", [])) != expected_sources:
+                problems.append(f"extraction summary full file coverage mismatch in {run_id}")
+            if extraction.get("partial_files") != [] or extraction.get("failed_files") != []:
+                problems.append(f"extraction summary partial/failed file lists are not empty in {run_id}")
         findings = audit.get("findings", [])
         if not isinstance(findings, list):
             problems.append(f"findings is not an array in {run_id}")
             findings = []
-        input_prefix = run_input_paths.get(run_id, "")
         for index, finding in enumerate(findings):
             if isinstance(finding, dict) and finding.get("evidence_tier") == "llm_hypothesis":
                 problems.append(f"llm_hypothesis evidence tier in {run_id}[{index}]")

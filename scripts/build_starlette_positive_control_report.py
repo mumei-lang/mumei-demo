@@ -10,6 +10,8 @@ from pathlib import Path
 
 ARTIFACT_ROOT = Path("proofs/oss_positive_control_starlette_form_limit")
 REPORT_PATH = Path("docs/analysis/2026-12-11-starlette-positive-control-execution.md")
+PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
+TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
 RUN_IDS = ["starlette_form_vulnerable", "starlette_form_patched"]
 
 
@@ -59,7 +61,9 @@ def build_report(repo_root: Path) -> str:
         "",
         "## 1. Execution facts",
         "",
-        f"- pre-registration merge commit: `{run_manifest['mumei_demo_commit']}`",
+        f"- pre-registration merge commit: `{PREREGISTRATION_MERGE_COMMIT}`",
+        f"- pre-registered target manifest SHA-256: `{TARGET_MANIFEST_SHA256}`",
+        f"- mumei-demo execution commit: `{run_manifest['mumei_demo_commit']}`",
         f"- started: `{run_manifest['started_at_utc']}`",
         f"- completed: `{run_manifest['completed_at_utc']}`",
         "- attempts: exactly one audit invocation per run; vulnerable first, patched second",

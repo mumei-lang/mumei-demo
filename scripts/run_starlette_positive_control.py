@@ -17,6 +17,7 @@ from pathlib import Path
 
 SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
 EXTERNAL_TIMEOUT_SECONDS = 600
+TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
 
 
 class ProtocolError(RuntimeError):
@@ -283,6 +284,34 @@ def zero_llm_usage(value: object) -> bool:
     return isinstance(value, dict) and type(value.get("calls")) is int and value.get("calls") == 0
 
 
+def validate_audit_coverage(audit: dict, input_dir: Path, run_id: str) -> None:
+    expected_sources = [str(input_dir / name) for name in ["formparsers.py", "requests.py"]]
+    require(audit.get("source_dir") == str(input_dir), f"audit source_dir mismatch for {run_id}")
+    require(audit.get("language") == "python", f"audit language mismatch for {run_id}")
+    require(audit.get("total_files") == 2, f"audit did not cover exactly two files for {run_id}")
+    require(audit.get("errors") == [], f"audit operational errors present for {run_id}")
+    require(audit.get("skipped_rate_limited_files") == [], f"rate-limited files present for {run_id}")
+    file_results = audit.get("file_results")
+    require(isinstance(file_results, list) and len(file_results) == 2, f"file_results does not cover exactly two files for {run_id}")
+    actual_sources = sorted(row.get("source_file") for row in file_results if isinstance(row, dict))
+    require(actual_sources == sorted(expected_sources), f"file_results source coverage mismatch for {run_id}")
+    for row in file_results:
+        require(isinstance(row, dict), f"file_results row is not an object for {run_id}")
+        require(row.get("extraction_status") == "full", f"file extraction is not full for {run_id}")
+        require(row.get("errors") == [], f"file operational errors present for {run_id}")
+        require(zero_llm_usage(row.get("llm_usage")), f"unacceptable per-file recorded LLM usage for {run_id}")
+    extraction = audit.get("extraction_summary")
+    require(isinstance(extraction, dict), f"extraction summary missing for {run_id}")
+    require(extraction.get("status") == "full_success", f"extraction summary is not full_success for {run_id}")
+    require(extraction.get("total_files") == 2, f"extraction summary total_files mismatch for {run_id}")
+    require(extraction.get("full_count") == 2, f"extraction summary full_count mismatch for {run_id}")
+    require(extraction.get("partial_count") == 0, f"extraction summary partial files present for {run_id}")
+    require(extraction.get("failed_count") == 0, f"extraction summary failed files present for {run_id}")
+    require(sorted(extraction.get("full_files", [])) == sorted(expected_sources), f"extraction summary full file coverage mismatch for {run_id}")
+    require(extraction.get("partial_files") == [], f"extraction summary partial file list not empty for {run_id}")
+    require(extraction.get("failed_files") == [], f"extraction summary failed file list not empty for {run_id}")
+
+
 def load_audit_outputs(artifact_root: Path, run_rows: list[dict]) -> dict[str, dict]:
     outputs = {}
     for row in run_rows:
@@ -298,6 +327,7 @@ def load_audit_outputs(artifact_root: Path, run_rows: list[dict]) -> dict[str, d
         for file_result in file_results:
             require(isinstance(file_result, dict), f"file_results row is not an object in {audit_path.name}")
             require(file_result.get("spec_extraction_llm") is False, f"LLM-influenced spec extraction in {audit_path.name}")
+        validate_audit_coverage(audit, artifact_root / row["input_dir"], row["run_id"])
         findings = audit.get("findings")
         require(isinstance(findings, list), f"findings is not an array in {audit_path.name}")
         for finding in findings:
@@ -380,10 +410,17 @@ def execute(args: argparse.Namespace) -> dict:
     started = utc_now()
     repo_root = Path(args.repo_root).resolve()
     artifact_root = repo_root / "proofs/oss_positive_control_starlette_form_limit"
-    manifest = strict_json(artifact_root / "target_manifest.json")
+    target_path = artifact_root / "target_manifest.json"
+    require(sha256_path(target_path) == TARGET_MANIFEST_SHA256, "target manifest does not match merged pre-registration digest")
+    manifest = strict_json(target_path)
     require(manifest.get("schema") == SCHEMA, "target manifest schema mismatch")
     require(manifest.get("registration_status") == "pre_registered", "target manifest is not pre-registered")
     validate_preregistration_merged(repo_root, args.preregistration_merge_commit)
+    require(
+        [target.get("run_id") for target in manifest["targets"]] == ["starlette_form_vulnerable", "starlette_form_patched"],
+        "target order is not the pre-registered vulnerable-then-patched order",
+    )
+    execution_commit = run_capture(["git", "-C", str(repo_root), "rev-parse", "HEAD"])
     environment_checks = validate_environment(args, manifest)
     extract_inputs(args, manifest, artifact_root)
 
@@ -398,7 +435,7 @@ def execute(args: argparse.Namespace) -> dict:
         "target_manifest_sha256": sha256_path(artifact_root / "target_manifest.json"),
         "started_at_utc": started,
         "completed_at_utc": completed,
-        "mumei_demo_commit": args.preregistration_merge_commit,
+        "mumei_demo_commit": execution_commit,
         "toolchain": manifest["toolchain"],
         "environment_checks": environment_checks,
         "runs": run_rows,
