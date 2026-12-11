@@ -38,17 +38,24 @@ def audit(statuses=("full", "partial"), gaps=1, llm_calls=2):
             "llm_usage": {"calls": llm_calls} if llm_calls is not None else None}
 
 
-def provenance_sidecar(run_id="run-test", event_count=2):
-    rows = [{"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_start", "run_id": run_id}]
-    rows.extend({"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "event", "run_id": run_id,
+def provenance_sidecar(run_id="run-test", event_count=2, capture_schema=None):
+    capture_schema = capture_schema or lcr.LLM_PROVENANCE_CAPTURE_SCHEMA
+    rows = [{"schema": capture_schema, "record_type": "run_start", "run_id": run_id}]
+    events = []
+    for index in range(1, event_count + 1):
+        event = {"schema": capture_schema, "record_type": "event", "run_id": run_id,
                  "sequence": index, "status": "success"}
-                for index in range(1, event_count + 1))
-    rows.append({"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_end",
+        if capture_schema == "mumei-agent.llm-provenance/v2":
+            event.update({"request_id": None, "request_id_capture_state": "absent", "request_id_source": "none",
+                          "request_id_header_names": []})
+        events.append(event)
+    rows.extend(events)
+    rows.append({"schema": capture_schema, "record_type": "run_end",
                  "run_id": run_id, "event_count": event_count})
     return "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
 
 
-def write_provenance_tree(out_dir, sidecar_factory=None):
+def write_provenance_tree(out_dir, sidecar_factory=None, capture_schema=None):
     sidecar_factory = sidecar_factory or provenance_sidecar
     entries = []
     specs = [
@@ -60,15 +67,19 @@ def write_provenance_tree(out_dir, sidecar_factory=None):
         ("fixed/audit.md", out_dir / "fixed" / lcr.LLM_PROVENANCE_MARKDOWN_SIDECAR,
          f"fixed/{lcr.LLM_PROVENANCE_MARKDOWN_SIDECAR}", "run-fixed-markdown"),
     ]
+    capture_schema = capture_schema or lcr.LLM_PROVENANCE_CAPTURE_SCHEMA
     for output, path, relative, run_id in specs:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(sidecar_factory(run_id))
+        path.write_text(sidecar_factory(run_id, capture_schema=capture_schema))
         data = path.read_bytes()
         entries.append({"output": output, "path": relative, "sha256": lcr.sha256_bytes(data),
                         "bytes": len(data), "run_id": run_id,
                         "event_count": json.loads(data.decode().splitlines()[-1])["event_count"]})
-    return {"schema": lcr.LLM_PROVENANCE_BINDING_SCHEMA,
-            "capture_schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA,
+    binding_schema = ("mumei-demo.lane-c-llm-provenance-binding/v1"
+                      if capture_schema == "mumei-agent.llm-provenance/v2"
+                      else lcr.LLM_PROVENANCE_BINDING_SCHEMA)
+    return {"schema": binding_schema,
+            "capture_schema": capture_schema,
             "evidence_boundary": lcr.LLM_PROVENANCE_EVIDENCE_BOUNDARY,
             "artifacts": entries}
 
@@ -109,8 +120,14 @@ class FakeInvoke:
             (out_dir / "audit.md").write_text(f"report {self.path_echo or ''}")
             (out_dir / "fixed" / "audit.md").write_text("fixed report")
             if "--llm-provenance" in cmd:
+                capture_schema = lcr.LLM_PROVENANCE_CAPTURE_SCHEMA
+                if "--llm-provenance-schema-version" in cmd:
+                    index = cmd.index("--llm-provenance-schema-version")
+                    if cmd[index + 1] == "2":
+                        capture_schema = "mumei-agent.llm-provenance/v2"
                 cov["meta"]["llm_provenance_capture"] = True
-                cov["llm_provenance"] = write_provenance_tree(out_dir)
+                cov["meta"]["llm_provenance_capture_schema"] = capture_schema
+                cov["llm_provenance"] = write_provenance_tree(out_dir, capture_schema=capture_schema)
             (out_dir / "coverage.json").write_text(json.dumps(cov))
             return 0, stdout, ""
         if outcome == "partial-write":
@@ -456,6 +473,14 @@ def _agent_with_provenance(tmp_path):
     validator = audit_py.parent / "llm_provenance.py"
     if not validator.exists():
         validator.write_text('def validate_jsonl_bytes(data):\n    return []\n')
+
+
+def _agent_with_provenance_v2(tmp_path):
+    _agent_with_provenance(tmp_path)
+    audit_py = tmp_path / "agent" / "audit.py"
+    audit_py.write_text('"--llm-provenance-output"\n"--llm-provenance-schema-version"\n')
+    validator = audit_py.parent / "llm_provenance.py"
+    validator.write_text('SCHEMA_V2 = "mumei-agent.llm-provenance/v2"\ndef validate_jsonl_bytes(data):\n    return []\n')
 
 
 def _run_args(tmp_path, wt, extra=()):
@@ -845,7 +870,9 @@ def test_cmd_run_new_round_defaults_to_provenance_capture(tmp_path, monkeypatch)
     assert lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"])) == 0
     doc = json.loads((tmp_path / "r" / "run.json").read_text())
     assert doc["protocol"]["llm_provenance_capture"] is True
+    assert "llm_provenance_schema_version" not in doc["protocol"]
     assert "--llm-provenance" in doc["protocol"]["command"]
+    assert "--llm-provenance-schema-version" not in doc["protocol"]["command"]
     artifact = tmp_path / "r" / "artifacts" / REL
     assert (artifact / lcr.LLM_PROVENANCE_JSON_SIDECAR).is_file()
     assert (artifact / lcr.LLM_PROVENANCE_MARKDOWN_SIDECAR).is_file()
@@ -855,6 +882,127 @@ def test_cmd_run_new_round_defaults_to_provenance_capture(tmp_path, monkeypatch)
     assert binding["schema"] == lcr.LLM_PROVENANCE_BINDING_SCHEMA
     assert len(binding["artifacts"]) == 4
     assert "operational provenance only" in binding["evidence_boundary"]
+
+
+def test_runner_command_schema_v2_includes_explicit_version():
+    cmd = lcr.runner_command(REL, "/bin/echo", "agent", "mumei", 10,
+                             llm_provenance=True, llm_provenance_schema_version=2)
+    assert "--llm-provenance" in cmd
+    index = cmd.index("--llm-provenance-schema-version")
+    assert cmd[index + 1] == "2"
+
+
+def test_runner_command_rejects_invalid_schema_version_type():
+    for value in (True, 1.0, "2", 0, 3, None):
+        with pytest.raises(ValueError, match="unsupported LLM provenance schema version"):
+            lcr.runner_command(REL, "/bin/echo", "agent", "mumei", 10,
+                               llm_provenance=True, llm_provenance_schema_version=value)
+
+
+def test_runner_command_schema_v1_omits_version_for_backward_compatibility():
+    cmd = lcr.runner_command(REL, "/bin/echo", "agent", "mumei", 10,
+                             llm_provenance=True, llm_provenance_schema_version=1)
+    assert "--llm-provenance" in cmd
+    assert "--llm-provenance-schema-version" not in cmd
+
+
+def _worktree_with_schema_v2_runner(worktree):
+    runner = worktree / "scripts" / "run_specimen_audits.py"
+    runner.parent.mkdir(parents=True, exist_ok=True)
+    runner.write_text('"--llm-provenance-schema-version"\n'
+                      '"mumei-demo.lane-c-llm-provenance-binding/v1"\n'
+                      '"mumei-agent.llm-provenance/v2"\n')
+
+
+def test_cmd_run_explicit_schema_v1_records_key_without_command_flag(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    args = _run_args(tmp_path, wt, ["--llm-provenance-schema-version", "1"])
+    assert lcr.cmd_run(args, invoke=FakeInvoke(["ok"])) == 0
+    doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert doc["protocol"]["llm_provenance_schema_version"] == 1
+    assert "--llm-provenance-schema-version" not in doc["protocol"]["command"]
+    assert lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([])) == 0
+
+
+def test_worktree_schema_support_rejects_non_plain_int_version(tmp_path):
+    wt = make_worktree(tmp_path)
+    _worktree_with_schema_v2_runner(wt)
+    assert lcr.worktree_supports_llm_provenance_schema(wt, 2) is True
+    assert lcr.worktree_supports_llm_provenance_schema(wt, True) is False
+    assert lcr.worktree_supports_llm_provenance_schema(wt, "2") is False
+
+
+def test_cmd_run_schema_v2_records_protocol_and_v1_binding(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    _worktree_with_schema_v2_runner(wt)
+    args = _run_args(tmp_path, wt, ["--llm-provenance-schema-version", "2"])
+    _agent_with_provenance_v2(tmp_path)
+    assert lcr.cmd_run(args, invoke=FakeInvoke(["ok"])) == 0
+    doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert doc["protocol"]["llm_provenance_capture"] is True
+    assert doc["protocol"]["llm_provenance_schema_version"] == 2
+    assert "--llm-provenance-schema-version 2" in doc["protocol"]["command"]
+    artifact = tmp_path / "r" / "artifacts" / REL
+    cov = json.loads((artifact / "coverage.json").read_text())
+    binding = cov["llm_provenance"]
+    assert binding["schema"] == "mumei-demo.lane-c-llm-provenance-binding/v1"
+    assert binding["capture_schema"] == "mumei-agent.llm-provenance/v2"
+    assert cov["meta"]["llm_provenance_capture_schema"] == "mumei-agent.llm-provenance/v2"
+
+
+def test_cmd_run_schema_v2_refused_without_worktree_runner_support(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    args = _run_args(tmp_path, wt, ["--llm-provenance-schema-version", "2"])
+    inv = FakeInvoke(["ok"])
+    with pytest.raises(SystemExit, match="mumei-demo runner lacks LLM provenance schema v2 support"):
+        lcr.cmd_run(args, invoke=inv)
+    assert inv.calls == 0
+
+
+def test_cmd_run_schema_v2_refused_without_agent_support(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    _worktree_with_schema_v2_runner(wt)
+    args = _run_args(tmp_path, wt, ["--llm-provenance-schema-version", "2"])
+    inv = FakeInvoke(["ok"])
+    with pytest.raises(SystemExit, match="lacks LLM provenance schema v2 support"):
+        lcr.cmd_run(args, invoke=inv)
+    assert inv.calls == 0
+
+
+def test_cmd_run_schema_version_requires_provenance_capture(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    args = _run_args(tmp_path, wt, ["--no-llm-provenance", "--llm-provenance-schema-version", "2"])
+    with pytest.raises(SystemExit, match="requires provenance capture"):
+        lcr.cmd_run(args, invoke=FakeInvoke(["ok"]))
+
+
+def test_cmd_run_schema_v2_change_requires_new_round(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    _worktree_with_schema_v2_runner(wt)
+    args = _run_args(tmp_path, wt, ["--llm-provenance-schema-version", "2"])
+    _agent_with_provenance_v2(tmp_path)
+    lcr.cmd_run(args, invoke=FakeInvoke(["ok"]))
+    with pytest.raises(SystemExit, match="protocol differs"):
+        lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-provenance-schema-version", "1"]), invoke=FakeInvoke([]))
+
+
+def test_cmd_run_resumes_schema_v2_round_without_repeating_flag(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    _worktree_with_schema_v2_runner(wt)
+    args = _run_args(tmp_path, wt, ["--llm-provenance-schema-version", "2"])
+    _agent_with_provenance_v2(tmp_path)
+    lcr.cmd_run(args, invoke=FakeInvoke(["ok"]))
+    assert lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([])) == 0
+    doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert doc["protocol"]["llm_provenance_schema_version"] == 2
+    assert len(doc["resumed_at"]) == 1
 
 
 def test_cmd_run_explicit_no_provenance_keeps_precapture_shape(tmp_path, monkeypatch):
@@ -875,7 +1023,7 @@ def test_cmd_run_provenance_refused_without_agent_support(tmp_path, monkeypatch)
     args = _run_args(tmp_path, wt)
     (tmp_path / "agent" / "audit.py").unlink()
     inv = FakeInvoke(["ok"])
-    with pytest.raises(SystemExit, match="lacks --llm-provenance-output"):
+    with pytest.raises(SystemExit, match="lacks LLM provenance schema v1 support"):
         lcr.cmd_run(args, invoke=inv)
     assert inv.calls == 0
 
@@ -939,7 +1087,7 @@ def test_missing_provenance_coverage_binding_is_a_failed_attempt(tmp_path):
                           cmd=["py", "--llm-provenance", REL])
     assert res["status"] == "measured" and res["attempts"] == 2
     rows = lcr.load_attempts(rd / "invocations" / REL / "attempts.jsonl")
-    assert "lacks the exact v0 provenance binding" in rows[0]["failure_signature"]
+    assert "lacks an exact provenance binding" in rows[0]["failure_signature"]
 
 
 class ExtraProvenanceSidecarInvoke(FakeInvoke):
@@ -1045,6 +1193,13 @@ def test_provenance_sidecars_are_secret_scanned_before_vendoring(tmp_path):
             assert SECRET not in path.read_text(errors="ignore")
 
 
+def test_lane_provenance_rejects_non_object_coverage_json(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "coverage.json").write_text("[]\n")
+    assert lcr.llm_provenance_artifact_problems(out) == ["coverage.json lacks an exact provenance binding"]
+
+
 def test_lane_provenance_cross_check_uses_agent_validator(tmp_path):
     out = tmp_path / "out"
     (out / "fixed").mkdir(parents=True)
@@ -1069,7 +1224,7 @@ def test_lane_provenance_accepts_real_mumei_agent_sidecars(tmp_path):
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)
 
-    def real_sidecar(run_id):
+    def real_sidecar(run_id, capture_schema=None):
         recorder = module.LLMProvenanceRecorder(run_id=run_id)
         for _ in range(2):
             recorder.record_openai_response(
@@ -1086,3 +1241,102 @@ def test_lane_provenance_accepts_real_mumei_agent_sidecars(tmp_path):
     (out / "coverage.json").write_text(json.dumps(cov))
 
     assert lcr.llm_provenance_artifact_problems(out, agent_repo) == []
+
+
+def test_lane_provenance_accepts_real_mumei_agent_v2_sidecars(tmp_path):
+    agent_repo = REPO_ROOT.parent / "mumei-agent"
+    module_path = agent_repo / "agent" / "llm_provenance.py"
+    if not module_path.is_file():
+        pytest.skip("sibling mumei-agent checkout unavailable")
+    module_spec = importlib.util.spec_from_file_location("real_mumei_agent_llm_provenance_v2", module_path)
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    if not hasattr(module, "SCHEMA_V2"):
+        pytest.skip("sibling mumei-agent predates schema v2")
+
+    def real_v2_sidecar(run_id, capture_schema=None):
+        recorder = module.LLMProvenanceRecorder(run_id=run_id, schema_version=2)
+        for index in range(2):
+            recorder.record_openai_response(
+                SimpleNamespace(id=f"gen-test-{index}", _request_id=f"req-test-{index}"),
+                model="model-test", response_headers={})
+        return "\n".join(recorder.jsonl_lines()) + "\n"
+
+    out = tmp_path / "out"
+    (out / "fixed").mkdir(parents=True)
+    (out / "audit.json").write_text(json.dumps(audit(llm_calls=2)))
+    (out / "fixed" / "audit.json").write_text(json.dumps(audit(("full",), llm_calls=2)))
+    cov = coverage()
+    cov["meta"]["llm_provenance_capture"] = True
+    cov["meta"]["llm_provenance_capture_schema"] = "mumei-agent.llm-provenance/v2"
+    cov["llm_provenance"] = write_provenance_tree(
+        out, real_v2_sidecar, capture_schema="mumei-agent.llm-provenance/v2")
+    (out / "coverage.json").write_text(json.dumps(cov))
+
+    assert cov["llm_provenance"]["schema"] == "mumei-demo.lane-c-llm-provenance-binding/v1"
+    assert lcr.llm_provenance_artifact_problems(out, agent_repo) == []
+
+
+def test_lane_provenance_rejects_v1_binding_with_v2_capture_schema(tmp_path):
+    out = tmp_path / "out"
+    cov = coverage()
+    cov["meta"]["llm_provenance_capture"] = True
+    cov["meta"]["llm_provenance_capture_schema"] = "mumei-agent.llm-provenance/v2"
+    cov["llm_provenance"] = write_provenance_tree(
+        out, capture_schema="mumei-agent.llm-provenance/v2")
+    cov["llm_provenance"]["schema"] = lcr.LLM_PROVENANCE_BINDING_SCHEMA
+    (out / "coverage.json").write_text(json.dumps(cov))
+
+    assert lcr.llm_provenance_artifact_problems(out) == ["provenance binding capture schema mismatch"]
+
+
+@pytest.mark.parametrize("meta_schema,expected", [
+    (None, "coverage meta does not pin the non-v1 provenance capture schema"),
+    ("mumei-agent.llm-provenance/v1", "coverage meta provenance capture schema mismatch"),
+])
+def test_lane_provenance_rejects_v2_metadata_schema_mismatch(tmp_path, meta_schema, expected):
+    out = tmp_path / "out"
+    cov = coverage()
+    cov["meta"]["llm_provenance_capture"] = True
+    if meta_schema is not None:
+        cov["meta"]["llm_provenance_capture_schema"] = meta_schema
+    cov["llm_provenance"] = write_provenance_tree(
+        out, capture_schema="mumei-agent.llm-provenance/v2")
+    (out / "coverage.json").write_text(json.dumps(cov))
+
+    assert lcr.llm_provenance_artifact_problems(out) == [expected]
+
+def test_lane_provenance_rejects_explicit_null_capture_schema_metadata_for_v1(tmp_path):
+    out = tmp_path / "out"
+    cov = coverage()
+    cov["meta"]["llm_provenance_capture"] = True
+    cov["meta"]["llm_provenance_capture_schema"] = None
+    cov["llm_provenance"] = write_provenance_tree(out)
+    (out / "coverage.json").write_text(json.dumps(cov))
+
+    assert lcr.llm_provenance_artifact_problems(out) == ["coverage meta provenance capture schema mismatch"]
+
+
+def test_schema_version_is_rejected_for_summarize(tmp_path, capsys):
+    parser = lcr.build_parser()
+    args = ["--summarize", "--round-dir", str(tmp_path / "r"), "--baseline-rev", "a",
+            "--round1-rev", "b", "--round1-agent-prefix", "c", "--llm-provenance-schema-version", "2"]
+    namespace = parser.parse_args(args)
+    assert namespace.llm_provenance_schema_version == 2
+    with pytest.raises(SystemExit) as exc:
+        lcr.main(args)
+    assert exc.value.code == 2
+    assert "--llm-provenance-schema-version only applies to a run" in capsys.readouterr().err
+
+
+def test_lane_c_provenance_binding_schema_docs_pin_versioned_boundaries():
+    v0 = (REPO_ROOT / "docs" / "schemas" / "lane-c-llm-provenance-binding-v0.md").read_text(encoding="utf-8")
+    v1 = (REPO_ROOT / "docs" / "schemas" / "lane-c-llm-provenance-binding-v1.md").read_text(encoding="utf-8")
+    assert "`capture_schema` — exactly `mumei-agent.llm-provenance/v1`" in v0
+    assert "`capture_schema` — exactly `mumei-agent.llm-provenance/v2`" in v1
+    assert "`schema` — exactly `mumei-demo.lane-c-llm-provenance-binding/v1`" in v1
+    assert "capture-path facts only" in v1
+    assert "Neither state proves provider emission, provider non-emission" in " ".join(v1.split())
+    assert "wholesale or unselected response headers" in v1
+    assert "4bd93e39687621f74a34ffe72ec00b2a803249f3" in v1
+    assert "never proves correctness" in v1
