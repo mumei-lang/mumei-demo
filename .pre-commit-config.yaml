@@ -6,11 +6,11 @@ repos:
       - id: end-of-file-fixer
         # Hash-recorded artifacts (proofs/, reports/) and the planted-defect
         # corpus (specimens/) must never be rewritten: a whitespace change
-        # after hashing invalidates verification. Lane C round evidence
+        # after hashing invalidates verification. Lane C evidence
         # (vendored runner logs and audit artifacts) is digest-pinned too.
-        exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-round[0-9]+-|prompt-round3/))'
+        exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-|prompt-round3/))'
       - id: trailing-whitespace
-        exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-round[0-9]+-|prompt-round3/))'
+        exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-|prompt-round3/))'
 
       - id: check-json
   - repo: https://github.com/astral-sh/ruff-pre-commit
