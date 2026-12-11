@@ -4,8 +4,10 @@ No subprocess or real audit calls: the module is imported by path and fed
 hand-built defects docs / audit dicts.
 """
 
+import copy
 import importlib.util
 import io
+import itertools
 import hashlib
 import json
 import shutil
@@ -2623,6 +2625,57 @@ def test_light_validation_rejects_v2_capture_metadata_on_v1_event(tmp_path):
     path = tmp_path / "sidecar.jsonl"
     path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8")
     assert any("v1 event carries v2 capture metadata" in problem for problem in rsa.light_validate_llm_provenance_sidecar(path))
+
+
+def test_light_v2_capture_metadata_matrix_matches_real_mumei_agent_validator(tmp_path):
+    agent_repo = REPO_ROOT.parent / "mumei-agent"
+    module_path = agent_repo / "agent" / "llm_provenance.py"
+    if not module_path.is_file():
+        pytest.skip("sibling mumei-agent checkout unavailable")
+    module_spec = importlib.util.spec_from_file_location("real_mumei_agent_llm_provenance_matrix", module_path)
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    if not hasattr(module, "SCHEMA_V2"):
+        pytest.skip("sibling mumei-agent predates schema v2")
+
+    recorder = module.LLMProvenanceRecorder(run_id="matrix", schema_version=2)
+
+    class Response:
+        id = "gen-matrix"
+        _request_id = None
+
+    recorder.record_openai_response(Response(), model="model-test", response_headers={})
+    base_rows = [json.loads(line) for line in recorder.jsonl_lines()]
+    states = list(rsa.LLM_PROVENANCE_V2_CAPTURE_STATES) + ["bogus"]
+    sources = list(rsa.LLM_PROVENANCE_V2_CAPTURE_SOURCES) + ["bogus"]
+    header_name_values = [
+        [],
+        ["x-request-id"],
+        ["request-id"],
+        ["x-request-id", "request-id"],
+        ["request-id", "x-request-id"],
+        ["bogus"],
+        "x-request-id",
+    ]
+    checked = 0
+    upstream_accepted = 0
+    mismatches = []
+    sidecar = tmp_path / "matrix.jsonl"
+    for state, source, names, request_id in itertools.product(states, sources, header_name_values, [None, "req-1"]):
+        rows = copy.deepcopy(base_rows)
+        rows[1].update(request_id_capture_state=state, request_id_source=source,
+                       request_id_header_names=copy.deepcopy(names), request_id=request_id)
+        data = ("\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n").encode()
+        upstream_problems = module.validate_jsonl_bytes(data)
+        sidecar.write_bytes(data)
+        light_problems = rsa.light_validate_llm_provenance_sidecar(sidecar)
+        checked += 1
+        upstream_accepted += not upstream_problems
+        if bool(upstream_problems) != bool(light_problems):
+            mismatches.append((state, source, names, request_id, upstream_problems, light_problems))
+    assert checked == 336
+    assert upstream_accepted > 0
+    assert mismatches == []
 
 
 def test_collect_llm_provenance_binding_rejects_mixed_capture_schemas(tmp_path):
