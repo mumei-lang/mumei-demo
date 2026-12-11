@@ -42,6 +42,7 @@ Exactly these top-level keys are required and no others are permitted:
 - `network_exploit_or_server_execution_permitted` — boolean
 - `required_unset_env` — array of environment variable names
 - `required_empty_env` — array of environment variable names
+- `required_env_assignments` — object of exact environment variable assignments
 - `forbidden_flags` — array of CLI flags
 
 `toolchain` has exactly:

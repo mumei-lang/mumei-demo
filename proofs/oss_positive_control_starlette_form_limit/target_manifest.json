@@ -44,23 +44,26 @@
   },
   "cohort_id": "starlette-form-limit-positive-control-2026-12-11",
   "lane": {
+    "lane_id": "deterministic_static_lane_no_llm",
+    "llm_calls_permitted": false,
+    "target_code_executed": false,
+    "network_exploit_or_server_execution_permitted": false,
+    "required_unset_env": [
+      "LLM_API_KEY",
+      "OPENAI_API_KEY"
+    ],
+    "required_empty_env": [
+      "MUMEI_SPEC_CACHE_DIR"
+    ],
+    "required_env_assignments": {
+      "PYTHON_DOTENV_DISABLED": "1"
+    },
     "forbidden_flags": [
       "--enable-native-replay",
       "--enable-body-port",
       "--auto-heal",
       "--auto-migrate"
-    ],
-    "lane_id": "deterministic_static_lane_no_llm",
-    "llm_calls_permitted": false,
-    "network_exploit_or_server_execution_permitted": false,
-    "required_empty_env": [
-      "MUMEI_SPEC_CACHE_DIR"
-    ],
-    "required_unset_env": [
-      "LLM_API_KEY",
-      "OPENAI_API_KEY"
-    ],
-    "target_code_executed": false
+    ]
   },
   "license_file": {
     "bytes": 1518,

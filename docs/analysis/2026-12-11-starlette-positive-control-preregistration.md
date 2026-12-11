@@ -109,20 +109,29 @@ omission**. The semantic signature is:
 > field-size enforcement. This permits urlencoded form fields or field sizes to
 > bypass caller-configured resource limits.
 
-A machine finding is only a **positive-control candidate** when all of the
-following hold:
+A machine finding is only a **positive-control candidate** when this exact
+deterministic procedure returns true:
 
 1. it belongs to the vulnerable run;
-2. it references one of the two scoped files;
-3. its rule/message/evidence text semantically concerns at least one
-   pre-registered match term: `max_fields`, `max_part_size`, field count, field
-   size, resource limit, unbounded form, form parser, or parameter propagation;
+2. its `source_file` is a string. Normalize that string by replacing `\` with
+   `/` and removing trailing `/` characters. The normalized string must end
+   with exactly one of `inputs/vulnerable/starlette/formparsers.py` or
+   `inputs/vulnerable/starlette/requests.py`;
+3. build candidate text only from the finding fields `message`, `rule_id`,
+   `title`, `description`, and `evidence`, in that order. Missing, null, or
+   non-string fields are empty strings. Join the five values with U+001F. Then
+   normalize the joined text exactly as Python `" ".join(text.casefold().split())`.
+   Apply the same normalization to each exact pre-registered term:
+   `max_fields`, `max_part_size`, `field count`, `field size`, `resource limit`,
+   `unbounded form`, `form parser`, and `parameter propagation`. The candidate
+   predicate is true iff at least one normalized term is a substring of the
+   normalized candidate text;
 4. independent human adjudication later decides whether it actually identifies
    the semantic signature above.
 
-A keyword match is only a candidate-selection rule. It is never, by itself, a
-confirmed true positive. A finding about an unrelated defect, even in the same
-file, is not a positive-control detection.
+This deterministic string procedure is only a candidate-selection rule. It is
+never, by itself, a confirmed true positive. A finding about an unrelated
+defect, even in the same file, is not a positive-control detection.
 
 ## 6. Frozen toolchain and lane
 
@@ -145,6 +154,7 @@ Mandatory environment/process constraints:
 
 - `LLM_API_KEY` and `OPENAI_API_KEY` are unset in the audit process environment;
 - `MUMEI_SPEC_CACHE_DIR` is explicitly set to the empty string;
+- `PYTHON_DOTENV_DISABLED` is explicitly set to `1` so `.env` files in any ancestor directory cannot re-inject unset credentials;
 - the pinned `mumei-agent` checkout contains no `.env` file and its environment is built from the pinned `uv.lock`/`pyproject.toml` bytes;
 - `MUMEI_BIN` points exactly at the pinned binary whose SHA-256 is above;
 - no LLM provenance sidecar is expected because zero LLM calls are permitted;
@@ -158,6 +168,7 @@ Frozen audit command shape, instantiated once per run:
 ```bash
 env -u LLM_API_KEY -u OPENAI_API_KEY \
   MUMEI_SPEC_CACHE_DIR= \
+  PYTHON_DOTENV_DISABLED=1 \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
   <python> -m agent audit \
@@ -243,15 +254,16 @@ do not themselves establish correctness or finding truth.
 - `toolchain` — exact echo of the manifest toolchain object
 - `environment_checks` — exactly the boolean keys `llm_api_key_absent`,
   `openai_api_key_absent`, `mumei_spec_cache_dir_empty`,
-  `dotenv_absent_in_mumei_agent_checkout`, `mumei_binary_sha256_match`,
+  `python_dotenv_disabled`, `dotenv_absent_in_mumei_agent_checkout`, `mumei_binary_sha256_match`,
   `uv_lock_sha256_match`, `pyproject_sha256_match`, and
   `python_version_match`
 - `runs` — exactly two rows in fixed vulnerable-then-patched order; each row
   has exactly `run_id`, `order`, `command`, `workdir`, `input_dir`,
   `audit_json`, `sarif_json`, `stdout`, `stderr`, `exit_code`,
   `duration_seconds`, and `external_timeout_seconds`; `input_dir` is the
-  artifact-relative pinned input directory (`inputs/vulnerable` or
-  `inputs/patched`)
+  artifact-relative pinned input directory (`inputs/vulnerable/starlette` or
+  `inputs/patched/starlette`); `<absolute-artifact-input-dir>` is exactly the
+  absolute path to that directory
 
 `triage_verdicts.json` exact top-level keys:
 
@@ -289,7 +301,7 @@ the following occur:
    flags appear;
 2. an input byte count, SHA-256, git blob, commit, tag role, file list, or
    artifact filename differs from this pre-registration;
-3. either audit process has nonzero LLM usage or any LLM key is set (`llm_usage` absent/null or `calls: 0` are the only acceptable zero-call representations);
+3. either audit process has an `llm_usage` representation other than absent/null/`calls: 0`, any LLM key is set, `PYTHON_DOTENV_DISABLED` is missing or not `1`, any file result has `spec_extraction_llm` other than exactly `false`, any finding has evidence tier `llm_hypothesis`, or any LLM provenance sidecar exists. `llm_usage` absent/null means only zero recorded usage and is not, by itself, proof of zero LLM calls;
 4. target code is built, installed, imported, tested, served, exploited, or
    natively replayed;
 5. an audit invocation starts before the pre-registration merge commit exists;
@@ -343,7 +355,7 @@ No automated reviewer, LLM-simulated identity, producer self-review, rehearsal
 verdict, or synthetic verdict sheet can convert a candidate into
 `positive_control_true_positive` or classify patched-run findings as final true
 or false positives. Conversion requires at least one real human adjudicator who
-did not produce the machine output and who inspects the pinned source bytes and
+did not produce the machine output, did not select the target, and did not author the pinned audit implementation, and who inspects the pinned source bytes and
 finding text under this protocol.
 
 The adjudicator may see machine findings because their task is to classify

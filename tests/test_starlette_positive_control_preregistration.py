@@ -41,6 +41,7 @@ LANE_KEYS = {
     "network_exploit_or_server_execution_permitted",
     "required_unset_env",
     "required_empty_env",
+    "required_env_assignments",
     "forbidden_flags",
 }
 TOOLCHAIN_KEYS = {
@@ -158,6 +159,7 @@ def test_lane_policy_forbids_llm_and_target_execution() -> None:
     assert lane["network_exploit_or_server_execution_permitted"] is False
     assert lane["required_unset_env"] == ["LLM_API_KEY", "OPENAI_API_KEY"]
     assert lane["required_empty_env"] == ["MUMEI_SPEC_CACHE_DIR"]
+    assert lane["required_env_assignments"] == {"PYTHON_DOTENV_DISABLED": "1"}
     assert set(lane["forbidden_flags"]) == {
         "--enable-native-replay",
         "--enable-body-port",
@@ -257,6 +259,7 @@ def test_artifact_policy_is_exact_and_execution_outputs_absent() -> None:
     assert set(policy["exact_execution_files"]) == EXPECTED_ARTIFACT_FILES
     assert len(policy["exact_execution_files"]) == len(EXPECTED_ARTIFACT_FILES) == 17
     assert [r["run_id"] for r in policy["runs"]] == ["starlette_form_vulnerable", "starlette_form_patched"]
+    assert [r["input_dir"] for r in policy["runs"]] == ["inputs/vulnerable/starlette", "inputs/patched/starlette"]
     for run in policy["runs"]:
         assert set(run) == RUN_ARTIFACT_KEYS
 
@@ -276,10 +279,15 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "Advisory metadata is a selection aid, not proof of defect truth",
         "target code is never built, installed, imported, or executed",
         "no `mumei-agent audit` invocation may target either pinned Starlette snapshot",
-        "A keyword match is only a candidate-selection rule",
+        "This deterministic string procedure is only a candidate-selection rule",
         "No automated reviewer, LLM-simulated identity, producer self-review",
         "Zero findings on the patched run is not proof of correctness or defect absence",
         "deterministic_static_lane_no_llm",
+        "deterministic procedure returns true",
+        'Python `" ".join(text.casefold().split())`',
+        "zero recorded usage",
+        "not, by itself, proof of zero LLM calls",
+        "inputs/vulnerable/starlette` or",
         "--fail-on never",
         "Invocation order is fixed: vulnerable first, patched second",
         "wall-clock limit of 10 minutes",
@@ -346,6 +354,7 @@ def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
     for required in [
         "env -u LLM_API_KEY -u OPENAI_API_KEY",
         "MUMEI_SPEC_CACHE_DIR=",
+        "PYTHON_DOTENV_DISABLED=1",
         "MUMEI_BIN=<pinned-mumei-binary>",
         "--code-file <absolute-artifact-input-dir>",
         "--output <artifact-root>/<run>.audit.json",
