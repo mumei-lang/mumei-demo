@@ -30,6 +30,9 @@ on:
       - "tests/test_lane_c_post_change_provenance_evidence.py"
       - "docs/analysis/evidence/lane-c-provenance-live-post-change-2026-12-11/**"
       - "docs/analysis/2026-12-11-lane-c-post-change-provenance-validation.md"
+      - "tests/test_lane_c_schema_v2_provenance_evidence.py"
+      - "docs/analysis/evidence/lane-c-provenance-live-schema-v2-2026-12-11/**"
+      - "docs/analysis/2026-12-11-lane-c-schema-v2-provenance-validation.md"
       - "docs/analysis/evidence/lane-c-round2-2026-12-06/**"
       - "docs/analysis/evidence/lane-c-round5-2026-12-10/**"
       - "docs/analysis/evidence/lane-c-provenance-live-2026-12-11/**"
@@ -113,6 +116,8 @@ jobs:
         run: python3 -m pytest tests/test_lane_c_schema_v2_provenance_preregistration.py -q
       - name: Check the post-change provenance evidence
         run: python3 -m pytest tests/test_lane_c_post_change_provenance_evidence.py -q
+      - name: Check the schema-v2 provenance evidence
+        run: python3 -m pytest tests/test_lane_c_schema_v2_provenance_evidence.py -q
       - name: Check the committed comparison is up to date
         run: python3 scripts/compare_arms.py --model openai/gpt-6-luna --check
       - name: Run contract-benchmark tests
