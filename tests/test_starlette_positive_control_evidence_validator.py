@@ -509,3 +509,25 @@ def test_relative_evidence_output_path_fails_closed(tmp_path: Path) -> None:
     result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("--output is not under the artifact root" in p for p in result["problems"])
+
+
+def test_non_string_command_fails_closed_without_validator_crash(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0]["command"] = None
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("run command is not a string" in p for p in result["problems"])
+
+
+def test_non_string_triage_rationale_fails_closed_without_validator_crash(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "triage_verdicts.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["rows"][0]["rationale"] = None
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("pending adjudication boundary" in p for p in result["problems"])

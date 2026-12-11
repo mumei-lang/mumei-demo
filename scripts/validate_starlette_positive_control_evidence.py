@@ -207,7 +207,7 @@ def validate(
         if len(rows) != len(expected_input_rows):
             problems.append("input snapshot row count mismatch")
         for row, (run_id, artifact_path, pin) in zip(rows, expected_input_rows, strict=False):
-            if set(row) != INPUT_ROW_KEYS:
+            if not isinstance(row, dict) or set(row) != INPUT_ROW_KEYS:
                 problems.append(f"input snapshot row keys mismatch for {artifact_path}")
                 continue
             input_path = root / artifact_path
@@ -268,6 +268,10 @@ def validate(
                 problems.append(f"external timeout is not 600 for {run_id}")
             if type(row["exit_code"]) is not int or type(row["duration_seconds"]) not in {int, float}:
                 problems.append(f"run row exit/duration types invalid for {run_id}")
+            command = row["command"]
+            if not isinstance(command, str):
+                problems.append(f"run command is not a string for {run_id}")
+                command = ""
             for required in [
                 "env -u LLM_API_KEY -u OPENAI_API_KEY",
                 "MUMEI_SPEC_CACHE_DIR=",
@@ -279,10 +283,10 @@ def validate(
                 "--format json",
                 "--fail-on never",
             ]:
-                if required not in row["command"]:
+                if required not in command:
                     problems.append(f"run command missing required fragment for {run_id}: {required}")
             try:
-                tokens = shlex.split(row["command"])
+                tokens = shlex.split(command)
             except ValueError:
                 tokens = []
                 problems.append(f"run command is not shell-parseable for {run_id}")
@@ -344,10 +348,10 @@ def validate(
                     if code_file == evidence_prefix + (expected_input_dir or ""):
                         run_input_paths[run_id] = code_file
             for forbidden in FORBIDDEN_FLAGS:
-                if forbidden in row["command"]:
+                if forbidden in command:
                     problems.append(f"forbidden flag in command for {run_id}: {forbidden}")
             for shell_control in [";", "&&", "||", "|", "`", "$("]:
-                if shell_control in row["command"]:
+                if shell_control in command:
                     problems.append(f"unexpected shell control syntax in command for {run_id}: {shell_control}")
             if tokens[:7] != ["env", "-u", "LLM_API_KEY", "-u", "OPENAI_API_KEY", "MUMEI_SPEC_CACHE_DIR=", "PYTHON_DOTENV_DISABLED=1"]:
                 problems.append(f"run command environment prefix is not exact for {run_id}")
@@ -453,7 +457,7 @@ def validate(
                 matched = bool(run_id == "starlette_form_vulnerable" and candidate_match(finding, terms))
                 expected_rows.append((run_id, index, finding, matched))
         for row, (run_id, index, finding, matched) in zip(rows, expected_rows, strict=False):
-            if set(row) != TRIAGE_ROW_KEYS:
+            if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                 problems.append(f"triage row keys mismatch for {run_id}[{index}]")
                 continue
             if row["run_id"] != run_id or row["finding_index"] != index:
@@ -470,7 +474,7 @@ def validate(
                 problems.append(f"pending bucket mismatch for {run_id}[{index}]")
             if row["bucket"] not in ALLOWED_PENDING_BUCKETS:
                 problems.append(f"human truth bucket present before adjudication for {run_id}[{index}]")
-            if row["adjudicator"] is not None or row["source_lines"] != [] or "pending" not in row["rationale"]:
+            if row["adjudicator"] is not None or row["source_lines"] != [] or not isinstance(row["rationale"], str) or "pending" not in row["rationale"]:
                 problems.append(f"pending adjudication boundary mismatch for {run_id}[{index}]")
         candidate_count = sum(1 for row in rows if row.get("run_id") == "starlette_form_vulnerable" and row.get("candidate_match") is True)
         expected_state = "candidate_unadjudicated" if candidate_count else "missed_no_machine_candidate"
