@@ -2431,14 +2431,35 @@ def _write_fake_provenance_validator(agent_repo):
     )
 
 
-def _provenance_rows(run_id, event_count=0):
-    rows = [{"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_start", "run_id": run_id}]
-    rows.extend({"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "event", "run_id": run_id,
+def _provenance_rows(run_id, event_count=0, capture_schema=None):
+    capture_schema = capture_schema or rsa.LLM_PROVENANCE_CAPTURE_SCHEMA
+    rows = [{"schema": capture_schema, "record_type": "run_start", "run_id": run_id}]
+    events = []
+    for index in range(1, event_count + 1):
+        event = {"schema": capture_schema, "record_type": "event", "run_id": run_id,
                  "sequence": index, "status": "success"}
-                for index in range(1, event_count + 1))
-    rows.append({"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_end", "run_id": run_id,
+        if capture_schema == rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2:
+            event.update({"request_id": None, "request_id_capture_state": "absent", "request_id_source": "none",
+                          "request_id_header_names": []})
+        events.append(event)
+    rows.extend(events)
+    rows.append({"schema": capture_schema, "record_type": "run_end", "run_id": run_id,
                  "event_count": event_count})
     return "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
+
+
+def test_audit_command_description_only_pins_nondefault_schema_version():
+    assert "--llm-provenance-schema-version" not in rsa.audit_command_description(True, 1)
+    assert rsa.audit_command_description(True, 2).endswith("--llm-provenance-schema-version 2")
+    assert "--llm-provenance-schema-version" not in rsa.audit_command_description(False, 2)
+
+
+def test_llm_provenance_schema_version_validation_rejects_non_plain_int():
+    for value in (True, 1.0, "2", 0, 3, None):
+        with pytest.raises(ValueError, match="unsupported LLM provenance schema version"):
+            rsa.validate_llm_provenance_schema_version(value)
+    assert rsa.validate_llm_provenance_schema_version(1) == 1
+    assert rsa.validate_llm_provenance_schema_version(2) == 2
 
 
 def test_run_audit_passes_llm_provenance_output(tmp_path, monkeypatch):
@@ -2453,6 +2474,21 @@ def test_run_audit_passes_llm_provenance_output(tmp_path, monkeypatch):
     rsa.run_audit(tmp_path, "/trusted/mumei", tmp_path / "specimen", "json", 12,
                   provenance_output=sidecar)
     assert calls[0][-2:] == ["--llm-provenance-output", str(sidecar)]
+
+
+def test_run_audit_passes_llm_provenance_schema_version(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_run(cmd, cwd, env, capture_output, text, timeout):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="{}", stderr="")
+
+    monkeypatch.setattr(rsa.subprocess, "run", fake_run)
+    sidecar = tmp_path / "prov.jsonl"
+    rsa.run_audit(tmp_path, "/trusted/mumei", tmp_path / "specimen", "json", 12,
+                  provenance_output=sidecar, provenance_schema_version=2)
+    assert calls[0][-4:] == ["--llm-provenance-output", str(sidecar),
+                             "--llm-provenance-schema-version", "2"]
 
 
 def test_audit_specimen_binds_distinct_llm_provenance_sidecars(tmp_path, monkeypatch):
@@ -2497,6 +2533,133 @@ def test_audit_specimen_binds_distinct_llm_provenance_sidecars(tmp_path, monkeyp
         assert row["event_count"] == 1
     assert "operational provenance only" in binding["evidence_boundary"]
     assert len(seen) == 4
+
+
+def test_audit_specimen_binds_v2_llm_provenance_sidecars(tmp_path, monkeypatch):
+    d = _git_specimen(tmp_path, monkeypatch, MINI_FIX)
+    _write_fake_provenance_validator(tmp_path)
+    seen = []
+
+    def fake(agent_repo, mumei_bin, target, fmt, timeout, allow_llm=False, provenance_output=None,
+             provenance_schema_version=1):
+        assert provenance_schema_version == 2
+        fixed = "return 2" in (target / "app.py").read_text()
+        run_id = f"{'fixed' if fixed else 'base'}-{fmt}"
+        provenance_output.write_text(_provenance_rows(
+            run_id, event_count=1, capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2))
+        seen.append((fmt, fixed, run_id))
+        rc, stdout, stderr = _fake_run_audit([])(agent_repo, mumei_bin, target, fmt, timeout, allow_llm)
+        if fmt == "json":
+            audit = json.loads(stdout)
+            audit["llm_usage"] = {"calls": 1, "prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+            stdout = json.dumps(audit)
+        return rc, stdout, stderr
+
+    monkeypatch.setattr(rsa, "run_audit", fake)
+    meta = {**LLM_META, "llm_provenance_capture": True,
+            "llm_provenance_capture_schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2}
+    rsa.audit_specimen(d, tmp_path, "mumei", 5, meta, llm_provenance=True,
+                       llm_provenance_schema_version=2)
+    out = d / "audit" / "with-llm"
+    cov = json.loads((out / "coverage.json").read_text())
+    binding = cov["llm_provenance"]
+    assert binding["schema"] == rsa.LLM_PROVENANCE_BINDING_SCHEMA_V1
+    assert binding["capture_schema"] == rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2
+    assert len(binding["artifacts"]) == 4
+    assert len(seen) == 4
+    for row in binding["artifacts"]:
+        first = json.loads((out / row["path"]).read_text().splitlines()[0])
+        assert first["schema"] == rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2
+
+
+def _v2_sidecar_with_event_mutation(tmp_path, mutate):
+    rows = [json.loads(line) for line in _provenance_rows(
+        "run-v2", event_count=1, capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2).splitlines()]
+    mutate(rows[1])
+    path = tmp_path / "sidecar.jsonl"
+    path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(("mutate", "message"), [
+    (lambda row: row.update(request_id_capture_state="absent", request_id_source="sdk_fallback"),
+     "sdk_fallback source requires unobserved"),
+    (lambda row: row.update(request_id_capture_state="unambiguous", request_id_source="none",
+                            request_id="req-1", request_id_header_names=["x-request-id"]),
+     "unambiguous capture state contradicts"),
+    (lambda row: row.update(request_id_capture_state="conflict", request_id_header_names=["x-request-id"]),
+     "conflict capture state must carry both"),
+    (lambda row: row.update(request_id_capture_state="invalid", request_id="req-1"),
+     "conflict or invalid capture state must fail closed"),
+    (lambda row: row.update(request_id_header_names="x-request-id"),
+     "invalid v2 capture header names"),
+])
+def test_light_validation_rejects_inconsistent_v2_capture_metadata(tmp_path, mutate, message):
+    path = _v2_sidecar_with_event_mutation(tmp_path, mutate)
+    assert any(message in problem for problem in rsa.light_validate_llm_provenance_sidecar(path))
+
+
+def test_light_validation_accepts_unambiguous_v2_header_capture(tmp_path):
+    def mutate(row):
+        row.update(request_id_capture_state="unambiguous", request_id_source="response_header",
+                   request_id="req-positive", request_id_header_names=["x-request-id"])
+
+    path = _v2_sidecar_with_event_mutation(tmp_path, mutate)
+    assert rsa.light_validate_llm_provenance_sidecar(path) == []
+
+
+def test_light_validation_rejects_missing_request_id_key_on_v2_event(tmp_path):
+    def mutate(row):
+        del row["request_id"]
+
+    path = _v2_sidecar_with_event_mutation(tmp_path, mutate)
+    assert any("missing v2 capture metadata request_id" in problem
+               for problem in rsa.light_validate_llm_provenance_sidecar(path))
+
+
+def test_light_validation_rejects_v2_capture_metadata_on_v1_event(tmp_path):
+    rows = [json.loads(line) for line in _provenance_rows("run-v1", event_count=1).splitlines()]
+    rows[1]["request_id_capture_state"] = "absent"
+    path = tmp_path / "sidecar.jsonl"
+    path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8")
+    assert any("v1 event carries v2 capture metadata" in problem for problem in rsa.light_validate_llm_provenance_sidecar(path))
+
+
+def test_collect_llm_provenance_binding_rejects_mixed_capture_schemas(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "audit.json").write_text(json.dumps({"llm_usage": {"calls": 0}}))
+    (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(
+        _provenance_rows("run-v1", capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V1))
+    (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(
+        _provenance_rows("run-v2", capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2))
+    with pytest.raises(SystemExit, match="mixed LLM provenance capture schemas"):
+        rsa.collect_llm_provenance_binding(out)
+
+
+def test_llm_provenance_schema_version_requires_provenance(capsys):
+    with pytest.raises(SystemExit) as exc:
+        rsa.main(["--with-llm", "--llm-provenance-schema-version", "2"])
+    assert exc.value.code == 2
+    assert "--llm-provenance-schema-version requires --llm-provenance" in capsys.readouterr().err
+
+
+def test_agent_supports_llm_provenance_schema_versions(tmp_path):
+    agent = tmp_path / "agent"
+    agent.mkdir()
+    audit_py = agent / "audit.py"
+    validator = agent / "llm_provenance.py"
+    audit_py.write_text('"--llm-provenance-output"\n')
+    validator.write_text('def validate_jsonl_bytes(data):\n    return []\n')
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, 1) is True
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, 2) is False
+    audit_py.write_text('"--llm-provenance-output"\n"--llm-provenance-schema-version"\n')
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, 2) is False
+    validator.write_text('SCHEMA_V2 = "mumei-agent.llm-provenance/v2"\ndef validate_jsonl_bytes(data):\n    return []\n')
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, 2) is True
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, 3) is False
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, True) is False
+    assert rsa.agent_supports_llm_provenance_schema(tmp_path, "2") is False
 
 
 def test_audit_specimen_missing_llm_provenance_sidecar_fails_closed(tmp_path, monkeypatch):
@@ -2558,6 +2721,23 @@ def test_fresh_audit_without_provenance_removes_stale_sidecars(tmp_path, monkeyp
     assert "llm_provenance" not in json.loads((out / "coverage.json").read_text())
 
 
+def test_rescore_rejects_non_object_run_metadata(tmp_path, monkeypatch):
+    _, d = _rescore_tree(tmp_path, monkeypatch)
+    cov_path = d / "audit" / "coverage.json"
+    cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()), "meta": []}))
+    with pytest.raises(SystemExit, match="run metadata is not an object"):
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
+
+
+def test_rescore_rejects_non_boolean_provenance_capture_metadata(tmp_path, monkeypatch):
+    _, d = _rescore_tree(tmp_path, monkeypatch)
+    cov_path = d / "audit" / "coverage.json"
+    cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()),
+                                    "meta": {**RESCORE_META, "llm_provenance_capture": "true"}}))
+    with pytest.raises(SystemExit, match="capture metadata is not boolean"):
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
+
+
 def test_rescore_preserves_matching_llm_provenance_binding(tmp_path, monkeypatch):
     _, d = _rescore_tree(tmp_path, monkeypatch)
     _write_fake_provenance_validator(tmp_path)
@@ -2571,6 +2751,64 @@ def test_rescore_preserves_matching_llm_provenance_binding(tmp_path, monkeypatch
                                     "llm_provenance": binding}))
     cov = rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
     assert cov["llm_provenance"] == binding
+
+
+def test_rescore_preserves_matching_v2_llm_provenance_binding(tmp_path, monkeypatch):
+    _, d = _rescore_tree(tmp_path, monkeypatch)
+    _write_fake_provenance_validator(tmp_path)
+    out = d / "audit"
+    (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(_provenance_rows(
+        "run-json", capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2))
+    (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(_provenance_rows(
+        "run-markdown", capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2))
+    binding = rsa.collect_llm_provenance_binding(out)
+    cov_path = out / "coverage.json"
+    cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()),
+                                    "meta": {**RESCORE_META, "llm_provenance_capture": True,
+                                             "llm_provenance_capture_schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2},
+                                    "llm_provenance": binding}))
+    cov = rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
+    assert cov["llm_provenance"] == binding
+    assert binding["schema"] == rsa.LLM_PROVENANCE_BINDING_SCHEMA_V1
+
+
+@pytest.mark.parametrize("meta_schema,match", [
+    (None, "capture schema metadata is missing"),
+    (rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V1, "capture schema metadata and binding are inconsistent"),
+])
+def test_rescore_rejects_v2_capture_schema_metadata_mismatch(tmp_path, monkeypatch, meta_schema, match):
+    _, d = _rescore_tree(tmp_path, monkeypatch)
+    _write_fake_provenance_validator(tmp_path)
+    out = d / "audit"
+    (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(_provenance_rows(
+        "run-json", capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2))
+    (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(_provenance_rows(
+        "run-markdown", capture_schema=rsa.LLM_PROVENANCE_CAPTURE_SCHEMA_V2))
+    binding = rsa.collect_llm_provenance_binding(out)
+    meta = {**RESCORE_META, "llm_provenance_capture": True}
+    if meta_schema is not None:
+        meta["llm_provenance_capture_schema"] = meta_schema
+    cov_path = out / "coverage.json"
+    cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()),
+                                    "meta": meta, "llm_provenance": binding}))
+    with pytest.raises(SystemExit, match=match):
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
+
+
+def test_rescore_rejects_explicit_null_capture_schema_metadata_for_v1(tmp_path, monkeypatch):
+    _, d = _rescore_tree(tmp_path, monkeypatch)
+    _write_fake_provenance_validator(tmp_path)
+    out = d / "audit"
+    (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(_provenance_rows("run-json"))
+    (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(_provenance_rows("run-markdown"))
+    binding = rsa.collect_llm_provenance_binding(out)
+    meta = {**RESCORE_META, "llm_provenance_capture": True,
+            "llm_provenance_capture_schema": None}
+    cov_path = out / "coverage.json"
+    cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()),
+                                    "meta": meta, "llm_provenance": binding}))
+    with pytest.raises(SystemExit, match="capture schema metadata and binding are inconsistent"):
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
 
 
 def test_rescore_refuses_tampered_llm_provenance_binding(tmp_path, monkeypatch):

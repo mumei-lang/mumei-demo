@@ -37,9 +37,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from run_specimen_audits import (  # noqa: E402
-    LLM_PROVENANCE_BINDING_SCHEMA,
-    LLM_PROVENANCE_CAPTURE_SCHEMA,
+    LLM_PROVENANCE_BINDING_SCHEMA as LLM_PROVENANCE_BINDING_SCHEMA,
+    LLM_PROVENANCE_CAPTURE_SCHEMA as LLM_PROVENANCE_CAPTURE_SCHEMA,
+    LLM_PROVENANCE_CAPTURE_SCHEMA_BY_BINDING_SCHEMA,
+    LLM_PROVENANCE_CAPTURE_SCHEMA_BY_VERSION,
+    LLM_PROVENANCE_CAPTURE_SCHEMA_V1,
     LLM_PROVENANCE_EVIDENCE_BOUNDARY,
+    agent_supports_llm_provenance_schema,
+    validate_llm_provenance_schema_version,
     LLM_PROVENANCE_JSON_SIDECAR,
     LLM_PROVENANCE_MARKDOWN_SIDECAR,
     _agent_setting,
@@ -133,12 +138,16 @@ def load_attempts(path: Path) -> list[dict]:
 
 def runner_command(rel: str, mumei_bin: str, agent_repo: str, mumei_repo: str,
                    audit_timeout: int, python: str = sys.executable,
-                   llm_provenance: bool = False) -> list[str]:
+                   llm_provenance: bool = False, llm_provenance_schema_version: int = 1) -> list[str]:
+    if llm_provenance:
+        validate_llm_provenance_schema_version(llm_provenance_schema_version)
     cmd = [python, "scripts/run_specimen_audits.py", "--with-llm",
            "--mumei-bin", mumei_bin, "--mumei-agent-repo", agent_repo,
            "--mumei-repo", mumei_repo, "--timeout", str(audit_timeout)]
     if llm_provenance:
         cmd.append("--llm-provenance")
+        if llm_provenance_schema_version != 1:
+            cmd.extend(["--llm-provenance-schema-version", str(llm_provenance_schema_version)])
     cmd.append(rel)
     return cmd
 
@@ -187,17 +196,27 @@ def llm_provenance_artifact_problems(out_dir: Path, agent_repo: Path | None = No
         coverage = _strict_sidecar_json_loads(coverage_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError):
         return ["coverage.json unavailable for provenance binding"]
-    binding = coverage.get("llm_provenance")
     binding_keys = {"schema", "capture_schema", "evidence_boundary", "artifacts"}
-    if not isinstance(coverage, dict) or not isinstance(binding, dict) or set(binding) != binding_keys or binding.get("schema") != LLM_PROVENANCE_BINDING_SCHEMA:
-        return ["coverage.json lacks the exact v0 provenance binding"]
-    if binding.get("capture_schema") != LLM_PROVENANCE_CAPTURE_SCHEMA:
+    if not isinstance(coverage, dict):
+        return ["coverage.json lacks an exact provenance binding"]
+    binding = coverage.get("llm_provenance")
+    if not isinstance(binding, dict) or set(binding) != binding_keys:
+        return ["coverage.json lacks an exact provenance binding"]
+    expected_capture_schema = LLM_PROVENANCE_CAPTURE_SCHEMA_BY_BINDING_SCHEMA.get(binding.get("schema"))
+    if expected_capture_schema is None:
+        return ["coverage.json lacks an exact provenance binding"]
+    if binding.get("capture_schema") != expected_capture_schema:
         return ["provenance binding capture schema mismatch"]
     if binding.get("evidence_boundary") != LLM_PROVENANCE_EVIDENCE_BOUNDARY:
         return ["provenance binding evidence boundary mismatch"]
     meta = coverage.get("meta")
     if not isinstance(meta, dict) or meta.get("llm_provenance_capture") is not True:
         return ["coverage meta does not pin llm_provenance_capture"]
+    if "llm_provenance_capture_schema" not in meta:
+        if expected_capture_schema != LLM_PROVENANCE_CAPTURE_SCHEMA_V1:
+            return ["coverage meta does not pin the non-v1 provenance capture schema"]
+    elif meta.get("llm_provenance_capture_schema") != expected_capture_schema:
+        return ["coverage meta provenance capture schema mismatch"]
     artifacts = binding.get("artifacts")
     if not isinstance(artifacts, list):
         return ["provenance binding artifacts are not a list"]
@@ -395,11 +414,24 @@ def agent_supports_temperature(agent_repo: Path) -> bool:
 
 def agent_supports_llm_provenance(agent_repo: Path) -> bool:
     """mumei-agent exposes --llm-provenance-output only after mumei-agent#1729."""
-    audit_py = agent_repo / "agent" / "audit.py"
-    validator = agent_repo / "agent" / "llm_provenance.py"
-    return (audit_py.is_file() and validator.is_file()
-            and '"--llm-provenance-output"' in audit_py.read_text(encoding="utf-8")
-            and "def validate_jsonl_bytes" in validator.read_text(encoding="utf-8"))
+    return agent_supports_llm_provenance_schema(agent_repo, 1)
+
+
+def worktree_supports_llm_provenance_schema(worktree: Path, schema_version: int) -> bool:
+    """Whether the specimen-runner checkout can execute the requested capture schema."""
+    if type(schema_version) is not int or schema_version not in LLM_PROVENANCE_CAPTURE_SCHEMA_BY_VERSION:
+        return False
+    if schema_version == 1:
+        return True
+    runner = worktree / "scripts" / "run_specimen_audits.py"
+    if not runner.is_file():
+        return False
+    text = runner.read_text(encoding="utf-8")
+    if schema_version == 2:
+        return ('"--llm-provenance-schema-version"' in text
+                and "mumei-demo.lane-c-llm-provenance-binding/v1" in text
+                and "mumei-agent.llm-provenance/v2" in text)
+    return False
 
 
 def requested_llm_provenance(args: argparse.Namespace, run_path: Path) -> bool:
@@ -419,6 +451,50 @@ def requested_llm_provenance(args: argparse.Namespace, run_path: Path) -> bool:
         except ValueError:
             return False
     return True
+
+
+def requested_llm_provenance_schema_version(args: argparse.Namespace, run_path: Path, capture: bool) -> int:
+    """Resolve the capture schema version while preserving pre-key round resumes."""
+    if not capture:
+        return 1
+    if args.llm_provenance_schema_version is not None:
+        return args.llm_provenance_schema_version
+    if run_path.is_file():
+        try:
+            protocol = (json.loads(run_path.read_text(encoding="utf-8")).get("protocol") or {})
+        except json.JSONDecodeError:
+            return 1
+        value = protocol.get("llm_provenance_schema_version")
+        if type(value) is int and value in LLM_PROVENANCE_CAPTURE_SCHEMA_BY_VERSION:
+            return value
+        try:
+            words = shlex.split(str(protocol.get("command", "")))
+        except ValueError:
+            return 1
+        if "--llm-provenance-schema-version" in words:
+            index = words.index("--llm-provenance-schema-version")
+            try:
+                value = int(words[index + 1])
+            except (IndexError, ValueError):
+                return 1
+            if value in LLM_PROVENANCE_CAPTURE_SCHEMA_BY_VERSION:
+                return value
+    return 1
+
+
+def record_llm_provenance_schema_key(args: argparse.Namespace, run_path: Path, capture: bool, version: int) -> bool:
+    """Whether the round protocol explicitly records the capture schema version."""
+    if not capture:
+        return False
+    if version != 1 or args.llm_provenance_schema_version is not None:
+        return True
+    if run_path.is_file():
+        try:
+            protocol = (json.loads(run_path.read_text(encoding="utf-8")).get("protocol") or {})
+        except json.JSONDecodeError:
+            return False
+        return "llm_provenance_schema_version" in protocol
+    return False
 
 
 def record_llm_provenance_key(args: argparse.Namespace, run_path: Path, capture: bool) -> bool:
@@ -465,9 +541,15 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
                     mumei_bin: "<mumei-bin>", sys.executable: "<python>", str(Path.home()): "<home>"}
     run_path = round_dir / "run.json"
     llm_provenance = requested_llm_provenance(args, run_path)
-    if llm_provenance and not agent_supports_llm_provenance(Path(agent_repo)):
-        raise SystemExit(f"{agent_repo}: mumei-agent lacks --llm-provenance-output support; "
-                         "refusing a provenance-capturing round")
+    if args.llm_provenance_schema_version is not None and not llm_provenance:
+        raise SystemExit("--llm-provenance-schema-version requires provenance capture")
+    llm_provenance_schema_version = requested_llm_provenance_schema_version(args, run_path, llm_provenance)
+    if llm_provenance and not worktree_supports_llm_provenance_schema(worktree, llm_provenance_schema_version):
+        raise SystemExit(f"{worktree}: mumei-demo runner lacks LLM provenance schema "
+                         f"v{llm_provenance_schema_version} support; refusing a provenance-capturing round")
+    if llm_provenance and not agent_supports_llm_provenance_schema(Path(agent_repo), llm_provenance_schema_version):
+        raise SystemExit(f"{agent_repo}: mumei-agent lacks LLM provenance schema "
+                         f"v{llm_provenance_schema_version} support; refusing a provenance-capturing round")
     protocol = {
         "max_attempts": args.max_attempts,
         "jobs": args.jobs,
@@ -477,10 +559,14 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
         "prior_not_measured": list(PRIOR_NOT_MEASURED),
         "command": redact_paths(" ".join(runner_command("<specimen>", mumei_bin, agent_repo,
                                                         mumei_repo, args.timeout,
-                                                        llm_provenance=llm_provenance)), replacements),
+                                                        llm_provenance=llm_provenance,
+                                                        llm_provenance_schema_version=llm_provenance_schema_version)),
+                                 replacements),
     }
     if record_llm_provenance_key(args, run_path, llm_provenance):
         protocol["llm_provenance_capture"] = llm_provenance
+    if record_llm_provenance_schema_key(args, run_path, llm_provenance, llm_provenance_schema_version):
+        protocol["llm_provenance_schema_version"] = llm_provenance_schema_version
     if args.llm_temperature is not None:
         protocol["llm_temperature"] = args.llm_temperature
     llm = llm_settings(Path(agent_repo))
@@ -518,7 +604,8 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for rel in specimens:
             cmd = runner_command(rel, mumei_bin, agent_repo, mumei_repo, args.timeout,
-                                 llm_provenance=llm_provenance)
+                                 llm_provenance=llm_provenance,
+                                 llm_provenance_schema_version=llm_provenance_schema_version)
             jobs.append(pool.submit(measure_specimen, rel, round_dir, worktree, cmd, args.max_attempts,
                                     args.invocation_timeout, replacements, secrets, invoke,
                                     Path(agent_repo)))
@@ -755,6 +842,9 @@ def build_parser() -> argparse.ArgumentParser:
                             help="run: capture mumei-agent LLM provenance sidecars (default for new rounds)")
     provenance.add_argument("--no-llm-provenance", dest="llm_provenance", action="store_false",
                             help="run: explicitly omit provenance capture; recorded in the round protocol")
+    parser.add_argument("--llm-provenance-schema-version", type=int, choices=[1, 2], default=None,
+                        help="run: provenance capture schema version (default: 1; version 2 records "
+                             "request-ID capture-state/source attribution)")
     parser.add_argument("--round-label", default="round2", help="summarize: key for this round's counts")
     parser.add_argument("--prior-round", action="append", default=[], metavar="LABEL=REV:ROUND_DIR",
                         help="summarize: also compare with an earlier round's evidence directory at REV")
@@ -772,6 +862,8 @@ def main(argv: list[str]) -> int:
         missing = [f for f in ("baseline_rev", "round1_rev", "round1_agent_prefix") if not getattr(args, f)]
         if missing or args.specimens:
             parser.error("--summarize needs --baseline-rev, --round1-rev, --round1-agent-prefix and no specimens")
+        if args.llm_provenance_schema_version is not None:
+            parser.error("--llm-provenance-schema-version only applies to a run")
         return cmd_summarize(args)
     if not args.worktree:
         parser.error("--worktree is required unless --summarize")
