@@ -64,6 +64,12 @@ ALLOWED_PENDING_BUCKETS = {
     "unsupported_or_inconclusive",
     "environment_or_budget_failure",
 }
+CANONICAL_PRE_ADJUDICATION_BUCKETS = [
+    "positive_control_candidate_unconfirmed",
+    "unadjudicated_machine_finding",
+    "unsupported_or_inconclusive",
+    "environment_or_budget_failure",
+]
 FORBIDDEN_SECRET_PATTERNS = ["sk-or-", "Bearer ", "OPENROUTER_API_KEY=", "OPENAI_API_KEY=", "LLM_API_KEY="]
 FORBIDDEN_FLAGS = ["--enable-native-replay", "--enable-body-port", "--auto-heal", "--auto-migrate", "--llm-provenance-output"]
 TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
@@ -704,6 +710,19 @@ def _validate(
         if detection_state != expected_state:
             problems.append("positive_control_detection_state recomputation mismatch")
 
+    patched_audit = audits.get("starlette_form_patched", {})
+    patched_extraction = patched_audit.get("extraction_summary") if isinstance(patched_audit.get("extraction_summary"), dict) else {}
+    patched_incomplete_surface = (
+        patched_extraction.get("status") != "full_success"
+        or bool(patched_audit.get("errors"))
+        or bool(patched_audit.get("skipped_rate_limited_files"))
+        or any(
+            isinstance(row, dict) and row.get("run_id") == "starlette_form_patched" and row.get("exit_code") != 0
+            for row in run_rows
+        )
+        or not verification_conclusive_for_miss(patched_audit)
+    )
+
     if report is not None:
         report_text = report.read_text(encoding="utf-8")
         for path in sorted(p for p in root.rglob("*") if p.is_file()):
@@ -719,10 +738,36 @@ def _validate(
             "not proof of defect absence",
             "independent human adjudication",
             "Canonical pre-adjudication bucket counts",
+            "Per-function verification surface",
+            "function verification status counts",
             "`.mumei/execution-log.jsonl` was not vendored",
         ]:
             if required not in report_text:
                 problems.append(f"report missing boundary statement: {required}")
+        triage_rows = triage.get("rows") if isinstance(triage, dict) and isinstance(triage.get("rows"), list) else []
+        for run_id in RUN_IDS:
+            bucket_counts = dict.fromkeys(CANONICAL_PRE_ADJUDICATION_BUCKETS, 0)
+            for row in triage_rows:
+                if isinstance(row, dict) and row.get("run_id") == run_id and row.get("bucket") in bucket_counts:
+                    bucket_counts[row["bucket"]] += 1
+            expected_bucket_line = (
+                f"| `{run_id}` | {bucket_counts['positive_control_candidate_unconfirmed']} | "
+                f"{bucket_counts['unadjudicated_machine_finding']} | {bucket_counts['unsupported_or_inconclusive']} | "
+                f"{bucket_counts['environment_or_budget_failure']} |"
+            )
+            if expected_bucket_line not in report_text:
+                problems.append(f"report canonical bucket row mismatch for {run_id}")
+        if patched_incomplete_surface:
+            patched_label = "incomplete operational surface; not a complete noise-surface count"
+            missing_problem = "report missing patched-run incomplete operational surface label"
+        else:
+            patched_label = "complete operational surface for the pinned machine output; not proof of correctness or defect absence"
+            missing_problem = "report missing patched-run complete operational surface label"
+        expected_patched_line = f"- patched-run machine findings before human adjudication: {patched_findings} ({patched_label})"
+        if expected_patched_line not in report_text:
+            problems.append(missing_problem)
+        if detection_state == "inconclusive_environment_or_extraction" and "detection-state explanation" not in report_text:
+            problems.append("report missing detection-state explanation")
 
     outcome = "verified" if not problems else "not_established"
     return {

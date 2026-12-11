@@ -1,0 +1,2834 @@
+{
+  "success": false,
+  "source_dir": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette",
+  "language": "python",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: on_field_start.requires+ensures, on_field_name.requires+ensures, on_field_data.requires+ensures, on_field_end.requires+ensures, on_end.requires+ensures, parse.requires+ensures, on_part_begin.requires+ensures, on_part_data.requires+ensures, on_part_end.requires+ensures, on_header_field.requires+ensures 他5グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "on_field_start.requires",
+            "on_field_start.ensures",
+            "on_field_name.requires",
+            "on_field_name.ensures",
+            "on_field_data.requires",
+            "on_field_data.ensures",
+            "on_field_end.requires",
+            "on_field_end.ensures",
+            "on_end.requires",
+            "on_end.ensures",
+            "parse.requires",
+            "parse.ensures",
+            "on_part_begin.requires",
+            "on_part_begin.ensures",
+            "on_part_data.requires",
+            "on_part_data.ensures",
+            "on_part_end.requires",
+            "on_part_end.ensures",
+            "on_header_field.requires",
+            "on_header_field.ensures",
+            "on_header_value.requires",
+            "on_header_value.ensures",
+            "on_header_end.requires",
+            "on_header_end.ensures",
+            "on_headers_finished.requires",
+            "on_headers_finished.ensures",
+            "_user_safe_decode.requires",
+            "_user_safe_decode.ensures",
+            "__init__.requires",
+            "__init__.ensures"
+          ],
+          "subject_count": 30,
+          "subject_groups": [
+            {
+              "function": "on_field_start",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_field_start.requires",
+                "on_field_start.ensures"
+              ],
+              "display": "on_field_start.requires+ensures"
+            },
+            {
+              "function": "on_field_name",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_field_name.requires",
+                "on_field_name.ensures"
+              ],
+              "display": "on_field_name.requires+ensures"
+            },
+            {
+              "function": "on_field_data",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_field_data.requires",
+                "on_field_data.ensures"
+              ],
+              "display": "on_field_data.requires+ensures"
+            },
+            {
+              "function": "on_field_end",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_field_end.requires",
+                "on_field_end.ensures"
+              ],
+              "display": "on_field_end.requires+ensures"
+            },
+            {
+              "function": "on_end",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_end.requires",
+                "on_end.ensures"
+              ],
+              "display": "on_end.requires+ensures"
+            },
+            {
+              "function": "parse",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse.requires",
+                "parse.ensures"
+              ],
+              "display": "parse.requires+ensures"
+            },
+            {
+              "function": "on_part_begin",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_part_begin.requires",
+                "on_part_begin.ensures"
+              ],
+              "display": "on_part_begin.requires+ensures"
+            },
+            {
+              "function": "on_part_data",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_part_data.requires",
+                "on_part_data.ensures"
+              ],
+              "display": "on_part_data.requires+ensures"
+            },
+            {
+              "function": "on_part_end",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_part_end.requires",
+                "on_part_end.ensures"
+              ],
+              "display": "on_part_end.requires+ensures"
+            },
+            {
+              "function": "on_header_field",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_header_field.requires",
+                "on_header_field.ensures"
+              ],
+              "display": "on_header_field.requires+ensures"
+            },
+            {
+              "function": "on_header_value",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_header_value.requires",
+                "on_header_value.ensures"
+              ],
+              "display": "on_header_value.requires+ensures"
+            },
+            {
+              "function": "on_header_end",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_header_end.requires",
+                "on_header_end.ensures"
+              ],
+              "display": "on_header_end.requires+ensures"
+            },
+            {
+              "function": "on_headers_finished",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "on_headers_finished.requires",
+                "on_headers_finished.ensures"
+              ],
+              "display": "on_headers_finished.requires+ensures"
+            },
+            {
+              "function": "_user_safe_decode",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_user_safe_decode.requires",
+                "_user_safe_decode.ensures"
+              ],
+              "display": "_user_safe_decode.requires+ensures"
+            },
+            {
+              "function": "__init__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__init__.requires",
+                "__init__.ensures"
+              ],
+              "display": "__init__.requires+ensures"
+            }
+          ],
+          "subject_group_count": 15,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "_user_safe_decode.requires",
+              "_user_safe_decode.ensures",
+              "__init__.requires",
+              "__init__.ensures",
+              "on_field_start.requires",
+              "on_field_start.ensures",
+              "on_field_name.requires",
+              "on_field_name.ensures",
+              "on_field_data.requires",
+              "on_field_data.ensures",
+              "on_field_end.requires",
+              "on_field_end.ensures",
+              "on_end.requires",
+              "on_end.ensures",
+              "parse.requires",
+              "parse.ensures",
+              "on_part_begin.requires",
+              "on_part_begin.ensures",
+              "on_part_data.requires",
+              "on_part_data.ensures",
+              "on_part_end.requires",
+              "on_part_end.ensures",
+              "on_header_field.requires",
+              "on_header_field.ensures",
+              "on_header_value.requires",
+              "on_header_value.ensures",
+              "on_header_end.requires",
+              "on_header_end.ensures",
+              "on_headers_finished.requires",
+              "on_headers_finished.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 30,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 30件 / unknown 0件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "_user_safe_decode.requires",
+              "_user_safe_decode.ensures",
+              "__init__.requires",
+              "__init__.ensures",
+              "on_field_start.requires",
+              "on_field_start.ensures",
+              "on_field_name.requires",
+              "on_field_name.ensures",
+              "on_field_data.requires",
+              "on_field_data.ensures",
+              "on_field_end.requires",
+              "on_field_end.ensures",
+              "on_end.requires",
+              "on_end.ensures",
+              "parse.requires",
+              "parse.ensures",
+              "on_part_begin.requires",
+              "on_part_begin.ensures",
+              "on_part_data.requires",
+              "on_part_data.ensures",
+              "on_part_end.requires",
+              "on_part_end.ensures",
+              "on_header_field.requires",
+              "on_header_field.ensures",
+              "on_header_value.requires",
+              "on_header_value.ensures",
+              "on_header_end.requires",
+              "on_header_end.ensures",
+              "on_headers_finished.requires",
+              "on_headers_finished.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 30,
+              "unknown": 0
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_type_checking_only_imports): TYPE_CHECKING-only block — names here never exist at runtime",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 12,
+          "triage_bucket": "informational",
+          "fingerprint": "9896e028c2e0bce598328e991cd6dfb2b9a4659115076080dfa4f0330612b288"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 16,
+          "triage_bucket": "informational",
+          "fingerprint": "b61a3d344510488b789ff02f087a6e670f6925719ee40201af477ef9421fea42"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 17,
+          "triage_bucket": "informational",
+          "fingerprint": "1e4498486972ae1f59e85c9f265350f52136a37c7984a84ab9dae5214e682245"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 46,
+          "triage_bucket": "informational",
+          "fingerprint": "411f82fc737b4bf4d3e2d4b03a75f983efe2e480a27263be428ae3dfc60706b5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 221,
+          "triage_bucket": "informational",
+          "fingerprint": "d4ce7229cefb7c390a7cd74fd25b5ce811e333df20a866f60cc3aca1d85e36d7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 254,
+          "triage_bucket": "informational",
+          "fingerprint": "5f0c33d0fe36918b05c74ec097825073ada3e9ed090c701a85d69778ec948147"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+          "line": 273,
+          "triage_bucket": "informational",
+          "fingerprint": "1b94b22cc9979aae74239013a089caff44f6fc01f5a0f062821b6b36adadf8cb"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_type_checking_only_imports",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 12,
+          "detail": "TYPE_CHECKING-only block — names here never exist at runtime",
+          "not_established": "annotation-only constraints are not runtime coverage — mistyped runtime behavior inside functions annotated with TYPE_CHECKING-only symbols is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 16,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 17,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 46,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 221,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 254,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 273,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "_user_safe_decode": "verified",
+        "__init__": "verified",
+        "on_field_start": "verified",
+        "on_field_name": "verified",
+        "on_field_data": "verified",
+        "on_field_end": "verified",
+        "on_end": "verified",
+        "parse": "verified",
+        "on_part_begin": "verified",
+        "on_part_data": "verified",
+        "on_part_end": "verified",
+        "on_header_field": "verified",
+        "on_header_value": "verified",
+        "on_header_end": "verified",
+        "on_headers_finished": "verified"
+      },
+      "spec_provenance": {
+        "_user_safe_decode": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_field_start": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_field_name": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_field_data": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_field_end": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_end": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parse": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_part_begin": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_part_data": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_part_end": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_header_field": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_header_value": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_header_end": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "on_headers_finished": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 7,
+        "actionable": 0,
+        "non_actionable": 7,
+        "by_bucket": {
+          "informational": 7
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 7,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py\nlanguage: python\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: unsupported_extraction=7\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: on_field_start.requires+ensures, on_field_name.requires+ensures, on_field_data.requires+ensures, on_field_end.requires+ensures, on_end.requires+ensures, parse.requires+ensures, on_part_begin.requires+ensures, on_part_data.requires+ensures, on_part_end.requires+ensures, on_header_field.requires+ensures 他5グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 30件 / unknown 0件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Python function `__getitem__` can index `self.scope[key]` without a bounds contract (Z3 counterexample: key=-1, len_self.scope=0)"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "__getitem__",
+          "counterexample": {
+            "key": -1,
+            "len_self.scope": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: cookie_parser.requires+ensures, app.requires+ensures, url.requires+ensures, base_url.requires+ensures, headers.requires+ensures, query_params.requires+ensures, path_params.requires+ensures, cookies.requires+ensures, client.requires+ensures, session.requires+ensures 他20グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "cookie_parser.requires",
+            "cookie_parser.ensures",
+            "app.requires",
+            "app.ensures",
+            "url.requires",
+            "url.ensures",
+            "base_url.requires",
+            "base_url.ensures",
+            "headers.requires",
+            "headers.ensures",
+            "query_params.requires",
+            "query_params.ensures",
+            "path_params.requires",
+            "path_params.ensures",
+            "cookies.requires",
+            "cookies.ensures",
+            "client.requires",
+            "client.ensures",
+            "session.requires",
+            "session.ensures",
+            "auth.requires",
+            "auth.ensures",
+            "user.requires",
+            "user.ensures",
+            "state.requires",
+            "state.ensures",
+            "url_for.requires",
+            "url_for.ensures",
+            "empty_receive.requires",
+            "empty_receive.ensures",
+            "empty_send.requires",
+            "empty_send.ensures",
+            "method.requires",
+            "method.ensures",
+            "receive.requires",
+            "receive.ensures",
+            "stream.requires",
+            "stream.ensures",
+            "body.requires",
+            "body.ensures",
+            "json.requires",
+            "json.ensures",
+            "form.requires",
+            "form.ensures",
+            "close.requires",
+            "close.ensures",
+            "is_disconnected.requires",
+            "is_disconnected.ensures",
+            "send_push_promise.requires",
+            "send_push_promise.ensures",
+            "__init__.requires",
+            "__init__.ensures",
+            "__getitem__.requires",
+            "__getitem__.ensures",
+            "__iter__.requires",
+            "__iter__.ensures",
+            "__len__.requires",
+            "__len__.ensures",
+            "_get_form.requires",
+            "_get_form.ensures"
+          ],
+          "subject_count": 60,
+          "subject_groups": [
+            {
+              "function": "cookie_parser",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "cookie_parser.requires",
+                "cookie_parser.ensures"
+              ],
+              "display": "cookie_parser.requires+ensures"
+            },
+            {
+              "function": "app",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "app.requires",
+                "app.ensures"
+              ],
+              "display": "app.requires+ensures"
+            },
+            {
+              "function": "url",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "url.requires",
+                "url.ensures"
+              ],
+              "display": "url.requires+ensures"
+            },
+            {
+              "function": "base_url",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "base_url.requires",
+                "base_url.ensures"
+              ],
+              "display": "base_url.requires+ensures"
+            },
+            {
+              "function": "headers",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "headers.requires",
+                "headers.ensures"
+              ],
+              "display": "headers.requires+ensures"
+            },
+            {
+              "function": "query_params",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "query_params.requires",
+                "query_params.ensures"
+              ],
+              "display": "query_params.requires+ensures"
+            },
+            {
+              "function": "path_params",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "path_params.requires",
+                "path_params.ensures"
+              ],
+              "display": "path_params.requires+ensures"
+            },
+            {
+              "function": "cookies",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "cookies.requires",
+                "cookies.ensures"
+              ],
+              "display": "cookies.requires+ensures"
+            },
+            {
+              "function": "client",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "client.requires",
+                "client.ensures"
+              ],
+              "display": "client.requires+ensures"
+            },
+            {
+              "function": "session",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "session.requires",
+                "session.ensures"
+              ],
+              "display": "session.requires+ensures"
+            },
+            {
+              "function": "auth",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "auth.requires",
+                "auth.ensures"
+              ],
+              "display": "auth.requires+ensures"
+            },
+            {
+              "function": "user",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "user.requires",
+                "user.ensures"
+              ],
+              "display": "user.requires+ensures"
+            },
+            {
+              "function": "state",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "state.requires",
+                "state.ensures"
+              ],
+              "display": "state.requires+ensures"
+            },
+            {
+              "function": "url_for",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "url_for.requires",
+                "url_for.ensures"
+              ],
+              "display": "url_for.requires+ensures"
+            },
+            {
+              "function": "empty_receive",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "empty_receive.requires",
+                "empty_receive.ensures"
+              ],
+              "display": "empty_receive.requires+ensures"
+            },
+            {
+              "function": "empty_send",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "empty_send.requires",
+                "empty_send.ensures"
+              ],
+              "display": "empty_send.requires+ensures"
+            },
+            {
+              "function": "method",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "method.requires",
+                "method.ensures"
+              ],
+              "display": "method.requires+ensures"
+            },
+            {
+              "function": "receive",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "receive.requires",
+                "receive.ensures"
+              ],
+              "display": "receive.requires+ensures"
+            },
+            {
+              "function": "stream",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "stream.requires",
+                "stream.ensures"
+              ],
+              "display": "stream.requires+ensures"
+            },
+            {
+              "function": "body",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "body.requires",
+                "body.ensures"
+              ],
+              "display": "body.requires+ensures"
+            },
+            {
+              "function": "json",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "json.requires",
+                "json.ensures"
+              ],
+              "display": "json.requires+ensures"
+            },
+            {
+              "function": "form",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "form.requires",
+                "form.ensures"
+              ],
+              "display": "form.requires+ensures"
+            },
+            {
+              "function": "close",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "close.requires",
+                "close.ensures"
+              ],
+              "display": "close.requires+ensures"
+            },
+            {
+              "function": "is_disconnected",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "is_disconnected.requires",
+                "is_disconnected.ensures"
+              ],
+              "display": "is_disconnected.requires+ensures"
+            },
+            {
+              "function": "send_push_promise",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "send_push_promise.requires",
+                "send_push_promise.ensures"
+              ],
+              "display": "send_push_promise.requires+ensures"
+            },
+            {
+              "function": "__init__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__init__.requires",
+                "__init__.ensures"
+              ],
+              "display": "__init__.requires+ensures"
+            },
+            {
+              "function": "__getitem__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__getitem__.requires",
+                "__getitem__.ensures"
+              ],
+              "display": "__getitem__.requires+ensures"
+            },
+            {
+              "function": "__iter__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__iter__.requires",
+                "__iter__.ensures"
+              ],
+              "display": "__iter__.requires+ensures"
+            },
+            {
+              "function": "__len__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__len__.requires",
+                "__len__.ensures"
+              ],
+              "display": "__len__.requires+ensures"
+            },
+            {
+              "function": "_get_form",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_get_form.requires",
+                "_get_form.ensures"
+              ],
+              "display": "_get_form.requires+ensures"
+            }
+          ],
+          "subject_group_count": 30,
+          "provenance_density": {
+            "docstring_present": [
+              "cookie_parser.requires",
+              "cookie_parser.ensures"
+            ],
+            "source_mention_only": [
+              "__init__.requires",
+              "__init__.ensures",
+              "__getitem__.requires",
+              "__getitem__.ensures",
+              "__iter__.requires",
+              "__iter__.ensures",
+              "__len__.requires",
+              "__len__.ensures",
+              "app.requires",
+              "app.ensures",
+              "url.requires",
+              "url.ensures",
+              "base_url.requires",
+              "base_url.ensures",
+              "headers.requires",
+              "headers.ensures",
+              "query_params.requires",
+              "query_params.ensures",
+              "path_params.requires",
+              "path_params.ensures",
+              "cookies.requires",
+              "cookies.ensures",
+              "client.requires",
+              "client.ensures",
+              "session.requires",
+              "session.ensures",
+              "auth.requires",
+              "auth.ensures",
+              "user.requires",
+              "user.ensures",
+              "state.requires",
+              "state.ensures",
+              "url_for.requires",
+              "url_for.ensures",
+              "empty_receive.requires",
+              "empty_receive.ensures",
+              "empty_send.requires",
+              "empty_send.ensures",
+              "method.requires",
+              "method.ensures",
+              "receive.requires",
+              "receive.ensures",
+              "stream.requires",
+              "stream.ensures",
+              "body.requires",
+              "body.ensures",
+              "json.requires",
+              "json.ensures",
+              "_get_form.requires",
+              "_get_form.ensures",
+              "form.requires",
+              "form.ensures",
+              "close.requires",
+              "close.ensures",
+              "is_disconnected.requires",
+              "is_disconnected.ensures",
+              "send_push_promise.requires",
+              "send_push_promise.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 2,
+              "source_mention_only": 58,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 2件 / source-mention-only 58件 / unknown 0件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [
+              "cookie_parser.requires",
+              "cookie_parser.ensures"
+            ],
+            "source_mention_only": [
+              "__init__.requires",
+              "__init__.ensures",
+              "__getitem__.requires",
+              "__getitem__.ensures",
+              "__iter__.requires",
+              "__iter__.ensures",
+              "__len__.requires",
+              "__len__.ensures",
+              "app.requires",
+              "app.ensures",
+              "url.requires",
+              "url.ensures",
+              "base_url.requires",
+              "base_url.ensures",
+              "headers.requires",
+              "headers.ensures",
+              "query_params.requires",
+              "query_params.ensures",
+              "path_params.requires",
+              "path_params.ensures",
+              "cookies.requires",
+              "cookies.ensures",
+              "client.requires",
+              "client.ensures",
+              "session.requires",
+              "session.ensures",
+              "auth.requires",
+              "auth.ensures",
+              "user.requires",
+              "user.ensures",
+              "state.requires",
+              "state.ensures",
+              "url_for.requires",
+              "url_for.ensures",
+              "empty_receive.requires",
+              "empty_receive.ensures",
+              "empty_send.requires",
+              "empty_send.ensures",
+              "method.requires",
+              "method.ensures",
+              "receive.requires",
+              "receive.ensures",
+              "stream.requires",
+              "stream.ensures",
+              "body.requires",
+              "body.ensures",
+              "json.requires",
+              "json.ensures",
+              "_get_form.requires",
+              "_get_form.ensures",
+              "form.requires",
+              "form.ensures",
+              "close.requires",
+              "close.ensures",
+              "is_disconnected.requires",
+              "is_disconnected.ensures",
+              "send_push_promise.requires",
+              "send_push_promise.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 2,
+              "source_mention_only": 58,
+              "unknown": 0
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        },
+        {
+          "priority": "info",
+          "action": "protocol-shaped underspecified subjects（additive contextのみ・自動補完/抑制なし）: iterator_protocol: __iter__.requires, __iter__.ensures; sequence_protocol: __getitem__.requires, __getitem__.ensures, __len__.requires, __len__.ensures",
+          "command": "",
+          "protocol_contexts": {
+            "iterator_protocol": [
+              "__iter__.requires",
+              "__iter__.ensures"
+            ],
+            "sequence_protocol": [
+              "__getitem__.requires",
+              "__getitem__.ensures",
+              "__len__.requires",
+              "__len__.ensures"
+            ]
+          },
+          "never": "protocol name recognition never completes a contract, never adjudicates intent, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Python function `__getitem__` can index `self.scope[key]` without a bounds contract (Z3 counterexample: key=-1, len_self.scope=0)",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "29716e42a84fa8a859a76c5691ca85b3800e9120a4c825b37326d62bf7b3b620"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): __getitem__",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7a595bfc58247980dc0f94bf6ef7575db1d24757124d081b98a01dcd938b1538"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_type_checking_only_imports): TYPE_CHECKING-only block — names here never exist at runtime",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 17,
+          "triage_bucket": "informational",
+          "fingerprint": "61da43edb70be711895f348b7ef98dadd734c609d47e8f8aa84bbe8e90ed2266"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 24,
+          "triage_bucket": "informational",
+          "fingerprint": "df7f2ec664fd72332fefe743295029820a12aa325f1a1a04a4413073429e113c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 25,
+          "triage_bucket": "informational",
+          "fingerprint": "129a03aa0894a2e3412a37361431b8abded28d3fcf250f218e7d8552539f22f0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_count_maxsplit_semantics): split with explicit count/maxsplit — operation-count-dependent behavior is outside the model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 61,
+          "triage_bucket": "informational",
+          "fingerprint": "8e75886ade25d25ed858118dc12a78543ee4cb57173174dcb0bb06a4588df63b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 69,
+          "triage_bucket": "informational",
+          "fingerprint": "1b2acda3de7be6e43017ca190746eb3c1220058a0e1d6e7b180abf81edfdeed0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_sequence_protocol_index_error_intent): sequence-protocol or explicit IndexError control-flow context — additive API-intent evidence only; defect findings are not suppressed",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 90,
+          "triage_bucket": "informational",
+          "fingerprint": "c77a09b63c2b0a52ac6dae49fc0783b0438dceb9ad5f0e1444eab50e0b6bf686"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 91,
+          "triage_bucket": "informational",
+          "fingerprint": "6e0cf6b22df194c63b4f07eb9408613fb4cec5648b9120e494f69c17a2080be1"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 214,
+          "triage_bucket": "informational",
+          "fingerprint": "f787b410c7acbf38d78bc77293ddbb90fe3e3fbccb54cf6e695b37b558da3b2d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 283,
+          "triage_bucket": "informational",
+          "fingerprint": "35f85438f1b3f52f63729b83f05972c9545d03c0c10928ce6101b3e828852c7d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+          "line": 297,
+          "triage_bucket": "informational",
+          "fingerprint": "7f31e00fa994211e55d5cc08c9602769c99b3eb8e7fd915dc80fc1f6e5c30249"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_type_checking_only_imports",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 17,
+          "detail": "TYPE_CHECKING-only block — names here never exist at runtime",
+          "not_established": "annotation-only constraints are not runtime coverage — mistyped runtime behavior inside functions annotated with TYPE_CHECKING-only symbols is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 24,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 25,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_count_maxsplit_semantics",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 61,
+          "detail": "split with explicit count/maxsplit — operation-count-dependent behavior is outside the model",
+          "not_established": "operation-count-dependent behavior is not_established — a defect that depends on the exact count/maxsplit boundary is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 69,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_sequence_protocol_index_error_intent",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 90,
+          "detail": "sequence-protocol or explicit IndexError control-flow context — additive API-intent evidence only; defect findings are not suppressed",
+          "not_established": "API-intent-dependent behavior is not_established — accidental and intentional IndexError behavior remain distinguished only by review, never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 91,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 214,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 283,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 297,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "cookie_parser": "unverifiable",
+        "empty_receive": "unverifiable",
+        "empty_send": "unverifiable",
+        "__init__": "unverifiable",
+        "__getitem__": "refuted",
+        "__iter__": "unverifiable",
+        "__len__": "unverifiable",
+        "app": "unverifiable",
+        "url": "unverifiable",
+        "base_url": "unverifiable",
+        "headers": "unverifiable",
+        "query_params": "unverifiable",
+        "path_params": "unverifiable",
+        "cookies": "unverifiable",
+        "client": "unverifiable",
+        "session": "unverifiable",
+        "auth": "unverifiable",
+        "user": "unverifiable",
+        "state": "unverifiable",
+        "url_for": "unverifiable",
+        "method": "unverifiable",
+        "receive": "unverifiable",
+        "stream": "unverifiable",
+        "body": "unverifiable",
+        "json": "unverifiable",
+        "_get_form": "unverifiable",
+        "form": "unverifiable",
+        "close": "unverifiable",
+        "is_disconnected": "unverifiable",
+        "send_push_promise": "unverifiable"
+      },
+      "spec_provenance": {
+        "cookie_parser": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__getitem__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__iter__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__len__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "app": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "url": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "base_url": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "headers": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "query_params": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "path_params": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "cookies": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "client": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "session": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "auth": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "user": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "state": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "url_for": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "empty_receive": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "empty_send": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "method": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "receive": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "stream": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "body": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_get_form": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "form": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "close": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_disconnected": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "send_push_promise": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 12,
+        "actionable": 2,
+        "non_actionable": 10,
+        "by_bucket": {
+          "code_review": 1,
+          "informational": 10,
+          "spec_review": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 10,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Python function `__getitem__` can index `self.scope[key]` without a bounds contract (Z3 counterexample: key=-1, len_self.scope=0)']\ncounterexample_values: [{'function_name': '__getitem__', 'counterexample': {'key': -1, 'len_self.scope': 0}}]\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: spec_refinement_candidate=1 unsupported_extraction=10 verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: cookie_parser.requires+ensures, app.requires+ensures, url.requires+ensures, base_url.requires+ensures, headers.requires+ensures, query_params.requires+ensures, path_params.requires+ensures, cookies.requires+ensures, client.requires+ensures, session.requires+ensures 他20グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 2件 / source-mention-only 58件 / unknown 0件\n    command: \n  - priority: info\n    action: protocol-shaped underspecified subjects（additive contextのみ・自動補完/抑制なし）: iterator_protocol: __iter__.requires, __iter__.ensures; sequence_protocol: __getitem__.requires, __getitem__.ensures, __len__.requires, __len__.ensures\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette\n  formparsers.py: 0 violations, 0 gaps\n  requests.py: 1 violation, 0 gaps\nSummary: 2 files, 1 file with issues, 0 files with spec diagnostics\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: spec_refinement_candidate=1 unsupported_extraction=17 verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=1, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 90件（45グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm",
+  "total_files": 2,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "refuted",
+  "spec_health_issues": [],
+  "verification_violations": [
+    "requests.py: Python function `__getitem__` can index `self.scope[key]` without a bounds contract (Z3 counterexample: key=-1, len_self.scope=0)"
+  ],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 90件（45グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    }
+  ],
+  "finding_counts": {
+    "code": 1,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_type_checking_only_imports): TYPE_CHECKING-only block — names here never exist at runtime",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 12,
+      "triage_bucket": "informational",
+      "fingerprint": "9896e028c2e0bce598328e991cd6dfb2b9a4659115076080dfa4f0330612b288"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 16,
+      "triage_bucket": "informational",
+      "fingerprint": "b61a3d344510488b789ff02f087a6e670f6925719ee40201af477ef9421fea42"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 17,
+      "triage_bucket": "informational",
+      "fingerprint": "1e4498486972ae1f59e85c9f265350f52136a37c7984a84ab9dae5214e682245"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 46,
+      "triage_bucket": "informational",
+      "fingerprint": "411f82fc737b4bf4d3e2d4b03a75f983efe2e480a27263be428ae3dfc60706b5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 221,
+      "triage_bucket": "informational",
+      "fingerprint": "d4ce7229cefb7c390a7cd74fd25b5ce811e333df20a866f60cc3aca1d85e36d7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 254,
+      "triage_bucket": "informational",
+      "fingerprint": "5f0c33d0fe36918b05c74ec097825073ada3e9ed090c701a85d69778ec948147"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "line": 273,
+      "triage_bucket": "informational",
+      "fingerprint": "1b94b22cc9979aae74239013a089caff44f6fc01f5a0f062821b6b36adadf8cb"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python function `__getitem__` can index `self.scope[key]` without a bounds contract (Z3 counterexample: key=-1, len_self.scope=0)",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "29716e42a84fa8a859a76c5691ca85b3800e9120a4c825b37326d62bf7b3b620"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): __getitem__",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7a595bfc58247980dc0f94bf6ef7575db1d24757124d081b98a01dcd938b1538"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_type_checking_only_imports): TYPE_CHECKING-only block — names here never exist at runtime",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 17,
+      "triage_bucket": "informational",
+      "fingerprint": "61da43edb70be711895f348b7ef98dadd734c609d47e8f8aa84bbe8e90ed2266"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 24,
+      "triage_bucket": "informational",
+      "fingerprint": "df7f2ec664fd72332fefe743295029820a12aa325f1a1a04a4413073429e113c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 25,
+      "triage_bucket": "informational",
+      "fingerprint": "129a03aa0894a2e3412a37361431b8abded28d3fcf250f218e7d8552539f22f0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_count_maxsplit_semantics): split with explicit count/maxsplit — operation-count-dependent behavior is outside the model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 61,
+      "triage_bucket": "informational",
+      "fingerprint": "8e75886ade25d25ed858118dc12a78543ee4cb57173174dcb0bb06a4588df63b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 69,
+      "triage_bucket": "informational",
+      "fingerprint": "1b2acda3de7be6e43017ca190746eb3c1220058a0e1d6e7b180abf81edfdeed0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_sequence_protocol_index_error_intent): sequence-protocol or explicit IndexError control-flow context — additive API-intent evidence only; defect findings are not suppressed",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 90,
+      "triage_bucket": "informational",
+      "fingerprint": "c77a09b63c2b0a52ac6dae49fc0783b0438dceb9ad5f0e1444eab50e0b6bf686"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 91,
+      "triage_bucket": "informational",
+      "fingerprint": "6e0cf6b22df194c63b4f07eb9408613fb4cec5648b9120e494f69c17a2080be1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 214,
+      "triage_bucket": "informational",
+      "fingerprint": "f787b410c7acbf38d78bc77293ddbb90fe3e3fbccb54cf6e695b37b558da3b2d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 283,
+      "triage_bucket": "informational",
+      "fingerprint": "35f85438f1b3f52f63729b83f05972c9545d03c0c10928ce6101b3e828852c7d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py",
+      "line": 297,
+      "triage_bucket": "informational",
+      "fingerprint": "7f31e00fa994211e55d5cc08c9602769c99b3eb8e7fd915dc80fc1f6e5c30249"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py"
+    ],
+    "verified": [
+      "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 19,
+    "actionable": 2,
+    "non_actionable": 17,
+    "by_bucket": {
+      "code_review": 1,
+      "informational": 17,
+      "spec_review": 1
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 17,
+      "verified_defect_evidence": 1
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "formparsers.py": {
+      "_user_safe_decode": "verified",
+      "__init__": "verified",
+      "on_field_start": "verified",
+      "on_field_name": "verified",
+      "on_field_data": "verified",
+      "on_field_end": "verified",
+      "on_end": "verified",
+      "parse": "verified",
+      "on_part_begin": "verified",
+      "on_part_data": "verified",
+      "on_part_end": "verified",
+      "on_header_field": "verified",
+      "on_header_value": "verified",
+      "on_header_end": "verified",
+      "on_headers_finished": "verified"
+    },
+    "requests.py": {
+      "cookie_parser": "unverifiable",
+      "empty_receive": "unverifiable",
+      "empty_send": "unverifiable",
+      "__init__": "unverifiable",
+      "__getitem__": "refuted",
+      "__iter__": "unverifiable",
+      "__len__": "unverifiable",
+      "app": "unverifiable",
+      "url": "unverifiable",
+      "base_url": "unverifiable",
+      "headers": "unverifiable",
+      "query_params": "unverifiable",
+      "path_params": "unverifiable",
+      "cookies": "unverifiable",
+      "client": "unverifiable",
+      "session": "unverifiable",
+      "auth": "unverifiable",
+      "user": "unverifiable",
+      "state": "unverifiable",
+      "url_for": "unverifiable",
+      "method": "unverifiable",
+      "receive": "unverifiable",
+      "stream": "unverifiable",
+      "body": "unverifiable",
+      "json": "unverifiable",
+      "_get_form": "unverifiable",
+      "form": "unverifiable",
+      "close": "unverifiable",
+      "is_disconnected": "unverifiable",
+      "send_push_promise": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 2,
+    "full_count": 2,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py",
+      "/home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "target_manifest_sha256": "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f",
+  "started_at_utc": "2026-12-11T22:58:29.640Z",
+  "completed_at_utc": "2026-12-11T22:58:36.190Z",
+  "mumei_demo_commit": "9c083e5eb5a400025cc8d026536917a323959197",
+  "toolchain": {
+    "mumei_agent_commit_sha": "4bd93e39687621f74a34ffe72ec00b2a803249f3",
+    "mumei_agent_pyproject_sha256": "ecbd79675763d7688bbee32ff4fc150e978879ab275bb833a841e9fad722a193",
+    "mumei_agent_uv_lock_sha256": "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8",
+    "mumei_binary_sha256": "cea02126aaf1edb4c77cfe6bf259a3d2cf0be8ac5363bff2b61b655ec89e8947",
+    "mumei_commit_sha": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+    "mumei_version": "mumei 0.7.4",
+    "python_version": "3.12.16"
+  },
+  "environment_checks": {
+    "llm_api_key_absent": true,
+    "openai_api_key_absent": true,
+    "mumei_spec_cache_dir_empty": true,
+    "python_dotenv_disabled": true,
+    "dotenv_absent_in_mumei_agent_checkout": true,
+    "mumei_binary_sha256_match": true,
+    "uv_lock_sha256_match": true,
+    "pyproject_sha256_match": true,
+    "python_version_match": true
+  },
+  "runs": [
+    {
+      "run_id": "starlette_form_vulnerable",
+      "order": 1,
+      "command": "env -u LLM_API_KEY -u OPENAI_API_KEY MUMEI_SPEC_CACHE_DIR= PYTHON_DOTENV_DISABLED=1 MUMEI_BIN=/home/ubuntu/repos/mumei/target/debug/mumei PYTHONPATH=/home/ubuntu/worktrees/mumei-agent-schema-v2-live /home/ubuntu/worktrees/mumei-agent-schema-v2-live/.venv/bin/python -m agent audit --code-file /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette --language python --format json --output /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.audit.json --sarif-output /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.sarif.json --fail-on never > /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.stdout.txt 2> /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_vulnerable.stderr.txt",
+      "workdir": "/tmp/starlette_form_vulnerable-cbzibjh5",
+      "input_dir": "inputs/vulnerable/starlette",
+      "audit_json": "starlette_form_vulnerable.audit.json",
+      "sarif_json": "starlette_form_vulnerable.sarif.json",
+      "stdout": "starlette_form_vulnerable.stdout.txt",
+      "stderr": "starlette_form_vulnerable.stderr.txt",
+      "exit_code": 0,
+      "duration_seconds": 2.17,
+      "external_timeout_seconds": 600
+    },
+    {
+      "run_id": "starlette_form_patched",
+      "order": 2,
+      "command": "env -u LLM_API_KEY -u OPENAI_API_KEY MUMEI_SPEC_CACHE_DIR= PYTHON_DOTENV_DISABLED=1 MUMEI_BIN=/home/ubuntu/repos/mumei/target/debug/mumei PYTHONPATH=/home/ubuntu/worktrees/mumei-agent-schema-v2-live /home/ubuntu/worktrees/mumei-agent-schema-v2-live/.venv/bin/python -m agent audit --code-file /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette --language python --format json --output /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.audit.json --sarif-output /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.sarif.json --fail-on never > /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.stdout.txt 2> /home/ubuntu/worktrees/mumei-demo-starlette-positive-evidence/proofs/oss_positive_control_starlette_form_limit/starlette_form_patched.stderr.txt",
+      "workdir": "/tmp/starlette_form_patched-ph6_m9bc",
+      "input_dir": "inputs/patched/starlette",
+      "audit_json": "starlette_form_patched.audit.json",
+      "sarif_json": "starlette_form_patched.sarif.json",
+      "stdout": "starlette_form_patched.stdout.txt",
+      "stderr": "starlette_form_patched.stderr.txt",
+      "exit_code": 0,
+      "duration_seconds": 2.07,
+      "external_timeout_seconds": 600
+    }
+  ]
+}
