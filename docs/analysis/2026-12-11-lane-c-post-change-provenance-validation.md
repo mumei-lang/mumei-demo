@@ -154,7 +154,12 @@ Each row pins sha256 and byte length.
 | `preflight/response-body.bin` | 822 | `5e25b718117c4c7569d6f7287bc21d65fba68b6260a4c3526b5184cef8de1b91` |
 | `run.json` | 1285 | `c6549de7f52234f3c2a853b489ef5a1676c8e1ddfdf484bfe00333723e6ec04e` |
 
-Evidence PR merge patch digest: `pending_post_merge`.
+Evidence PR merge patch digest, added after merge because a PR cannot contain
+its own merge digest:
+
+- `patch_digest_input = git diff --binary --full-index 2371c95364e99ff4dbf0d0e63f77d028e7b66f4b^1 2371c95364e99ff4dbf0d0e63f77d028e7b66f4b`
+- sha256 `275eee1a9ed4b2ee6a19e45895c78b214aa6807f92f8173d140ffc42639b1257`,
+  57941 bytes, git blob `ded3f63439a548e2bc8e5e6ce0c5c1d7593d1669`
 
 ## Validation notes
 

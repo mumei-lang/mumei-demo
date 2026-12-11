@@ -78,7 +78,11 @@ def test_report_pins_every_raw_file():
     for rel in sorted(EXPECTED_FILES):
         p = ROUND / rel
         assert f"| `{rel}` | {p.stat().st_size} | `{sha(p)}` |" in text, rel
-    assert "pending_post_merge" in text
+    assert "pending_post_merge" not in text
+    assert "git diff --binary --full-index 2371c95364e99ff4dbf0d0e63f77d028e7b66f4b^1 2371c95364e99ff4dbf0d0e63f77d028e7b66f4b" in text
+    assert "275eee1a9ed4b2ee6a19e45895c78b214aa6807f92f8173d140ffc42639b1257" in text
+    assert "57941 bytes" in text
+    assert "ded3f63439a548e2bc8e5e6ce0c5c1d7593d1669" in text
 
 
 def test_run_protocol_and_pins_match_preregistration():
