@@ -1331,7 +1331,7 @@ Execute the pre-registered Starlette positive-control audit measurement.
 | `--starlette-repo` | `<STARLETTE_REPO>` | yes | — | — |
 | `--mumei-agent-checkout` | `<MUMEI_AGENT_CHECKOUT>` | yes | — | — |
 | `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
-| `--python-executable` | `<PYTHON_EXECUTABLE>` | no | `../../.pyenv/versions/3.12.16/bin/python3` | — |
+| `--python-executable` | `<PYTHON_EXECUTABLE>` | no | — | — |
 | `--preregistration-merge-commit` | `<PREREGISTRATION_MERGE_COMMIT>` | yes | — | — |
 
 ### `scripts/validate_starlette_positive_control_evidence.py`

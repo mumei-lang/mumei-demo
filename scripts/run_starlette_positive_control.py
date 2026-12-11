@@ -415,13 +415,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--starlette-repo", type=Path, required=True)
     parser.add_argument("--mumei-agent-checkout", type=Path, required=True)
     parser.add_argument("--mumei-bin", type=Path, required=True)
-    parser.add_argument("--python-executable", type=Path, default=Path(sys.executable))
+    parser.add_argument("--python-executable", type=Path)
     parser.add_argument("--preregistration-merge-commit", required=True)
     return parser
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     args = build_parser().parse_args(argv)
+    if args.python_executable is None:
+        args.python_executable = Path(sys.executable)
     args.repo_root = args.repo_root.resolve()
     args.starlette_repo = args.starlette_repo.resolve()
     args.mumei_agent_checkout = args.mumei_agent_checkout.resolve()
