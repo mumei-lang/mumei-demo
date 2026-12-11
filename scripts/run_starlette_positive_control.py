@@ -18,6 +18,7 @@ from pathlib import Path
 SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
 EXTERNAL_TIMEOUT_SECONDS = 600
 TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
+PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
 
 
 class ProtocolError(RuntimeError):
@@ -67,6 +68,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def validate_preregistration_merged(repo_root: Path, merge_commit: str) -> None:
+    require(merge_commit == PREREGISTRATION_MERGE_COMMIT, "pre-registration merge commit is not the exact frozen commit")
     require(
         subprocess.run(
             ["git", "-C", str(repo_root), "merge-base", "--is-ancestor", merge_commit, "HEAD"],
@@ -284,32 +286,83 @@ def zero_llm_usage(value: object) -> bool:
     return isinstance(value, dict) and type(value.get("calls")) is int and value.get("calls") == 0
 
 
+def string_list(value: object) -> list[str] | None:
+    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+        return None
+    return list(value)
+
+
+def extraction_totals(file_results: list[dict]) -> dict[str, object]:
+    statuses = {row.get("source_file"): row.get("extraction_status") for row in file_results}
+    full_files = sorted(path for path, status in statuses.items() if status == "full")
+    partial_files = sorted(path for path, status in statuses.items() if status == "partial")
+    failed_files = sorted(path for path, status in statuses.items() if status == "failed")
+    total = len(statuses)
+    if total == 0 or len(failed_files) == total:
+        status = "failed"
+    elif failed_files or partial_files:
+        status = "partial"
+    else:
+        status = "full_success"
+    return {
+        "status": status,
+        "total_files": total,
+        "full_count": len(full_files),
+        "partial_count": len(partial_files),
+        "failed_count": len(failed_files),
+        "full_files": full_files,
+        "partial_files": partial_files,
+        "failed_files": failed_files,
+    }
+
+
+def hidden_operational_errors(audit: dict) -> list[str]:
+    error_messages = []
+    top_errors = string_list(audit.get("errors"))
+    if top_errors is not None:
+        error_messages.extend(top_errors)
+    file_results = audit.get("file_results")
+    if isinstance(file_results, list):
+        for row in file_results:
+            if isinstance(row, dict):
+                row_errors = string_list(row.get("errors"))
+                if row_errors is not None:
+                    error_messages.extend(row_errors)
+    findings = audit.get("findings")
+    surfaced = set()
+    if isinstance(findings, list):
+        for finding in findings:
+            if isinstance(finding, dict) and (
+                finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational"
+            ):
+                message = finding.get("message")
+                if isinstance(message, str):
+                    surfaced.add(message)
+    return [message for message in error_messages if message not in surfaced]
+
+
 def validate_audit_coverage(audit: dict, input_dir: Path, run_id: str) -> None:
     expected_sources = [str(input_dir / name) for name in ["formparsers.py", "requests.py"]]
     require(audit.get("source_dir") == str(input_dir), f"audit source_dir mismatch for {run_id}")
     require(audit.get("language") == "python", f"audit language mismatch for {run_id}")
     require(audit.get("total_files") == 2, f"audit did not cover exactly two files for {run_id}")
-    require(audit.get("errors") == [], f"audit operational errors present for {run_id}")
-    require(audit.get("skipped_rate_limited_files") == [], f"rate-limited files present for {run_id}")
+    require(string_list(audit.get("errors")) is not None, f"audit errors is not a string array for {run_id}")
+    require(string_list(audit.get("skipped_rate_limited_files")) is not None, f"skipped_rate_limited_files is not a string array for {run_id}")
     file_results = audit.get("file_results")
     require(isinstance(file_results, list) and len(file_results) == 2, f"file_results does not cover exactly two files for {run_id}")
     actual_sources = sorted(row.get("source_file") for row in file_results if isinstance(row, dict))
     require(actual_sources == sorted(expected_sources), f"file_results source coverage mismatch for {run_id}")
     for row in file_results:
         require(isinstance(row, dict), f"file_results row is not an object for {run_id}")
-        require(row.get("extraction_status") == "full", f"file extraction is not full for {run_id}")
-        require(row.get("errors") == [], f"file operational errors present for {run_id}")
+        require(row.get("extraction_status") in {"full", "partial", "failed"}, f"file extraction status is not recognized for {run_id}")
+        require(string_list(row.get("errors")) is not None, f"file errors is not a string array for {run_id}")
         require(zero_llm_usage(row.get("llm_usage")), f"unacceptable per-file recorded LLM usage for {run_id}")
     extraction = audit.get("extraction_summary")
     require(isinstance(extraction, dict), f"extraction summary missing for {run_id}")
-    require(extraction.get("status") == "full_success", f"extraction summary is not full_success for {run_id}")
-    require(extraction.get("total_files") == 2, f"extraction summary total_files mismatch for {run_id}")
-    require(extraction.get("full_count") == 2, f"extraction summary full_count mismatch for {run_id}")
-    require(extraction.get("partial_count") == 0, f"extraction summary partial files present for {run_id}")
-    require(extraction.get("failed_count") == 0, f"extraction summary failed files present for {run_id}")
-    require(sorted(extraction.get("full_files", [])) == sorted(expected_sources), f"extraction summary full file coverage mismatch for {run_id}")
-    require(extraction.get("partial_files") == [], f"extraction summary partial file list not empty for {run_id}")
-    require(extraction.get("failed_files") == [], f"extraction summary failed file list not empty for {run_id}")
+    expected_summary = extraction_totals(file_results)
+    for key, expected in expected_summary.items():
+        require(extraction.get(key) == expected, f"extraction summary {key} mismatch for {run_id}")
+    require(not hidden_operational_errors(audit), f"operational errors are not surfaced as environment findings for {run_id}")
 
 
 def load_audit_outputs(artifact_root: Path, run_rows: list[dict]) -> dict[str, dict]:
@@ -366,6 +419,16 @@ def candidate_match(finding: dict, terms: list[str]) -> bool:
     return candidate_file_match(finding) and any(needle in haystack for needle in needles)
 
 
+def pre_adjudication_bucket(finding: dict, matched: bool) -> str:
+    if matched:
+        return "positive_control_candidate_unconfirmed"
+    if finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational":
+        return "environment_or_budget_failure"
+    if finding.get("evidence_tier") == "unsupported_extraction" or finding.get("triage_bucket") == "model_limitation":
+        return "unsupported_or_inconclusive"
+    return "unadjudicated_machine_finding"
+
+
 def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, dict]) -> dict:
     rows = []
     terms = manifest["positive_control"]["candidate_match_terms"]
@@ -382,7 +445,7 @@ def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, d
                     "file": finding.get("source_file"),
                     "finding_index": index,
                     "fingerprint": finding.get("fingerprint"),
-                    "bucket": "positive_control_candidate_unconfirmed" if matched else "unadjudicated_machine_finding",
+                    "bucket": pre_adjudication_bucket(finding, matched),
                     "candidate_match": matched,
                     "adjudicator": None,
                     "source_lines": [],
@@ -392,10 +455,21 @@ def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, d
     vulnerable_candidates = any(
         row["run_id"] == "starlette_form_vulnerable" and row["candidate_match"] for row in rows
     )
+    vulnerable_failure_rows = any(
+        row["run_id"] == "starlette_form_vulnerable"
+        and row["bucket"] in {"environment_or_budget_failure", "unsupported_or_inconclusive"}
+        for row in rows
+    )
+    if vulnerable_candidates:
+        detection_state = "candidate_unadjudicated"
+    elif vulnerable_failure_rows:
+        detection_state = "inconclusive_environment_or_extraction"
+    else:
+        detection_state = "missed_no_machine_candidate"
     return {
         "target_manifest_sha256": sha256_path(artifact_root / "target_manifest.json"),
         "adjudication_state": "pending_independent_human",
-        "positive_control_detection_state": "candidate_unadjudicated" if vulnerable_candidates else "missed_no_machine_candidate",
+        "positive_control_detection_state": detection_state,
         "rows": rows,
     }
 

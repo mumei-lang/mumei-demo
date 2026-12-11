@@ -445,7 +445,7 @@ def test_empty_failed_audit_is_not_machine_surface_miss(tmp_path: Path) -> None:
     result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("file_results does not cover exactly two files" in p for p in result["problems"])
-    assert any("audit operational errors" in p for p in result["problems"])
+    assert any("operational errors are not surfaced" in p for p in result["problems"])
 
 
 def test_target_manifest_must_match_merged_preregistration_digest_by_default(tmp_path: Path) -> None:
@@ -531,3 +531,159 @@ def test_non_string_triage_rationale_fails_closed_without_validator_crash(tmp_pa
     result = validate_fixture(root)
     assert result["outcome"] == "not_established"
     assert any("pending adjudication boundary" in p for p in result["problems"])
+
+
+def test_non_object_run_row_fails_closed_without_validator_crash(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "run_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["runs"][0] = "bad"
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("non-object row" in p for p in result["problems"])
+
+
+def test_non_object_triage_row_fails_closed_without_validator_crash(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "triage_verdicts.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["rows"][0] = "bad"
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert result["problems"]
+
+
+def test_partial_extraction_is_reported_not_hidden(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    partial_source = data["file_results"][0]["source_file"]
+    data["file_results"][0]["extraction_status"] = "partial"
+    data["extraction_summary"] = {
+        "status": "partial",
+        "total_files": 2,
+        "full_count": 1,
+        "partial_count": 1,
+        "failed_count": 0,
+        "full_files": [data["file_results"][1]["source_file"]],
+        "partial_files": [partial_source],
+        "failed_files": [],
+    }
+    finding = {
+        "source_file": partial_source,
+        "fingerprint": "partial-unsupported",
+        "message": "operator clause could not be extracted",
+        "evidence_tier": "unsupported_extraction",
+        "triage_bucket": "model_limitation",
+    }
+    data["findings"].append(finding)
+    write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"].insert(2,
+        {
+            "run_id": RUN_IDS[0],
+            "file": finding["source_file"],
+            "finding_index": 2,
+            "fingerprint": finding["fingerprint"],
+            "bucket": "unsupported_or_inconclusive",
+            "candidate_match": False,
+            "adjudicator": None,
+            "source_lines": [],
+            "rationale": "Independent human adjudication is pending.",
+        }
+    )
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+
+
+def test_operational_error_must_be_surfaced_and_classified(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    message = "simulated operational failure"
+    data["errors"] = [message]
+    finding = {
+        "source_file": data["source_dir"],
+        "fingerprint": "operational-row",
+        "message": message,
+        "evidence_tier": "environment",
+        "triage_bucket": "operational",
+    }
+    data["findings"].append(finding)
+    write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    triage["rows"].insert(2,
+        {
+            "run_id": RUN_IDS[0],
+            "file": finding["source_file"],
+            "finding_index": 2,
+            "fingerprint": finding["fingerprint"],
+            "bucket": "environment_or_budget_failure",
+            "candidate_match": False,
+            "adjudicator": None,
+            "source_lines": [],
+            "rationale": "Independent human adjudication is pending.",
+        }
+    )
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+
+
+def test_hidden_operational_error_fails_closed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / f"{RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["errors"] = ["simulated hidden operational failure"]
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert any("operational errors are not surfaced" in p for p in result["problems"])
+
+
+def test_vulnerable_failure_rows_make_detection_inconclusive_not_missed(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    for run_id in RUN_IDS:
+        path = root / f"{run_id}.audit.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["findings"] = []
+        if run_id == RUN_IDS[0]:
+            message = "simulated operational failure"
+            data["errors"] = [message]
+            data["findings"] = [
+                {
+                    "source_file": data["source_dir"],
+                    "fingerprint": "operational-row",
+                    "message": message,
+                    "evidence_tier": "environment",
+                    "triage_bucket": "operational",
+                }
+            ]
+        write_json(path, data)
+    triage_path = root / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_text(encoding="utf-8"))
+    audit = json.loads((root / f"{RUN_IDS[0]}.audit.json").read_text(encoding="utf-8"))
+    finding = audit["findings"][0]
+    triage["rows"] = [
+        {
+            "run_id": RUN_IDS[0],
+            "file": finding["source_file"],
+            "finding_index": 0,
+            "fingerprint": finding["fingerprint"],
+            "bucket": "environment_or_budget_failure",
+            "candidate_match": False,
+            "adjudicator": None,
+            "source_lines": [],
+            "rationale": "Independent human adjudication is pending.",
+        }
+    ]
+    triage["positive_control_detection_state"] = "inconclusive_environment_or_extraction"
+    write_json(triage_path, triage)
+    result = validate_fixture(root)
+    assert result["outcome"] == "verified"
+    assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"

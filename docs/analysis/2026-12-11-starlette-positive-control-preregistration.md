@@ -12,6 +12,14 @@
 > a confirmed true positive until the independent human adjudication required
 > below is complete. No measured rate or verdict is reported in this document.
 
+> **Pre-execution amendment 1:** before any audit invocation on the pinned
+> Starlette inputs and before any measurement output existed, the detection-state
+> taxonomy was amended to add `inconclusive_environment_or_extraction` for a
+> vulnerable run whose environment/extraction failure surface prevents a valid
+> machine-surface miss classification. This amendment does not alter target
+> selection, pinned inputs, candidate terms, command shape, artifact shape, or
+> the independent human adjudication boundary.
+
 ## 1. Objective
 
 Measure, on one pinned real-OSS vulnerable/patched pair:
@@ -337,8 +345,13 @@ Every machine finding is classified into exactly one row in
 Positive-control detection state is exactly one of:
 
 - `missed_no_machine_candidate` — no pre-registered machine candidate exists in
-  the vulnerable run; this is a machine-surface miss for this control without
-  needing human confirmation;
+  the vulnerable run and the vulnerable run has no environment/extraction
+  failure rows; this is a machine-surface miss for this control without needing
+  human confirmation;
+- `inconclusive_environment_or_extraction` — no pre-registered machine candidate
+  exists in the vulnerable run, but at least one vulnerable-run machine finding
+  is classified `environment_or_budget_failure` or `unsupported_or_inconclusive`;
+  this is not a machine-surface miss and not a detection;
 - `candidate_unadjudicated` — at least one candidate exists but no valid
   independent human adjudication exists;
 - `confirmed_detected` — at least one candidate is independently confirmed;

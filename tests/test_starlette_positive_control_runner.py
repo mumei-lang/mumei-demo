@@ -17,8 +17,11 @@ from scripts.run_starlette_positive_control import (
     candidate_match,
     lane_environment_probe,
     parse_args,
+    PREREGISTRATION_MERGE_COMMIT,
     strict_json,
+    validate_audit_coverage,
     validate_closed_artifact_set,
+    validate_preregistration_merged,
     zero_llm_usage,
 )
 
@@ -260,3 +263,118 @@ def test_parse_args_preserves_python_venv_symlink(tmp_path: Path) -> None:
         "--preregistration-merge-commit", "0" * 40,
     ])
     assert args.python_executable == link
+
+
+def test_runner_parser_example_uses_exact_preregistration_merge_commit() -> None:
+    assert PREREGISTRATION_MERGE_COMMIT == "d3ad01510538d1042823528b1f9943d5eccd577d"
+
+
+def test_build_triage_maps_pre_registered_failure_buckets(tmp_path: Path) -> None:
+    artifact_root = tmp_path
+    (artifact_root / "target_manifest.json").write_bytes(b'{"schema":"x"}')
+    manifest = {
+        "positive_control": {"candidate_match_terms": ["max_fields"]},
+        "targets": [{"run_id": "starlette_form_vulnerable", "role": "vulnerable_positive_control"}],
+    }
+    outputs = {
+        "starlette_form_vulnerable": {
+            "findings": [
+                {"source_file": "/artifact/inputs/vulnerable/starlette/requests.py", "fingerprint": "env", "message": "tool failed", "evidence_tier": "environment", "triage_bucket": "operational"},
+                {"source_file": "/artifact/inputs/vulnerable/starlette/requests.py", "fingerprint": "unsupported", "message": "operator gap", "evidence_tier": "unsupported_extraction", "triage_bucket": "model_limitation"},
+                {"source_file": "/artifact/inputs/vulnerable/starlette/requests.py", "fingerprint": "ordinary", "message": "ordinary"},
+            ]
+        }
+    }
+    triage = build_triage(manifest, artifact_root, outputs)
+    assert [row["bucket"] for row in triage["rows"]] == [
+        "environment_or_budget_failure",
+        "unsupported_or_inconclusive",
+        "unadjudicated_machine_finding",
+    ]
+
+
+def test_validate_audit_coverage_accepts_consistent_partial_extraction(tmp_path: Path) -> None:
+    input_dir = tmp_path / "inputs/vulnerable/starlette"
+    input_dir.mkdir(parents=True)
+    sources = [str(input_dir / "formparsers.py"), str(input_dir / "requests.py")]
+    audit = {
+        "source_dir": str(input_dir),
+        "language": "python",
+        "total_files": 2,
+        "errors": [],
+        "skipped_rate_limited_files": [],
+        "file_results": [
+            {"source_file": sources[0], "extraction_status": "partial", "errors": [], "llm_usage": None},
+            {"source_file": sources[1], "extraction_status": "full", "errors": [], "llm_usage": None},
+        ],
+        "extraction_summary": {
+            "status": "partial",
+            "total_files": 2,
+            "full_count": 1,
+            "partial_count": 1,
+            "failed_count": 0,
+            "full_files": [sources[1]],
+            "partial_files": [sources[0]],
+            "failed_files": [],
+        },
+        "findings": [],
+    }
+    validate_audit_coverage(audit, input_dir, "starlette_form_vulnerable")
+
+
+def test_validate_audit_coverage_rejects_hidden_operational_error(tmp_path: Path) -> None:
+    input_dir = tmp_path / "inputs/vulnerable/starlette"
+    input_dir.mkdir(parents=True)
+    sources = [str(input_dir / "formparsers.py"), str(input_dir / "requests.py")]
+    audit = {
+        "source_dir": str(input_dir),
+        "language": "python",
+        "total_files": 2,
+        "errors": ["hidden failure"],
+        "skipped_rate_limited_files": [],
+        "file_results": [
+            {"source_file": source, "extraction_status": "full", "errors": [], "llm_usage": None}
+            for source in sources
+        ],
+        "extraction_summary": {
+            "status": "full_success",
+            "total_files": 2,
+            "full_count": 2,
+            "partial_count": 0,
+            "failed_count": 0,
+            "full_files": sources,
+            "partial_files": [],
+            "failed_files": [],
+        },
+        "findings": [],
+    }
+    with pytest.raises(ProtocolError, match="operational errors are not surfaced"):
+        validate_audit_coverage(audit, input_dir, "starlette_form_vulnerable")
+
+
+def test_build_triage_inconclusive_when_vulnerable_failure_rows_exist(tmp_path: Path) -> None:
+    (tmp_path / "target_manifest.json").write_bytes(b'{"schema":"x"}')
+    manifest = {
+        "positive_control": {"candidate_match_terms": ["max_fields"]},
+        "targets": [{"run_id": "starlette_form_vulnerable", "role": "vulnerable_positive_control"}],
+    }
+    outputs = {
+        "starlette_form_vulnerable": {
+            "findings": [
+                {
+                    "source_file": str(tmp_path / "inputs/vulnerable/starlette"),
+                    "fingerprint": "env",
+                    "message": "tool failed",
+                    "evidence_tier": "environment",
+                    "triage_bucket": "operational",
+                }
+            ]
+        }
+    }
+    triage = build_triage(manifest, tmp_path, outputs)
+    assert triage["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_preregistration_merge_commit_requires_exact_frozen_commit(tmp_path: Path) -> None:
+    with pytest.raises(ProtocolError, match="exact frozen commit"):
+        validate_preregistration_merged(tmp_path, "dfc354fb36d24f974d43d6f81b8948758af196a9")

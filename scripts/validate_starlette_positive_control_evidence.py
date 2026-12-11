@@ -57,11 +57,17 @@ ENVIRONMENT_CHECK_KEYS = {
     "pyproject_sha256_match",
     "python_version_match",
 }
-ALLOWED_PENDING_BUCKETS = {"positive_control_candidate_unconfirmed", "unadjudicated_machine_finding"}
+ALLOWED_PENDING_BUCKETS = {
+    "positive_control_candidate_unconfirmed",
+    "unadjudicated_machine_finding",
+    "unsupported_or_inconclusive",
+    "environment_or_budget_failure",
+}
 FORBIDDEN_SECRET_PATTERNS = ["sk-or-", "Bearer ", "OPENROUTER_API_KEY=", "OPENAI_API_KEY=", "LLM_API_KEY="]
 FORBIDDEN_FLAGS = ["--enable-native-replay", "--enable-body-port", "--auto-heal", "--auto-migrate", "--llm-provenance-output"]
 TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
 ARTIFACT_ROOT_SUFFIX = "proofs/oss_positive_control_starlette_form_limit"
+PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -134,6 +140,71 @@ def zero_llm_usage(value: object) -> bool:
     return isinstance(value, dict) and type(value.get("calls")) is int and value.get("calls") == 0
 
 
+def string_list(value: object) -> list[str] | None:
+    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+        return None
+    return list(value)
+
+
+def extraction_totals(file_results: list[dict]) -> dict[str, object]:
+    statuses = {row.get("source_file"): row.get("extraction_status") for row in file_results}
+    full_files = sorted(path for path, status in statuses.items() if status == "full")
+    partial_files = sorted(path for path, status in statuses.items() if status == "partial")
+    failed_files = sorted(path for path, status in statuses.items() if status == "failed")
+    total = len(statuses)
+    if total == 0 or len(failed_files) == total:
+        status = "failed"
+    elif failed_files or partial_files:
+        status = "partial"
+    else:
+        status = "full_success"
+    return {
+        "status": status,
+        "total_files": total,
+        "full_count": len(full_files),
+        "partial_count": len(partial_files),
+        "failed_count": len(failed_files),
+        "full_files": full_files,
+        "partial_files": partial_files,
+        "failed_files": failed_files,
+    }
+
+
+def pre_adjudication_bucket(finding: dict, matched: bool) -> str:
+    if matched:
+        return "positive_control_candidate_unconfirmed"
+    if finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational":
+        return "environment_or_budget_failure"
+    if finding.get("evidence_tier") == "unsupported_extraction" or finding.get("triage_bucket") == "model_limitation":
+        return "unsupported_or_inconclusive"
+    return "unadjudicated_machine_finding"
+
+
+def hidden_operational_errors(audit: dict) -> list[str]:
+    error_messages = []
+    top_errors = string_list(audit.get("errors"))
+    if top_errors is not None:
+        error_messages.extend(top_errors)
+    file_results = audit.get("file_results")
+    if isinstance(file_results, list):
+        for file_result in file_results:
+            if isinstance(file_result, dict):
+                row_errors = string_list(file_result.get("errors"))
+                if row_errors is not None:
+                    error_messages.extend(row_errors)
+    surfaced = set()
+    findings = audit.get("findings")
+    if isinstance(findings, list):
+        for finding in findings:
+            if isinstance(finding, dict) and (
+                finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational"
+            ):
+                message = finding.get("message")
+                if isinstance(message, str):
+                    surfaced.add(message)
+    return [message for message in error_messages if message not in surfaced]
+
+
 def validate(
     root: Path,
     report: Path | None = None,
@@ -176,9 +247,12 @@ def validate(
         problems.append("missing license artifact")
 
     targets = manifest.get("targets", [])
+    if not isinstance(targets, list) or any(not isinstance(target, dict) for target in targets):
+        problems.append("targets is not an array of objects")
+        targets = []
     if [t.get("run_id") for t in targets] != RUN_IDS:
         problems.append("target run order is not the pre-registered vulnerable-then-patched order")
-    target_by_run = {t.get("run_id"): t for t in targets if isinstance(t, dict)}
+    target_by_run = {t.get("run_id"): t for t in targets}
     policy_runs = artifact_policy.get("runs", [])
     policy_input_dirs = {
         row.get("run_id"): row.get("input_dir")
@@ -201,7 +275,14 @@ def validate(
         expected_input_rows = []
         for target in targets:
             input_dir = policy_input_dirs.get(target.get("run_id"), "")
-            for pin in target.get("files", []):
+            files = target.get("files", [])
+            if not isinstance(files, list):
+                problems.append(f"target files is not an array for {target.get('run_id', '<unknown>')}")
+                continue
+            for pin in files:
+                if not isinstance(pin, dict):
+                    problems.append(f"target file pin is not an object for {target.get('run_id', '<unknown>')}")
+                    continue
                 artifact_path = f"{input_dir}/{pin['path'].split('/')[-1]}"
                 expected_input_rows.append((target["run_id"], artifact_path, pin))
         if len(rows) != len(expected_input_rows):
@@ -254,9 +335,14 @@ def validate(
             problems.append("run_manifest runs is not an array")
             rows = []
         run_rows = rows
-        if [row.get("run_id") for row in rows] != RUN_IDS or [row.get("order") for row in rows] != [1, 2]:
+        if any(not isinstance(row, dict) for row in rows):
+            problems.append("run rows contain a non-object row")
+        object_rows = [row for row in rows if isinstance(row, dict)]
+        if [row.get("run_id") for row in object_rows] != RUN_IDS or [row.get("order") for row in object_rows] != [1, 2]:
             problems.append("run rows are not exactly vulnerable order 1 then patched order 2")
         for row in rows:
+            if not isinstance(row, dict):
+                continue
             run_id = row.get("run_id", "<unknown>")
             if set(row) != RUN_ROW_KEYS:
                 problems.append(f"run row keys mismatch for {run_id}")
@@ -380,10 +466,10 @@ def validate(
             problems.append(f"audit language is not python in {run_id}")
         if audit.get("total_files") != 2:
             problems.append(f"audit does not cover exactly two files in {run_id}")
-        if audit.get("errors") != []:
-            problems.append(f"audit operational errors present in {run_id}")
-        if audit.get("skipped_rate_limited_files") != []:
-            problems.append(f"rate-limited files present in {run_id}")
+        if string_list(audit.get("errors")) is None:
+            problems.append(f"audit errors is not a string array in {run_id}")
+        if string_list(audit.get("skipped_rate_limited_files")) is None:
+            problems.append(f"skipped_rate_limited_files is not a string array in {run_id}")
         file_results = audit.get("file_results")
         if not isinstance(file_results, list):
             problems.append(f"file_results is not an array in {run_id}")
@@ -398,24 +484,21 @@ def validate(
                 problems.append(f"spec_extraction_llm is not exactly false in {run_id}")
             if not isinstance(file_result, dict) or not zero_llm_usage(file_result.get("llm_usage")):
                 problems.append(f"per-file LLM usage is not zero/absent/null in {run_id}")
-            if not isinstance(file_result, dict) or file_result.get("extraction_status") != "full":
-                problems.append(f"file extraction is not full in {run_id}")
-            if not isinstance(file_result, dict) or file_result.get("errors") != []:
-                problems.append(f"file operational errors present in {run_id}")
+            if not isinstance(file_result, dict) or file_result.get("extraction_status") not in {"full", "partial", "failed"}:
+                problems.append(f"file extraction status is not recognized in {run_id}")
+            if not isinstance(file_result, dict) or string_list(file_result.get("errors")) is None:
+                problems.append(f"file errors is not a string array in {run_id}")
         extraction = audit.get("extraction_summary")
+        object_file_results = [row for row in file_results if isinstance(row, dict)]
         if not isinstance(extraction, dict):
             problems.append(f"extraction summary missing in {run_id}")
         else:
-            if extraction.get("status") != "full_success":
-                problems.append(f"extraction summary is not full_success in {run_id}")
-            if extraction.get("total_files") != 2 or extraction.get("full_count") != 2:
-                problems.append(f"extraction summary does not cover exactly two full files in {run_id}")
-            if extraction.get("partial_count") != 0 or extraction.get("failed_count") != 0:
-                problems.append(f"extraction summary has partial or failed files in {run_id}")
-            if expected_sources and sorted(extraction.get("full_files", [])) != expected_sources:
-                problems.append(f"extraction summary full file coverage mismatch in {run_id}")
-            if extraction.get("partial_files") != [] or extraction.get("failed_files") != []:
-                problems.append(f"extraction summary partial/failed file lists are not empty in {run_id}")
+            expected_summary = extraction_totals(object_file_results)
+            for key, expected in expected_summary.items():
+                if extraction.get(key) != expected:
+                    problems.append(f"extraction summary {key} mismatch in {run_id}")
+        if hidden_operational_errors(audit):
+            problems.append(f"operational errors are not surfaced as environment findings in {run_id}")
         findings = audit.get("findings", [])
         if not isinstance(findings, list):
             problems.append(f"findings is not an array in {run_id}")
@@ -424,7 +507,10 @@ def validate(
             if isinstance(finding, dict) and finding.get("evidence_tier") == "llm_hypothesis":
                 problems.append(f"llm_hypothesis evidence tier in {run_id}[{index}]")
             source_file = finding.get("source_file") if isinstance(finding, dict) else None
-            if isinstance(source_file, str) and input_prefix and not source_file.startswith(input_prefix.rstrip("/") + "/"):
+            operational_root = isinstance(finding, dict) and (
+                finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational"
+            ) and source_file == input_prefix.rstrip("/")
+            if isinstance(source_file, str) and input_prefix and not source_file.startswith(input_prefix.rstrip("/") + "/") and not operational_root:
                 problems.append(f"finding source_file escapes pinned input directory for {run_id}[{index}]")
         total_findings += len(findings)
         if run_id == "starlette_form_patched":
@@ -469,15 +555,26 @@ def validate(
                 problems.append(f"triage row does not bind source file/fingerprint for {run_id}[{index}]")
             if row["candidate_match"] is not matched:
                 problems.append(f"candidate_match recomputation mismatch for {run_id}[{index}]")
-            expected_bucket = "positive_control_candidate_unconfirmed" if matched else "unadjudicated_machine_finding"
+            expected_bucket = pre_adjudication_bucket(finding, matched)
             if row["bucket"] != expected_bucket:
                 problems.append(f"pending bucket mismatch for {run_id}[{index}]")
             if row["bucket"] not in ALLOWED_PENDING_BUCKETS:
                 problems.append(f"human truth bucket present before adjudication for {run_id}[{index}]")
             if row["adjudicator"] is not None or row["source_lines"] != [] or not isinstance(row["rationale"], str) or "pending" not in row["rationale"]:
                 problems.append(f"pending adjudication boundary mismatch for {run_id}[{index}]")
-        candidate_count = sum(1 for row in rows if row.get("run_id") == "starlette_form_vulnerable" and row.get("candidate_match") is True)
-        expected_state = "candidate_unadjudicated" if candidate_count else "missed_no_machine_candidate"
+        candidate_count = sum(1 for row in rows if isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("candidate_match") is True)
+        vulnerable_failure_rows = any(
+            isinstance(row, dict)
+            and row.get("run_id") == "starlette_form_vulnerable"
+            and row.get("bucket") in {"environment_or_budget_failure", "unsupported_or_inconclusive"}
+            for row in rows
+        )
+        if candidate_count:
+            expected_state = "candidate_unadjudicated"
+        elif vulnerable_failure_rows:
+            expected_state = "inconclusive_environment_or_extraction"
+        else:
+            expected_state = "missed_no_machine_candidate"
         if detection_state != expected_state:
             problems.append("positive_control_detection_state recomputation mismatch")
 
@@ -489,6 +586,8 @@ def validate(
             size = len(path.read_bytes())
             if sha not in report_text or str(size) not in report_text or rel not in report_text:
                 problems.append(f"report missing digest/name/size pin for {rel}")
+        if PREREGISTRATION_MERGE_COMMIT not in report_text:
+            problems.append("report missing exact pre-registration merge commit")
         for required in [
             "not proof of correctness",
             "not proof of defect absence",
