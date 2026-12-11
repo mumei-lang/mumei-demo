@@ -165,11 +165,15 @@ def build_report(repo_root: Path) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--output", type=Path, default=REPORT_PATH)
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
     report = build_report(args.repo_root)
     output = args.repo_root / args.output
     output.parent.mkdir(parents=True, exist_ok=True)

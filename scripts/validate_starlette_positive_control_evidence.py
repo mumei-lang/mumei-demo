@@ -427,11 +427,15 @@ def validate(root: Path, report: Path | None = None) -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact_root", type=Path)
     parser.add_argument("--report", type=Path)
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     result = validate(args.artifact_root, args.report)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["outcome"] == "verified" else 1

@@ -409,7 +409,7 @@ def execute(args: argparse.Namespace) -> dict:
     return run_manifest
 
 
-def parse_args(argv: list[str]) -> argparse.Namespace:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--starlette-repo", type=Path, required=True)
@@ -417,12 +417,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--mumei-bin", type=Path, required=True)
     parser.add_argument("--python-executable", type=Path, default=Path(sys.executable))
     parser.add_argument("--preregistration-merge-commit", required=True)
-    args = parser.parse_args(argv)
+    return parser
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    args = build_parser().parse_args(argv)
     args.repo_root = args.repo_root.resolve()
     args.starlette_repo = args.starlette_repo.resolve()
     args.mumei_agent_checkout = args.mumei_agent_checkout.resolve()
     args.mumei_bin = args.mumei_bin.resolve()
-    args.python_executable = args.python_executable.resolve()
+    args.python_executable = Path(os.path.abspath(args.python_executable))
     return args
 
 

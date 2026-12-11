@@ -16,6 +16,7 @@ from scripts.run_starlette_positive_control import (
     extract_inputs,
     candidate_match,
     lane_environment_probe,
+    parse_args,
     strict_json,
     validate_closed_artifact_set,
     zero_llm_usage,
@@ -242,3 +243,20 @@ def test_extract_inputs_uses_exact_artifact_policy_leaf_paths(tmp_path: Path) ->
     snapshot = json.loads((artifact_root / "input_snapshot_manifest.json").read_text(encoding="utf-8"))
     assert [row["artifact_path"] for row in snapshot["files"]] == expected
     assert all(row["artifact_path"].count("/") == 3 for row in snapshot["files"])
+
+
+def test_parse_args_preserves_python_venv_symlink(tmp_path: Path) -> None:
+    target = tmp_path / "base-python"
+    target.write_text("", encoding="utf-8")
+    link = tmp_path / "venv" / "bin" / "python"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(target)
+    args = parse_args([
+        "--repo-root", str(tmp_path),
+        "--starlette-repo", str(tmp_path),
+        "--mumei-agent-checkout", str(tmp_path),
+        "--mumei-bin", str(tmp_path / "mumei"),
+        "--python-executable", str(link),
+        "--preregistration-merge-commit", "0" * 40,
+    ])
+    assert args.python_executable == link

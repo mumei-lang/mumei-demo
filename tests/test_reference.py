@@ -398,6 +398,16 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/t7c2_blinded_packets.py": [],
         "scripts/track_a_adjudication.py": [],
         "scripts/package_blinded_reviewer_distribution.py": [],
+        "scripts/run_starlette_positive_control.py": [
+            "--repo-root",
+            "--starlette-repo",
+            "--mumei-agent-checkout",
+            "--mumei-bin",
+            "--python-executable",
+            "--preregistration-merge-commit",
+        ],
+        "scripts/validate_starlette_positive_control_evidence.py": ["--report"],
+        "scripts/build_starlette_positive_control_report.py": ["--repo-root", "--output"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
