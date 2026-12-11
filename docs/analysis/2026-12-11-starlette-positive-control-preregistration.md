@@ -346,8 +346,7 @@ Before independent human adjudication, bucket assignment is deterministic and
 uses only the machine finding plus the pre-registered candidate rule: a
 vulnerable-run candidate is `positive_control_candidate_unconfirmed`; otherwise
 `evidence_tier: environment` or `triage_bucket: operational` maps to
-`environment_or_budget_failure`; otherwise `evidence_tier:
-unsupported_extraction` or `triage_bucket: model_limitation` maps to
+`environment_or_budget_failure`; otherwise `evidence_tier: unsupported_extraction` or `triage_bucket: model_limitation` maps to
 `unsupported_or_inconclusive`; every other machine finding is
 `unadjudicated_machine_finding`. This operational mapping is not human truth
 adjudication and does not confirm or refute any finding.
@@ -355,9 +354,11 @@ adjudication and does not confirm or refute any finding.
 Positive-control detection state is exactly one of:
 
 - `missed_no_machine_candidate` — no pre-registered machine candidate exists in
-  the vulnerable run and the vulnerable run has no environment/extraction
-  failure rows; this is a machine-surface miss for this control without needing
-  human confirmation;
+  the vulnerable run, the vulnerable-run extraction/failure surface is complete
+  (`extraction_summary.status` is `full_success`, with no errors or rate-limited
+  skips), and the vulnerable run has no environment/extraction failure rows;
+  this is a machine-surface miss for this control without needing human
+  confirmation;
 - `inconclusive_environment_or_extraction` — no pre-registered machine candidate
   exists in the vulnerable run, but the vulnerable-run extraction/failure surface
   is incomplete (`extraction_summary.status` is not `full_success`, errors or
