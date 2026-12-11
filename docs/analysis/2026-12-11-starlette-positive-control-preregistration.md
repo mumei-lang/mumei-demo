@@ -161,13 +161,13 @@ env -u LLM_API_KEY -u OPENAI_API_KEY \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
   <python> -m agent audit \
-    --code-file input \
+    --code-file <absolute-artifact-input-dir> \
     --language python \
     --format json \
-    --output <run>.audit.json \
-    --sarif-output <run>.sarif.json \
+    --output <artifact-root>/<run>.audit.json \
+    --sarif-output <artifact-root>/<run>.sarif.json \
     --fail-on never \
-    > <run>.stdout.txt 2> <run>.stderr.txt
+    > <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt
 ```
 
 The two run identifiers are exactly `starlette_form_vulnerable` and
@@ -180,15 +180,13 @@ Input snapshots must be extracted with `git show
 blob object id before audit invocation.
 
 Each audit process runs in a fresh empty ephemeral working directory outside
-the evidence artifact root. Before invocation, the pinned input files for that
-run are copied byte-for-byte into `input/` inside that working directory and
-their digests are re-verified; the audit input argument is exactly `input`. The
-bare output files are created in that working directory, then copied
-byte-for-byte into the evidence artifact root and their digests compared with
-the originals. The `.mumei/execution-log.jsonl` side effect remains in the
-ephemeral working directory, is not vendored, and is not measurement evidence;
-the audit JSON, SARIF, stdout, and stderr bytes are the evidence outputs. This
-copying procedure is operational only and must not alter any evidence byte.
+the evidence artifact root. The audit reads the artifact-resident pinned input
+directory directly through an absolute path; no input copy is used. The audit
+JSON, SARIF, stdout, and stderr outputs are written directly to their final
+evidence-root filenames through absolute paths. The `.mumei/execution-log.jsonl`
+side effect remains in the ephemeral working directory, is not vendored, and is
+not measurement evidence. This procedure avoids both the closed-artifact-set
+violation from the execution-log side effect and any evidence byte copying.
 
 ## 7. Closed execution artifact set
 
@@ -251,7 +249,9 @@ do not themselves establish correctness or finding truth.
 - `runs` — exactly two rows in fixed vulnerable-then-patched order; each row
   has exactly `run_id`, `order`, `command`, `workdir`, `input_dir`,
   `audit_json`, `sarif_json`, `stdout`, `stderr`, `exit_code`,
-  `duration_seconds`, and `external_timeout_seconds`
+  `duration_seconds`, and `external_timeout_seconds`; `input_dir` is the
+  artifact-relative pinned input directory (`inputs/vulnerable` or
+  `inputs/patched`)
 
 `triage_verdicts.json` exact top-level keys:
 
@@ -287,8 +287,8 @@ the following occur:
 
 1. an audit invocation deviates from the frozen command shape or forbidden
    flags appear;
-2. an input byte count, SHA-256, git blob, commit, tag role, file list,
-   artifact filename, or byte-copy digest differs from this pre-registration;
+2. an input byte count, SHA-256, git blob, commit, tag role, file list, or
+   artifact filename differs from this pre-registration;
 3. either audit process has nonzero LLM usage or any LLM key is set (`llm_usage` absent/null or `calls: 0` are the only acceptable zero-call representations);
 4. target code is built, installed, imported, tested, served, exploited, or
    natively replayed;
