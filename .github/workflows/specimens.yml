@@ -25,6 +25,8 @@ on:
       - "tests/test_lane_c_provenance_live_evidence.py"
       - "tests/test_lane_c_post_change_provenance_preregistration.py"
       - "docs/analysis/2026-12-11-lane-c-post-change-provenance-validation-preregistration.md"
+      - "tests/test_lane_c_schema_v2_provenance_preregistration.py"
+      - "docs/analysis/2026-12-11-lane-c-schema-v2-provenance-validation-preregistration.md"
       - "tests/test_lane_c_post_change_provenance_evidence.py"
       - "docs/analysis/evidence/lane-c-provenance-live-post-change-2026-12-11/**"
       - "docs/analysis/2026-12-11-lane-c-post-change-provenance-validation.md"
@@ -107,6 +109,8 @@ jobs:
         run: python3 -m pytest tests/test_lane_c_provenance_live_evidence.py -q
       - name: Check the post-change provenance pre-registration
         run: python3 -m pytest tests/test_lane_c_post_change_provenance_preregistration.py -q
+      - name: Check the schema-v2 provenance pre-registration
+        run: python3 -m pytest tests/test_lane_c_schema_v2_provenance_preregistration.py -q
       - name: Check the post-change provenance evidence
         run: python3 -m pytest tests/test_lane_c_post_change_provenance_evidence.py -q
       - name: Check the committed comparison is up to date
