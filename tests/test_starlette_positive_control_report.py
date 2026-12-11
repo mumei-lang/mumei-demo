@@ -45,6 +45,9 @@ def test_generated_report_keeps_human_and_measurement_boundaries(tmp_path: Path)
     assert "not proof of defect absence" in text
     assert "`.mumei/execution-log.jsonl` was not vendored" in text
     assert "general detection rate" in text
+    assert "Canonical pre-adjudication bucket counts" in text
+    assert "| `starlette_form_vulnerable` | 1 | 1 | 0 | 0 |" in text
+    assert "| `starlette_form_patched` | 0 | 1 | 0 | 0 |" in text
     assert "confirmed_detected" not in text
 
 

@@ -13,6 +13,12 @@ REPORT_PATH = Path("docs/analysis/2026-12-11-starlette-positive-control-executio
 PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
 TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b13ea200664f"
 RUN_IDS = ["starlette_form_vulnerable", "starlette_form_patched"]
+CANONICAL_PRE_ADJUDICATION_BUCKETS = [
+    "positive_control_candidate_unconfirmed",
+    "unadjudicated_machine_finding",
+    "unsupported_or_inconclusive",
+    "environment_or_budget_failure",
+]
 
 
 def sha256_path(path: Path) -> str:
@@ -118,6 +124,21 @@ def build_report(repo_root: Path) -> str:
         lines.append(
             f"| `{run_id}` | {len(findings)} | `{counter_text(count_key(findings, 'evidence_tier'))}` | "
             f"`{counter_text(count_key(findings, 'verification_basis'))}` | `{counter_text(count_key(findings, 'severity'))}` |"
+        )
+
+    lines += [
+        "",
+        "### 3.1 Canonical pre-adjudication bucket counts",
+        "",
+        "| run | positive-control candidates unconfirmed | unadjudicated machine findings | unsupported or inconclusive | environment or budget failure |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for run_id in RUN_IDS:
+        bucket_counts = Counter(row["bucket"] for row in triage["rows"] if row["run_id"] == run_id)
+        lines.append(
+            f"| `{run_id}` | {bucket_counts['positive_control_candidate_unconfirmed']} | "
+            f"{bucket_counts['unadjudicated_machine_finding']} | {bucket_counts['unsupported_or_inconclusive']} | "
+            f"{bucket_counts['environment_or_budget_failure']} |"
         )
 
     candidate_rows = [row for row in triage["rows"] if row["run_id"] == RUN_IDS[0] and row["candidate_match"] is True]

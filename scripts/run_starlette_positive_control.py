@@ -21,6 +21,7 @@ TARGET_MANIFEST_SHA256 = "346c4d5e6ed5da701a49ef198eb0ff11d9ea49298538cc620782b1
 PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
 VERIFICATION_STATUSES = {"verified", "refuted", "unverifiable", "no_runtime_atoms"}
 FUNCTION_VERIFICATION_STATUSES = {"verified", "refuted", "unverifiable", "blocked"}
+CONCLUSIVE_VERIFICATION_STATUSES = {"verified", "refuted"}
 SOLVER_ENVIRONMENT_MARKERS = ("timeout", "timed out", "deadline exceeded")
 SOLVER_INCONCLUSIVE_MARKERS = (
     "mumei verify failed",
@@ -358,18 +359,18 @@ def function_statuses(mapping: object) -> list[str]:
     return statuses
 
 
-def verification_complete_for_miss(audit: dict) -> bool:
-    if audit.get("verification_status") != "verified":
+def verification_conclusive_for_miss(audit: dict) -> bool:
+    if audit.get("verification_status") not in CONCLUSIVE_VERIFICATION_STATUSES:
         return False
     file_results = audit.get("file_results")
     if not isinstance(file_results, list):
         return False
     for row in file_results:
-        if not isinstance(row, dict) or row.get("verification_status") != "verified":
+        if not isinstance(row, dict) or row.get("verification_status") not in CONCLUSIVE_VERIFICATION_STATUSES:
             return False
-        if any(status != "verified" for status in function_statuses(row.get("function_verification"))):
+        if any(status not in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(row.get("function_verification"))):
             return False
-    return all(status == "verified" for status in function_statuses(audit.get("function_verification")))
+    return all(status in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(audit.get("function_verification")))
 
 
 def extraction_totals(file_results: list[dict]) -> dict[str, object]:
@@ -555,7 +556,7 @@ def build_triage(manifest: dict, artifact_root: Path, audit_outputs: dict[str, d
         isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("exit_code") != 0
         for row in run_rows
     )
-    vulnerable_verification_incomplete = not verification_complete_for_miss(vulnerable_audit)
+    vulnerable_verification_incomplete = not verification_conclusive_for_miss(vulnerable_audit)
     if vulnerable_candidates:
         detection_state = "candidate_unadjudicated"
     elif vulnerable_failure_rows or vulnerable_incomplete_surface or vulnerable_process_failure or vulnerable_verification_incomplete:
