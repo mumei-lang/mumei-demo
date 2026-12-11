@@ -252,7 +252,7 @@ def test_positive_control_requires_human_confirmation() -> None:
     )
 
 
-def test_artifact_policy_is_exact_and_execution_outputs_absent() -> None:
+def test_artifact_policy_is_exact_and_execution_outputs_complete() -> None:
     policy = manifest()["artifact_policy"]
     assert set(policy) == ARTIFACT_POLICY_KEYS
     assert policy["root"] == "proofs/oss_positive_control_starlette_form_limit"
@@ -265,10 +265,7 @@ def test_artifact_policy_is_exact_and_execution_outputs_absent() -> None:
 
     root = ROOT / policy["root"]
     present = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    assert present == {"target_manifest.json"}
-    assert not (root / "run_manifest.json").exists()
-    assert not (root / "triage_verdicts.json").exists()
-    assert not list(root.glob("*.audit.json"))
+    assert present == EXPECTED_ARTIFACT_FILES
 
 
 def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
