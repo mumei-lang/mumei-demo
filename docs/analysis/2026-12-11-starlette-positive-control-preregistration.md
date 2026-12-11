@@ -342,6 +342,16 @@ Every machine finding is classified into exactly one row in
 | `unsupported_or_inconclusive` | unsupported construct, parser limitation, solver unknown/timeout, or insufficient evidence |
 | `environment_or_budget_failure` | toolchain/process/budget failure |
 
+Before independent human adjudication, bucket assignment is deterministic and
+uses only the machine finding plus the pre-registered candidate rule: a
+vulnerable-run candidate is `positive_control_candidate_unconfirmed`; otherwise
+`evidence_tier: environment` or `triage_bucket: operational` maps to
+`environment_or_budget_failure`; otherwise `evidence_tier:
+unsupported_extraction` or `triage_bucket: model_limitation` maps to
+`unsupported_or_inconclusive`; every other machine finding is
+`unadjudicated_machine_finding`. This operational mapping is not human truth
+adjudication and does not confirm or refute any finding.
+
 Positive-control detection state is exactly one of:
 
 - `missed_no_machine_candidate` — no pre-registered machine candidate exists in
