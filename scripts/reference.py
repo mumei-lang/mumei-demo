@@ -111,6 +111,9 @@ CLI_SCRIPTS = (
     ("scripts/t7c2_blinded_packets.py", "t7c2_blinded_packets"),
     ("scripts/track_a_adjudication.py", "track_a_adjudication"),
     ("scripts/package_blinded_reviewer_distribution.py", "package_blinded_reviewer_distribution"),
+    ("scripts/run_starlette_positive_control.py", "run_starlette_positive_control"),
+    ("scripts/validate_starlette_positive_control_evidence.py", "validate_starlette_positive_control_evidence"),
+    ("scripts/build_starlette_positive_control_report.py", "build_starlette_positive_control_report"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (

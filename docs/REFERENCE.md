@@ -221,6 +221,9 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/t7c2_blinded_packets.py` | 0 | Build Z3-backed T7 C2 cohorts, generate blinded human-review packets, and score independent human verdicts. |
 | `scripts/track_a_adjudication.py` | 0 | Track A real-OSS blinded human adjudication workflow. Generates private review packets for the pinned Track A corpus, creates empty human verdict/adjudication templates, and scores completed sheets. The script never fabricates human judgment and never treats producer triage as truth. Privacy boundary: generated coordinator artifacts, reviewer packets, verdict sheets and score outputs are measurement materials. Real cohort packets and answer keys must not be committed to the public repository. |
 | `scripts/package_blinded_reviewer_distribution.py` | 0 | Build deterministic reviewer-safe distribution archives for blinded review workflows. The packager is deliberately fail-closed: it validates workflow-specific packet, manifest, answer-key, and empty-template structure before writing a zip. Private coordinator bytes are never placed in the reviewer archive; an optional inventory records only their digests and byte lengths. |
+| `scripts/run_starlette_positive_control.py` | 6 | Execute the pre-registered Starlette positive-control audit measurement. |
+| `scripts/validate_starlette_positive_control_evidence.py` | 1 | Closed-world validator for Starlette positive-control execution evidence. |
+| `scripts/build_starlette_positive_control_report.py` | 2 | Build the digest-pinned Starlette positive-control execution report. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/generate_report.py`
@@ -1317,6 +1320,37 @@ Build deterministic reviewer-safe distribution archives for blinded review workf
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `command` | `{package}` | yes | — | — |
+
+### `scripts/run_starlette_positive_control.py`
+
+Execute the pre-registered Starlette positive-control audit measurement.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--repo-root` | `<REPO_ROOT>` | no | `.` | — |
+| `--starlette-repo` | `<STARLETTE_REPO>` | yes | — | — |
+| `--mumei-agent-checkout` | `<MUMEI_AGENT_CHECKOUT>` | yes | — | — |
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
+| `--python-executable` | `<PYTHON_EXECUTABLE>` | no | — | — |
+| `--preregistration-merge-commit` | `<PREREGISTRATION_MERGE_COMMIT>` | yes | — | — |
+
+### `scripts/validate_starlette_positive_control_evidence.py`
+
+Closed-world validator for Starlette positive-control execution evidence.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `artifact_root` | `<ARTIFACT_ROOT>` | yes | — | — |
+| `--report` | `<REPORT>` | no | — | — |
+
+### `scripts/build_starlette_positive_control_report.py`
+
+Build the digest-pinned Starlette positive-control execution report.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--repo-root` | `<REPO_ROOT>` | no | `.` | — |
+| `--output` | `<OUTPUT>` | no | `docs/analysis/2026-12-11-starlette-positive-control-execution.md` | — |
 
 ### `dashboard/cli_report.py`
 
