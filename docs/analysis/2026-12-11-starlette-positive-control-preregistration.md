@@ -278,7 +278,7 @@ do not themselves establish correctness or finding truth.
 - `target_manifest_sha256`
 - `adjudication_state` — one of `pending_independent_human`, `partial`, or
   `complete`
-- `positive_control_detection_state` — one of the four states defined below
+- `positive_control_detection_state` — one of the five states defined below
 - `rows` — one row per machine finding, or an empty array when there are no
   machine findings; each row has exactly `run_id`, `file`, `finding_index`,
   `fingerprint`, `bucket`, `candidate_match`, `adjudicator`, `source_lines`,
