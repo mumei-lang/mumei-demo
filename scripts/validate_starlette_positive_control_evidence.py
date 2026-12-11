@@ -205,7 +205,7 @@ def hidden_operational_errors(audit: dict) -> list[str]:
     return [message for message in error_messages if message not in surfaced]
 
 
-def validate(
+def _validate(
     root: Path,
     report: Path | None = None,
     *,
@@ -616,6 +616,23 @@ def validate(
         },
         "positive_control_detection_state": detection_state,
     }
+
+
+def validate(
+    root: Path,
+    report: Path | None = None,
+    *,
+    expected_target_manifest_sha256: str = TARGET_MANIFEST_SHA256,
+) -> dict:
+    try:
+        return _validate(root, report, expected_target_manifest_sha256=expected_target_manifest_sha256)
+    except Exception as exc:
+        return {
+            "outcome": "not_established",
+            "problems": [f"validator internal error fail-closed: {type(exc).__name__}"],
+            "counts": {"artifact_files": 0, "machine_findings": 0, "vulnerable_candidates": 0, "patched_findings": 0},
+            "positive_control_detection_state": None,
+        }
 
 
 def build_parser() -> argparse.ArgumentParser:

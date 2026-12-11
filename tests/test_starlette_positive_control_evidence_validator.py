@@ -717,3 +717,14 @@ def test_partial_extraction_surface_prevents_machine_surface_miss(tmp_path: Path
     result = validate_fixture(root)
     assert result["outcome"] == "verified"
     assert result["positive_control_detection_state"] == "inconclusive_environment_or_extraction"
+
+
+def test_missing_target_pin_keys_fail_closed_without_validator_crash(tmp_path: Path) -> None:
+    root = make_fixture(tmp_path)
+    path = root / "target_manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["targets"][0]["files"][0].pop("path")
+    write_json(path, data)
+    result = validate_fixture(root)
+    assert result["outcome"] == "not_established"
+    assert result["problems"]
