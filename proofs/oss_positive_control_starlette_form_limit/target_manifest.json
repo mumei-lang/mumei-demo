@@ -1,0 +1,163 @@
+{
+  "artifact_policy": {
+    "exact_execution_files": [
+      "target_manifest.json",
+      "starlette-LICENSE.md",
+      "input_snapshot_manifest.json",
+      "run_manifest.json",
+      "inputs/vulnerable/starlette/formparsers.py",
+      "inputs/vulnerable/starlette/requests.py",
+      "inputs/patched/starlette/formparsers.py",
+      "inputs/patched/starlette/requests.py",
+      "starlette_form_vulnerable.audit.json",
+      "starlette_form_vulnerable.sarif.json",
+      "starlette_form_vulnerable.stdout.txt",
+      "starlette_form_vulnerable.stderr.txt",
+      "starlette_form_patched.audit.json",
+      "starlette_form_patched.sarif.json",
+      "starlette_form_patched.stdout.txt",
+      "starlette_form_patched.stderr.txt",
+      "triage_verdicts.json"
+    ],
+    "input_snapshot_manifest": "input_snapshot_manifest.json",
+    "root": "proofs/oss_positive_control_starlette_form_limit",
+    "run_manifest": "run_manifest.json",
+    "runs": [
+      {
+        "audit_json": "starlette_form_vulnerable.audit.json",
+        "input_dir": "inputs/vulnerable/starlette",
+        "run_id": "starlette_form_vulnerable",
+        "sarif_json": "starlette_form_vulnerable.sarif.json",
+        "stderr": "starlette_form_vulnerable.stderr.txt",
+        "stdout": "starlette_form_vulnerable.stdout.txt"
+      },
+      {
+        "audit_json": "starlette_form_patched.audit.json",
+        "input_dir": "inputs/patched/starlette",
+        "run_id": "starlette_form_patched",
+        "sarif_json": "starlette_form_patched.sarif.json",
+        "stderr": "starlette_form_patched.stderr.txt",
+        "stdout": "starlette_form_patched.stdout.txt"
+      }
+    ],
+    "triage_verdicts": "triage_verdicts.json"
+  },
+  "cohort_id": "starlette-form-limit-positive-control-2026-12-11",
+  "lane": {
+    "forbidden_flags": [
+      "--enable-native-replay",
+      "--enable-body-port",
+      "--auto-heal",
+      "--auto-migrate"
+    ],
+    "lane_id": "deterministic_static_lane_no_llm",
+    "llm_calls_permitted": false,
+    "network_exploit_or_server_execution_permitted": false,
+    "required_empty_env": [
+      "MUMEI_SPEC_CACHE_DIR"
+    ],
+    "required_unset_env": [
+      "LLM_API_KEY",
+      "OPENAI_API_KEY"
+    ],
+    "target_code_executed": false
+  },
+  "license_file": {
+    "bytes": 1518,
+    "git_blob_sha1": "d16a60ec5b9963ef86b35a52ac92227014618e6c",
+    "path": "starlette-LICENSE.md",
+    "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf",
+    "source_commit": "5f8610c386e13de1d80d36efa961e1486a1d2d01",
+    "source_path": "LICENSE.md"
+  },
+  "positive_control": {
+    "advisory": {
+      "cve": "CVE-2026-54283",
+      "cwe": "CWE-770",
+      "ghsa": "GHSA-82w8-qh3p-5jfq",
+      "pysec": "PYSEC-2026-249"
+    },
+    "candidate_match_terms": [
+      "max_fields",
+      "max_part_size",
+      "field count",
+      "field size",
+      "resource limit",
+      "unbounded form",
+      "form parser",
+      "parameter propagation"
+    ],
+    "confirmation_requires_independent_human": true,
+    "counting_unit": "one_cross_file_resource_limit_enforcement_omission",
+    "semantic_signature": "application/x-www-form-urlencoded branch constructs FormParser without forwarding max_fields/max_part_size while multipart branch forwards them, and FormParser lacks field count/size enforcement"
+  },
+  "preregistration": "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md",
+  "registration_status": "pre_registered",
+  "schema": "mumei-demo.oss-positive-control-target-manifest/v0",
+  "selection": {
+    "candidate_screening_note": "non-measurement in-memory form-limit reproduction only; not evidence and not repeated",
+    "mumei_audit_run_before_selection": false,
+    "selected_by": "human_user",
+    "selection_before_mumei_findings": true,
+    "selection_date": "2026-12-11"
+  },
+  "targets": [
+    {
+      "commit_sha": "5f8610c386e13de1d80d36efa961e1486a1d2d01",
+      "files": [
+        {
+          "bytes": 11143,
+          "git_blob_sha1": "b339f39dfa9602648dc9e49d06053e40e005948b",
+          "path": "starlette/formparsers.py",
+          "sha256": "02ce7ad4d0c090cedc6fda32a8efe2b14bd40c24eba92f70aa9be7979a8606dc"
+        },
+        {
+          "bytes": 12303,
+          "git_blob_sha1": "1b036567f6dbee53274407d595cc933bdadf263b",
+          "path": "starlette/requests.py",
+          "sha256": "8ff5749426520d23b0ed5960ff591bcca59c32c3b2a4cf3543578a968b0b35f6"
+        }
+      ],
+      "language": "python",
+      "repo": "Kludex/starlette",
+      "role": "vulnerable_positive_control",
+      "run_id": "starlette_form_vulnerable",
+      "tag": "1.3.0",
+      "target_glob": "starlette/{formparsers.py,requests.py}",
+      "url": "https://github.com/Kludex/starlette"
+    },
+    {
+      "commit_sha": "8ebffd0678570ddd5d5bb11c6f3c3c7fd4682ab9",
+      "files": [
+        {
+          "bytes": 12079,
+          "git_blob_sha1": "3f3c598f45428436e518ea70555525fe41a0942c",
+          "path": "starlette/formparsers.py",
+          "sha256": "748b5a89cb7ab2a54b994b3cd9d96db0b5250f33c0481a193c807cc722257ec6"
+        },
+        {
+          "bytes": 12708,
+          "git_blob_sha1": "d4f3f4be6d2159b0c2a5838f13ea2ce7e683398e",
+          "path": "starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44"
+        }
+      ],
+      "language": "python",
+      "repo": "Kludex/starlette",
+      "role": "patched_negative_control",
+      "run_id": "starlette_form_patched",
+      "tag": "1.3.1",
+      "target_glob": "starlette/{formparsers.py,requests.py}",
+      "url": "https://github.com/Kludex/starlette"
+    }
+  ],
+  "toolchain": {
+    "mumei_agent_commit_sha": "4bd93e39687621f74a34ffe72ec00b2a803249f3",
+    "mumei_agent_pyproject_sha256": "ecbd79675763d7688bbee32ff4fc150e978879ab275bb833a841e9fad722a193",
+    "mumei_agent_uv_lock_sha256": "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8",
+    "mumei_binary_sha256": "cea02126aaf1edb4c77cfe6bf259a3d2cf0be8ac5363bff2b61b655ec89e8947",
+    "mumei_commit_sha": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+    "mumei_version": "mumei 0.7.4",
+    "python_version": "3.12.16"
+  }
+}
