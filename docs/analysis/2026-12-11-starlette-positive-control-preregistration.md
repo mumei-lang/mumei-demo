@@ -161,7 +161,7 @@ env -u LLM_API_KEY -u OPENAI_API_KEY \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
   <python> -m agent audit \
-    --code-file <snapshot-input-dir> \
+    --code-file input \
     --language python \
     --format json \
     --output <run>.audit.json \
@@ -178,6 +178,17 @@ external timeout voids the measurement and permits no repeat under this cohort.
 Input snapshots must be extracted with `git show
 <pinned-commit>:<pinned-path>`. Extraction must verify every pre-registered byte count, SHA-256, and upstream
 blob object id before audit invocation.
+
+Each audit process runs in a fresh empty ephemeral working directory outside
+the evidence artifact root. Before invocation, the pinned input files for that
+run are copied byte-for-byte into `input/` inside that working directory and
+their digests are re-verified; the audit input argument is exactly `input`. The
+bare output files are created in that working directory, then copied
+byte-for-byte into the evidence artifact root and their digests compared with
+the originals. The `.mumei/execution-log.jsonl` side effect remains in the
+ephemeral working directory, is not vendored, and is not measurement evidence;
+the audit JSON, SARIF, stdout, and stderr bytes are the evidence outputs. This
+copying procedure is operational only and must not alter any evidence byte.
 
 ## 7. Closed execution artifact set
 
@@ -238,9 +249,9 @@ do not themselves establish correctness or finding truth.
   `uv_lock_sha256_match`, `pyproject_sha256_match`, and
   `python_version_match`
 - `runs` — exactly two rows in fixed vulnerable-then-patched order; each row
-  has exactly `run_id`, `order`, `command`, `input_dir`, `audit_json`,
-  `sarif_json`, `stdout`, `stderr`, `exit_code`, `duration_seconds`, and
-  `external_timeout_seconds`
+  has exactly `run_id`, `order`, `command`, `workdir`, `input_dir`,
+  `audit_json`, `sarif_json`, `stdout`, `stderr`, `exit_code`,
+  `duration_seconds`, and `external_timeout_seconds`
 
 `triage_verdicts.json` exact top-level keys:
 
@@ -276,8 +287,8 @@ the following occur:
 
 1. an audit invocation deviates from the frozen command shape or forbidden
    flags appear;
-2. an input byte count, SHA-256, git blob, commit, tag role, file list, or
-   artifact filename differs from this pre-registration;
+2. an input byte count, SHA-256, git blob, commit, tag role, file list,
+   artifact filename, or byte-copy digest differs from this pre-registration;
 3. either audit process has nonzero LLM usage or any LLM key is set (`llm_usage` absent/null or `calls: 0` are the only acceptable zero-call representations);
 4. target code is built, installed, imported, tested, served, exploited, or
    natively replayed;
