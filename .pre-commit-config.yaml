@@ -6,7 +6,7 @@ repos:
       - id: end-of-file-fixer
         # Hash-recorded artifacts (proofs/, reports/) and the planted-defect
         # corpus (specimens/) must never be rewritten: a whitespace change
-        # after hashing invalidates verification. Lane C round evidence
+        # after hashing invalidates verification. Lane C evidence
         # (vendored runner logs and audit artifacts) is digest-pinned too.
         exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-|prompt-round3/))'
       - id: trailing-whitespace
