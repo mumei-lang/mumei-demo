@@ -20,6 +20,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import scripts.evidence_containment as ec  # noqa: E402
 from scripts import check_execution_chain  # noqa: E402
 
 FIXED_AUDIT_KEYS = [
@@ -615,7 +616,22 @@ def build_evidence_pack(
     env: dict[str, str] | None = None,
     native_bundle_record: Path | None = None,
 ) -> dict[str, Any]:
-    output_dir = output_dir.resolve()
+    # Lexical output binding: never .resolve() — that would erase symlink
+    # identity before containment can object. The output root, the fixed
+    # child names workspace/ and evidence-pack/, and every parent component
+    # are closed against symlink/nonregular contamination before anything is
+    # created, written, or deleted.
+    output_dir = Path(os.path.abspath(output_dir))
+    root_problem = ec.output_root_problem(output_dir)
+    if root_problem is not None:
+        raise EvidencePackError(f"output root refused: {root_problem}")
+    for child_name in ("workspace", "evidence-pack"):
+        child = output_dir / child_name
+        if child.is_symlink():
+            raise EvidencePackError(f"output child {child_name!r} is a symlink — never followed or deleted-through: {child}")
+        if child.exists() and not child.is_dir():
+            raise EvidencePackError(f"output child {child_name!r} exists and is not a directory: {child}")
+
     source = scenario_dir / "src" / "ledger.py"
     reference = scenario_dir / "reference" / "safe_divide.mm"
     workflow_template = scenario_dir / "reference" / "workflows" / "mumei-audit.yml"
@@ -625,169 +641,206 @@ def build_evidence_pack(
             raise EvidencePackError(f"required input is missing: {required}")
     _validate_baseline(baseline_input)
 
-    workspace = output_dir / "workspace"
-    pack_dir = output_dir / "evidence-pack"
-    if workspace.exists():
-        shutil.rmtree(workspace)
-    if pack_dir.exists():
-        shutil.rmtree(pack_dir)
+    # Controlled replacement: the workspace and pack are regenerable, but the
+    # rebuild is staged — everything is built inside a fresh unpredictable
+    # sibling staging tree (no pre-planted contamination can exist inside it,
+    # and the paths handed to child processes point into that freshly created
+    # parent-closed tree). Only after the new pack is completely built and
+    # validated are the live trees swapped: each old tree is explicitly moved
+    # aside and the fresh closed tree renamed into place, then the moved-aside
+    # tree is deleted. Honest atomicity boundary: the swap is a small
+    # non-atomic window — a crash mid-swap can leave a moved-aside
+    # `.w4b-old-*` tree beside the new one — but a failed BUILD never destroys
+    # or degrades the previously issued pack, and no write or delete ever
+    # follows a pre-planted symlink or nonregular component.
+    output_dir.mkdir(parents=True, exist_ok=True)
+    staging_root = ec.make_staging_dir(output_dir)
+    workspace = staging_root / "workspace"
+    pack_dir = staging_root / "evidence-pack"
     workspace.mkdir(parents=True)
     pack_dir.mkdir(parents=True)
 
-    audit_env = _audit_environment(os.environ if env is None else env, mumei_bin)
-    migration_supported = migration_execution_supported(agent_repo=agent_repo, agent_python=agent_python, env=audit_env)
-    migration_output = pack_dir / "migration_execution.json" if migration_supported else None
-    audit_raw, audit_completed = run_audit(
-        source=source,
-        agent_repo=agent_repo,
-        agent_python=agent_python,
-        mumei_bin=mumei_bin,
-        baseline_input=baseline_input,
-        sarif_output=pack_dir / "audit.sarif",
-        write_baseline=pack_dir / "audit-baseline.json",
-        migration_execution_output=migration_output,
-        env=env,
-    )
-    audit = _redact_source_path(audit_raw, source)
-    audit["deterministic_no_llm"] = True
-    audit["audit_cli_exit_code"] = audit_completed.returncode
-    audit["audit_cli_contract"] = {
-        "sarif_output": "audit.sarif",
-        "baseline_input": BASELINE_INPUT,
-        "baseline_output": "audit-baseline.json",
-        "fail_on": FAIL_ON_POLICY,
-        "exit_policy": "0/1 are finding-policy outcomes; 2 is an operational audit failure",
-    }
-    audit.update(evidence_metadata(migration_supported))
-    _write_json(pack_dir / "audit.json", audit)
-    (pack_dir / "audit.stderr.log").write_text(audit_completed.stderr, encoding="utf-8")
+    try:
+        audit_env = _audit_environment(os.environ if env is None else env, mumei_bin)
+        migration_supported = migration_execution_supported(agent_repo=agent_repo, agent_python=agent_python, env=audit_env)
+        migration_output = pack_dir / "migration_execution.json" if migration_supported else None
+        audit_raw, audit_completed = run_audit(
+            source=source,
+            agent_repo=agent_repo,
+            agent_python=agent_python,
+            mumei_bin=mumei_bin,
+            baseline_input=baseline_input,
+            sarif_output=pack_dir / "audit.sarif",
+            write_baseline=pack_dir / "audit-baseline.json",
+            migration_execution_output=migration_output,
+            env=env,
+        )
+        audit = _redact_source_path(audit_raw, source)
+        audit["deterministic_no_llm"] = True
+        audit["audit_cli_exit_code"] = audit_completed.returncode
+        audit["audit_cli_contract"] = {
+            "sarif_output": "audit.sarif",
+            "baseline_input": BASELINE_INPUT,
+            "baseline_output": "audit-baseline.json",
+            "fail_on": FAIL_ON_POLICY,
+            "exit_policy": "0/1 are finding-policy outcomes; 2 is an operational audit failure",
+        }
+        audit.update(evidence_metadata(migration_supported))
+        _write_json(pack_dir / "audit.json", audit)
+        (pack_dir / "audit.stderr.log").write_text(audit_completed.stderr, encoding="utf-8")
 
-    verification, verify_log, recheck_log = run_reference_verification(
-        reference=reference,
-        pack_dir=pack_dir,
-        workspace=workspace,
-        mumei_bin=mumei_bin,
-        env=env,
-    )
-    _write_json(pack_dir / "verification.json", verification)
-    (pack_dir / "reference-verify.log").write_text(verify_log, encoding="utf-8")
-    (pack_dir / "reference-verify-cert.log").write_text(recheck_log, encoding="utf-8")
+        verification, verify_log, recheck_log = run_reference_verification(
+            reference=reference,
+            pack_dir=pack_dir,
+            workspace=workspace,
+            mumei_bin=mumei_bin,
+            env=env,
+        )
+        _write_json(pack_dir / "verification.json", verification)
+        (pack_dir / "reference-verify.log").write_text(verify_log, encoding="utf-8")
+        (pack_dir / "reference-verify-cert.log").write_text(recheck_log, encoding="utf-8")
 
-    plan = migration_plan(audit, migration_supported)
-    if not any(entry["function_name"] == "divide" and entry["priority"] == "high" for entry in plan["entries"]):
-        raise EvidencePackError("division fixture did not produce the expected high-priority migration candidate")
-    _write_json(pack_dir / "migration_plan.json", plan)
-    shutil.copyfile(workflow_template, pack_dir / "github-actions-mumei-audit.yml")
-    # Phase A execution chain (mumei-lang/mumei#1563): when the verify runs in
-    # this workspace produced an execution log, carry it into the pack.  The
-    # log is self-authenticating through its hash chain and the verifier
-    # tolerates it as a closed-world exception, so the canonical manifest
-    # schema is unchanged; packs built in workspaces without a log are
-    # byte-identical to before.
-    execution_log = workspace / ".mumei" / "execution-log.jsonl"
-    if execution_log.is_file():
-        shutil.copyfile(execution_log, pack_dir / "execution-log.jsonl")
-        # Zero-cost rollback/truncation control: pin the chain head at pack
-        # creation time.  The pin travels as a closed-world exception beside
-        # the log; verification recomputes the head from the presented log and
-        # a mismatch means the log was truncated or rolled back after sealing.
-        records, load_problems = check_execution_chain.load_chain(execution_log)
-        head, fold_problems = check_execution_chain.verify_chain(records)
-        if load_problems or fold_problems or head is None:
-            raise EvidencePackError("workspace execution log is inconsistent; refusing to pack it")
-        _write_json(pack_dir / "execution-chain-head.json", {
-            "schema": "mumei-demo.execution-chain-head/v1",
-            "records": len(records),
-            "chain_head": head,
-        })
-    # Native bundle record (chain-evidence build_id join): when the pack is
-    # built inside a pipeline that produced a native bundle, a copy of the
-    # record travels as a closed-world exception outside the canonical rows
-    # — the same mechanism as the execution log.  The consumer-side join is
-    # byte equality against the pipeline's own bundle record, so the copy
-    # needs no digest row of its own.  The `native_bundle` role stays
-    # empty: the copy is a join artifact, not native-bundle evidence.
-    if native_bundle_record is not None:
-        if not native_bundle_record.is_file():
-            raise EvidencePackError(f"native bundle record is missing: {native_bundle_record}")
-        shutil.copyfile(native_bundle_record, pack_dir / "native-bundle.json")
-    migration_status = "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli"
-    write_summary(pack_dir / "summary.md", audit, plan, verification, migration_status)
+        plan = migration_plan(audit, migration_supported)
+        if not any(entry["function_name"] == "divide" and entry["priority"] == "high" for entry in plan["entries"]):
+            raise EvidencePackError("division fixture did not produce the expected high-priority migration candidate")
+        _write_json(pack_dir / "migration_plan.json", plan)
+        shutil.copyfile(workflow_template, pack_dir / "github-actions-mumei-audit.yml")
+        # Phase A execution chain (mumei-lang/mumei#1563): when the verify runs in
+        # this workspace produced an execution log, carry it into the pack.  The
+        # log is self-authenticating through its hash chain and the verifier
+        # tolerates it as a closed-world exception, so the canonical manifest
+        # schema is unchanged; packs built in workspaces without a log are
+        # byte-identical to before.
+        execution_log = workspace / ".mumei" / "execution-log.jsonl"
+        if execution_log.is_file():
+            shutil.copyfile(execution_log, pack_dir / "execution-log.jsonl")
+            # Zero-cost rollback/truncation control: pin the chain head at pack
+            # creation time.  The pin travels as a closed-world exception beside
+            # the log; verification recomputes the head from the presented log and
+            # a mismatch means the log was truncated or rolled back after sealing.
+            records, load_problems = check_execution_chain.load_chain(execution_log)
+            head, fold_problems = check_execution_chain.verify_chain(records)
+            if load_problems or fold_problems or head is None:
+                raise EvidencePackError("workspace execution log is inconsistent; refusing to pack it")
+            _write_json(pack_dir / "execution-chain-head.json", {
+                "schema": "mumei-demo.execution-chain-head/v1",
+                "records": len(records),
+                "chain_head": head,
+            })
+        # Native bundle record (chain-evidence build_id join): when the pack is
+        # built inside a pipeline that produced a native bundle, a copy of the
+        # record travels as a closed-world exception outside the canonical rows
+        # — the same mechanism as the execution log.  The consumer-side join is
+        # byte equality against the pipeline's own bundle record, so the copy
+        # needs no digest row of its own.  The `native_bundle` role stays
+        # empty: the copy is a join artifact, not native-bundle evidence.
+        if native_bundle_record is not None:
+            if not native_bundle_record.is_file():
+                raise EvidencePackError(f"native bundle record is missing: {native_bundle_record}")
+            shutil.copyfile(native_bundle_record, pack_dir / "native-bundle.json")
+        migration_status = "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli"
+        write_summary(pack_dir / "summary.md", audit, plan, verification, migration_status)
 
-    migration_generated_dir = None
-    migration_generated_artifacts: list[dict[str, object]] = []
-    if migration_output is not None:
-        execution_payload = json.loads(migration_output.read_text(encoding="utf-8"))
-        generated_root = _migration_generated_dir(execution_payload, migration_output)
-        migration_generated_dir = generated_root.relative_to(pack_dir.resolve()).as_posix()
-        migration_generated_artifacts = _artifact_rows(_generated_artifact_files(generated_root), pack_dir, include_bytes=True)
-        _validate_migration_companion_rows(execution_payload, generated_root, pack_dir, migration_generated_artifacts)
+        migration_generated_dir = None
+        migration_generated_artifacts: list[dict[str, object]] = []
+        if migration_output is not None:
+            execution_payload = json.loads(migration_output.read_text(encoding="utf-8"))
+            generated_root = _migration_generated_dir(execution_payload, migration_output)
+            migration_generated_dir = generated_root.relative_to(pack_dir.resolve()).as_posix()
+            migration_generated_artifacts = _artifact_rows(_generated_artifact_files(generated_root), pack_dir, include_bytes=True)
+            _validate_migration_companion_rows(execution_payload, generated_root, pack_dir, migration_generated_artifacts)
 
-    hashed_paths = [pack_dir / path for path in HASHED_ARTIFACT_PATHS if migration_supported or path != "migration_execution.json"]
-    manifest = {
-        "schema": PACK_SCHEMA,
-        "mode": {
-            "audit": "deterministic_no_llm",
-            "fixture": "reference_source",
-            "llm_credentials": "explicitly_empty_for_audit_child",
-        },
-        "inputs": {
-            "source": {"path": "src/ledger.py", "sha256": _sha256(source)},
-            "reference_contract": {"path": "reference/safe_divide.mm", "sha256": _sha256(reference)},
-            "workflow_template": {"path": "reference/workflows/mumei-audit.yml", "sha256": _sha256(workflow_template)},
-            "audit_baseline_input": {"path": BASELINE_INPUT, "sha256": _sha256(baseline_input)},
-        },
-        "artifacts": _artifact_rows(hashed_paths, pack_dir),
-        "artifact_paths": pack_artifact_paths(migration_supported),
-        "artifact_roles": artifact_roles(migration_supported),
-        "evidence_boundary_by_role": dict(EVIDENCE_BOUNDARIES),
-        "evidence_roles": {
-            role: {
-                "paths": list(paths),
-                "status": "absent" if not paths else "present",
-                "boundary": EVIDENCE_BOUNDARIES[role],
-            }
-            for role, paths in artifact_roles(migration_supported).items()
-        },
-        "sarif": {
-            "path": "audit.sarif",
-            "status": "emitted_by_audit_cli",
-            "required": True,
-            "boundary": "SARIF is emitted by the upstream audit CLI as a rendering of audit findings; the demo does not fabricate it.",
-        },
-        "baseline": {
-            "input_path": BASELINE_INPUT,
-            "output_path": "audit-baseline.json",
-            "status": "emitted_by_audit_cli",
-            "role": "ci_policy",
-            "boundary": "Baseline suppression is CI policy only; it is not evidence and must not participate in proof acceptance.",
-        },
-        "migration_execution": {
-            "path": "migration_execution.json" if migration_supported else None,
-            "schema": MIGRATION_EXECUTION_SCHEMA,
-            "status": "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli",
-            "generated_artifacts_dir": migration_generated_dir,
-            "generated_artifacts": migration_generated_artifacts,
-            "boundary": "Migration execution is upstream-generated acceptance evidence for generated .mm only; it is not host-code semantic equivalence proof, and partial artifacts are not completion evidence.",
-        },
-        "fail_on": {
-            "policy": FAIL_ON_POLICY,
-            "audit_exit_code": audit_completed.returncode,
-            "boundary": "Fail-on is a CI policy outcome over non-suppressed findings, not a verdict or proof boundary change.",
-        },
-        "evidence_boundary": [
-            "audit.json is existing-code audit evidence, not a proof certificate.",
-            "audit.sarif is the audit CLI's SARIF rendering of audit findings, not independent evidence.",
-            "audit-baseline.json is CI suppression policy, not evidence or proof acceptance.",
-            "migration_plan.json is a human-review plan, not evidence of completed migration.",
-            "migration_execution.json is upstream generated-.mm acceptance evidence only, not host-code semantic equivalence proof or completion evidence when partial.",
-            "reference.proof.json proves only the reviewed reference .mm contract.",
-            "No native bundle is present or implied by this pack.",
-            "No adapter observation is present or implied by this pack.",
-            "No artifact in this pack establishes Python/.mm semantic equivalence.",
-        ],
-    }
-    _write_json(pack_dir / "manifest.json", manifest)
+        hashed_paths = [pack_dir / path for path in HASHED_ARTIFACT_PATHS if migration_supported or path != "migration_execution.json"]
+        manifest = {
+            "schema": PACK_SCHEMA,
+            "mode": {
+                "audit": "deterministic_no_llm",
+                "fixture": "reference_source",
+                "llm_credentials": "explicitly_empty_for_audit_child",
+            },
+            "inputs": {
+                "source": {"path": "src/ledger.py", "sha256": _sha256(source)},
+                "reference_contract": {"path": "reference/safe_divide.mm", "sha256": _sha256(reference)},
+                "workflow_template": {"path": "reference/workflows/mumei-audit.yml", "sha256": _sha256(workflow_template)},
+                "audit_baseline_input": {"path": BASELINE_INPUT, "sha256": _sha256(baseline_input)},
+            },
+            "artifacts": _artifact_rows(hashed_paths, pack_dir),
+            "artifact_paths": pack_artifact_paths(migration_supported),
+            "artifact_roles": artifact_roles(migration_supported),
+            "evidence_boundary_by_role": dict(EVIDENCE_BOUNDARIES),
+            "evidence_roles": {
+                role: {
+                    "paths": list(paths),
+                    "status": "absent" if not paths else "present",
+                    "boundary": EVIDENCE_BOUNDARIES[role],
+                }
+                for role, paths in artifact_roles(migration_supported).items()
+            },
+            "sarif": {
+                "path": "audit.sarif",
+                "status": "emitted_by_audit_cli",
+                "required": True,
+                "boundary": "SARIF is emitted by the upstream audit CLI as a rendering of audit findings; the demo does not fabricate it.",
+            },
+            "baseline": {
+                "input_path": BASELINE_INPUT,
+                "output_path": "audit-baseline.json",
+                "status": "emitted_by_audit_cli",
+                "role": "ci_policy",
+                "boundary": "Baseline suppression is CI policy only; it is not evidence and must not participate in proof acceptance.",
+            },
+            "migration_execution": {
+                "path": "migration_execution.json" if migration_supported else None,
+                "schema": MIGRATION_EXECUTION_SCHEMA,
+                "status": "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli",
+                "generated_artifacts_dir": migration_generated_dir,
+                "generated_artifacts": migration_generated_artifacts,
+                "boundary": "Migration execution is upstream-generated acceptance evidence for generated .mm only; it is not host-code semantic equivalence proof, and partial artifacts are not completion evidence.",
+            },
+            "fail_on": {
+                "policy": FAIL_ON_POLICY,
+                "audit_exit_code": audit_completed.returncode,
+                "boundary": "Fail-on is a CI policy outcome over non-suppressed findings, not a verdict or proof boundary change.",
+            },
+            "evidence_boundary": [
+                "audit.json is existing-code audit evidence, not a proof certificate.",
+                "audit.sarif is the audit CLI's SARIF rendering of audit findings, not independent evidence.",
+                "audit-baseline.json is CI suppression policy, not evidence or proof acceptance.",
+                "migration_plan.json is a human-review plan, not evidence of completed migration.",
+                "migration_execution.json is upstream generated-.mm acceptance evidence only, not host-code semantic equivalence proof or completion evidence when partial.",
+                "reference.proof.json proves only the reviewed reference .mm contract.",
+                "No native bundle is present or implied by this pack.",
+                "No adapter observation is present or implied by this pack.",
+                "No artifact in this pack establishes Python/.mm semantic equivalence.",
+            ],
+        }
+        _write_json(pack_dir / "manifest.json", manifest)
+
+    except BaseException:
+        shutil.rmtree(staging_root, ignore_errors=True)
+        raise
+
+    # Publication swap: the new pack is completely built and validated. Each
+    # live tree is explicitly moved aside, the fresh closed staging tree is
+    # renamed into place, and the moved-aside tree deleted. Old trees are only
+    # touched at this point — a failed build never degraded them.
+    try:
+        for child_name, staged in (("workspace", workspace), ("evidence-pack", pack_dir)):
+            final = output_dir / child_name
+            moved_aside = None
+            if final.exists():
+                moved_aside = output_dir / f".w4b-old-{child_name}-{os.urandom(4).hex()}"
+                os.rename(final, moved_aside)
+            try:
+                os.rename(staged, final)
+            except BaseException:
+                if moved_aside is not None and not final.exists():
+                    os.rename(moved_aside, final)
+                raise
+            if moved_aside is not None:
+                shutil.rmtree(moved_aside)
+    finally:
+        shutil.rmtree(staging_root, ignore_errors=True)
     if audit_completed.returncode == 1:
         raise EvidencePackError(
             "audit fail-on policy reported non-suppressed high-confidence evidence; see the completed evidence pack"
