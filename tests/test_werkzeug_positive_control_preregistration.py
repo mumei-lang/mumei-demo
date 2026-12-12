@@ -226,6 +226,18 @@ def test_no_subtraction_contract_keys_remain() -> None:
         assert legacy not in lane
 
 
+def test_frozen_command_shape_carries_bytecode_prevention() -> None:
+    # -B regression: the interpreter invocation in the frozen command shape
+    # must carry -B immediately after the interpreter path. Dropping it (the
+    # c91a blocking finding) lets CPython auto-generate __pycache__/*.pyc in
+    # the writable pinned checkout during the audit itself, contradicting
+    # the pycache-zero void requirement.
+    flat = squashed(doc_text())
+    assert "<python-absolute-path -B -m agent audit \\" in flat
+    # and the non-`-B` shape must not appear as the audit invocation
+    assert "<python-absolute-path -m agent audit" not in flat
+
+
 def test_doc_and_manifest_environment_contracts_cross_validate() -> None:
     # Blocking-1 guard: the prose environment contract in the document must
     # exactly mirror the machine-readable closed_environment object. The
@@ -458,6 +470,15 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "ephemeral path outside",
         "closed_environment` object",
         "cross-validated",
+        "JSON array of exact argv tokens",
+        "never a shell string",
+        "absolute path of the tool",
+        "`git ls-files --others --ignored --exclude-standard`",
+        "never collapses ignored directories",
+        "<python-absolute-path -B -m agent audit",
+        "Bytecode generation prevention",
+        "voiding the measurement under the zero-count requirement",
+        "PYTHONDONTWRITEBYTECODE",
     ]
     flat = squashed(text)
     for phrase in required:
@@ -547,7 +568,7 @@ def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
         "PYTHON_DOTENV_DISABLED=1",
         "MUMEI_BIN=<pinned-mumei-binary>",
         "PYTHONPATH=<pinned-mumei-agent-checkout>",
-        "<python-absolute-path> -m agent audit",
+        "<python-absolute-path> -B -m agent audit",
         "--code-file <absolute-artifact-input-dir>",
         "--output <artifact-root>/<run>.audit.json",
         "> <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt",

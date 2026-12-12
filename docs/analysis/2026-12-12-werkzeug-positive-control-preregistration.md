@@ -228,7 +228,7 @@ env -i \
   PYTHON_DOTENV_DISABLED=1 \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
-  <python-absolute-path> -m agent audit \
+  <python-absolute-path> -B -m agent audit \
     --code-file <absolute-artifact-input-dir> \
     --language python \
     --format json \
@@ -349,10 +349,13 @@ do not themselves establish correctness or finding truth.
   checkout equaled the pinned commit at audit time), `mumei_agent_checkout_clean`
   (boolean: no modified and no untracked non-ignored files in the checkout),
   `mumei_agent_untracked_files` (array of relative paths; must be empty for a
-  valid measurement), `mumei_agent_ignored_files` (array of relative paths of
-  ignored files present, disclosed explicitly; emptiness is not required but
-  every entry must be listed — nothing may be silently hidden by ignore
-  rules), `dotenv_absent_in_checkout` (boolean), `uv_lock_sha256_match`
+  valid measurement), `mumei_agent_ignored_files` (array of ignored file relative paths,
+  disclosed explicitly; emptiness is not required but every entry must be
+  listed — nothing may be silently hidden by ignore rules. Each element is a
+  relative file path, never a directory path standing in for its contents:
+  the enumeration is exactly the output of `git ls-files --others --ignored
+  --exclude-standard` run inside the pinned checkout, which lists every
+  ignored file individually and never collapses ignored directories), `dotenv_absent_in_checkout` (boolean), `uv_lock_sha256_match`
   (boolean, recomputed at runtime), `pyproject_sha256_match` (boolean,
   recomputed at runtime), `environment_built_from_pinned_lock` (boolean: the
   Python environment was constructed from the pinned `uv.lock` bytes),
@@ -363,8 +366,11 @@ do not themselves establish correctness or finding truth.
   `checkout_venv_free` (boolean: no `.venv` exists anywhere inside the pinned
   checkout), `checkout_pycache_free` (boolean: no `__pycache__` directory or
   `.pyc` file exists anywhere inside the pinned checkout),
-  `environment_construction_command` (the exact construction command line,
-  machine-readable rather than narrated in the report), and
+  `environment_construction_command` (a JSON array of exact argv tokens —
+  never a shell string, so no quoting, escaping, or word-splitting ambiguity
+  exists for a validator; the first token is the absolute path of the tool
+  invoked, such as the pinned `uv` or Python executable, and every subsequent
+  token is one exact argv element with no shell expansion), and
   `environment_construction_exit_code` (integer; must be exactly zero). The
   construction command is no longer merely narrated in the execution report:
   it is a machine-readable provenance field. All boolean false values, a
@@ -379,6 +385,16 @@ do not themselves establish correctness or finding truth.
   the virtual environment must not exist inside the checkout at all — the
   pinned lock-built environment lives at an ephemeral path outside it, and the
   audit runs through that outside interpreter by absolute path
+
+  Bytecode generation prevention: the frozen audit command shape carries `-B`
+  immediately after the interpreter absolute path, so CPython never writes
+  bytecode cache files at all. This is required, not cosmetic: without `-B`,
+  importing `agent` with `PYTHONPATH` pointing at the writable pinned checkout
+  would auto-generate `__pycache__/*.pyc` inside the checkout during the audit
+  itself, voiding the measurement under the zero-count requirement by the
+  harness's own hand. `-B` is preferred over extending the environment keyset
+  with `PYTHONDONTWRITEBYTECODE=1`: the exact keyset stays minimal and the
+  prevention is visible in the command shape recorded in the run manifest
 - `preregistration_merge_commit` — the exact `main` merge commit of this
   pre-registration, recorded after merge; the execution machinery hardcodes it
   before running and a validator must verify (a) it is an ancestor of the
