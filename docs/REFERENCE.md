@@ -409,7 +409,7 @@ Contract-benchmark additional-measurement pre-registration machinery. Template/f
 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `command` | `{build-cohort, build-template, validate}` | yes | — | — |
+| `command` | `{build-cohort, build-template, validate, verify-frozen, verify-chain, freeze, verify-binding}` | yes | — | — |
 
 ### `scripts/recheck_lean_dual_checks.py`
 
