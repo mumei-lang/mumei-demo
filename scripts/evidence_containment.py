@@ -495,6 +495,65 @@ def copy_tree_closed(source_dir, destination) -> str:
     return "copied"
 
 
+def append_bytes_line(path, payload: bytes) -> str:
+    """Append exactly one immutable byte line with fail-closed containment.
+
+    Returns ``"created"`` when the ledger did not exist before this append and
+    ``"appended"`` when it did. ``payload`` must be nonempty bytes ending in
+    exactly one newline, with no other literal newline. No lowercasing,
+    normalization, deduplication, stripping, encoding guesswork, or rewriting
+    is performed.
+
+    Existing bytes are never truncated or rewritten. A symlink target
+    (including dangling), symlinked parent, or existing non-regular target is
+    refused before open; FIFOs, sockets, devices and directories are never
+    opened. The file is opened once with ``O_WRONLY|O_CREAT|O_APPEND`` and
+    ``O_NOFOLLOW`` where available, and cooperating callers are serialized by
+    ``fcntl.flock``. A short write is retried until completion. If the
+    underlying write fails mid-payload the ledger may contain a partial
+    trailing line; the call raises and never reports success. ``O_APPEND``
+    prevents overwriting existing bytes, but protection against an active
+    malicious non-cooperating writer in the same directory is out of scope.
+    No cross-file atomicity, ledger consensus, external anchoring, or
+    durability-after-crash guarantee is added. Operator-selected ledger paths
+    are not declared trustworthy; only symlink/nonregular redirection and
+    write-loop/closure behavior are closed.
+    """
+    import fcntl
+
+    if not isinstance(payload, (bytes, bytearray)):
+        raise ValueError("payload must be bytes")
+    payload = bytes(payload)
+    if not payload:
+        raise ValueError("payload must be nonempty")
+    if not payload.endswith(b"\n") or payload.count(b"\n") != 1:
+        raise ValueError("payload must be exactly one newline-terminated line")
+
+    path = Path(path)
+    existed = os.path.lexists(path)
+    _refuse_symlink_target_and_parents(path)
+    if existed:
+        try:
+            mode = path.lstat().st_mode
+        except OSError as exc:
+            raise SymlinkTargetRefused(f"append target is not stat-able: {path}") from exc
+        if not stat.S_ISREG(mode):
+            raise SymlinkTargetRefused(f"refusing non-regular append target: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        written = 0
+        while written < len(payload):
+            count = os.write(fd, payload[written:])
+            if count == 0:
+                raise OSError("zero-length write while appending ledger line")
+            written += count
+        return "created" if not existed else "appended"
+    finally:
+        os.close(fd)
+
+
 def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None) -> str:
     """Contained append-only line registration with exact dedup semantics.
 
