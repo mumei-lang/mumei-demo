@@ -20,8 +20,12 @@ Wire shape (sigsum v1, sigsum-go pkg/requests + pkg/submit):
 Honest limits: the submit path depends on network availability and the
 log's merge latency (up to several minutes); a poll budget expiry yields
 a ``submission-only`` collection status with no fork-resistance claim.
-Rate limiting / token requirements of individual logs are operator
-policy and outside this module's control.
+Rate limiting / token requirements of individual logs are operator policy:
+the optional ``MUMEI_DEMO_SIGSUM_TOKEN`` value (created offline with
+``scripts/sigsum_token.py``) is attached as the ``Sigsum-Token`` header.
+Live witnessing remains dormant until the operator registers a domain and
+publishes its DNS record (mumei-demo#468); nothing here claims that
+prerequisite is complete.
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from scripts.sigsum_verify import leaf_signed_data, sha256
+from scripts.sigsum_token import HEADER_NAME as SIGSUM_TOKEN_HEADER, SigsumTokenError, parse_token_header
 
 SIGSUM_WITNESS_SCHEMA = "mumei-demo.sigsum-witness/v1"
 SIGSUM_METADATA_FILE = "sigsum-witness.json"
@@ -70,10 +75,11 @@ def build_add_leaf_body(message: bytes, signature: bytes, public_key: bytes) -> 
     ).encode()
 
 
-def _post(url: str, body: bytes, timeout: float = 15.0) -> tuple[int, str]:
-    request = urllib.request.Request(
-        url, data=body, headers={"Content-Type": "text/plain; charset=utf-8"}, method="POST"
-    )
+def _post(url: str, body: bytes, timeout: float = 15.0, extra_headers: dict | None = None) -> tuple[int, str]:
+    headers = {"Content-Type": "text/plain; charset=utf-8"}
+    if extra_headers:
+        headers.update(extra_headers)
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.status, response.read().decode()
@@ -126,6 +132,7 @@ def submit_and_collect(
     clock=time.time,
     sleeper=time.sleep,
     on_submitted=None,
+    submit_token: str | None = None,
 ) -> tuple[str, str]:
     """Submit a chain head and collect a cosigned proof of public logging.
 
@@ -138,6 +145,11 @@ def submit_and_collect(
     the moment add-leaf is accepted: the leaf *will* appear in the log even
     if cosignature collection later times out, so expected-digest registry
     custody must anchor at acceptance, not at proof completion.
+
+    ``submit_token`` is an optional ``<domain> <signature hex>`` value sent as
+    the ``Sigsum-Token`` header on the add-leaf POST (sigsum.org/v1/submit-token
+    rate limiting). It is validated fail-closed before any network use; create
+    it offline with ``scripts/sigsum_token.py`` — never online here.
     """
     if len(chain_head_digest) != 32:
         raise SigsumWitnessError("chain head digest must be 32 bytes")
@@ -147,7 +159,16 @@ def submit_and_collect(
     signature = sign_leaf_message(private_key, chain_head_digest)
     body = build_add_leaf_body(chain_head_digest, signature, public_key)
 
-    status, response = _post(log_url.rstrip("/") + "/add-leaf", body)
+    extra_headers = None
+    if submit_token is not None:
+        try:
+            token_domain, token_signature = parse_token_header(submit_token)
+        except SigsumTokenError as exc:
+            raise SigsumWitnessError(f"submit token invalid: {exc}") from exc
+        canonical = f"{token_domain} {token_signature.hex()}"
+        extra_headers = {SIGSUM_TOKEN_HEADER: canonical}
+
+    status, response = _post(log_url.rstrip("/") + "/add-leaf", body, extra_headers=extra_headers)
     if status not in (200, 202):
         raise SigsumWitnessError(f"add-leaf rejected with status {status}: {response[:120]}")
     if on_submitted is not None:
@@ -214,6 +235,7 @@ SIGSUM_KEY_ENV = "MUMEI_DEMO_SIGSUM_KEY"
 SIGSUM_LOG_URL_ENV = "MUMEI_DEMO_SIGSUM_LOG_URL"
 SIGSUM_LOG_KEY_ENV = "MUMEI_DEMO_SIGSUM_LOG_KEY"
 SIGSUM_REGISTRY_ENV = "MUMEI_DEMO_SIGSUM_REGISTRY"
+SIGSUM_TOKEN_ENV = "MUMEI_DEMO_SIGSUM_TOKEN"
 SIGSUM_REGISTRY_ARTIFACT = "sigsum-expected-digest.txt"
 
 
@@ -281,8 +303,14 @@ def attempt_witness(chain_head: str, output_path: Path) -> None:
             if shared_registry:
                 register_expected_digest(Path(shared_registry), checksum_hex)
 
+        # Optional rate-limit token (static non-secret string by upstream design).
+        # An invalid token is misconfiguration: degrade like any acquisition failure
+        # rather than submitting without the operator's intended rate-limit bucket.
+        submit_token = os.environ.get("MUMEI_DEMO_SIGSUM_TOKEN") or None
+
         status, proof_text = submit_and_collect(
-            digest, log_url, log_public_key, private_key, quorum_hint=2, on_submitted=_register
+            digest, log_url, log_public_key, private_key, quorum_hint=2, on_submitted=_register,
+            submit_token=submit_token,
         )
         (output_path / SIGSUM_PROOF_FILE).write_text(proof_text)
         public_key = private_key.public_key().public_bytes_raw()

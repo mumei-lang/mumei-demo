@@ -203,16 +203,23 @@ transparency log. Its strength and its limits are exactly these:
   own legitimate submissions.
 - **Limit — acquisition requires a DNS-registered rate-limit identity
   (measured, 2026-12-02)**: public sigsum logs rate-limit `add-leaf` by
-  *domain*, where the domain is proven by a `sigsum-token:` header — an
+  *domain*, where the domain is proven by a `Sigsum-Token` header — an
   Ed25519 signature over the log public key whose verification key is
   looked up in DNS (`_sigsum_v1.<domain>` TXT). Submissions without a
   DNS-registered key are rejected (`429 rate-limit for unknown domain
-  exceeded`, measured against live seasalp). The current producer does
-  not implement the token header, so live acquisition is dormant until
-  the operator registers a domain key and the token support lands
-  (mumei-demo#468); the token is a static, non-secret string, so no
-  additional secret custody is needed beyond the DNS key itself. All
-  offline verification paths are unaffected.
+  exceeded`, measured against live seasalp). The token machinery is
+  implemented offline: `scripts/sigsum_token.py` constructs and
+  verifies tokens locally (pinned against the upstream documented test
+  keypair) and `scripts/sigsum_witness.py` attaches the optional
+  `MUMEI_DEMO_SIGSUM_TOKEN` value as the header on the add-leaf POST.
+  Live acquisition remains dormant until the operator registers a
+  domain, generates the rate-limit keypair (distinct from the
+  leaf-signing key, per the upstream recommendation) and publishes the
+  DNS record (mumei-demo#468); whether the wired header is accepted by
+  the live log is unverified until that prerequisite is met. The token
+  is a static, non-secret string, so no additional secret custody is
+  needed beyond the rate-limit private key itself. All offline
+  verification paths are unaffected.
 - **Limit — availability at acquisition time**: submission and
   cosignature collection are online operations with a bounded budget
   (5 minutes). Log downtime, network failure or budget expiry degrades
