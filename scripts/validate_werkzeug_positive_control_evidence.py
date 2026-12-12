@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from werkzeug_positive_control_common import (
+    EXPECTED_ARTIFACT_FILES,
     ADJUDICATION_STATES,
     ARTIFACT_ROOT_SUFFIX,
     BASE_INTERPRETER_KEYS,
@@ -129,14 +130,20 @@ def validate_epoch(iso: str) -> float | None:
 # ---------------------------------------------------------------------------
 
 
-def validate_artifact_closure(root: Path, expected_files: set[str], problems: list[str]) -> None:
+def validate_artifact_closure(root: Path, expected_files: set[str], problems: list[str]) -> bool:
+    """No-follow lstat closure scan. Returns True when contamination-class
+    surface was found (symlink, nonregular entry, scan error, unreadable
+    entry) — callers must hard-stop before reading any artifact bytes."""
+    contaminated = False
     if root.is_symlink():
         problems.append("artifact root is a symlink")
+        contaminated = True
     else:
         ancestor = root.parent
         while True:
             if ancestor.is_symlink():
                 problems.append(f"artifact root ancestor is a symlink: {ancestor}")
+                contaminated = True
                 break
             if ancestor.parent == ancestor:
                 break
@@ -150,6 +157,7 @@ def validate_artifact_closure(root: Path, expected_files: set[str], problems: li
             entries = sorted(os.scandir(current), key=lambda e: e.name)
         except OSError as exc:
             problems.append(f"artifact scan error: {exc}")
+            contaminated = True
             continue
         for entry in entries:
             rel = (Path(entry.path).relative_to(root)).as_posix()
@@ -157,10 +165,12 @@ def validate_artifact_closure(root: Path, expected_files: set[str], problems: li
                 st = entry.stat(follow_symlinks=False)
             except OSError:
                 problems.append(f"artifact entry unreadable: {rel}")
+                contaminated = True
                 continue
             mode = st.st_mode
             if stat.S_ISLNK(mode):
                 problems.append(f"symlink in artifact root: {rel}")
+                contaminated = True
                 continue
             if stat.S_ISDIR(mode):
                 present_dirs.add(rel)
@@ -170,6 +180,7 @@ def validate_artifact_closure(root: Path, expected_files: set[str], problems: li
                 present_files.add(rel)
                 continue
             problems.append(f"non-regular artifact entry (FIFO/socket/device): {rel}")
+            contaminated = True
     extra_dirs = present_dirs - EXPECTED_REL_DIRS
     if extra_dirs:
         problems.append(f"unexpected directories in artifact root: {sorted(extra_dirs)}")
@@ -177,6 +188,7 @@ def validate_artifact_closure(root: Path, expected_files: set[str], problems: li
         missing = sorted(expected_files - present_files)
         extra = sorted(present_files - expected_files)
         problems.append(f"closed artifact set mismatch: missing={missing} extra={extra}")
+    return contaminated
 
 
 # ---------------------------------------------------------------------------
@@ -784,9 +796,18 @@ def _validate(root: Path, repo_root: Path) -> dict:
         return {"outcome": "not_established", "problems": ["artifact root missing"]}
     artifact_root_abs = str(root)
 
+    # Closure before any byte read: the frozen exact 17-file contract is
+    # verified with a no-follow lstat scan, and contamination-class surface
+    # (symlink, dangling symlink, nonregular entry, scan error, unreadable
+    # entry) hard-stops validation before a single artifact byte is read.
+    # Only then are manifest/input/audit bytes opened.
+    closure_contamination = validate_artifact_closure(root, set(EXPECTED_ARTIFACT_FILES), problems)
+    if closure_contamination:
+        return {"outcome": "not_established", "problems": problems}
+
     target_path = root / "target_manifest.json"
     if not target_path.is_file():
-        return {"outcome": "not_established", "problems": ["missing target_manifest.json"]}
+        return {"outcome": "not_established", "problems": problems + ["missing target_manifest.json"]}
     target_bytes = target_path.read_bytes()
     if sha256_bytes(target_bytes) != TARGET_MANIFEST_SHA256:
         problems.append("target manifest does not match the merged pre-registration digest")
@@ -799,7 +820,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
     if not isinstance(artifact_policy, dict):
         problems.append("artifact_policy missing or not object")
         return {"outcome": "not_established", "problems": problems}
-    expected_files = set(artifact_policy.get("exact_execution_files", []))
+    if set(artifact_policy.get("exact_execution_files", [])) != set(EXPECTED_ARTIFACT_FILES):
+        problems.append("artifact_policy exact_execution_files does not match the frozen exact artifact file set")
+    expected_files = set(EXPECTED_ARTIFACT_FILES)
 
     # Merge binding: the merge commit must be an ancestor of the execution
     # checkout. The measurement runs on a main checkout in practice; any
@@ -827,7 +850,6 @@ def _validate(root: Path, repo_root: Path) -> dict:
     if merge_epoch is None:
         problems.append("merge commit timestamp unreadable")
 
-    validate_artifact_closure(root, expected_files, problems)
 
     secret_scan_files: list[Path] = []
     scan_stack = [root]
@@ -978,10 +1000,14 @@ def _validate(root: Path, repo_root: Path) -> dict:
                     problems.append(f"run row {filename_key} is not the exact artifact filename for {run_id}")
             if type(row["external_timeout_seconds"]) is not int or row["external_timeout_seconds"] != 600:
                 problems.append(f"external timeout is not exactly integer 600 for {run_id}")
+            # Per the merged pre-registration, a nonzero audit exit code is
+            # operational failure surface that degrades the evidence to
+            # inconclusive_environment_or_extraction; it is NOT a
+            # fail-closed evidence/void surface. Only the integer type is
+            # validated here — the detection-state recomputation accounts
+            # for nonzero exits.
             if type(row["exit_code"]) is not int:
                 problems.append(f"run row exit code is not an integer for {run_id}")
-            elif row["exit_code"] != 0:
-                problems.append(f"run exit code is nonzero under --fail-on never for {run_id}")
             duration = row["duration_seconds"]
             if type(duration) not in {int, float} or isinstance(duration, bool) or not math.isfinite(duration):
                 problems.append(f"run row duration is not a finite number for {run_id}")
@@ -1158,7 +1184,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv or sys.argv[1:])
-    result = _validate(args.artifact_root.resolve(), args.repo_root.resolve())
+    # The artifact root must stay a lexical absolute path: resolving it
+    # would erase symlink contamination that closure validation exists to
+    # detect. The repo root is only a git-object read reference and may be
+    # resolved.
+    result = _validate(Path(os.path.abspath(args.artifact_root)), args.repo_root.resolve())
     for problem in result["problems"]:
         print(f"problem: {problem}")
     print(f"outcome: {result['outcome']}")

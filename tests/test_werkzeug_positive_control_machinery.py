@@ -545,11 +545,38 @@ def test_mutation_duration_negative(bundle: Path) -> None:
     assert_problem(bundle, "negative or exceeding the external timeout")
 
 
-def test_mutation_exit_code_nonzero(bundle: Path) -> None:
+def test_nonzero_vulnerable_exit_degrades_to_inconclusive_not_invalid(bundle: Path) -> None:
+    """Per the merged pre-registration, a nonzero audit exit code is
+    operational failure surface: the evidence stays valid but degraded to
+    inconclusive_environment_or_extraction when output artifacts are complete.
+    It is never a fail-closed void surface."""
     def mut(rm):
         rm["runs"][0]["exit_code"] = 1
     mutate_json(bundle, "run_manifest.json", mut)
-    assert_problem(bundle, "exit code is nonzero")
+    mutate_json(
+        bundle,
+        "triage_verdicts.json",
+        lambda t: t.__setitem__("positive_control_detection_state", "inconclusive_environment_or_extraction"),
+    )
+    assert validate(bundle) == []
+
+
+def test_nonzero_vulnerable_exit_with_miss_state_is_recomputation_mismatch(bundle: Path) -> None:
+    def mut(rm):
+        rm["runs"][0]["exit_code"] = 1
+    mutate_json(bundle, "run_manifest.json", mut)
+    assert_problem(bundle, "detection state does not match deterministic recomputation")
+
+
+def test_zero_exit_complete_outputs_can_still_be_missed_no_machine_candidate(bundle: Path) -> None:
+    assert validate(bundle) == []
+
+
+def test_nonfinite_exit_code_type_is_still_fail_closed(bundle: Path) -> None:
+    def mut(rm):
+        rm["runs"][0]["exit_code"] = "0"
+    mutate_json(bundle, "run_manifest.json", mut)
+    assert_problem(bundle, "exit code is not an integer")
 
 
 def test_mutation_external_timeout_not_600(bundle: Path) -> None:
@@ -1379,15 +1406,73 @@ def test_runner_contamination_scan_detects_venv_dotenv_startup(tmp_path: Path) -
     assert scan["checkout_startup_customization_free"] is False
 
 
-def test_runner_contamination_scan_does_not_follow_symlinked_dirs(tmp_path: Path) -> None:
+def test_runner_contamination_scan_symlinked_dir_is_fail_closed_contamination(tmp_path: Path) -> None:
+    """A symlinked directory is never descended, so its interior cannot be
+    certified contamination-free: every closure boolean must collapse to
+    False rather than silently reporting absence."""
     checkout = tmp_path / "checkout"
     checkout.mkdir()
     outside = tmp_path / "outside"
     (outside / "__pycache__").mkdir(parents=True)
     (checkout / "linked").symlink_to(outside)
     scan = runner.scan_checkout_contamination(checkout)
-    # symlinked dir is not descended, so the external pycache is not counted
-    assert scan["checkout_pycache_free"] is True
+    assert scan == {
+        "checkout_pycache_free": False,
+        "checkout_venv_free": False,
+        "checkout_startup_customization_free": False,
+        "dotenv_absent_in_checkout": False,
+    }
+
+
+def test_runner_contamination_scan_symlinked_file_is_fail_closed(tmp_path: Path) -> None:
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    (tmp_path / "real.py").write_text("x", encoding="utf-8")
+    (checkout / "module.py").symlink_to(tmp_path / "real.py")
+    scan = runner.scan_checkout_contamination(checkout)
+    assert not any(scan.values())
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can read permission-denied directories")
+def test_runner_contamination_scan_unreadable_dir_is_fail_closed(tmp_path: Path) -> None:
+    """Regression: an unreadable directory once silently skipped, hiding a
+    planted .env underneath. Scan errors must collapse every closure boolean
+    to False."""
+    checkout = tmp_path / "checkout"
+    sealed = checkout / "sealed"
+    sealed.mkdir(parents=True)
+    (sealed / ".env").write_text("x", encoding="utf-8")
+    sealed.chmod(0o000)
+    try:
+        scan = runner.scan_checkout_contamination(checkout)
+    finally:
+        sealed.chmod(0o755)
+    assert scan == {
+        "checkout_pycache_free": False,
+        "checkout_venv_free": False,
+        "checkout_startup_customization_free": False,
+        "dotenv_absent_in_checkout": False,
+    }
+
+
+def test_runner_scan_tree_raises_scan_error_on_unstatable_entry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "f.txt").write_text("x", encoding="utf-8")
+    real_scandir = os.scandir
+
+    class BrokenEntry:
+        def __init__(self, entry):
+            self._entry = entry
+            self.path = entry.path
+            self.name = entry.name
+        def stat(self, *, follow_symlinks=True):
+            raise OSError("simulated stat failure")
+
+    def broken_scandir(path):
+        return [BrokenEntry(e) for e in real_scandir(path)]
+
+    monkeypatch.setattr(runner.os, "scandir", broken_scandir)
+    with pytest.raises(runner.ScanError):
+        list(runner.scan_tree_no_follow(tmp_path))
 
 
 def test_runner_scan_clean_checkout(tmp_path: Path) -> None:
@@ -1545,3 +1630,106 @@ def test_runner_symlinked_chain_component_detects_ancestor(tmp_path: Path) -> No
     link.symlink_to(real)
     assert runner.symlinked_chain_component(link / "child") == str(link)
     assert runner.symlinked_chain_component(real / "child") is None
+
+
+# ---------------------------------------------------------------------------
+# Blocking-1 regressions: closure-before-read ordering and lexical CLI paths
+# ---------------------------------------------------------------------------
+
+
+def test_cli_symlinked_artifact_root_is_never_valid(bundle: Path, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """End-to-end: a symlinked artifact root passed through the real CLI must
+    never report outcome valid — lexical paths are never resolved away."""
+    link = tmp_path / "aliased"
+    link.symlink_to(bundle)
+    exit_code = validator.main([str(link), "--repo-root", str(REPO_ROOT)])
+    out = capsys.readouterr().out
+    assert exit_code == 1
+    assert "outcome: valid" not in out
+    assert "artifact root is a symlink" in out
+
+
+def test_cli_lexical_dotdot_path_not_resolved_to_symlink_target(bundle: Path, tmp_path: Path) -> None:
+    """os.path.abspath normalizes dot segments lexically without resolving
+    symlinks, so an aliased ancestor stays visible to closure validation."""
+    real = tmp_path / "realparent"
+    real.mkdir()
+    link = tmp_path / "linkparent"
+    link.symlink_to(real)
+    probe = validator.Path(os.path.abspath(link / ".." / "realparent"))
+    # lexical normalization does not erase the symlinked component's sibling
+    assert probe == tmp_path / "realparent"
+
+
+def test_symlink_contamination_hard_stops_before_any_byte_read(bundle: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Non-vacuous no-read proof: with symlink contamination present, neither
+    the manifest nor any other artifact file is ever opened for bytes."""
+    (bundle / "evil.txt").write_text("x", encoding="utf-8")
+    os.remove(bundle / "evil.txt")
+    (bundle / "evil.txt").symlink_to(bundle / "target_manifest.json")
+
+    reads: list[str] = []
+    real_read_bytes = Path.read_bytes
+    real_read_text = Path.read_text
+
+    def counting_read_bytes(self, *args, **kwargs):
+        reads.append(str(self))
+        return real_read_bytes(self, *args, **kwargs)
+
+    def counting_read_text(self, *args, **kwargs):
+        reads.append(str(self))
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_bytes", counting_read_bytes)
+    monkeypatch.setattr(Path, "read_text", counting_read_text)
+    problems = validate(bundle)
+    assert any("symlink in artifact root" in problem for problem in problems), problems
+    artifact_reads = [r for r in reads if r.startswith(str(bundle))]
+    assert artifact_reads == [], f"artifact bytes must never be read under contamination: {artifact_reads}"
+
+
+def test_baseline_does_read_artifact_bytes(bundle: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Non-vacuity companion of the no-read test: a clean bundle is read."""
+    reads: list[str] = []
+    real_read_bytes = Path.read_bytes
+
+    def counting_read_bytes(self, *args, **kwargs):
+        reads.append(str(self))
+        return real_read_bytes(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_bytes", counting_read_bytes)
+    assert validate(bundle) == []
+    assert any(r.startswith(str(bundle)) for r in reads), "baseline must actually read artifact bytes"
+
+
+def test_validator_scan_error_hard_stops_without_reads(bundle: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A scandir OSError inside the artifact tree is a contamination problem
+    and hard-stops validation before any artifact bytes are read."""
+    real_scandir = os.scandir
+
+    def broken_scandir(path):
+        if str(path).endswith("sansio"):
+            raise OSError("simulated scan failure")
+        return real_scandir(path)
+
+    monkeypatch.setattr(validator.os, "scandir", broken_scandir)
+    reads: list[str] = []
+    real_read_bytes = Path.read_bytes
+
+    def counting_read_bytes(self, *args, **kwargs):
+        reads.append(str(self))
+        return real_read_bytes(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_bytes", counting_read_bytes)
+    problems = validate(bundle)
+    assert any("artifact scan error" in problem for problem in problems), problems
+    assert not [r for r in reads if r.startswith(str(bundle))]
+
+
+def test_runner_checkout_chain_symlink_rejected(tmp_path: Path) -> None:
+    real = tmp_path / "real-checkout"
+    real.mkdir()
+    link = tmp_path / "link-checkout"
+    link.symlink_to(real)
+    assert runner.symlinked_chain_component(link) == str(link)
+    assert runner.symlinked_chain_component(real) is None

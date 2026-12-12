@@ -227,6 +227,27 @@ CANDIDATE_VULNERABLE_SUFFIXES = (
     "inputs/vulnerable/werkzeug/formparser.py",
 )
 
+EXPECTED_ARTIFACT_FILES = frozenset(
+    [
+        "target_manifest.json",
+        "werkzeug-LICENSE.txt",
+        "input_snapshot_manifest.json",
+        "run_manifest.json",
+        "triage_verdicts.json",
+        "inputs/vulnerable/werkzeug/sansio/multipart.py",
+        "inputs/vulnerable/werkzeug/formparser.py",
+        "inputs/patched/werkzeug/sansio/multipart.py",
+        "inputs/patched/werkzeug/formparser.py",
+    ]
+    + [
+        f"{run_id}{suffix}"
+        for run_id in ("werkzeug_multipart_vulnerable", "werkzeug_multipart_patched")
+        for suffix in (".audit.json", ".sarif.json", ".stdout.txt", ".stderr.txt")
+    ]
+)
+assert len(EXPECTED_ARTIFACT_FILES) == 17
+
+
 INPUT_LAYOUT_FILES = {
     "werkzeug_multipart_vulnerable": ["sansio/multipart.py", "formparser.py"],
     "werkzeug_multipart_patched": ["sansio/multipart.py", "formparser.py"],

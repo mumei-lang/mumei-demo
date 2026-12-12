@@ -134,25 +134,31 @@ def symlinked_chain_component(path: Path) -> str | None:
         current = parent
 
 
+class ScanError(RuntimeError):
+    """A directory could not be scanned or an entry classified. Scanning
+    errors are never silent absence: they are contamination surface."""
+
+
 def scan_tree_no_follow(root: Path):
     """Walk root with os.scandir without following symlinks.
 
     Yields (path, is_dir, is_symlink) for every entry. A symlinked directory is
-    reported but never descended.
+    reported but never descended. Scan and stat errors raise ScanError —
+    absence can never be concluded from an unscannable tree.
     """
     stack = [root]
     while stack:
         current = stack.pop()
         try:
             entries = list(os.scandir(current))
-        except OSError:
-            continue
+        except OSError as exc:
+            raise ScanError(f"cannot scan {current}: {exc}") from exc
         for entry in entries:
             entry_path = Path(entry.path)
             try:
                 st = entry.stat(follow_symlinks=False)
-            except OSError:
-                continue
+            except OSError as exc:
+                raise ScanError(f"cannot stat {entry_path}: {exc}") from exc
             is_symlink = stat.S_ISLNK(st.st_mode)
             is_dir = stat.S_ISDIR(st.st_mode) and not is_symlink
             yield entry_path, is_dir, is_symlink
@@ -171,7 +177,28 @@ def scan_checkout_contamination(checkout: Path) -> dict[str, bool]:
     venv_free = True
     startup_free = True
     dotenv_absent = True
-    for path, is_dir, _is_symlink in scan_tree_no_follow(checkout):
+    try:
+        scan = list(scan_tree_no_follow(checkout))
+    except ScanError:
+        # An unscannable checkout can never certify absence of contamination.
+        return {
+            "checkout_pycache_free": False,
+            "checkout_venv_free": False,
+            "checkout_startup_customization_free": False,
+            "dotenv_absent_in_checkout": False,
+        }
+    if any(is_symlink for _path, _is_dir, is_symlink in scan):
+        # A symlinked entry is never descended, so its interior cannot be
+        # certified free of .env/.venv/startup customization/pycache. The
+        # pinned clean checkout contains no legitimate symlinks, so any
+        # symlink invalidates the whole closure.
+        return {
+            "checkout_pycache_free": False,
+            "checkout_venv_free": False,
+            "checkout_startup_customization_free": False,
+            "dotenv_absent_in_checkout": False,
+        }
+    for path, is_dir, _is_symlink in scan:
         name = path.name
         if is_dir and name == "__pycache__":
             pycache_free = False
@@ -206,6 +233,8 @@ def checkout_index_flag_contamination(checkout: Path) -> bool:
 def validate_toolchain(args: argparse.Namespace, manifest: dict) -> dict:
     toolchain = manifest["toolchain"]
     checkout = args.mumei_agent_checkout
+    symlinked = symlinked_chain_component(checkout)
+    require(symlinked is None, f"mumei-agent checkout chain contains a symlink: {symlinked}")
     checks: dict[str, object] = {}
     commit = run_capture(["git", "-C", str(checkout), "rev-parse", "HEAD"])
     checks["mumei_agent_commit_match"] = commit == toolchain["mumei_agent_commit_sha"]
@@ -851,10 +880,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     args = build_parser().parse_args(argv)
-    args.repo_root = args.repo_root.resolve()
-    args.werkzeug_repo = args.werkzeug_repo.resolve()
-    args.mumei_agent_checkout = args.mumei_agent_checkout.resolve()
-    args.mumei_bin = args.mumei_bin.resolve()
+    # Lexical absolute paths only: resolving symlinks here would erase the
+    # very contamination the chain checks (artifact root, mumei-agent
+    # checkout) exist to reject. Symlinked components are fail-closed
+    # protocol violations, never silently canonicalized away.
+    args.repo_root = Path(os.path.abspath(args.repo_root))
+    args.werkzeug_repo = Path(os.path.abspath(args.werkzeug_repo))
+    args.mumei_agent_checkout = Path(os.path.abspath(args.mumei_agent_checkout))
+    args.mumei_bin = Path(os.path.abspath(args.mumei_bin))
     args.base_python = Path(os.path.abspath(args.base_python))
     args.uv_bin = Path(os.path.abspath(args.uv_bin))
     return args
