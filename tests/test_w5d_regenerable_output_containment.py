@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -225,22 +226,33 @@ def test_attack_byte_identical_symlink_victim_still_refused(writer, tmp_path, mo
     intended = ref_out.read_bytes()
     victim = tmp_path / "victim.json"
     victim.write_bytes(intended)
+    victim_before = victim.stat()
     out = tmp_path / "out.json"
     out.symlink_to(victim)
     with pytest.raises((ec.SymlinkTargetRefused, ec.OverwriteConflict)):
         invoke_writer(writer, tmp_path, out, monkeypatch)
+    victim_after = victim.stat()
     assert victim.read_bytes() == intended
-    # nonvacuity oracle: legacy pattern silently follows even byte-identical symlinks
+    # migrated side: the victim is never rewritten — nanosecond timestamps
+    # must be exactly unchanged, not merely the byte content
+    assert (victim_after.st_mtime_ns, victim_after.st_ctime_ns) == (victim_before.st_mtime_ns, victim_before.st_ctime_ns)
+    # nonvacuity oracle: the legacy pattern silently follows even a
+    # byte-identical symlink and performs a real in-place truncate+rewrite.
+    # Content equality cannot witness that rewrite, so witness it by the
+    # mtime/ctime change instead. The small sleep keeps this deterministic on
+    # CI Linux: ext4 timestamps are nanosecond-resolution, so 20ms is far
+    # beyond any granularity boundary while adding only ~0.2s across the
+    # 11-writer parametric matrix.
     oracle_victim = tmp_path / "oracle-victim.json"
     oracle_victim.write_bytes(intended)
     oracle_link = tmp_path / "oracle-out.json"
     oracle_link.symlink_to(oracle_victim)
+    oracle_before = oracle_victim.stat()
+    time.sleep(0.02)
     legacy_write_oracle(oracle_link, intended)
-    assert oracle_victim.read_bytes() == intended  # same bytes — but redirection silently happened
-    stat_before = oracle_victim.stat().st_ino
-    legacy_write_oracle(oracle_link, intended)
-    # truncate+rewrite cycles the bytes through a rewrite — content equality hides the redirection
-    assert oracle_victim.stat().st_ino == stat_before  # same file object was rewritten in place
+    oracle_after = oracle_victim.stat()
+    assert oracle_victim.read_bytes() == intended  # same bytes — yet redirection really happened:
+    assert (oracle_after.st_mtime_ns, oracle_after.st_ctime_ns) != (oracle_before.st_mtime_ns, oracle_before.st_ctime_ns)
 
 
 @pytest.mark.parametrize("writer", WRITERS)
