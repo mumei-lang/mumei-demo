@@ -2049,3 +2049,78 @@ def test_cli_directory_input_no_crash(tmp_path, command):
     result = run_cli(command, *args, "--repo-root", str(repo))
     assert result.returncode == 1
     assert "Traceback" not in result.stderr
+
+
+# ---------------------------------------------------------------------------
+# assume-unchanged bypass / partial-artifact write regressions
+# ---------------------------------------------------------------------------
+
+
+def test_assume_unchanged_corpus_mutation_detected(tmp_path):
+    """c91a repro: mutate + git update-index --assume-unchanged must not pass validation."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    corpus_rel = frozen["cohort"]["corpus_relpath"]
+    victim = repo / corpus_rel / "case-one.mm"
+    victim.write_text("mutated after pin generation", encoding="utf-8")
+    git(repo, "update-index", "--assume-unchanged", f"{corpus_rel}/case-one.mm")
+    # repin the document so the pinned digest matches the mutated working bytes —
+    # only the direct HEAD-bytes comparison can catch this
+    victim_pin = None
+    for entry in frozen["cohort"]["corpus_entries"]:
+        if entry["path"] == "case-one.mm":
+            entry["sha256"] = hashlib.sha256(victim.read_bytes()).hexdigest()
+            entry["bytes"] = len(victim.read_bytes())
+            victim_pin = entry
+    frozen["cohort"]["corpus_digest"] = cb.corpus_digest(frozen["cohort"]["corpus_entries"])
+    problems = cb.validate_preregistration(frozen, repo)
+    assert any("committed bytes at HEAD differ" in p for p in problems), problems
+
+
+def test_assume_unchanged_intervention_mutation_detected(tmp_path):
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    artifact = repo / "interventions" / "treatment.diff"
+    artifact.write_text("mutated diff bytes", encoding="utf-8")
+    git(repo, "update-index", "--assume-unchanged", "interventions/treatment.diff")
+    arm = next(a for a in frozen["arms"] if a["role"] == "treatment")
+    arm["intervention"]["artifact_sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    problems = cb.validate_preregistration(frozen, repo)
+    assert any("committed bytes at HEAD differ" in p for p in problems), problems
+
+
+def test_committed_bytes_positive_control(tmp_path):
+    """Positive control: untouched committed inputs pass the direct byte binding."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    problems = cb.validate_preregistration(frozen, repo)
+    assert not any("committed bytes at HEAD differ" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("missing", ["output-parent", "receipt-parent", "both"])
+def test_freeze_missing_parent_no_partial_artifacts(tmp_path, missing):
+    """Missing output parents must fail preflight with no partial pair left behind."""
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    out = repo / "no-such-dir" / "frozen.json"
+    rcp = repo / "receipt.json"
+    if missing == "receipt-parent":
+        out = repo / "frozen.json"
+        rcp = repo / "no-such-dir" / "receipt.json"
+    elif missing == "both":
+        rcp = repo / "no-such-dir-2" / "receipt.json"
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(out),
+        "--receipt-output", str(rcp),
+        "--repo-root", str(repo), "--mumei-version", "0.1.0", "--z3-version", "4.12",
+        "--model", "m", "--endpoint", "https://example.com", "--temperature", "0.0",
+        "--verifier-binary", str(verifier),
+    )
+    assert result.returncode != 0
+    assert "Traceback" not in result.stderr
+    assert not out.exists()
+    assert not rcp.exists()
+    leftovers = [p for p in repo.rglob("*") if p.name.startswith("tmp")]
+    assert not leftovers, leftovers

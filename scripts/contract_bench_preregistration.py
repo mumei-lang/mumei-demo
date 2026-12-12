@@ -571,7 +571,24 @@ def corpus_committedness_problems(repo_root: Path, relpath: str, entries: list[d
         return ["cohort.corpus_relpath: git status failed for the corpus tree"]
     if dirty.stdout.strip():
         return ["cohort.corpus_entries: corpus tree has uncommitted changes"]
-    return []
+    # direct byte binding, immune to update-index --assume-unchanged/--skip-worktree:
+    # every pinned corpus file's HEAD tree bytes must equal the pinned digest bytes
+    problems = []
+    for entry in entries:
+        full = f"{relpath}/{entry['path']}"
+        show = subprocess.run(
+            ["git", "-C", str(repo_root), "show", f"HEAD:{full}"],
+            capture_output=True, check=False,
+        )
+        if show.returncode != 0:
+            problems.append(f"cohort.corpus_entries: no committed bytes at HEAD for {full}")
+            continue
+        if sha256_bytes(show.stdout) != entry["sha256"]:
+            problems.append(
+                f"cohort.corpus_entries: committed bytes at HEAD differ from the pinned digest for {full}; "
+                "the pinned input bytes must be exactly the committed bytes"
+            )
+    return problems
 
 
 def intervention_committedness_problems(repo_root: Path, relpath: str, index: int) -> list[str]:
@@ -594,6 +611,25 @@ def intervention_committedness_problems(repo_root: Path, relpath: str, index: in
         return [f"arms[{index}].intervention: git status failed for {relpath}"]
     if dirty.stdout.strip():
         return [f"arms[{index}].intervention: artifact has uncommitted changes: {relpath}"]
+    # direct byte binding immune to update-index --assume-unchanged/--skip-worktree:
+    # HEAD tree bytes must equal the working bytes being pinned — git status is
+    # only a supplement because the assume-unchanged bit hides working drift from it
+    show = subprocess.run(
+        ["git", "-C", str(repo_root), "show", f"HEAD:{relpath}"],
+        capture_output=True, check=False,
+    )
+    if show.returncode != 0:
+        return [f"arms[{index}].intervention: no committed bytes at HEAD for {relpath}"]
+    artifact = repo_root / relpath
+    try:
+        working = artifact.read_bytes()
+    except OSError:
+        return [f"arms[{index}].intervention: artifact unreadable: {relpath}"]
+    if show.stdout != working:
+        return [
+            f"arms[{index}].intervention: committed bytes at HEAD differ from the working bytes for {relpath}; "
+            "the pinned input bytes must be exactly the committed bytes"
+        ]
     return []
 
 
@@ -1350,14 +1386,62 @@ def main(argv=None) -> int:
         if path_problems:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": path_problems}, indent=2, sort_keys=True))
             return 1
-        args.output.write_bytes(frozen_bytes)
         receipt = build_freeze_receipt(frozen_bytes, frozen["cohort"]["corpus_digest"], Path(__file__).resolve())
         receipt["mumei_demo_base_commit"] = frozen["harness_pins"]["mumei_demo_commit"]
         receipt_problems = validate_freeze_receipt(receipt, frozen_bytes, Path(__file__).resolve(), frozen_doc=frozen)
         if receipt_problems:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": receipt_problems}, indent=2, sort_keys=True))
             return 1
-        args.receipt_output.write_bytes(canonical_json(receipt))
+        # preflight both destinations before writing anything: parents must be
+        # existing directories inside the repo — a failure here must never leave
+        # a partial frozen/receipt pair behind
+        preflight_problems = []
+        for label, candidate in (("output", args.output), ("receipt-output", args.receipt_output)):
+            parent = candidate.parent
+            if not parent.is_dir():
+                preflight_problems.append(f"freeze: {label} parent is not an existing directory: {parent}")
+            elif parent.is_symlink():
+                preflight_problems.append(f"freeze: {label} parent must not be a symlink: {parent}")
+            elif not os.access(parent, os.W_OK):
+                preflight_problems.append(f"freeze: {label} parent is not writable: {parent}")
+        if preflight_problems:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": preflight_problems}, indent=2, sort_keys=True))
+            return 1
+        # atomic pair: both payloads are fully computed and validated before any
+        # byte hits the filesystem; write to temp siblings then rename so an IO
+        # failure leaves at most an unreferenced temp file, never a partial pair
+        import tempfile
+
+        out_tmp_path = rcp_tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=args.output.parent, delete=False) as out_tmp:
+                out_tmp.write(frozen_bytes)
+                out_tmp_path = Path(out_tmp.name)
+            with tempfile.NamedTemporaryFile(dir=args.receipt_output.parent, delete=False) as rcp_tmp:
+                rcp_tmp.write(canonical_json(receipt))
+                rcp_tmp_path = Path(rcp_tmp.name)
+        except OSError as exc:
+            for tmp_file in (out_tmp_path, rcp_tmp_path):
+                if tmp_file is not None:
+                    tmp_file.unlink(missing_ok=True)
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"freeze: write failed: {exc}"]}, indent=2, sort_keys=True))
+            return 1
+        # rename phase: if the second rename fails, remove the first renamed half
+        # so the filesystem never carries a partial frozen/receipt pair
+        renamed = []
+        try:
+            os.rename(out_tmp_path, args.output)
+            renamed.append(args.output)
+            os.rename(rcp_tmp_path, args.receipt_output)
+            renamed.append(args.receipt_output)
+        except OSError as exc:
+            for done in renamed:
+                done.unlink(missing_ok=True)
+            for tmp_file in (out_tmp_path, rcp_tmp_path):
+                if tmp_file is not None and tmp_file.exists():
+                    tmp_file.unlink(missing_ok=True)
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"freeze: write failed: {exc}"]}, indent=2, sort_keys=True))
+            return 1
         print(json.dumps({
             "schema": SCHEMA,
             "outcome": "frozen",
