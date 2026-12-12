@@ -1,0 +1,463 @@
+"""Closed-world checks for the Werkzeug positive-control pre-registration."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md"
+MANIFEST = ROOT / "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json"
+LAYOUT = ROOT / "docs/schemas/oss-positive-control-target-manifest-v0.md"
+REGISTRY = ROOT / "schemas/registry.json"
+SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
+
+TOP_KEYS = {
+    "schema",
+    "cohort_id",
+    "registration_status",
+    "preregistration",
+    "selection",
+    "lane",
+    "toolchain",
+    "positive_control",
+    "targets",
+    "license_file",
+    "artifact_policy",
+}
+SELECTION_KEYS = {
+    "selected_by",
+    "selection_date",
+    "selection_before_mumei_findings",
+    "mumei_audit_run_before_selection",
+    "candidate_screening_note",
+}
+LANE_KEYS = {
+    "lane_id",
+    "llm_calls_permitted",
+    "target_code_executed",
+    "network_exploit_or_server_execution_permitted",
+    "required_unset_env",
+    "required_empty_env",
+    "required_env_assignments",
+    "forbidden_flags",
+}
+TOOLCHAIN_KEYS = {
+    "mumei_commit_sha",
+    "mumei_binary_sha256",
+    "mumei_version",
+    "mumei_agent_commit_sha",
+    "mumei_agent_uv_lock_sha256",
+    "mumei_agent_pyproject_sha256",
+    "python_version",
+}
+TARGET_KEYS = {"run_id", "role", "repo", "url", "tag", "commit_sha", "language", "target_glob", "files"}
+FILE_PIN_KEYS = {"path", "bytes", "sha256", "git_blob_sha1"}
+ARTIFACT_POLICY_KEYS = {
+    "root",
+    "input_snapshot_manifest",
+    "run_manifest",
+    "triage_verdicts",
+    "runs",
+    "exact_execution_files",
+}
+RUN_ARTIFACT_KEYS = {"run_id", "input_dir", "audit_json", "sarif_json", "stdout", "stderr"}
+
+EXPECTED_FILES = {
+    ("vulnerable", "werkzeug/sansio/multipart.py"): (
+        11490,
+        "bbf5cbb3af2dbcfd803bbd3862ae73660ed9374037dd241a65f404e3482c76ea",
+        "fc873537877a2036449149cb43de4e679a925b6c",
+    ),
+    ("vulnerable", "werkzeug/formparser.py"): (
+        15305,
+        "f6d38540d88e220c2b62d43a17bc01a8c64778d8b6ece58247e3b5b45f61ea0a",
+        "e4b1f27fdec294785acc099e967ad1ddfdb4b53c",
+    ),
+    ("patched", "werkzeug/sansio/multipart.py"): (
+        11637,
+        "7cc1a063d0af3034603602a8cf3d9c048a7488dd84304d8820e061df4ebf11cb",
+        "731be0336537c8ce283b9d8dca17be821c8c6afa",
+    ),
+    ("patched", "werkzeug/formparser.py"): (
+        15849,
+        "9a4acff23e02631b61b98b4d44fb129ffc71ceca4b2c94657238293cd00605ba",
+        "3c6875e265d3560a685d2f98d4f15bfbe0559112",
+    ),
+}
+
+EXPECTED_ARTIFACT_FILES = {
+    "target_manifest.json",
+    "werkzeug-LICENSE.txt",
+    "input_snapshot_manifest.json",
+    "run_manifest.json",
+    "inputs/vulnerable/werkzeug/sansio/multipart.py",
+    "inputs/vulnerable/werkzeug/formparser.py",
+    "inputs/patched/werkzeug/sansio/multipart.py",
+    "inputs/patched/werkzeug/formparser.py",
+    "werkzeug_multipart_vulnerable.audit.json",
+    "werkzeug_multipart_vulnerable.sarif.json",
+    "werkzeug_multipart_vulnerable.stdout.txt",
+    "werkzeug_multipart_vulnerable.stderr.txt",
+    "werkzeug_multipart_patched.audit.json",
+    "werkzeug_multipart_patched.sarif.json",
+    "werkzeug_multipart_patched.stdout.txt",
+    "werkzeug_multipart_patched.stderr.txt",
+    "triage_verdicts.json",
+}
+
+EXPECTED_CANDIDATE_TERMS = {
+    "max_form_memory_size",
+    "field size",
+    "memory limit",
+    "resource limit",
+    "unbounded form",
+    "form parser",
+    "multipart",
+    "accumulated events",
+}
+
+HEX40 = re.compile(r"[0-9a-f]{40}")
+HEX64 = re.compile(r"[0-9a-f]{64}")
+
+
+def strict_json(path: Path):
+    def no_duplicates(pairs):
+        keys = [key for key, _ in pairs]
+        if len(keys) != len(set(keys)):
+            raise AssertionError(f"duplicate keys in {path}: {keys}")
+        return dict(pairs)
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+
+
+def manifest():
+    return strict_json(MANIFEST)
+
+
+def doc_text() -> str:
+    return DOC.read_text(encoding="utf-8")
+
+
+def squashed(text: str) -> str:
+    return " ".join(text.replace("> ", " ").split())
+
+
+def test_manifest_is_strict_closed_world_json() -> None:
+    data = manifest()
+    assert set(data) == TOP_KEYS
+    assert data["schema"] == SCHEMA
+    assert data["cohort_id"] == "werkzeug-multipart-limit-positive-control-2026-12-12"
+    assert data["registration_status"] == "pre_registered"
+    assert data["preregistration"] == "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md"
+
+
+def test_selection_freezes_human_choice_before_mumei_findings() -> None:
+    selection = manifest()["selection"]
+    assert set(selection) == SELECTION_KEYS
+    assert selection["selected_by"] == "human_user"
+    assert selection["selection_date"] == "2026-12-12"
+    assert selection["selection_before_mumei_findings"] is True
+    assert selection["mumei_audit_run_before_selection"] is False
+    note = selection["candidate_screening_note"]
+    assert "no mumei audit output" in note
+    assert "not" in note or "no target" in note
+    assert "executed" in note
+
+
+def test_lane_policy_forbids_llm_and_target_execution() -> None:
+    lane = manifest()["lane"]
+    assert set(lane) == LANE_KEYS
+    assert lane["llm_calls_permitted"] is False
+    assert lane["target_code_executed"] is False
+    assert lane["network_exploit_or_server_execution_permitted"] is False
+    assert lane["required_unset_env"] == ["LLM_API_KEY", "OPENAI_API_KEY"]
+    assert lane["required_empty_env"] == ["MUMEI_SPEC_CACHE_DIR"]
+    assert lane["required_env_assignments"] == {"PYTHON_DOTENV_DISABLED": "1"}
+    assert set(lane["forbidden_flags"]) == {
+        "--enable-native-replay",
+        "--enable-body-port",
+        "--auto-heal",
+        "--auto-migrate",
+    }
+
+
+def test_toolchain_pins_are_exact() -> None:
+    toolchain = manifest()["toolchain"]
+    assert set(toolchain) == TOOLCHAIN_KEYS
+    assert toolchain == {
+        "mumei_commit_sha": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+        "mumei_binary_sha256": "cea02126aaf1edb4c77cfe6bf259a3d2cf0be8ac5363bff2b61b655ec89e8947",
+        "mumei_version": "mumei 0.7.4",
+        "mumei_agent_commit_sha": "6fd0e97c457589b4e9f1e1fb1a1aa61f01401e09",
+        "mumei_agent_uv_lock_sha256": "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8",
+        "mumei_agent_pyproject_sha256": "ecbd79675763d7688bbee32ff4fc150e978879ab275bb833a841e9fad722a193",
+        "python_version": "3.12.16",
+    }
+
+
+def test_targets_are_exact_vulnerable_patched_pair() -> None:
+    targets = manifest()["targets"]
+    assert len(targets) == 2
+    assert [t["run_id"] for t in targets] == ["werkzeug_multipart_vulnerable", "werkzeug_multipart_patched"]
+    assert [t["role"] for t in targets] == ["vulnerable_positive_control", "patched_negative_control"]
+    assert [t["tag"] for t in targets] == ["3.0.5", "3.0.6"]
+    assert [t["commit_sha"] for t in targets] == [
+        "9caf72ac060181a3171d91fd12279e071df430ca",
+        "5eaefc3996aa5cc8c5237d8b82f1b89eed6ea624",
+    ]
+    for target in targets:
+        assert set(target) == TARGET_KEYS
+        assert target["repo"] == "pallets/werkzeug"
+        assert target["url"] == "https://github.com/pallets/werkzeug"
+        assert target["language"] == "python"
+        assert target["target_glob"] == "werkzeug/{sansio/multipart.py,formparser.py}"
+        assert [f["path"] for f in target["files"]] == ["werkzeug/sansio/multipart.py", "werkzeug/formparser.py"]
+
+
+def test_input_file_pins_match_preapproved_exact_values() -> None:
+    targets = manifest()["targets"]
+    observed = {}
+    for label, target in zip(("vulnerable", "patched"), targets, strict=True):
+        for pin in target["files"]:
+            assert set(pin) == FILE_PIN_KEYS
+            observed[(label, pin["path"])] = (pin["bytes"], pin["sha256"], pin["git_blob_sha1"])
+    assert observed == EXPECTED_FILES
+    for byte_count, sha256, blob in observed.values():
+        assert type(byte_count) is int and byte_count > 0
+        assert HEX64.fullmatch(sha256)
+        assert HEX40.fullmatch(blob)
+
+
+def test_vulnerable_and_patched_pins_actually_differ() -> None:
+    # A control pair whose pinned bytes are identical would be vacuous.
+    vulnerable = {k[1]: v for k, v in EXPECTED_FILES.items() if k[0] == "vulnerable"}
+    patched = {k[1]: v for k, v in EXPECTED_FILES.items() if k[0] == "patched"}
+    for path in vulnerable:
+        assert vulnerable[path][1] != patched[path][1], f"{path} identical across pair"
+        assert vulnerable[path][2] != patched[path][2], f"{path} blob identical across pair"
+        assert vulnerable[path][0] != patched[path][0], f"{path} byte count identical across pair"
+
+
+def test_license_pin_is_exact() -> None:
+    license_file = manifest()["license_file"]
+    assert set(license_file) == FILE_PIN_KEYS | {"source_commit", "source_path"}
+    assert license_file == {
+        "path": "werkzeug-LICENSE.txt",
+        "bytes": 1475,
+        "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b",
+        "git_blob_sha1": "c37cae49ec77ad6ebb25568c1605f1fee5313cfb",
+        "source_commit": "9caf72ac060181a3171d91fd12279e071df430ca",
+        "source_path": "LICENSE.txt",
+    }
+
+
+def test_positive_control_requires_human_confirmation() -> None:
+    positive = manifest()["positive_control"]
+    assert set(positive) == {
+        "advisory",
+        "counting_unit",
+        "semantic_signature",
+        "candidate_match_terms",
+        "confirmation_requires_independent_human",
+    }
+    assert positive["advisory"] == {
+        "cve": "CVE-2024-49767",
+        "ghsa": "GHSA-q34m-jh98-gwm2",
+        "pysec": "PYSEC-2026-3417",
+        "cwe": "CWE-400",
+    }
+    assert positive["counting_unit"] == "one_cross_file_resource_limit_enforcement_omission"
+    assert "max_form_memory_size" in positive["semantic_signature"]
+    assert "MultiPartParser" in positive["semantic_signature"]
+    assert positive["confirmation_requires_independent_human"] is True
+    assert set(positive["candidate_match_terms"]) == EXPECTED_CANDIDATE_TERMS
+
+
+def test_candidate_terms_are_nonempty_unique_strings() -> None:
+    terms = manifest()["positive_control"]["candidate_match_terms"]
+    assert len(terms) == len(set(terms))
+    for term in terms:
+        assert type(term) is str and term.strip() == term and len(term) > 3
+
+
+def test_artifact_policy_is_exact_and_pre_execution_state_clean() -> None:
+    policy = manifest()["artifact_policy"]
+    assert set(policy) == ARTIFACT_POLICY_KEYS
+    assert policy["root"] == "proofs/oss_positive_control_werkzeug_multipart_limit"
+    assert set(policy["exact_execution_files"]) == EXPECTED_ARTIFACT_FILES
+    assert len(policy["exact_execution_files"]) == len(EXPECTED_ARTIFACT_FILES) == 17
+    assert [r["run_id"] for r in policy["runs"]] == ["werkzeug_multipart_vulnerable", "werkzeug_multipart_patched"]
+    assert [r["input_dir"] for r in policy["runs"]] == ["inputs/vulnerable/werkzeug", "inputs/patched/werkzeug"]
+    for run in policy["runs"]:
+        assert set(run) == RUN_ARTIFACT_KEYS
+
+    root = ROOT / policy["root"]
+    present = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    # Pre-execution: only the frozen manifest may exist. Any audit output,
+    # vendored input, or manifest-of-execution before the run is contamination.
+    assert present == {"target_manifest.json"}
+
+
+def test_every_run_artifact_filename_is_run_id_prefixed() -> None:
+    for run in manifest()["artifact_policy"]["runs"]:
+        for key in ("audit_json", "sarif_json", "stdout", "stderr"):
+            assert run[key].startswith(run["run_id"] + "."), run[key]
+
+
+def test_exact_execution_files_cover_all_declared_artifacts() -> None:
+    policy = manifest()["artifact_policy"]
+    declared = {
+        "target_manifest.json",
+        manifest()["license_file"]["path"],
+        policy["input_snapshot_manifest"],
+        policy["run_manifest"],
+        policy["triage_verdicts"],
+    }
+    for target in manifest()["targets"]:
+        label = "vulnerable" if "vulnerable" in target["run_id"] else "patched"
+        for pin in target["files"]:
+            declared.add(f"inputs/{label}/{pin['path']}")
+    for run in policy["runs"]:
+        for key in ("audit_json", "sarif_json", "stdout", "stderr"):
+            declared.add(run[key])
+    assert declared == set(policy["exact_execution_files"])
+
+
+def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
+    text = doc_text()
+    required = [
+        "not_yet_executed",
+        "does **not** modify, replace, re-score, or reinterpret",
+        "Advisory metadata is a selection aid, not proof of defect truth",
+        "target code is never built, installed, imported, or executed",
+        "no `mumei-agent audit` invocation may target either pinned Werkzeug snapshot",
+        "This deterministic string procedure is only a candidate-selection rule",
+        "No automated reviewer, LLM-simulated identity, producer self-review",
+        "Zero findings on the patched run is not proof of correctness or defect absence",
+        "deterministic_static_lane_no_llm",
+        "deterministic procedure returns true",
+        'Python `" ".join(text.casefold().split())`',
+        "zero recorded usage",
+        "not, by itself, proof of zero LLM calls",
+        "inputs/vulnerable/werkzeug` or",
+        "--fail-on never",
+        "Invocation order is fixed: vulnerable first, patched second",
+        "wall-clock limit of 10",
+        "fresh empty ephemeral working directory outside",
+        "audit reads the artifact-resident pinned input",
+        "written directly to their final",
+        "avoids both the closed-artifact-set",
+        "no additional keys are permitted",
+        "exactly `git-show-read-only`",
+        "positive_control_detection_state",
+        "never an automated identity",
+        "finding fingerprint copied verbatim",
+        "candidate_match` is boolean",
+        "inconclusive_environment_or_extraction",
+        "missed_no_machine_candidate",
+        "candidate_unadjudicated",
+        "confirmed_detected",
+        "candidates_refuted",
+    ]
+    flat = squashed(text)
+    for phrase in required:
+        assert phrase in flat
+    for pin in EXPECTED_FILES.values():
+        assert pin[1] in text
+        assert pin[2] in text
+    # license digest, toolchain digests
+    assert "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b" in text
+    assert "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8" in text
+    assert "ecbd79675763d7688bbee32ff4fc150e978879ab275bb833a841e9fad722a193" in text
+    # commits and tags
+    assert "9caf72ac060181a3171d91fd12279e071df430ca" in text
+    assert "5eaefc3996aa5cc8c5237d8b82f1b89eed6ea624" in text
+    assert "CVE-2024-49767" in text
+    assert "GHSA-q34m-jh98-gwm2" in text
+
+
+def test_doc_explains_file_set_rationale() -> None:
+    flat = squashed(doc_text())
+    assert "File-set rationale" in flat
+    assert "GHSA-f9vj-2wh5-fj8j" in flat  # unrelated same-release advisory excluded
+    assert "src/werkzeug/sansio/multipart.py" in flat
+    assert "src/werkzeug/formparser.py" in flat
+
+
+def test_doc_does_not_claim_results_or_overgeneralize() -> None:
+    text = doc_text()
+    forbidden = [
+        "Result: confirmed_detected",
+        "measured false-negative rate",
+        "The measurement confirmed detection",
+    ]
+    assert "Status:** Pre-registered" in text
+    flat = squashed(text)
+    assert "no audit findings, detection counts, false-positive rates, or human verdicts are claimed" in flat
+    assert "A single pair cannot estimate a general false-negative rate" in flat
+    for phrase in forbidden:
+        assert phrase not in text
+
+
+def test_doc_declares_only_manifest_exists_pre_execution() -> None:
+    flat = squashed(doc_text())
+    assert "only `target_manifest.json` exists in the root" in flat
+    assert "contamination signal" in flat
+
+
+def test_layout_spec_and_registry_registration_are_digest_bound() -> None:
+    layout_text = LAYOUT.read_text(encoding="utf-8")
+    assert f"`{SCHEMA}`" in layout_text
+    assert "producer-generated protocol metadata only" in layout_text
+    assert "not measurement evidence" in squashed(layout_text)
+    registry = strict_json(REGISTRY)
+    entries = [e for e in registry["entries"] if e["id"] == SCHEMA]
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["layout_spec"] == "docs/schemas/oss-positive-control-target-manifest-v0.md"
+    assert entry["layout_spec_sha256"] == hashlib.sha256(LAYOUT.read_bytes()).hexdigest()
+    assert "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json" in entry["owner"]
+    assert "proofs/oss_positive_control_starlette_form_limit/target_manifest.json" in entry["owner"]
+    assert entry["status"] == "active"
+
+
+def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
+    text = doc_text()
+    blocks = re.findall(r"```bash\n(.*?)```", text, flags=re.S)
+    assert len(blocks) == 1
+    command = blocks[0]
+    for required in [
+        "env -u LLM_API_KEY -u OPENAI_API_KEY",
+        "MUMEI_SPEC_CACHE_DIR=",
+        "PYTHON_DOTENV_DISABLED=1",
+        "MUMEI_BIN=<pinned-mumei-binary>",
+        "--code-file <absolute-artifact-input-dir>",
+        "--output <artifact-root>/<run>.audit.json",
+        "> <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt",
+        "--language python",
+        "--format json",
+        "--sarif-output <artifact-root>/<run>.sarif.json",
+        "--fail-on never",
+    ]:
+        assert required in command
+    for forbidden in manifest()["lane"]["forbidden_flags"]:
+        assert forbidden not in command
+
+
+def test_no_starlette_terms_or_paths_leak_into_werkzeug_manifest() -> None:
+    raw = MANIFEST.read_text(encoding="utf-8")
+    assert "starlette" not in raw.casefold()
+
+
+def test_manifest_candidate_rule_paths_match_input_layout() -> None:
+    # The candidate rule in the doc keys on inputs/vulnerable/werkzeug/...;
+    # those artifact paths must exist in the exact-files policy.
+    policy_files = set(manifest()["artifact_policy"]["exact_execution_files"])
+    assert "inputs/vulnerable/werkzeug/sansio/multipart.py" in policy_files
+    assert "inputs/vulnerable/werkzeug/formparser.py" in policy_files
+    flat = squashed(doc_text())
+    assert "inputs/vulnerable/werkzeug/sansio/multipart.py" in flat
+    assert "inputs/vulnerable/werkzeug/formparser.py" in flat

@@ -152,7 +152,10 @@ KNOWN_LAYOUT_SPECS = {
 # is declarative with the owning artifact paths recorded as owners. Discovery
 # limitation documented honestly — never silently absent from the inventory.
 ARTIFACT_RESIDENT_SCHEMAS = {
-    "mumei-demo.oss-positive-control-target-manifest/v0": ["proofs/oss_positive_control_starlette_form_limit/target_manifest.json"],
+    "mumei-demo.oss-positive-control-target-manifest/v0": [
+        "proofs/oss_positive_control_starlette_form_limit/target_manifest.json",
+        "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json",
+    ],
     "mumei-demo.easter3-evidence-pack/v0": ["scenarios/real_migration_easter3/evidence/pack.json"],
     "mumei-demo.payment-ledger-evidence-pack/v0": ["scenarios/real_migration_payment_ledger/evidence/pack.json"],
     "mumei-demo.iteration2-replay-sidecar/v0": ["evidence/iteration2/round3/replay_sidecar_manifest.json"],
