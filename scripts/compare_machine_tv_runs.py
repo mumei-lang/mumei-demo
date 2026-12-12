@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec  # noqa: E402
 import run_contract_bench as cb  # noqa: E402
 import run_machine_tv_bench as bench  # noqa: E402
 
@@ -259,8 +260,15 @@ def main(argv: list[str]) -> int:
         print(f"machine-TV comparison failed: {exc}", file=sys.stderr)
         return 1
     if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(diff, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        # Regenerable volatile derived output: atomic replacement of an
+        # existing regular file is intentional; symlink/nonregular targets
+        # and symlinked parents are refused. Helper-controlled parent
+        # creation replaces the direct pre-write mkdir.
+        try:
+            ec.atomic_replace_bytes(args.output, (json.dumps(diff, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+            print(f"machine-TV comparison failed: output closure refused: {exc}", file=sys.stderr)
+            return 1
     print(json.dumps(diff["summary"], indent=2, ensure_ascii=False))
     return 0
 

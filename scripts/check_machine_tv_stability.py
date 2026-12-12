@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import compare_machine_tv_runs as compare  # noqa: E402
+import evidence_containment as ec  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSITIVE_CONTROLS = {
@@ -173,7 +176,7 @@ def timing_only_stage_changes(diff: dict) -> int:
     return total
 
 
-def write_summary(path: Path, diff: dict, failures: list[str]) -> None:
+def summary_text(diff: dict, failures: list[str]) -> str:
     summary = diff["summary"]
     lines = [
         "# Machine-TV repeat stability",
@@ -189,7 +192,7 @@ def write_summary(path: Path, diff: dict, failures: list[str]) -> None:
         f"- Toolchain identity matches: {summary.get('toolchain_identity', {}).get('matches')}",
         f"- Stability failures: {len(failures)}",
     ]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "\n".join(lines) + "\n"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -207,24 +210,43 @@ def main(argv: list[str]) -> int:
     if args.jobs < 1 or args.timeout < 1:
         print("--jobs and --timeout must be positive", file=sys.stderr)
         return 2
-    output_dir = args.output_dir.resolve()
-    output_dir.mkdir(parents=True, exist_ok=True)
-    base_path = output_dir / "machine_tv_base.json"
-    repeat_path = output_dir / "machine_tv_repeat.json"
-    diff_path = output_dir / "machine_tv_diff.json"
-    summary_path = output_dir / "summary.md"
+    # Coherent regenerable diagnostic tree: lexicalize (never .resolve(),
+    # which erases symlink identity), preflight closure before any child
+    # benchmark invocation, build all four files in one private staging
+    # sibling, then controlled replacement. A machinery failure discards
+    # staging and leaves the previous final tree byte-for-byte untouched;
+    # completed diagnostics (even with stability failures) publish the
+    # complete tree, preserving current useful behavior.
+    output_dir = Path(os.path.abspath(args.output_dir))
+    problem = ec.output_root_problem(output_dir)
+    if problem is not None:
+        print(f"machine-TV stability check failed: output root closure refused: {problem}", file=sys.stderr)
+        return 1
+    staging = ec.make_staging_dir(output_dir)
+    base_path = staging / "machine_tv_base.json"
+    repeat_path = staging / "machine_tv_repeat.json"
+    diff_path = staging / "machine_tv_diff.json"
+    summary_path = staging / "summary.md"
     try:
         pins = load_pins()
         run_benchmark(args.mumei_bin, base_path, args.jobs, args.timeout)
         run_benchmark(args.mumei_bin, repeat_path, args.jobs, args.timeout)
         base, repeat = compare.load_report(base_path), compare.load_report(repeat_path)
         diff = compare.compare_reports(base, repeat)
-    except (OSError, RuntimeError, ValueError, json.JSONDecodeError) as exc:
+        ec.atomic_write_bytes(diff_path, (json.dumps(diff, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        failures = stability_failures(diff, base, repeat, pins)
+        ec.atomic_write_bytes(summary_path, summary_text(diff, failures).encode("utf-8"))
+    except (OSError, RuntimeError, ValueError, json.JSONDecodeError,
+            ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+        shutil.rmtree(staging, ignore_errors=True)
         print(f"machine-TV stability check failed: {exc}", file=sys.stderr)
         return 1
-    diff_path.write_text(json.dumps(diff, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    failures = stability_failures(diff, base, repeat, pins)
-    write_summary(summary_path, diff, failures)
+    try:
+        ec.replace_tree_with_staging(staging, output_dir)
+    except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+        shutil.rmtree(staging, ignore_errors=True)
+        print(f"machine-TV stability check failed: output publication refused: {exc}", file=sys.stderr)
+        return 1
     print(json.dumps({
         "pinned_cases": len(pins.get("cases", {})),
         "cases_compared": diff["summary"]["cases_compared"],
