@@ -448,3 +448,32 @@ def test_parent_symlink_check_precedes_identical_compare(tmp_path):
     linkdir.symlink_to(outside, target_is_directory=True)
     with pytest.raises(ec.SymlinkTargetRefused):
         ec.write_bytes_once_or_identical(linkdir / "out.json", b"payload")
+
+
+def test_write_target_problems_symlink_loop_root_structured(tmp_path):
+    """A looped symlink as the root must yield structured problems, never a
+    RuntimeError escape."""
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    problems = ec.write_target_problems(loop / "sub", "a/b.json")
+    assert problems, "loop root must fail closed"
+    assert any("unresolvable" in p or "symlink" in p for p in problems)
+
+
+def test_write_target_problems_symlink_loop_target_structured(tmp_path):
+    """A looped symlink inside the target path is a structured problem."""
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    problems = ec.write_target_problems(tmp_path, "loop/out.json")
+    assert problems
+    assert any("unresolvable" in p or "symlink" in p for p in problems)
+
+
+def test_write_target_problems_never_raises_on_loop(tmp_path):
+    """Non-vacuity: naive resolution really raises RuntimeError, the helper
+    converts it."""
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    with pytest.raises(RuntimeError):
+        (tmp_path / "loop" / "out.json").resolve()
+    assert ec.write_target_problems(tmp_path, "loop/out.json")

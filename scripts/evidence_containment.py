@@ -88,12 +88,15 @@ def write_target_problems(root, rel) -> list[str]:
     root = Path(root)
     if strict_relpath(rel) is None:
         return [f"write target is not a strict contained POSIX relpath: {rel!r}"]
-    resolved_root = root.resolve()
+    try:
+        resolved_root = root.resolve()
+    except (OSError, RuntimeError):
+        return [f"write root unresolvable (symlink loop or IO error): {root!r}"]
     target = root / rel
     try:
         resolved = target.resolve()
-    except OSError:
-        return [f"write target unresolvable: {rel!r}"]
+    except (OSError, RuntimeError):
+        return [f"write target unresolvable (symlink loop or IO error): {rel!r}"]
     if not str(resolved).startswith(str(resolved_root) + "/"):
         return [f"write target escapes the output root: {rel!r}"]
     if target.is_symlink():
