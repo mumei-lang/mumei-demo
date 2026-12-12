@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec  # noqa: E402
 import run_contract_bench as cb  # noqa: E402
 
 ENTRY = """
@@ -196,9 +197,16 @@ def run_native(
     def retain_bundle(work: Path) -> None:
         if retain is None:
             return
-        retain.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(work / "case.mm", retain / "case.mm")
-        shutil.copytree(work / "bundle", retain / "bundle", symlinks=False)
+        # The retained case.mm must be the parent-side intended input bytes,
+        # never the child-mutable scratch file copied back after execution:
+        # a malicious or buggy child could mutate scratch and corrupt the
+        # retained raw evidence. The child-created bundle tree is untrusted
+        # data at this handoff: copy_tree_closed scans the whole tree with
+        # no-follow semantics before any byte is read or written, so a
+        # pre-planted symlink/FIFO/nonregular entry hard-stops retention
+        # instead of copying victim bytes or hanging.
+        ec.atomic_write_bytes(retain / "case.mm", (source + ENTRY).encode("utf-8"))
+        ec.copy_tree_closed(work / "bundle", retain / "bundle")
 
     with tempfile.TemporaryDirectory(prefix="machine-tv-bench-") as directory:
         work = Path(directory)
@@ -470,18 +478,58 @@ def main(argv: list[str]) -> int:
         cases = [case for case in cases if case["id"] in args.only]
     if not cases:
         parser.error("no contract benchmark cases")
+    # Retention root closure before any measurement: the final retention root
+    # is immutable one-issuance evidence — no bytes reach it during
+    # measurement. The whole invocation tree is built in one private staging
+    # sibling and published once after the report write. A symlinked or
+    # non-directory root/parent, or an existing non-empty root (operator
+    # conflict — never silent merge/replacement), fails closed before any
+    # child invocation. Malformed corpus identifiers are fail-closed
+    # measurement input errors, never normalized paths.
+    retain_root = None
+    staging = None
+    if args.retain_bundles is not None:
+        retain_root = Path(os.path.abspath(args.retain_bundles))
+        problem = ec.output_root_problem(retain_root)
+        if problem is not None:
+            print(f"machine-TV benchmark failed: retention root closure refused: {problem}", file=sys.stderr)
+            return 1
+        if retain_root.is_dir() and any(retain_root.iterdir()):
+            print(
+                f"machine-TV benchmark failed: retention root is not empty: {retain_root} — "
+                "immutable one-issuance evidence is never merged or replaced; delete it explicitly as an operator decision",
+                file=sys.stderr,
+            )
+            return 1
+        malformed = sorted(case["id"] for case in cases if ec.path_component_problem(case["id"]) is not None)
+        if malformed:
+            print(
+                f"machine-TV benchmark failed: malformed case ids are measurement input errors, never normalized: {malformed}",
+                file=sys.stderr,
+            )
+            return 1
+        staging = ec.make_staging_dir(retain_root)
     started = dt.datetime.now(dt.timezone.utc)
     environment_start = host_environment()
     toolchain = toolchain_observation(mumei_bin, args.timeout)
     clock = time.monotonic()
 
     def run_selected_case(case: dict) -> dict:
-        if args.retain_bundles is None:
+        if staging is None:
             return run_case(case, mumei_bin, args.timeout)
-        return run_case(case, mumei_bin, args.timeout, args.retain_bundles)
+        return run_case(case, mumei_bin, args.timeout, staging)
 
-    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        records = list(pool.map(run_selected_case, cases))
+    try:
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            records = list(pool.map(run_selected_case, cases))
+    except Exception as exc:
+        # Any retention closure/copy/write failure fails the invocation
+        # closed: nothing is published to the immutable final retention root,
+        # and the private staging residue is non-evidence best-effort cleanup.
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
+        print(f"machine-TV benchmark failed closed during measurement: {exc}", file=sys.stderr)
+        return 1
     summary = summarize(records)
     doc = {
         "schema_version": "mumei-demo.machine-tv-bench/v1",
@@ -497,8 +545,25 @@ def main(argv: list[str]) -> int:
     }
     report_name = "machine_tv_bench_filtered.json" if args.only else "machine_tv_bench.json"
     output = args.output or cb.REPO_ROOT / "reports" / report_name
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    # Ordering contract: the regenerable report is atomically replaced first
+    # (testing the user-selected report path), then the immutable retention
+    # staging is published last. Honest boundary: no cross-root atomicity is
+    # claimed — a crash between the two leaves an independently valid report
+    # that does not assert retention exists.
+    try:
+        ec.atomic_replace_bytes(output, (json.dumps(doc, indent=2) + "\n").encode("utf-8"))
+    except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
+        print(f"machine-TV benchmark failed: report output closure refused: {exc}", file=sys.stderr)
+        return 1
+    if staging is not None:
+        try:
+            ec.publish_staged_tree(staging, retain_root)
+        except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+            shutil.rmtree(staging, ignore_errors=True)
+            print(f"machine-TV benchmark failed: retention publication refused: {exc}", file=sys.stderr)
+            return 1
     print(json.dumps(summary, indent=2))
     print(f"Wrote {output}")
     return 0

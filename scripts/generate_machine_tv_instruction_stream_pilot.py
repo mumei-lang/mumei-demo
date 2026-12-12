@@ -26,6 +26,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec  # noqa: E402
+
 SCHEMA = "machine-tv-instruction-stream/v0"
 BOUNDARY = (
     "byte-level objdump transcription of a real compiled object only — never translation "
@@ -108,9 +111,12 @@ def main() -> int:
     # content-addressed object bytes: consumers recompute the digest from the
     # committed bytes and never need producer cooperation or re-execution
     objects_dir = args.output.parent / "objects"
-    objects_dir.mkdir(parents=True, exist_ok=True)
     object_path = objects_dir / f"{object_digest}.o"
-    object_path.write_bytes(obj_bytes)
+    # Content-addressed immutable object bytes: identical regeneration is
+    # accepted as identical; differing bytes at the same content-addressed
+    # path are a hard conflict; symlink targets/parents are refused even
+    # when the victim bytes are byte-identical.
+    ec.write_bytes_once_or_identical(object_path, obj_bytes)
     object_ref = f"objects/{object_digest}.o"
     artifact = {
         "schema": SCHEMA,
@@ -132,9 +138,10 @@ def main() -> int:
         },
         "boundary": BOUNDARY,
     }
-    args.output.parent.mkdir(parents=True, exist_ok=True)
+    # Regenerable operator-target artifact JSON: atomic replacement;
+    # symlink/nonregular targets and symlinked parents refused.
     encoded = json.dumps(artifact, indent=2) + "\n"
-    args.output.write_text(encoded)
+    ec.atomic_replace_bytes(args.output, encoded.encode("utf-8"))
     print(f"instruction-stream pilot: {len(instructions)} instructions, {total_bytes} bytes, object {artifact['object_digest'][:16]}... -> {args.output}; object bytes -> {object_path}")
     return 0
 

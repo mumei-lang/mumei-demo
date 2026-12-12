@@ -336,6 +336,71 @@ def publish_staged_tree(staging: Path, output_dir: Path) -> None:
     os.rename(staging, output_dir)
 
 
+def replace_tree_with_staging(staging: Path, output_root: Path) -> None:
+    """Replace a regenerable output tree with a fully built staging tree.
+
+    For coherent regenerable diagnostic trees (unlike immutable one-issuance
+    evidence, which uses :func:`publish_staged_tree` and refuses any existing
+    content): the complete new tree is built in private staging and installed
+    in one controlled replacement, so a failed build before publication leaves
+    the previous tree byte-for-byte untouched and observers never see a
+    partial or mixed generation.
+
+    Closure discipline:
+    - a symlink output root is refused even when dangling (``os.path.lexists``
+      semantics — ``Path.exists`` alone would let a dangling symlink evade
+      closure);
+    - any existing parent component that is a symlink or an existing
+      non-directory is refused;
+    - an existing non-directory output root (regular file, FIFO, ...) is
+      refused.
+
+    Installation: an absent root is published with a single ``os.rename``.
+    An existing directory is first renamed aside to a fresh unpredictable
+    sibling path, then the staging tree is renamed into place; when the
+    second rename fails and the final path is absent, the old tree is
+    best-effort rolled back before re-raising. The moved-aside tree is
+    deleted only after successful installation.
+
+    Honest claim boundary: this is a controlled regenerable-tree replacement
+    with a small non-atomic window while the old tree is moved aside — it is
+    not multi-tree atomicity, and it does not protect against an active
+    attacker racing inside the same parent directory (out of scope, same as
+    every helper in this module).
+    """
+    import shutil as _shutil
+
+    staging = Path(staging)
+    output_root = Path(output_root)
+    if output_root.is_symlink():
+        raise SymlinkTargetRefused(f"refusing symlink output root: {output_root}")
+    for parent in (output_root.parent, *output_root.parent.parents):
+        if parent.is_symlink():
+            raise SymlinkTargetRefused(f"refusing symlink parent component: {parent}")
+        if parent.exists() and not parent.is_dir():
+            raise OverwriteConflict(f"output root parent component is an existing non-directory: {parent}")
+    if os.path.lexists(output_root) and not output_root.is_dir():
+        raise OverwriteConflict(f"output root exists and is not a directory: {output_root}")
+    if not os.path.lexists(output_root):
+        os.rename(staging, output_root)
+        return
+    fd, moved_aside_name = tempfile.mkstemp(prefix=output_root.name + ".moved-aside-", dir=output_root.parent)
+    os.close(fd)
+    os.unlink(moved_aside_name)
+    moved_aside = Path(moved_aside_name)
+    os.rename(output_root, moved_aside)
+    try:
+        os.rename(staging, output_root)
+    except OSError:
+        if not os.path.lexists(output_root):
+            try:
+                os.rename(moved_aside, output_root)
+            except OSError:
+                pass
+        raise
+    _shutil.rmtree(moved_aside)
+
+
 def make_staging_dir(output_dir: Path) -> Path:
     """Create a fresh unpredictable sibling staging directory for tree emission.
 
