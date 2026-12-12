@@ -33,7 +33,6 @@ import check_machine_tv_stability as stability  # noqa: E402
 import compare_machine_tv_runs as compare  # noqa: E402
 import evidence_containment as ec  # noqa: E402
 import generate_machine_tv_instruction_stream_pilot as pilot  # noqa: E402
-import run_contract_bench as cb  # noqa: E402
 import run_machine_tv_bench as bench  # noqa: E402
 
 PORT = "atom target(x: i64) -> i64\n    requires: true;\n    ensures: result == x;\n    body: { x };\n"
@@ -154,17 +153,22 @@ def freeze_bench(monkeypatch, build_effect=None):
         lambda: {"sampled_at": "frozen", "os": "linux", "arch": "x86_64", "cpu_count": 8},
     )
     monkeypatch.setattr(bench, "toolchain_observation", lambda b, t: {"status": "unavailable", "reason": "frozen"})
-    monkeypatch.setattr(cb, "git_identity", lambda root: {"commit": "frozen"})
-    monkeypatch.setattr(cb, "verifier_identity", lambda b: {"version": "frozen"})
-    monkeypatch.setattr(cb, "load_cases", lambda: ([dict(CASE, ports=dict(CASE["ports"]))], []))
+    # Patch the exact module object bench uses: test_run_contract_bench.py
+    # overwrites sys.modules["run_contract_bench"] with a manually reloaded
+    # copy, so the name `cb` in this test file is not necessarily the object
+    # bench captured at its own import time. bench.cb is authoritative.
+    bench_cb = bench.cb
+    monkeypatch.setattr(bench_cb, "git_identity", lambda root: {"commit": "frozen"})
+    monkeypatch.setattr(bench_cb, "verifier_identity", lambda b: {"version": "frozen"})
+    monkeypatch.setattr(bench_cb, "load_cases", lambda: ([dict(CASE, ports=dict(CASE["ports"]))], []))
     monkeypatch.setattr(
-        cb, "verify_text",
+        bench_cb, "verify_text",
         lambda mumei_bin, source, timeout: {
             "outcome": "proven", "status": "verified", "seconds": 0.01, "budget_seconds": timeout,
         },
     )
     monkeypatch.setattr(
-        cb, "vacuity_result",
+        bench_cb, "vacuity_result",
         lambda case, verdicts, mumei_bin, timeout: (
             "independent",
             {"outcome": "refuted", "status": "failed", "seconds": 0.01, "budget_seconds": timeout},
@@ -467,7 +471,7 @@ def test_main_retention_root_regular_file_refused(tmp_path, monkeypatch):
 def test_main_malformed_case_id_refused_before_measurement(tmp_path, monkeypatch):
     spy = freeze_bench(monkeypatch)
     bad = dict(CASE, id="../escape", ports=dict(CASE["ports"]))
-    monkeypatch.setattr(cb, "load_cases", lambda: ([bad], []))
+    monkeypatch.setattr(bench.cb, "load_cases", lambda: ([bad], []))
     rc = bench.main(bench_args(tmp_path))
     assert rc == 1
     assert [a for a in spy if a[2] == "build"] == []
