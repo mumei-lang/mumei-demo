@@ -79,13 +79,16 @@ def strict_json(path: Path) -> dict:
     return value
 
 
-def write_json(path: Path, value: dict) -> None:
-    path.write_text(json.dumps(value, indent=2, sort_keys=False) + "\n", encoding="utf-8")
-
-
 def write_bytes(path: Path, data: bytes) -> None:
+    """Exclusive-create write: fail-closed on any preexisting entry or symlink."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(data)
+
+
+def write_json(path: Path, value: dict) -> None:
+    write_bytes(path, (json.dumps(value, indent=2, sort_keys=False) + "\n").encode("utf-8"))
 
 
 # ---------------------------------------------------------------------------
@@ -116,6 +119,19 @@ def validate_merge_binding(repo_root: Path) -> None:
 # ---------------------------------------------------------------------------
 # Checkout contamination scanning (no symlink following)
 # ---------------------------------------------------------------------------
+
+
+def symlinked_chain_component(path: Path) -> str | None:
+    """Return the first symlinked component of path (itself or any ancestor
+    up to the filesystem root), or None when the whole chain is real."""
+    current = path
+    while True:
+        if os.path.islink(current):
+            return str(current)
+        parent = current.parent
+        if parent == current:
+            return None
+        current = parent
 
 
 def scan_tree_no_follow(root: Path):
@@ -180,6 +196,13 @@ def scan_checkout_contamination(checkout: Path) -> dict[str, bool]:
 # ---------------------------------------------------------------------------
 
 
+def checkout_index_flag_contamination(checkout: Path) -> bool:
+    """True when any index entry carries assume-unchanged or skip-worktree
+    flags, which would hide modified bytes from `git status --porcelain`."""
+    listing = run_capture(["git", "-C", str(checkout), "ls-files", "-v"])
+    return any(line[:1] != "H" for line in listing.splitlines() if line)
+
+
 def validate_toolchain(args: argparse.Namespace, manifest: dict) -> dict:
     toolchain = manifest["toolchain"]
     checkout = args.mumei_agent_checkout
@@ -196,6 +219,12 @@ def validate_toolchain(args: argparse.Namespace, manifest: dict) -> dict:
     ignored_files = sorted(filter(None, ignored.splitlines()))
     porcelain = run_capture(["git", "-C", str(checkout), "status", "--porcelain=v1", "--untracked-files=all"])
     modified = any(line and not line.startswith("??") for line in porcelain.splitlines())
+    # `git status` hides modified bytes behind the assume-unchanged and
+    # skip-worktree index flags. `git ls-files -v` exposes them: in a clean
+    # pinned checkout every entry must be tagged `H` (cached, no flags);
+    # a lowercase letter means assume-unchanged and `S`/`s` means
+    # skip-worktree — either can conceal modified execution bytes.
+    modified = modified or checkout_index_flag_contamination(checkout)
     checks["mumei_agent_untracked_files"] = untracked_files
     checks["mumei_agent_ignored_files"] = ignored_files
     checks["mumei_agent_checkout_clean"] = not modified and not untracked_files
@@ -232,6 +261,8 @@ def git_object_bytes(repo: Path, commit: str, path: str) -> tuple[bytes, str]:
 
 
 def extract_inputs(args: argparse.Namespace, manifest: dict, artifact_root: Path) -> None:
+    symlinked = symlinked_chain_component(artifact_root)
+    require(symlinked is None, f"artifact root chain contains a symlink: {symlinked}")
     present = scan_artifact_files(artifact_root)
     require(present == {"target_manifest.json"}, f"artifact root is not pre-execution clean: {sorted(present)}")
 

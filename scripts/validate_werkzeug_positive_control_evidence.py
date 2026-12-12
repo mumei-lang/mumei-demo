@@ -132,7 +132,15 @@ def validate_epoch(iso: str) -> float | None:
 def validate_artifact_closure(root: Path, expected_files: set[str], problems: list[str]) -> None:
     if root.is_symlink():
         problems.append("artifact root is a symlink")
-        return
+    else:
+        ancestor = root.parent
+        while True:
+            if ancestor.is_symlink():
+                problems.append(f"artifact root ancestor is a symlink: {ancestor}")
+                break
+            if ancestor.parent == ancestor:
+                break
+            ancestor = ancestor.parent
     present_files: set[str] = set()
     present_dirs: set[str] = set()
     stack = [root]
@@ -821,7 +829,23 @@ def _validate(root: Path, repo_root: Path) -> dict:
 
     validate_artifact_closure(root, expected_files, problems)
 
-    for path in sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink()):
+    secret_scan_files: list[Path] = []
+    scan_stack = [root]
+    while scan_stack:
+        current = scan_stack.pop()
+        try:
+            scan_entries = list(os.scandir(current))
+        except OSError:
+            continue
+        for scan_entry in scan_entries:
+            entry_path = Path(scan_entry.path)
+            if scan_entry.is_symlink():
+                continue  # never follow; closure validation reports it
+            if scan_entry.is_dir(follow_symlinks=False):
+                scan_stack.append(entry_path)
+            elif scan_entry.is_file(follow_symlinks=False):
+                secret_scan_files.append(entry_path)
+    for path in sorted(secret_scan_files):
         text = path.read_bytes().decode("utf-8", errors="ignore")
         for token in FORBIDDEN_SECRET_PATTERNS:
             if token in text:

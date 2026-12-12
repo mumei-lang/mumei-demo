@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -1447,3 +1449,99 @@ def test_runner_execute_audit_never_spawns_when_stdout_symlinked(tmp_path: Path)
             checkout=tmp_path,
             ephemeral_root=tmp_path,
         )
+
+
+# ---------------------------------------------------------------------------
+# Symlink-chain, exclusive-write, and index-flag hardening
+# ---------------------------------------------------------------------------
+
+
+def test_mutation_artifact_root_ancestor_symlink(bundle: Path, tmp_path: Path) -> None:
+    outer = tmp_path / "outer"
+    os.symlink(tmp_path, outer)
+    aliased = outer / bundle.name
+    assert not aliased.is_symlink()
+    problems = validate(aliased)
+    assert any("artifact root ancestor is a symlink" in problem for problem in problems), problems
+
+
+def test_runner_write_bytes_exclusive_refuses_preexisting(tmp_path: Path) -> None:
+    target = tmp_path / "out.bin"
+    target.write_bytes(b"original")
+    with pytest.raises(FileExistsError):
+        runner.write_bytes(target, b"replacement")
+    assert target.read_bytes() == b"original"
+
+
+def test_runner_write_bytes_exclusive_refuses_symlink(tmp_path: Path) -> None:
+    victim = tmp_path / "victim.bin"
+    victim.write_bytes(b"victim")
+    target = tmp_path / "out.bin"
+    target.symlink_to(victim)
+    with pytest.raises(FileExistsError):
+        runner.write_bytes(target, b"replacement")
+    assert victim.read_bytes() == b"victim"
+
+
+def test_runner_index_flag_contamination_detects_assume_unchanged(tmp_path: Path) -> None:
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    subprocess.run(["git", "-C", str(checkout), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.email", "t@t"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.name", "t"], check=True)
+    tracked = checkout / "module.py"
+    tracked.write_text("original\n")
+    subprocess.run(["git", "-C", str(checkout), "add", "module.py"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "commit", "-qm", "init"], check=True)
+    assert runner.checkout_index_flag_contamination(checkout) is False
+    subprocess.run(["git", "-C", str(checkout), "update-index", "--assume-unchanged", "module.py"], check=True)
+    tracked.write_text("modified bytes hidden from porcelain\n")
+    porcelain = subprocess.run(
+        ["git", "-C", str(checkout), "status", "--porcelain=v1", "--untracked-files=all"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    assert porcelain.strip() == "", "sanity: porcelain must hide the modification for this test to be non-vacuous"
+    assert runner.checkout_index_flag_contamination(checkout) is True
+
+
+def test_runner_index_flag_contamination_detects_skip_worktree(tmp_path: Path) -> None:
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    subprocess.run(["git", "-C", str(checkout), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.email", "t@t"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.name", "t"], check=True)
+    tracked = checkout / "module.py"
+    tracked.write_text("original\n")
+    subprocess.run(["git", "-C", str(checkout), "add", "module.py"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "commit", "-qm", "init"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "update-index", "--skip-worktree", "module.py"], check=True)
+    assert runner.checkout_index_flag_contamination(checkout) is True
+
+
+def test_mutation_secret_scan_never_follows_symlinked_dirs(bundle: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "leak.txt").write_text("sk-or-test-secret-token\n", encoding="utf-8")
+    link = bundle / "inputs" / "linked"
+    link.symlink_to(outside, target_is_directory=True)
+    problems = validate(bundle)
+    assert any("symlink" in problem for problem in problems), problems
+    assert not any("secret-shaped token" in problem for problem in problems), (
+        "scan must never follow the symlinked dir into outside content", problems,
+    )
+
+
+def test_mutation_secret_scan_detects_token_in_real_file(bundle: Path) -> None:
+    target = bundle / "inputs" / "vulnerable" / "werkzeug" / "formparser.py"
+    target.write_text(target.read_text(encoding="utf-8") + "\nsk-or-test-secret-token\n", encoding="utf-8")
+    problems = validate(bundle)
+    assert any("secret-shaped token" in problem for problem in problems), problems
+
+
+def test_runner_symlinked_chain_component_detects_ancestor(tmp_path: Path) -> None:
+    real = tmp_path / "real"
+    real.mkdir()
+    link = tmp_path / "link"
+    link.symlink_to(real)
+    assert runner.symlinked_chain_component(link / "child") == str(link)
+    assert runner.symlinked_chain_component(real / "child") is None
