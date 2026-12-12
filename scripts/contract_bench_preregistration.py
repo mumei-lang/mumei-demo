@@ -140,10 +140,16 @@ def strict_loads(raw: bytes):
         return result
 
     text = raw.decode("utf-8")
-    for token in ("NaN", "Infinity", "-Infinity"):
-        if re.search(rf"(?<![\w\"]){re.escape(token)}", text):
-            raise ValueError("non-finite constant")
-    return json.loads(text, object_pairs_hook=no_dupes, parse_float=no_nonfinite)
+
+    def no_constant(token):
+        raise ValueError(f"non-finite constant: {token}")
+
+    return json.loads(
+        text,
+        object_pairs_hook=no_dupes,
+        parse_float=no_nonfinite,
+        parse_constant=no_constant,
+    )
 
 
 def strict_load(path: Path):
@@ -374,8 +380,10 @@ def validate_preregistration(doc, repo_root: Path, corpus_dir: Path | None = Non
                             problems.append(f"arms[{index}].intervention.description: frozen state requires non-empty")
                         if arm.get("role") == "treatment" and relpath is None:
                             problems.append(f"arms[{index}].intervention: frozen treatment arm requires a pinned artifact")
-        if len(set(arm_ids)) != len(arm_ids) or any(not isinstance(a, str) or not a for a in arm_ids):
-            problems.append("arms: arm_id values must be unique non-empty strings")
+        if any(not isinstance(a, str) or not a for a in arm_ids):
+            problems.append("arms: arm_id values must be non-empty strings")
+        elif len(set(arm_ids)) != len(arm_ids):
+            problems.append("arms: arm_id values must be unique")
         if roles.count("control") != 1:
             problems.append("arms: exactly one control arm is required")
 

@@ -177,6 +177,21 @@ def test_strict_loads_rejects_non_finite():
         cb.strict_loads(b'{"a": Infinity}')
 
 
+def test_strict_loads_rejects_negative_infinity_and_big_float():
+    with pytest.raises(ValueError, match="non-finite"):
+        cb.strict_loads(b'{"a": -Infinity}')
+    with pytest.raises(ValueError, match="non-finite"):
+        cb.strict_loads(b'{"a": 1e999}')
+
+
+def test_strict_loads_accepts_tokens_inside_strings():
+    """Non-vacuity: 'Infinity'/'NaN' inside string values are not constants."""
+    doc = cb.strict_loads(b'{"note": "foo Infinity bar", "x": ["NaN"], "y": 1.5}')
+    assert doc["note"] == "foo Infinity bar"
+    assert doc["x"] == ["NaN"]
+    assert doc["y"] == 1.5
+
+
 # ---------- state machine ----------
 
 
@@ -228,6 +243,34 @@ def test_single_arm_rejected():
 def test_duplicate_arm_ids_rejected():
     doc = cb.build_template("test-measurement-1", CORPUS, 10, ["a", "a"])
     assert validate(doc) != []
+
+
+def test_non_string_arm_id_rejected_without_crash():
+    """Unhashable/non-string arm ids must produce problems, not exceptions."""
+    doc = make_template()
+    doc["arms"][0]["arm_id"] = ["unhashable"]
+    problems = validate(doc)
+    assert any("arm_id" in p for p in problems)
+    doc = make_template()
+    doc["arms"][0]["arm_id"] = 7
+    assert validate(doc) != []
+
+
+def test_empty_arm_id_rejected():
+    doc = cb.build_template("test-measurement-1", CORPUS, 10, ["", "treatment"])
+    assert validate(doc) != []
+
+
+@pytest.mark.parametrize("bad_id", ["X", "has space", "a/b", "", "x"])
+def test_measurement_id_format(bad_id):
+    doc = make_template(measurement_id=bad_id)
+    assert validate(doc) != []
+
+
+@pytest.mark.parametrize("ok_id", ["round4-intervention-a", "cohort.measurement.v2", "abc"])
+def test_measurement_id_format_valid(ok_id):
+    doc = make_template(measurement_id=ok_id)
+    assert validate(doc) == []
 
 
 def test_two_control_arms_rejected():
