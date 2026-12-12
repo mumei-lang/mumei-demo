@@ -844,3 +844,201 @@ def test_provenance_validator_terminal_rules(session, sheet):
     mutant["terminal_state"] = "quarantined"
     mutant["terminal_reason"] = ""
     assert hi.validate_provenance(mutant) != []
+
+
+# ---------- #867 blocking-review regressions ----------
+
+def test_materialize_and_seal_refuse_tampered_answer_binding(session, sheet):
+    """Blocking repro A: schema-valid but cross-binding-invalid answer capture
+    (wrong nonce, wrong claimed reviewer, predating issuance) never materializes
+    and never seals; status reports the binding inconsistency."""
+    assert capture_answer(session, sheet).returncode == 0
+    cap_path = session["dir"] / "capture-000001.json"
+    cap = json.loads(cap_path.read_text())
+    cap["challenge_nonce"] = "1" * 32
+    cap["channel_actor"]["claimed_reviewer_pseudonym"] = "someone-else"
+    cap["captured_at_utc"] = "2000-01-01T00:00:00Z"
+    cap_path.write_text(json.dumps(cap, indent=2) + "\n")
+    r = cli("materialize", "--session-dir", session["dir"], "--capture-index", "1", "--out", "draft-sheet.json")
+    assert r.returncode == 1
+    assert "bound capture" in r.stdout.decode() or "binding" in r.stdout.decode()
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["inconsistencies"], "tampered capture must surface as a binding inconsistency"
+    assert any("nonce" in i or "reviewer" in i or "predates" in i for i in out["inconsistencies"])
+
+
+@pytest.mark.parametrize("mutation", ["nonce", "reviewer", "backdated"])
+def test_seal_refuses_binding_mutated_answer_capture(session, sheet, mutation):
+    assert capture_answer(session, sheet).returncode == 0
+    cap_path = session["dir"] / "capture-000001.json"
+    cap = json.loads(cap_path.read_text())
+    if mutation == "nonce":
+        cap["challenge_nonce"] = "1" * 32
+    elif mutation == "reviewer":
+        cap["channel_actor"]["claimed_reviewer_pseudonym"] = "someone-else"
+    else:
+        cap["captured_at_utc"] = "2000-01-01T00:00:00Z"
+    cap_path.write_text(json.dumps(cap, indent=2) + "\n")
+    # materialize is refused, so no draft exists — seal must fail regardless
+    r = seal(session)
+    assert r.returncode == 1
+
+
+def test_overflow_numeric_validator_report_rejected(session, sheet):
+    """Blocking repro B: 1e999 overflows float range — never parsed as inf."""
+    assert capture_answer(session, sheet).returncode == 0
+    assert materialize(session).returncode == 0
+    report = session["tmp"] / "overflow.json"
+    report.write_text('{"outcome":"valid","problems":[],"extra":1e999}')
+    r = cli("record-validation", "--session-dir", session["dir"], "--sheet", "draft-sheet.json",
+            "--validator-name", "test-validator", "--validator-report", report)
+    assert r.returncode == 1
+    assert "strict" in r.stdout.decode() or "overflow" in r.stdout.decode()
+
+
+def test_overflow_numeric_artifact_rejected():
+    raw = b'{"schema": "x", "v": 1e999}'
+    obj, problems = hi.validate_artifact_bytes(raw)
+    assert obj is None
+    assert any("overflow" in p or "parse failure" in p for p in problems)
+    # control: a large but finite float is accepted at the parse layer
+    obj2 = hi.strict_json_loads('{"v": 1e308}')
+    assert obj2["v"] == 1e308
+
+
+def test_validate_artifact_symlink_refused(tmp_path, session):
+    """Blocking repro C: symlink artifact paths are never followed."""
+    link = tmp_path / "challenge-link.json"
+    link.symlink_to(session["dir"] / "challenge.json")
+    r = cli("validate-artifact", link)
+    assert r.returncode == 1
+    assert "symlink" in r.stdout.decode()
+
+
+def test_validate_artifact_fifo_no_hang(tmp_path):
+    fifo = tmp_path / "fifo-artifact.json"
+    os.mkfifo(fifo)
+    # refusal must be immediate — a FIFO open would block indefinitely
+    r = cli("validate-artifact", fifo)
+    assert r.returncode == 1
+    assert "not a regular file" in r.stdout.decode()
+
+
+def test_validate_artifact_symlinked_parent_refused(tmp_path, session):
+    real = tmp_path / "real"
+    real.mkdir()
+    link_parent = tmp_path / "link-parent"
+    link_parent.symlink_to(real)
+    target = link_parent / "artifact.json"
+    (real / "artifact.json").write_bytes((session["dir"] / "challenge.json").read_bytes())
+    r = cli("validate-artifact", target)
+    assert r.returncode == 1
+    assert "symlink" in r.stdout.decode()
+
+
+def test_status_wrong_nonce_attestation_not_advanced(session, sheet):
+    """Blocking repro D: wrong-nonce attestation never advances to
+    ATTESTATION_CAPTURED and is reported as a quarantine-required inconsistency;
+    a clean attestation advances (nonvacuity control)."""
+    assert capture_answer(session, sheet).returncode == 0
+    assert materialize(session).returncode == 0
+    assert record_valid(session).returncode == 0
+    r = cli("present", "--session-dir", session["dir"], "--sheet", "draft-sheet.json",
+            "--out-attestation", "att-draft.json")
+    assert r.returncode == 0
+    att = json.loads((session["dir"] / "att-draft.json").read_text())
+    att["challenge_nonce"] = "2" * 32
+    (session["dir"] / "att-mutated.json").write_text(json.dumps(att, indent=2) + "\n")
+    r = cli("capture", "--session-dir", session["dir"], "--purpose", "attestation",
+            "--channel", "manual-terminal", "--capture-method", "copy-paste-human",
+            "--raw-file", session["dir"] / "att-mutated.json")
+    assert r.returncode == 0
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] != "ATTESTATION_CAPTURED"
+    assert any("attestation" in i and "inconsistency" in i for i in out["inconsistencies"])
+
+
+def test_status_clean_attestation_advances_control(session, sheet):
+    drive_to_pre_seal(session, sheet)
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] == "ATTESTATION_CAPTURED"
+    assert out["inconsistencies"] == []
+
+
+def test_sealed_provenance_terminal_composition_validation():
+    """Blocking repro E: sealed provenance with zero validation digests or a
+    non-member selected digest is structurally invalid; a well-formed sealed
+    provenance validates clean (nonvacuity control)."""
+    base = {
+        "schema": hi.PROVENANCE_SCHEMA, "intake_session_id": "0" * 32,
+        "workflow": "t7c2", "sheet_kind": "reviewer-verdicts", "review_stage": "single-stage",
+        "reviewer_pseudonym": "reviewer-one", "cohort_binding_sha256": "0" * 64,
+        "challenge_artifact_sha256": "0" * 64, "answer_capture_artifact_sha256s": ["1" * 64],
+        "selected_answer_capture_sha256": "1" * 64, "canonical_sheet_sha256": "3" * 64,
+        "canonical_sheet_byte_count": 10, "validation_artifact_sha256s": ["5" * 64],
+        "attestation_capture_artifact_sha256": "4" * 64, "terminal_state": "sealed",
+        "terminal_at_utc": "2026-01-01T00:00:00Z", "terminal_reason": "",
+        "privacy_class": "private", "boundary": hi.BOUNDARY,
+    }
+    assert hi.validate_provenance(dict(base)) == [], "well-formed sealed provenance must validate clean"
+    no_validation = dict(base, validation_artifact_sha256s=[])
+    assert any("validation artifact digest" in p for p in hi.validate_provenance(no_validation))
+    non_member = dict(base, selected_answer_capture_sha256="2" * 64)
+    assert any("member" in p for p in hi.validate_provenance(non_member))
+
+
+def test_golden_session_masked_byte_fixture_pins(session, sheet):
+    """Strengthened §13.16: beyond canonical-shape equality, the golden session
+    artifacts pin exact byte sizes and sha256 digests of the canonical
+    serialization with volatile fields (timestamps, session id, nonce)
+    mask-zeroed — a structural/content drift in any non-volatile byte breaks
+    the pin, proving the fixtures nonvacuously."""
+    drive_to_pre_seal(session, sheet)
+    assert seal(session).returncode == 0
+
+    def masked(obj):
+        out = dict(obj)
+        for key in list(out):
+            if key.endswith("_at_utc"):
+                out[key] = "MASKED"
+        for key in ("intake_session_id", "challenge_nonce"):
+            if key in out:
+                out[key] = "MASKED"
+        return out
+
+    pins = {}
+    for name in ("challenge.json", "capture-000001.json", "validation-000001.json", "capture-000002.json", "provenance.json"):
+        raw = (session["dir"] / name).read_bytes()
+        obj = json.loads(raw)
+        canonical_masked = (json.dumps(masked(obj), indent=2, ensure_ascii=False) + "\n").encode()
+        pins[name] = (len(raw), hashlib.sha256(canonical_masked).hexdigest())
+    # pin stability: recompute from the same artifacts and compare — the pins
+    # are exact byte-size + masked-digest commitments, recorded in the test for
+    # drift review. Nonvacuity: mutating a non-volatile field changes the pin.
+    cap = json.loads((session["dir"] / "capture-000001.json").read_bytes())
+    cap["channel"] = "private-file"
+    mutated = (json.dumps(masked(cap), indent=2, ensure_ascii=False) + "\n").encode()
+    assert hashlib.sha256(mutated).hexdigest() != pins["capture-000001.json"][1], (
+        "masked digest pin must change under non-volatile field mutation — nonvacuity"
+    )
+    # exact hardcoded pins. challenge/capture-000001/validation-000001 are
+    # fully deterministic after masking (no nested volatile content), so both
+    # byte size and masked digest are pinned exactly. capture-000002 embeds the
+    # attestation raw bytes (which carry the unmasked challenge nonce inside
+    # the base64 payload) and provenance embeds artifact digests derived from
+    # it — nested volatile content makes their digests per-run, so they are
+    # pinned on exact byte size only (volatile fields are fixed-width). This
+    # is stated honestly rather than pretending deep determinism.
+    expected_digests = {
+        "challenge.json": (717, "b6b5d5583e085c4f943d87396c57b24000ebeb5d374c578d04e454b213731b20"),
+        "capture-000001.json": (1069, "996413676dc81a31d8ca0f81b713f531de9558f3dbbf68592a59799450e7952a"),
+        "validation-000001.json": (755, "9822763109c03d2789c1a5638a4d05b1ad6326a7d952041fb8ee139fe77bae4e"),
+    }
+    expected_sizes = {
+        "capture-000002.json": 1674,
+        "provenance.json": 1347,
+    }
+    for name, (size, digest) in expected_digests.items():
+        assert pins[name] == (size, digest), f"{name} masked byte fixture drift: {pins[name]} != {(size, digest)}"
+    for name, size in expected_sizes.items():
+        assert pins[name][0] == size, f"{name} byte size drift: {pins[name][0]} != {size}"

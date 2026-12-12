@@ -13,6 +13,7 @@ import base64
 import binascii
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
@@ -73,9 +74,23 @@ def _strict_object_pairs(pairs):
     return out
 
 
+def _strict_float(literal):
+    value = float(literal)
+    if not math.isfinite(value):
+        raise ValueError(f"overflowing numeric literal rejected: {literal}")
+    return value
+
+
 def strict_json_loads(text):
-    """Strict JSON: duplicate object keys and non-finite constants rejected."""
-    return json.loads(text, object_pairs_hook=_strict_object_pairs, parse_constant=_reject_constant)
+    """Strict JSON: duplicate object keys, non-finite constants, and numeric
+    literals overflowing float range (``1e999`` → inf) are all rejected —
+    an overflowed number is never silently coerced to infinity."""
+    return json.loads(
+        text,
+        object_pairs_hook=_strict_object_pairs,
+        parse_constant=_reject_constant,
+        parse_float=_strict_float,
+    )
 
 
 def strict_json_bytes(raw: bytes):
@@ -400,6 +415,14 @@ def validate_provenance(obj, now=None):
             problems.append("provenance: sealed requires attestation capture")
         if not obj["answer_capture_artifact_sha256s"]:
             problems.append("provenance: sealed requires at least one answer capture digest")
+        if not obj["validation_artifact_sha256s"]:
+            problems.append("provenance: sealed requires at least one validation artifact digest")
+        if (
+            obj["selected_answer_capture_sha256"] is not None
+            and isinstance(obj["answer_capture_artifact_sha256s"], list)
+            and obj["selected_answer_capture_sha256"] not in obj["answer_capture_artifact_sha256s"]
+        ):
+            problems.append("provenance: sealed selected answer digest must be a member of the answer capture digest list")
         if obj["terminal_reason"] != "":
             problems.append("provenance: sealed requires exact empty terminal_reason")
     else:
@@ -460,6 +483,80 @@ def validate_artifact_bytes(raw: bytes, now=None):
     if validator is None:
         return obj, [f"unknown intake artifact schema: {schema!r}"]
     return obj, validator(obj, now=now)
+
+
+# ---------- cross-artifact session binding (centralized) ----------
+
+def capture_binding_problems(capture_obj, challenge) -> list[str]:
+    """Cross-artifact binding of one capture artifact to the session challenge.
+
+    Schema-validity alone never establishes binding: a capture whose nonce,
+    claimed reviewer, or session id does not match the challenge, or whose
+    capture timestamp predates challenge issuance, is foreign or tampered
+    evidence — never accepted by materialize/seal, and reported as a
+    quarantine-required inconsistency by status. Centralized here so all
+    three consumers apply exactly the same rules."""
+    problems = []
+    if capture_obj.get("intake_session_id") != challenge["intake_session_id"]:
+        problems.append("capture intake_session_id does not match the challenge")
+    if capture_obj.get("challenge_nonce") != challenge["challenge_nonce"]:
+        problems.append("capture challenge_nonce does not match the challenge nonce")
+    actor = capture_obj.get("channel_actor")
+    claimed = actor.get("claimed_reviewer_pseudonym") if isinstance(actor, dict) else None
+    if claimed != challenge["reviewer_pseudonym"]:
+        problems.append("capture claimed reviewer does not match the challenge reviewer")
+    captured = parse_strict_timestamp(capture_obj.get("captured_at_utc"))
+    issued = parse_strict_timestamp(challenge.get("issued_at_utc"))
+    if captured is not None and issued is not None and captured < issued:
+        problems.append("capture captured_at_utc predates challenge issuance")
+    return problems
+
+
+def validation_binding_problems(validation_obj, challenge) -> list[str]:
+    """Cross-artifact binding of one validation artifact to the challenge —
+    same centralization as capture binding."""
+    problems = []
+    if validation_obj.get("intake_session_id") != challenge["intake_session_id"]:
+        problems.append("validation intake_session_id does not match the challenge")
+    validated = parse_strict_timestamp(validation_obj.get("validated_at_utc"))
+    issued = parse_strict_timestamp(challenge.get("issued_at_utc"))
+    if validated is not None and issued is not None and validated < issued:
+        problems.append("validation validated_at_utc predates challenge issuance")
+    return problems
+
+
+def session_bound_captures(session, challenge):
+    """Valid captures bound to this challenge: schema-valid AND binding-clean.
+    Returns (bound_entries, binding_inconsistencies)."""
+    bound = []
+    inconsistencies = []
+    for entry in session["captures"]:
+        obj = entry["obj"]
+        if obj is None:
+            continue
+        if entry["problems"]:
+            continue
+        problems = capture_binding_problems(obj, challenge)
+        if problems:
+            inconsistencies.append(f"{entry['path']}: {'; '.join(problems)}")
+        else:
+            bound.append(entry)
+    return bound, inconsistencies
+
+
+def session_bound_validations(session, challenge):
+    bound = []
+    inconsistencies = []
+    for entry in session["validations"]:
+        obj = entry["obj"]
+        if obj is None or entry["problems"]:
+            continue
+        problems = validation_binding_problems(obj, challenge)
+        if problems:
+            inconsistencies.append(f"{entry['path']}: {'; '.join(problems)}")
+        else:
+            bound.append(entry)
+    return bound, inconsistencies
 
 
 # ---------- session IO ----------
@@ -693,14 +790,21 @@ def cmd_materialize(args) -> int:
         return fail(error)
     if terminal_exists(session):
         return fail("terminal provenance exists — materialization closed")
+    # centralized cross-artifact binding: a schema-valid but foreign or
+    # tampered capture (wrong nonce/reviewer/session, predating issuance)
+    # never materializes into a canonical sheet
+    bound, binding_inconsistencies = session_bound_captures(session, challenge)
     selected = None
-    for entry in session["captures"]:
+    for entry in bound:
         obj = entry["obj"]
-        if obj and entry["problems"] == [] and obj.get("capture_index") == args.capture_index:
+        if obj.get("capture_index") == args.capture_index:
             selected = obj
             break
     if selected is None:
-        return fail(f"no valid capture with index {args.capture_index}")
+        detail = f"no valid bound capture with index {args.capture_index}"
+        if binding_inconsistencies:
+            detail += f" (binding inconsistencies present: {binding_inconsistencies[0]})"
+        return fail(detail)
     if selected["purpose"] != "judgment-answer":
         return fail("materialize requires a judgment-answer capture")
     # direct identity materialization — no interpretation of any kind
@@ -852,19 +956,25 @@ def cmd_seal(args) -> int:
         return fail("sheet bytes unreadable")
     sheet_digest = sha256_hex(sheet_bytes)
 
+    # centralized cross-artifact binding: schema-validity alone never
+    # establishes the right to seal — nonce, claimed reviewer, session id and
+    # timestamp ordering against the challenge are all verified
+    bound_captures, cap_inconsistencies = session_bound_captures(session, challenge)
+    bound_validations, val_inconsistencies = session_bound_validations(session, challenge)
     captures = {
         entry["obj"]["capture_index"]: entry
-        for entry in session["captures"]
-        if entry["obj"] and entry["problems"] == [] and entry["obj"].get("intake_session_id") == challenge["intake_session_id"]
+        for entry in bound_captures
     }
     validations = {
         entry["obj"]["validation_index"]: entry
-        for entry in session["validations"]
-        if entry["obj"] and entry["problems"] == [] and entry["obj"].get("intake_session_id") == challenge["intake_session_id"]
+        for entry in bound_validations
     }
     answer_entry = captures.get(args.answer_capture_index)
     if answer_entry is None or answer_entry["obj"]["purpose"] != "judgment-answer":
-        return fail("selected answer capture missing or not judgment-answer")
+        detail = "selected answer capture missing, not judgment-answer, or binding-invalid"
+        if cap_inconsistencies:
+            detail += f" ({cap_inconsistencies[0]})"
+        return fail(detail)
     # the sheet being sealed must be the exact raw bytes of the selected capture
     selected_raw = base64.b64decode(answer_entry["obj"]["raw_content_base64"], validate=True)
     if sha256_hex(selected_raw) != sheet_digest:
@@ -902,9 +1012,7 @@ def cmd_seal(args) -> int:
         return fail("attestation sheet digest mismatch — the attestation binds different bytes")
     # one attestation only per session
     attestation_count = sum(
-        1 for entry in session["captures"]
-        if entry["obj"] and entry["problems"] == [] and entry["obj"].get("purpose") == "attestation"
-        and entry["obj"].get("intake_session_id") == challenge["intake_session_id"]
+        1 for entry in bound_captures if entry["obj"].get("purpose") == "attestation"
     )
     if attestation_count != 1:
         return fail("exactly one attestation capture per session required")
@@ -927,13 +1035,11 @@ def cmd_seal(args) -> int:
         return fail(f"sealed sheet write failed fail-closed: {exc}")
     challenge_digest = session["challenge"]["sha256"]
     answer_digests = [
-        entry["sha256"] for entry in sorted(session["captures"], key=lambda e: e["obj"].get("capture_index", 0) if e["obj"] else 0)
-        if entry["obj"] and entry["problems"] == [] and entry["obj"].get("purpose") == "judgment-answer"
-        and entry["obj"].get("intake_session_id") == challenge["intake_session_id"]
+        entry["sha256"] for entry in sorted(bound_captures, key=lambda e: e["obj"].get("capture_index", 0))
+        if entry["obj"].get("purpose") == "judgment-answer"
     ]
     validation_digests = [
-        entry["sha256"] for entry in sorted(session["validations"], key=lambda e: e["obj"].get("validation_index", 0) if e["obj"] else 0)
-        if entry["obj"] and entry["problems"] == [] and entry["obj"].get("intake_session_id") == challenge["intake_session_id"]
+        entry["sha256"] for entry in sorted(bound_validations, key=lambda e: e["obj"].get("validation_index", 0))
     ]
     provenance = {
         "schema": PROVENANCE_SCHEMA,
@@ -1030,8 +1136,26 @@ def cmd_quarantine(args) -> int:
 
 
 def cmd_validate_artifact(args) -> int:
+    artifact_path = Path(args.artifact_path)
+    # read closure: the artifact path is operator-supplied untrusted input.
+    # A symlink is never followed, a FIFO/socket/device is never opened (a
+    # FIFO open would block indefinitely), and a symlinked parent component
+    # is refused — zero bytes are read on any contamination. lstat-based,
+    # never .resolve()d, matching the session-artifact read closure.
+    import stat as _stat
+    if artifact_path.is_symlink():
+        return fail("artifact path is a symlink — never followed")
+    for parent in (artifact_path.parent, *artifact_path.parent.parents):
+        if parent.is_symlink():
+            return fail(f"artifact parent component is a symlink: {parent}")
     try:
-        raw = Path(args.artifact_path).read_bytes()
+        mode = os.lstat(artifact_path).st_mode
+    except OSError:
+        return fail("artifact unreadable")
+    if not _stat.S_ISREG(mode):
+        return fail("artifact path is not a regular file (FIFO/socket/device) — never opened")
+    try:
+        raw = artifact_path.read_bytes()
     except OSError:
         return fail("artifact unreadable")
     now = None
@@ -1058,17 +1182,32 @@ def cmd_status(args) -> int:
     if challenge_entry and challenge_entry["obj"] and not challenge_entry["problems"]:
         challenge = challenge_entry["obj"]
         state = "CHALLENGE_ISSUED"
-        session_id = challenge["intake_session_id"]
-        valid_captures = [
-            entry["obj"] for entry in session["captures"]
-            if entry["obj"] and entry["problems"] == [] and entry["obj"].get("intake_session_id") == session_id
-        ]
-        foreign = [
-            entry["path"] for entry in session["captures"]
-            if entry["obj"] and entry["obj"].get("intake_session_id") != session_id
-        ]
-        if foreign:
-            inconsistencies.append(f"capture artifacts with foreign session id present: {foreign}")
+        # centralized cross-artifact binding: nonce/reviewer/session/timestamp
+        bound_entries, binding_inconsistencies = session_bound_captures(session, challenge)
+        inconsistencies.extend(binding_inconsistencies)
+        bound_ventries, vbinding_inconsistencies = session_bound_validations(session, challenge)
+        inconsistencies.extend(vbinding_inconsistencies)
+        # schema-invalid artifacts are inconsistencies too, never silently dropped
+        for entry in session["captures"]:
+            if entry["problems"]:
+                inconsistencies.append(f"{entry['path']}: schema-invalid capture artifact — quarantine-required inconsistency")
+        for entry in session["validations"]:
+            if entry["problems"]:
+                inconsistencies.append(f"{entry['path']}: schema-invalid validation artifact — quarantine-required inconsistency")
+        valid_captures = [entry["obj"] for entry in bound_entries]
+        # capture_index / validation_index uniqueness across bound artifacts
+        seen_indexes = {}
+        for entry in bound_entries:
+            idx = entry["obj"]["capture_index"]
+            if idx in seen_indexes:
+                inconsistencies.append(f"duplicate capture_index {idx} across bound captures — quarantine-required inconsistency")
+            seen_indexes[idx] = entry["path"]
+        seen_vindexes = {}
+        for entry in bound_ventries:
+            idx = entry["obj"]["validation_index"]
+            if idx in seen_vindexes:
+                inconsistencies.append(f"duplicate validation_index {idx} across bound validations — quarantine-required inconsistency")
+            seen_vindexes[idx] = entry["path"]
         answers = [c for c in valid_captures if c["purpose"] == "judgment-answer"]
         attestations = [c for c in valid_captures if c["purpose"] == "attestation"]
         if len(attestations) > 1:
@@ -1080,14 +1219,51 @@ def cmd_status(args) -> int:
             state = "SHEET_MATERIALIZED"
             sheet_digest = sha256_hex(draft.read_bytes())
             good_validations = [
-                entry["obj"] for entry in session["validations"]
-                if entry["obj"] and entry["problems"] == []
-                and entry["obj"].get("subject_sha256") == sheet_digest
+                entry["obj"] for entry in bound_ventries
+                if entry["obj"].get("subject_sha256") == sheet_digest
                 and entry["obj"].get("outcome") == "valid"
             ]
             if good_validations:
                 state = "VALIDATION_RECORDED"
-                if attestations:
+                # attestation binding verification: a wrong-nonce/digest/reviewer
+                # attestation never advances the state — it is a quarantine-required
+                # inconsistency. The raw attestation object is strict-parsed and its
+                # binding fields checked against the challenge and the sheet digest.
+                binding_clean_attestations = []
+                for att in attestations:
+                    att_problems = []
+                    try:
+                        att_raw = base64.b64decode(att["raw_content_base64"], validate=True)
+                        att_obj = strict_json_bytes(att_raw)
+                        obj_problems = validate_attestation_object(att_obj)
+                        if obj_problems:
+                            att_problems.append(f"attestation object invalid: {obj_problems[0]}")
+                        else:
+                            if att_obj["reviewer_pseudonym"] != challenge["reviewer_pseudonym"]:
+                                att_problems.append("attestation reviewer mismatch with challenge")
+                            if att_obj["challenge_nonce"] != challenge["challenge_nonce"]:
+                                att_problems.append("attestation nonce mismatch with challenge")
+                            if att_obj["canonical_sheet_sha256"] != sheet_digest:
+                                att_problems.append("attestation sheet digest does not match the materialized sheet")
+                    except (ValueError, json.JSONDecodeError) as exc:
+                        att_problems.append(f"attestation raw bytes are not strict JSON: {exc}")
+                    captured = parse_strict_timestamp(att.get("captured_at_utc"))
+                    latest_validation = max(
+                        (parse_strict_timestamp(v["obj"]["validated_at_utc"]) for v in bound_ventries),
+                        default=None,
+                    )
+                    issued = parse_strict_timestamp(challenge.get("issued_at_utc"))
+                    if captured is not None and latest_validation is not None and captured < latest_validation:
+                        att_problems.append("attestation capture predates the validation artifact")
+                    if captured is not None and issued is not None and captured < issued:
+                        att_problems.append("attestation capture predates challenge issuance")
+                    if att_problems:
+                        inconsistencies.append(
+                            f"attestation capture {att['capture_index']} binding-invalid — quarantine-required inconsistency: {att_problems[0]}"
+                        )
+                    else:
+                        binding_clean_attestations.append(att)
+                if binding_clean_attestations:
                     state = "ATTESTATION_CAPTURED"
     prov_entry = session["provenance"]
     terminal_state = None
