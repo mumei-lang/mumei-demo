@@ -160,7 +160,10 @@ deterministic procedure returns true:
    `max_form_memory_size`, `field size`, `memory limit`, `resource limit`,
    `unbounded form`, `form parser`, `multipart`, and `accumulated events`. The
    candidate predicate is true iff at least one normalized term is a substring
-   of the normalized candidate text;
+   of the normalized candidate text. The broad term `multipart` is intentional:
+   candidate selection is recall-oriented and inclusive — it only decides which
+   findings receive human scrutiny, never truth. Precision is entirely the job
+   of the independent human adjudication step below;
 4. independent human adjudication later decides whether it actually identifies
    the semantic signature above.
 
@@ -194,7 +197,7 @@ changed in between; this is verified fact, not an assumption.
 
 Mandatory environment/process constraints:
 
-- `LLM_API_KEY` and `OPENAI_API_KEY` are unset in the audit process environment;
+- the audit process environment is constructed closed-world with `env -i` and the exact allowlist in the command shape below; `LLM_API_KEY` and `OPENAI_API_KEY` are absent from it by keyset exactness, and no other inherited variable may appear;
 - `MUMEI_SPEC_CACHE_DIR` is explicitly set to the empty string;
 - `PYTHON_DOTENV_DISABLED` is explicitly set to `1` so `.env` files in any ancestor directory cannot re-inject unset credentials;
 - the pinned `mumei-agent` checkout contains no `.env` file and its environment is built from the pinned `uv.lock`/`pyproject.toml` bytes;
@@ -208,12 +211,16 @@ Mandatory environment/process constraints:
 Frozen audit command shape, instantiated once per run:
 
 ```bash
-env -u LLM_API_KEY -u OPENAI_API_KEY \
+env -i \
+  PATH=/usr/bin:/bin \
+  HOME=<fresh-empty-ephemeral-home> \
+  TMPDIR=<ephemeral-tempdir> \
+  LC_ALL=C.UTF-8 \
   MUMEI_SPEC_CACHE_DIR= \
   PYTHON_DOTENV_DISABLED=1 \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
-  <python> -m agent audit \
+  <python-absolute-path> -m agent audit \
     --code-file <absolute-artifact-input-dir> \
     --language python \
     --format json \
@@ -222,6 +229,24 @@ env -u LLM_API_KEY -u OPENAI_API_KEY \
     --fail-on never \
     > <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt
 ```
+
+The audit process environment is closed by construction: `env -i` starts from
+an empty environment, not from the invoker's inherited one, and exactly the
+allowlisted assignments above are added. No other variable may appear. The
+allowlist is minimal and each entry is justified: `PATH=/usr/bin:/bin` only so
+the pinned Python and subprocesses resolve; `HOME` a fresh empty ephemeral
+directory because Python/user-site tooling requires a valid home; `TMPDIR` the
+ephemeral temporary directory; `LC_ALL=C.UTF-8` for deterministic byte decoding;
+`MUMEI_SPEC_CACHE_DIR` explicitly empty; `PYTHON_DOTENV_DISABLED=1` so `.env`
+files cannot re-inject anything; `MUMEI_BIN` and `PYTHONPATH` the pinned inputs;
+the Python interpreter is invoked by absolute path. Because the environment
+keyset is exactly this allowlist, the absence of `LLM_API_KEY`,
+`OPENAI_API_KEY`, or any other credential is proven by keyset exactness rather
+than by subtraction from an unknown inherited set. The execution must record
+the actual process environment key list in the run manifest (values of
+`MUMEI_BIN`/`PYTHONPATH`/paths are recorded; no secret values can exist because
+no secret-bearing key is in the allowlist) and a validator must compare it
+against this exact keyset.
 
 The two run identifiers are exactly `werkzeug_multipart_vulnerable` and
 `werkzeug_multipart_patched`. Invocation order is fixed: vulnerable first,
@@ -304,6 +329,40 @@ do not themselves establish correctness or finding truth.
   `python_dotenv_disabled`, `dotenv_absent_in_mumei_agent_checkout`, `mumei_binary_sha256_match`,
   `uv_lock_sha256_match`, `pyproject_sha256_match`, and
   `python_version_match`
+- `process_env_keys` — the exact sorted list of environment variable names the
+  audit process was started with; a validator must compare it against the
+  closed allowlist `HOME`, `LC_ALL`, `MUMEI_BIN`, `MUMEI_SPEC_CACHE_DIR`,
+  `PATH`, `PYTHONPATH`, `PYTHON_DOTENV_DISABLED`, `TMPDIR` exactly. This
+  keyset exactness is the machine-checkable proof that no LLM/API key or other
+  inherited variable was present
+- `harness_provenance` — runtime verification results recorded at execution
+  (never a mere echo of the toolchain object), with exactly the keys
+  `mumei_agent_commit_match` (boolean: `git rev-parse HEAD` in the pinned
+  checkout equaled the pinned commit at audit time), `mumei_agent_checkout_clean`
+  (boolean: no modified and no untracked non-ignored files in the checkout),
+  `mumei_agent_untracked_files` (array of relative paths; must be empty for a
+  valid measurement), `mumei_agent_ignored_files` (array of relative paths of
+  ignored files present, disclosed explicitly; emptiness is not required but
+  every entry must be listed — nothing may be silently hidden by ignore
+  rules), `dotenv_absent_in_checkout` (boolean), `uv_lock_sha256_match`
+  (boolean, recomputed at runtime), `pyproject_sha256_match` (boolean,
+  recomputed at runtime), `environment_built_from_pinned_lock` (boolean: the
+  Python environment was constructed from the pinned `uv.lock` bytes, with the
+  construction command recorded in the execution report), and
+  `python_executable` (the absolute interpreter path used). All boolean false
+  values or a non-empty `mumei_agent_untracked_files` array void the
+  measurement
+- `preregistration_merge_commit` — the exact `main` merge commit of this
+  pre-registration, recorded after merge; the execution machinery hardcodes it
+  before running and a validator must verify (a) it is an ancestor of the
+  execution checkout's `main` HEAD, (b) its tree contains both
+  `target_manifest.json` and this pre-registration document byte-identical to
+  the pinned inputs, and (c) every audit process start timestamp is after the
+  merge commit timestamp
+- `preregistration_doc_sha256` — SHA-256 of this pre-registration document as
+  merged, pinned in the execution PR once the merge commit exists; binds the
+  protocol text itself into the evidence so the rules being validated are not
+  self-declared mutable text
 - `runs` — exactly two rows in fixed vulnerable-then-patched order; each row
   has exactly `run_id`, `order`, `command`, `workdir`, `input_dir`,
   `audit_json`, `sarif_json`, `stdout`, `stderr`, `exit_code`,
@@ -365,7 +424,12 @@ the following occur:
 3. either audit process has an `llm_usage` representation other than absent/null/`calls: 0`, any LLM key is set, `PYTHON_DOTENV_DISABLED` is missing or not `1`, any file result has `spec_extraction_llm` other than exactly `false`, any finding has evidence tier `llm_hypothesis`, or any LLM provenance sidecar exists. `llm_usage` absent/null means only zero recorded usage and is not, by itself, proof of zero LLM calls;
 4. target code is built, installed, imported, tested, served, exploited, or
    natively replayed;
-5. an audit invocation starts before the pre-registration merge commit exists;
+5. an audit invocation starts before the pre-registration merge commit exists,
+   or the recorded `preregistration_merge_commit` is not an ancestor of the
+   execution checkout's `main` HEAD, or the merge commit tree does not contain
+   both `target_manifest.json` and this document byte-identical to the pinned
+   inputs, or `preregistration_doc_sha256` does not match the document bytes in
+   the merge commit tree;
 6. output content is inspected and then the run is repeated, edited, or
    selectively discarded;
 7. any artifact is missing, extra, malformed, or overwritten after inspection;

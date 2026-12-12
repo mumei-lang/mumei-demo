@@ -233,10 +233,14 @@ def test_input_file_pins_match_preapproved_exact_values() -> None:
 
 def test_vulnerable_and_patched_pins_actually_differ() -> None:
     # A control pair whose pinned bytes are identical would be vacuous.
-    vulnerable = {k[1]: v for k, v in EXPECTED_FILES.items() if k[0] == "vulnerable"}
-    patched = {k[1]: v for k, v in EXPECTED_FILES.items() if k[0] == "patched"}
+    # Compare the values OBSERVED IN THE MANIFEST, not the test-side
+    # constants, so a manifest edit toward a vacuous pair fails here.
+    targets = manifest()["targets"]
+    vulnerable = {f["path"]: (f["bytes"], f["sha256"], f["git_blob_sha1"]) for f in targets[0]["files"]}
+    patched = {f["path"]: (f["bytes"], f["sha256"], f["git_blob_sha1"]) for f in targets[1]["files"]}
+    assert set(vulnerable) == set(patched), "pair must pin the same relative paths"
     for path in vulnerable:
-        assert vulnerable[path][1] != patched[path][1], f"{path} identical across pair"
+        assert vulnerable[path][1] != patched[path][1], f"{path} sha256 identical across pair"
         assert vulnerable[path][2] != patched[path][2], f"{path} blob identical across pair"
         assert vulnerable[path][0] != patched[path][0], f"{path} byte count identical across pair"
 
@@ -361,6 +365,22 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "candidate_unadjudicated",
         "confirmed_detected",
         "candidates_refuted",
+        "harness_provenance",
+        "mumei_agent_commit_match",
+        "mumei_agent_checkout_clean",
+        "mumei_agent_untracked_files",
+        "mumei_agent_ignored_files",
+        "environment_built_from_pinned_lock",
+        "never a mere echo of the toolchain object",
+        "process_env_keys",
+        "keyset exactness",
+        "preregistration_merge_commit",
+        "preregistration_doc_sha256",
+        "ancestor of the",
+        "byte-identical to the pinned inputs",
+        "not self-declared mutable text",
+        "`env -i`",
+        "recall-oriented",
     ]
     flat = squashed(text)
     for phrase in required:
@@ -430,10 +450,16 @@ def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
     assert len(blocks) == 1
     command = blocks[0]
     for required in [
-        "env -u LLM_API_KEY -u OPENAI_API_KEY",
+        "env -i",
+        "PATH=/usr/bin:/bin",
+        "HOME=<fresh-empty-ephemeral-home>",
+        "TMPDIR=<ephemeral-tempdir>",
+        "LC_ALL=C.UTF-8",
         "MUMEI_SPEC_CACHE_DIR=",
         "PYTHON_DOTENV_DISABLED=1",
         "MUMEI_BIN=<pinned-mumei-binary>",
+        "PYTHONPATH=<pinned-mumei-agent-checkout>",
+        "<python-absolute-path> -m agent audit",
         "--code-file <absolute-artifact-input-dir>",
         "--output <artifact-root>/<run>.audit.json",
         "> <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt",
@@ -443,6 +469,7 @@ def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
         "--fail-on never",
     ]:
         assert required in command
+    assert "env -u" not in command, "subtraction-based env inheritance is not closed-world"
     for forbidden in manifest()["lane"]["forbidden_flags"]:
         assert forbidden not in command
 
