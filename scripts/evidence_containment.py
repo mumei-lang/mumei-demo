@@ -365,10 +365,15 @@ def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None)
 
     Race scope — honestly bounded: an fcntl.flock exclusive advisory lock
     serializes read+append against cooperating writers on POSIX (this helper
-    is POSIX-only; fcntl does not exist on Windows). O_APPEND plus small
-    single-write appends means even a non-cooperating concurrent writer can
-    cause at most a benign duplicate line — never a lost legitimate entry,
-    never truncated or interleaved bytes. An attacker who can write in the
+    is POSIX-only; fcntl does not exist on Windows). The append payload is
+    written in a loop until every byte lands, so a short write (disk full,
+    quota, RLIMIT_FSIZE) surfaces as OSError — never a success return. When
+    the failure strikes mid-payload the file can hold a partial trailing
+    line; existing bytes are never truncated or interleaved, and because the
+    dedup scan only matches complete stripped lines, a partial tail neither
+    loses nor mis-deduplicates any legitimate entry. O_APPEND means even a
+    non-cooperating concurrent writer can cause at most a benign duplicate
+    line — never a lost legitimate entry. An attacker who can write in the
     same directory is out of scope.
     """
     import fcntl
