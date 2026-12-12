@@ -202,16 +202,29 @@ def _unsafe_relpath(rel: str) -> bool:
     return any(part in ("", ".", "..") for part in parts)
 
 
-def scan_corpus(corpus_dir: Path) -> list[dict]:
+def scan_corpus(corpus_dir: Path, containment_root: Path | None = None) -> list[dict]:
     """Pin every regular file under corpus_dir by relpath/bytes/sha256.
 
     Symlinks are rejected fail-closed at every path component — the corpus root
-    itself, any intermediate directory and any entry — because a symlinked
-    component silently escapes the pinned tree. Ordering is deterministic
-    (sorted relpath). Pure scan — no measurement content interpretation.
+    itself, any intermediate directory, any entry, and every ancestor of the
+    corpus root up to the containment root — because a symlinked component
+    silently escapes the pinned tree. When containment_root is given, the
+    canonical corpus path must be strictly inside it; both checks happen before
+    a single corpus byte is read. Ordering is deterministic (sorted relpath).
+    Pure scan — no measurement content interpretation.
     """
     if corpus_dir.is_symlink():
         raise ValueError(f"corpus root must not be a symlink: {corpus_dir}")
+    if containment_root is not None:
+        root_real = Path(os.path.realpath(containment_root))
+        corpus_real = Path(os.path.realpath(corpus_dir))
+        if corpus_real == root_real or root_real not in corpus_real.parents:
+            raise ValueError(f"corpus directory escapes the containment root: {corpus_dir}")
+        probe = corpus_dir
+        while probe != root_real and probe != probe.parent:
+            if probe.is_symlink():
+                raise ValueError(f"corpus ancestor path has a symlink component: {probe}")
+            probe = probe.parent
     entries = []
     for dirpath, dirnames, filenames in os.walk(corpus_dir, followlinks=False):
         for dirname in dirnames:
@@ -254,7 +267,7 @@ def corpus_relpath(corpus_dir: Path, repo_root: Path) -> str:
 
 
 def build_cohort(corpus_dir: Path, repo_root: Path) -> dict:
-    entries = scan_corpus(corpus_dir)
+    entries = scan_corpus(corpus_dir, containment_root=repo_root)
     return {
         "corpus_entries": entries,
         "corpus_digest": corpus_digest(entries),
@@ -475,7 +488,9 @@ def verify_amendment_chain(
 
     chain_digest = frozen_document_digest(frozen_bytes)
     previous_effective = frozen_doc
+    freeze_timestamp = frozen_doc.get("created_at_utc")
     previous_timestamp = None
+    immutable_fields = {"schema", "measurement_id", "state", "created_at_utc"}
     for position, (amendment, amendment_bytes, effective_doc) in enumerate(amendment_entries):
         label = f"amendment {position}"
         amendment_problems = validate_amendment(amendment, position)
@@ -493,6 +508,11 @@ def verify_amendment_chain(
             declared = set(amendment["amended_fields"])
             if diff != declared:
                 problems.append(f"{label}: amended_fields {sorted(declared)} do not match the actual document diff {sorted(diff)}")
+            immutable_touched = {path for path in diff if path.split(".")[0].split("[")[0] in immutable_fields or path in immutable_fields}
+            if immutable_touched:
+                problems.append(f"{label}: amendment touches immutable fields {sorted(immutable_touched)} (state/schema/measurement identity never change)")
+            if effective_doc.get("state") != "frozen":
+                problems.append(f"{label}: effective document state must remain frozen — amendments never unfreeze")
             effective_problems = validate_preregistration(effective_doc, repo_root)
             problems.extend(f"{label} effective document: {problem}" for problem in effective_problems)
             previous_effective = effective_doc
@@ -501,6 +521,8 @@ def verify_amendment_chain(
         timestamp = amendment["amended_at_utc"]
         if previous_timestamp is not None and timestamp < previous_timestamp:
             problems.append(f"{label}: amended_at_utc is not monotonically non-decreasing")
+        if isinstance(freeze_timestamp, str) and valid_iso_utc(freeze_timestamp) and timestamp < freeze_timestamp:
+            problems.append(f"{label}: amended_at_utc predates the freeze timestamp — amendments are post-freeze by definition")
         previous_timestamp = timestamp
         chain_digest = sha256_bytes(amendment_bytes)
     return problems
@@ -547,6 +569,29 @@ def corpus_committedness_problems(repo_root: Path, relpath: str, entries: list[d
     return []
 
 
+def intervention_committedness_problems(repo_root: Path, relpath: str, index: int) -> list[str]:
+    """Intervention artifact bytes are measurement input bytes: like the corpus,
+    they must be committed closed inputs, not merely matching working-tree bytes.
+    """
+    import subprocess
+
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(repo_root), *args],
+            capture_output=True, text=True, check=False,
+        )
+
+    tracked = git("ls-files", "--error-unmatch", "--", relpath)
+    if tracked.returncode != 0:
+        return [f"arms[{index}].intervention: artifact is not committed in git: {relpath}"]
+    dirty = git("status", "--porcelain", "--", relpath)
+    if dirty.returncode != 0:
+        return [f"arms[{index}].intervention: git status failed for {relpath}"]
+    if dirty.stdout.strip():
+        return [f"arms[{index}].intervention: artifact has uncommitted changes: {relpath}"]
+    return []
+
+
 def git_document_absent_in_commit(repo_root: Path, commit: str, doc_relpath: str) -> list[str]:
     """Non-fixed-point evidence: the frozen document path must not exist in the
     pinned base commit tree — the document cannot contain the hash of a commit
@@ -588,6 +633,37 @@ def execution_binding_problems(
     actual_frozen = frozen_document_digest(frozen_bytes)
     if binding.get("frozen_doc_sha256") != actual_frozen:
         problems.append("execution binding.frozen_doc_sha256: does not match the rehashed frozen document bytes")
+
+    # the binding is only as strong as the frozen document it pins: validate the
+    # frozen bytes themselves instead of trusting the digest match declaratively
+    try:
+        frozen_doc = strict_loads(frozen_bytes)
+    except (ValueError, UnicodeDecodeError) as exc:
+        frozen_doc = None
+        problems.append(f"execution binding: frozen document strict json: {exc}")
+    if frozen_doc is not None:
+        problems.extend(
+            f"execution binding frozen document: {problem}"
+            for problem in validate_preregistration(frozen_doc, repo_root)
+        )
+        if frozen_doc.get("state") != "frozen":
+            problems.append("execution binding: pinned document state must be frozen")
+
+    # chain linkage: the amendments must form the exact chain rooted at the frozen
+    # digest — first amendment chains to the frozen digest, every later one to the
+    # previous amendment file digest — so unrelated amendment files or reordering
+    # cannot pass vacuously. amendment shapes are validated strictly too.
+    chain_tip = actual_frozen
+    for index, (amendment_doc, amendment_bytes) in enumerate(amendment_entries):
+        shape_problems = validate_amendment(amendment_doc, index) if isinstance(amendment_doc, dict) else ["not an object"]
+        problems.extend(f"execution binding amendment {index}: {problem}" for problem in shape_problems)
+        if isinstance(amendment_doc, dict) and not shape_problems:
+            if amendment_doc["parent_chain_sha256"] != chain_tip:
+                problems.append(
+                    f"execution binding amendment {index}: parent_chain_sha256 does not continue the chain "
+                    "from the frozen digest — unrelated or reordered amendment files are not this document's chain"
+                )
+        chain_tip = sha256_bytes(amendment_bytes)
     chain = binding.get("amendment_chain_digests")
     if not isinstance(chain, list) or any(not isinstance(item, str) or not HEX64_RE.fullmatch(item or "") for item in chain or []):
         problems.append("execution binding.amendment_chain_digests: must be a list of lowercase hex64 digests")
@@ -695,7 +771,7 @@ def validate_preregistration(doc, repo_root: Path) -> list[str]:
             # pinned relpath; the validator always rescans them (drift is never optional).
             live_dir = repo_root / relpath
             try:
-                live = scan_corpus(live_dir)
+                live = scan_corpus(live_dir, containment_root=repo_root)
             except (ValueError, OSError) as exc:
                 problems.append(f"cohort corpus rescan failed: {exc}")
             else:
@@ -748,6 +824,8 @@ def validate_preregistration(doc, repo_root: Path) -> list[str]:
                                     problems.append(f"arms[{index}].intervention: artifact escapes the repository root: {relpath}")
                                 elif sha256_bytes(artifact.read_bytes()) != digest:
                                     problems.append(f"arms[{index}].intervention: artifact digest mismatch: {relpath}")
+                                else:
+                                    problems.extend(intervention_committedness_problems(repo_root, relpath, index))
                     if state == "frozen":
                         if not isinstance(intervention.get("description"), str) or not intervention["description"].strip():
                             problems.append(f"arms[{index}].intervention.description: frozen state requires non-empty")
@@ -776,7 +854,14 @@ def validate_preregistration(doc, repo_root: Path) -> list[str]:
             if isinstance(endpoint, str) and endpoint.strip():
                 import urllib.parse
 
-                parts = urllib.parse.urlsplit(endpoint)
+                try:
+                    parts = urllib.parse.urlsplit(endpoint)
+                except ValueError:
+                    problems.append("harness_pins.endpoint: malformed URL (unparseable)")
+                    parts = None
+            else:
+                parts = None
+            if parts is not None:
                 if parts.username is not None or parts.password is not None:
                     problems.append("harness_pins.endpoint: userinfo is never allowed (credential-bearing URLs are forbidden)")
                 if parts.query:
@@ -956,7 +1041,7 @@ def build_freeze_receipt(frozen_bytes: bytes, corpus_digest_value: str, validato
     }
 
 
-def validate_freeze_receipt(receipt, expected_frozen_bytes: bytes, validator_script: Path) -> list[str]:
+def validate_freeze_receipt(receipt, expected_frozen_bytes: bytes, validator_script: Path, frozen_doc=None) -> list[str]:
     problems = []
     if not isinstance(receipt, dict) or set(receipt) != FREEZE_RECEIPT_KEYS:
         return [f"freeze receipt: key set mismatch, must be exactly {sorted(FREEZE_RECEIPT_KEYS)}"]
@@ -972,6 +1057,11 @@ def validate_freeze_receipt(receipt, expected_frozen_bytes: bytes, validator_scr
         problems.append("freeze receipt.validator_script_sha256: does not match this validator script bytes")
     if not isinstance(receipt.get("corpus_digest"), str) or not HEX64_RE.fullmatch(receipt.get("corpus_digest") or ""):
         problems.append("freeze receipt.corpus_digest: must be lowercase hex64")
+    if isinstance(frozen_doc, dict) and not problems:
+        if receipt.get("mumei_demo_base_commit") != (frozen_doc.get("harness_pins") or {}).get("mumei_demo_commit"):
+            problems.append("freeze receipt.mumei_demo_base_commit: does not match the frozen document harness pin")
+        if receipt.get("corpus_digest") != (frozen_doc.get("cohort") or {}).get("corpus_digest"):
+            problems.append("freeze receipt.corpus_digest: does not match the frozen document cohort digest")
     return problems
 
 
@@ -1086,6 +1176,7 @@ def main(argv=None) -> int:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"strict json: {exc}"]}, indent=2, sort_keys=True))
             return 1
         problems = validate_preregistration(doc, args.repo_root)
+        problems.extend(_document_base_commit_problems(doc, args.input, args.repo_root))
         if doc.get("state") != "frozen":
             problems.append("state must be frozen for verify-frozen")
         digest = frozen_document_digest(raw)
@@ -1102,6 +1193,13 @@ def main(argv=None) -> int:
         if len(args.effective_docs) not in (0, len(args.amendments)):
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
                 "--effective-docs must be empty or exactly parallel to --amendments"
+            ]}, indent=2, sort_keys=True))
+            return 1
+        if args.amendments and not args.effective_docs:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
+                "--effective-docs are mandatory whenever amendments are supplied: without the "
+                "effective documents the amended_fields/diff binding cannot be verified and the "
+                "chain check would pass vacuously"
             ]}, indent=2, sort_keys=True))
             return 1
         amendment_entries = []
@@ -1124,7 +1222,13 @@ def main(argv=None) -> int:
         if load_problems:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": load_problems}, indent=2, sort_keys=True))
             return 1
+        try:
+            chain_frozen_doc = strict_loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            chain_frozen_doc = None
         problems = verify_amendment_chain(raw, amendment_entries, args.repo_root)
+        if isinstance(chain_frozen_doc, dict):
+            problems.extend(_document_base_commit_problems(chain_frozen_doc, args.input, args.repo_root))
         outcome = "valid" if not problems else "invalid"
         print(json.dumps({
             "schema": SCHEMA,
@@ -1154,19 +1258,36 @@ def main(argv=None) -> int:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": problems}, indent=2, sort_keys=True))
             return 1
         frozen_bytes = canonical_json(frozen)
-        if args.output.exists():
-            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
-                f"freeze: refusing to overwrite existing output: {args.output}"
-            ]}, indent=2, sort_keys=True))
-            return 1
-        if args.receipt_output.exists():
-            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
-                f"freeze: refusing to overwrite existing receipt: {args.receipt_output}"
-            ]}, indent=2, sort_keys=True))
+        path_problems = []
+        for label, candidate in (("output", args.output), ("receipt-output", args.receipt_output)):
+            if candidate.is_symlink():
+                path_problems.append(f"freeze: {label} path must not be a symlink: {candidate}")
+            if candidate.exists():
+                path_problems.append(f"freeze: refusing to overwrite existing {label}: {candidate}")
+            parent = candidate.parent
+            probe = parent
+            while probe != probe.parent:
+                if probe.exists():
+                    if probe.is_symlink():
+                        path_problems.append(f"freeze: {label} parent path has a symlink component: {probe}")
+                    break
+                probe = probe.parent
+            root_real2 = Path(os.path.realpath(args.repo_root))
+            parent_real = Path(os.path.realpath(parent)) if parent.exists() else None
+            if parent_real is not None and parent_real != root_real2 and root_real2 not in parent_real.parents:
+                path_problems.append(f"freeze: {label} path escapes the repository root: {candidate}")
+        if args.output.resolve() == args.receipt_output.resolve() or os.path.realpath(args.output) == os.path.realpath(args.receipt_output):
+            path_problems.append("freeze: output and receipt-output must be different paths")
+        if path_problems:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": path_problems}, indent=2, sort_keys=True))
             return 1
         args.output.write_bytes(frozen_bytes)
         receipt = build_freeze_receipt(frozen_bytes, frozen["cohort"]["corpus_digest"], Path(__file__).resolve())
         receipt["mumei_demo_base_commit"] = frozen["harness_pins"]["mumei_demo_commit"]
+        receipt_problems = validate_freeze_receipt(receipt, frozen_bytes, Path(__file__).resolve(), frozen_doc=frozen)
+        if receipt_problems:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": receipt_problems}, indent=2, sort_keys=True))
+            return 1
         args.receipt_output.write_bytes(canonical_json(receipt))
         print(json.dumps({
             "schema": SCHEMA,
@@ -1196,6 +1317,32 @@ def main(argv=None) -> int:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": load_problems}, indent=2, sort_keys=True))
             return 1
         problems = execution_binding_problems(binding, frozen_raw, amendment_entries, args.repo_root)
+        # evidence-commit binding: the pinned evidence commit must actually contain
+        # the protocol artifacts it claims to evidence — ancestry alone does not bind
+        # the bytes into the commit tree.
+        evidence_commit = binding.get("evidence_commit") if isinstance(binding, dict) else None
+        if isinstance(evidence_commit, str) and HEX40_RE.fullmatch(evidence_commit or ""):
+            import subprocess as sp
+
+            root_real = Path(os.path.realpath(args.repo_root))
+            candidate_inputs = [args.input, args.binding, *args.amendments]
+            for candidate in candidate_inputs:
+                try:
+                    candidate_real = Path(os.path.realpath(candidate))
+                except OSError:
+                    continue
+                if candidate_real == root_real or root_real not in candidate_real.parents:
+                    continue
+                relpath = candidate_real.relative_to(root_real).as_posix()
+                probe = sp.run(
+                    ["git", "-C", str(args.repo_root), "cat-file", "-e", f"{evidence_commit}:{relpath}"],
+                    capture_output=True, check=False,
+                )
+                if probe.returncode != 0:
+                    problems.append(
+                        f"execution binding: evidence commit {evidence_commit[:12]} does not contain {relpath}; "
+                        "the evidence commit must bind the protocol artifact bytes into its tree"
+                    )
         outcome = "valid" if not problems else "invalid"
         print(json.dumps({"schema": EXECUTION_BINDING_SCHEMA, "outcome": outcome, "problems": problems}, indent=2, sort_keys=True))
         return 0 if not problems else 1

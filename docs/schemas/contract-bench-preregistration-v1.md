@@ -25,9 +25,10 @@ positive-control targets, and no measurement has been run against it.
 - cohort content-hash pinning: entries are the recursive file listing of the
   corpus directory, strictly sorted by POSIX relpath, each pinned by
   relpath/bytes/sha256; `corpus_digest` is the sha256 of the canonical entry
-  list; when a corpus directory is supplied the validator rescans it and any
-  content/membership drift fails validation; symlinks and unsafe relpaths are
-  rejected
+  list; the validator always rescans the committed corpus at
+  `<repo_root>/<corpus_relpath>` and any content/membership drift fails
+  validation; symlinks and unsafe relpaths are rejected at every path
+  component including corpus-root ancestors
 - arms: at least two, exactly one `control`, unique non-empty `arm_id` values;
   intervention artifact relpath/digest are null together or both present with
   the digest verified against the pinned file; frozen treatment arms require a
@@ -118,10 +119,25 @@ the frozen document bytes never change. Machine-checked chain invariants:
 
 A future measurement execution binds itself to the protocol with an execution
 binding manifest. Machine-checked: the frozen digest is rehashed from the
-actual frozen bytes (never trusted declaratively), the amendment chain digests
-must match the amendment file bytes exactly and in order, every amendment
-timestamp must precede `execution_start_utc`, and `evidence_commit` must be a
-real commit ancestor of HEAD.
+actual frozen bytes (never trusted declaratively), the frozen document itself
+must pass full strict validation, the amendment chain digests must match the
+amendment file bytes exactly and in order, the chain must be rooted at the
+frozen digest (unrelated or reordered amendment files fail), every amendment
+timestamp must precede `execution_start_utc`, `evidence_commit` must be a real
+commit ancestor of HEAD, and the protocol artifact paths must exist in the
+evidence commit tree.
+
+Additional chain invariants: amendment timestamps must not predate the freeze
+timestamp; the document state must remain frozen across the chain;
+`schema`/`measurement_id`/`state`/`created_at_utc` are immutable — an
+amendment touching them fails closed. `--effective-docs` are mandatory
+whenever amendments are verified: without them the amended_fields/diff
+binding cannot be checked and verification would pass vacuously.
+
+Freeze output safety: the freeze command refuses symlink output paths,
+pre-existing files, output paths outside the repository root, and identical
+output/receipt paths. The receipt is validated for consistency with the
+frozen document values (base commit and corpus digest) before it is written.
 
 ## Honest limits — what the validator does NOT establish
 

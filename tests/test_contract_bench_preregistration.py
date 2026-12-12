@@ -197,7 +197,7 @@ def test_corpus_outside_repo_rejected_at_build(tmp_path):
     repo = make_git_repo(tmp_path)
     outside = tmp_path / "outside"
     shutil.copytree(CORPUS_SRC, outside)
-    with pytest.raises(ValueError, match="inside the repository"):
+    with pytest.raises(ValueError, match="inside the repository|escapes the containment"):
         cb.build_cohort(outside, repo)
 
 
@@ -741,7 +741,7 @@ def test_freeze_receipt_key_exactness(tmp_path):
 # ---------- amendment chain machinery ----------
 
 
-def make_amendment(index, parent_digest, effective_doc, fields, timestamp="2026-12-12T01:00:00Z"):
+def make_amendment(index, parent_digest, effective_doc, fields, timestamp="2099-01-01T01:00:00Z"):
     effective_bytes = cb.canonical_json(effective_doc)
     return {
         "schema": cb.AMENDMENT_SCHEMA,
@@ -848,9 +848,9 @@ def test_chain_timestamp_regression_detected(tmp_path):
     frozen_bytes = cb.canonical_json(frozen)
     eff1 = amend_field(frozen, {"harness_pins.model": "m2"})
     eff2 = amend_field(eff1, {"harness_pins.z3_version": "4.13.0"})
-    a1 = make_amendment(0, cb.frozen_document_digest(frozen_bytes), eff1, sorted(cb.json_diff_paths(frozen, eff1)), "2026-12-12T02:00:00Z")
+    a1 = make_amendment(0, cb.frozen_document_digest(frozen_bytes), eff1, sorted(cb.json_diff_paths(frozen, eff1)), "2099-01-01T02:00:00Z")
     a1_bytes = cb.canonical_json(a1)
-    a2 = make_amendment(1, hashlib.sha256(a1_bytes).hexdigest(), eff2, sorted(cb.json_diff_paths(eff1, eff2)), "2026-12-12T01:00:00Z")
+    a2 = make_amendment(1, hashlib.sha256(a1_bytes).hexdigest(), eff2, sorted(cb.json_diff_paths(eff1, eff2)), "2099-01-01T01:00:00Z")
     entries = [(a1, a1_bytes, eff1), (a2, cb.canonical_json(a2), eff2)]
     problems = cb.verify_amendment_chain(frozen_bytes, entries, repo)
     assert any("monotonically" in p for p in problems)
@@ -862,9 +862,9 @@ def test_two_amendment_valid_chain_accepted(tmp_path):
     frozen_bytes = cb.canonical_json(frozen)
     eff1 = amend_field(frozen, {"harness_pins.model": "m2"})
     eff2 = amend_field(eff1, {"harness_pins.z3_version": "4.13.0"})
-    a1 = make_amendment(0, cb.frozen_document_digest(frozen_bytes), eff1, sorted(cb.json_diff_paths(frozen, eff1)), "2026-12-12T01:00:00Z")
+    a1 = make_amendment(0, cb.frozen_document_digest(frozen_bytes), eff1, sorted(cb.json_diff_paths(frozen, eff1)), "2099-01-01T01:00:00Z")
     a1_bytes = cb.canonical_json(a1)
-    a2 = make_amendment(1, hashlib.sha256(a1_bytes).hexdigest(), eff2, sorted(cb.json_diff_paths(eff1, eff2)), "2026-12-12T02:00:00Z")
+    a2 = make_amendment(1, hashlib.sha256(a1_bytes).hexdigest(), eff2, sorted(cb.json_diff_paths(eff1, eff2)), "2099-01-01T02:00:00Z")
     entries = [(a1, a1_bytes, eff1), (a2, cb.canonical_json(a2), eff2)]
     assert cb.verify_amendment_chain(frozen_bytes, entries, repo) == []
 
@@ -926,7 +926,7 @@ def make_binding(repo: Path, tmp_path: Path):
         "schema": cb.EXECUTION_BINDING_SCHEMA,
         "frozen_doc_sha256": cb.frozen_document_digest(frozen_bytes),
         "amendment_chain_digests": [hashlib.sha256(a_bytes).hexdigest() for _, a_bytes, _ in entries],
-        "execution_start_utc": "2026-12-12T03:00:00Z",
+        "execution_start_utc": "2099-01-01T03:00:00Z",
         "evidence_commit": repo_head(repo),
     }
     pair_entries = [(doc, raw) for doc, raw, _ in entries]
@@ -961,15 +961,15 @@ def test_binding_chain_digest_reordered_detected(tmp_path):
     frozen_bytes = cb.canonical_json(frozen)
     eff1 = amend_field(frozen, {"harness_pins.model": "m2"})
     eff2 = amend_field(eff1, {"harness_pins.z3_version": "4.13.0"})
-    a1 = make_amendment(0, cb.frozen_document_digest(frozen_bytes), eff1, sorted(cb.json_diff_paths(frozen, eff1)), "2026-12-12T01:00:00Z")
+    a1 = make_amendment(0, cb.frozen_document_digest(frozen_bytes), eff1, sorted(cb.json_diff_paths(frozen, eff1)), "2099-01-01T01:00:00Z")
     a1_bytes = cb.canonical_json(a1)
-    a2 = make_amendment(1, hashlib.sha256(a1_bytes).hexdigest(), eff2, sorted(cb.json_diff_paths(eff1, eff2)), "2026-12-12T02:00:00Z")
+    a2 = make_amendment(1, hashlib.sha256(a1_bytes).hexdigest(), eff2, sorted(cb.json_diff_paths(eff1, eff2)), "2099-01-01T02:00:00Z")
     a2_bytes = cb.canonical_json(a2)
     binding = {
         "schema": cb.EXECUTION_BINDING_SCHEMA,
         "frozen_doc_sha256": cb.frozen_document_digest(frozen_bytes),
         "amendment_chain_digests": [hashlib.sha256(a2_bytes).hexdigest(), hashlib.sha256(a1_bytes).hexdigest()],
-        "execution_start_utc": "2026-12-12T03:00:00Z",
+        "execution_start_utc": "2099-01-01T03:00:00Z",
         "evidence_commit": repo_head(repo),
     }
     problems = cb.execution_binding_problems(binding, frozen_bytes, [(a1, a1_bytes), (a2, a2_bytes)], repo)
@@ -979,7 +979,7 @@ def test_binding_chain_digest_reordered_detected(tmp_path):
 def test_binding_execution_before_amendment_rejected(tmp_path):
     repo = make_git_repo(tmp_path)
     binding, frozen_bytes, entries = make_binding(repo, tmp_path)
-    binding["execution_start_utc"] = "2026-12-12T00:30:00Z"  # before amendment at 01:00
+    binding["execution_start_utc"] = "2099-01-01T00:30:00Z"  # before amendment at 01:00
     problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo)
     assert any("not before execution_start" in p for p in problems)
 
@@ -1086,8 +1086,8 @@ def test_cli_freeze_end_to_end(tmp_path):
     repo = make_git_repo(tmp_path)
     template = make_freezable_template(repo)
     input_path = write_json(tmp_path / "template.json", template)
-    output = tmp_path / "frozen.json"
-    receipt_out = tmp_path / "receipt.json"
+    output = repo / "prereg.json"
+    receipt_out = repo / "prereg.receipt.json"
     verifier = make_verifier_binary(tmp_path)
     result = run_cli(
         "freeze", "--input", str(input_path), "--output", str(output),
@@ -1108,12 +1108,12 @@ def test_cli_freeze_refuses_overwrite(tmp_path):
     repo = make_git_repo(tmp_path)
     template = make_freezable_template(repo)
     input_path = write_json(tmp_path / "template.json", template)
-    output = tmp_path / "frozen.json"
+    output = repo / "prereg.json"
     output.write_text("pre-existing")
     verifier = make_verifier_binary(tmp_path)
     result = run_cli(
         "freeze", "--input", str(input_path), "--output", str(output),
-        "--receipt-output", str(tmp_path / "receipt.json"),
+        "--receipt-output", str(repo / "prereg.receipt.json"),
         "--mumei-version", "0.1.0", "--z3-version", "4.12.4",
         "--model", "test-model", "--endpoint", "https://example.invalid/v1",
         "--temperature", "0.0", "--verifier-binary", str(verifier),
@@ -1130,8 +1130,8 @@ def test_cli_freeze_dirty_tree_refusal(tmp_path):
     input_path = write_json(tmp_path / "template.json", template)
     verifier = make_verifier_binary(tmp_path)
     result = run_cli(
-        "freeze", "--input", str(input_path), "--output", str(tmp_path / "frozen.json"),
-        "--receipt-output", str(tmp_path / "receipt.json"),
+        "freeze", "--input", str(input_path), "--output", str(repo / "prereg.json"),
+        "--receipt-output", str(repo / "prereg.receipt.json"),
         "--mumei-version", "0.1.0", "--z3-version", "4.12.4",
         "--model", "test-model", "--endpoint", "https://example.invalid/v1",
         "--temperature", "0.0", "--verifier-binary", str(verifier),
@@ -1251,3 +1251,295 @@ def test_canonical_json_deterministic(tmp_path):
     doc = freeze_template(repo)
     assert cb.canonical_json(doc) == cb.canonical_json(doc)
     assert cb.canonical_json({"b": 1, "a": 2}) == cb.canonical_json({"a": 2, "b": 1})
+
+
+# ---------- blocking regression additions (round 2) ----------
+
+
+def test_endpoint_unparseable_url_rejected_not_crash(tmp_path):
+    """Blocking repro: http://[::1 crashed urlsplit; must be a fail-closed problem."""
+    repo = make_git_repo(tmp_path)
+    doc = freeze_template(repo)
+    doc["harness_pins"]["endpoint"] = "http://[::1"
+    problems = validate(doc, repo)
+    assert any("malformed URL" in p or "endpoint" in p for p in problems)
+
+
+def test_verify_chain_requires_effective_docs_when_amendments_present(tmp_path):
+    """Blocking repro: amendments without effective docs must not pass vacuously."""
+    repo = make_git_repo(tmp_path)
+    frozen_bytes, entries = make_chain(repo, tmp_path)
+    frozen_path = tmp_path / "frozen.json"
+    frozen_path.write_bytes(frozen_bytes)
+    amendment, amendment_bytes, _effective = entries[0]
+    amendment_path = tmp_path / "amendment-0.json"
+    amendment_path.write_bytes(amendment_bytes)
+    result = run_cli(
+        "verify-chain", "--input", str(frozen_path),
+        "--amendments", str(amendment_path),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode == 1
+    assert "effective" in result.stdout
+
+
+def test_verify_binding_rejects_wrong_schema_frozen_document(tmp_path):
+    """Blocking repro: binding digest match must not rescue an invalid frozen doc."""
+    repo = make_git_repo(tmp_path)
+    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    frozen_doc = cb.strict_loads(frozen_bytes)
+    frozen_doc["schema"] = "wrong-schema"
+    corrupted = cb.canonical_json(frozen_doc)
+    binding["frozen_doc_sha256"] = hashlib.sha256(corrupted).hexdigest()
+    # chain linkage from the corrupted digest would break too; drop amendments for isolation
+    binding["amendment_chain_digests"] = []
+    problems = cb.execution_binding_problems(binding, corrupted, [], repo)
+    assert any("frozen document" in p for p in problems)
+
+
+def test_verify_binding_rejects_unrelated_amendment_chain(tmp_path):
+    """Blocking repro: unrelated amendment files must not pass binding verification."""
+    repo = make_git_repo(tmp_path)
+    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    amendment_doc, amendment_bytes = entries[0]
+    unrelated = dict(amendment_doc, parent_chain_sha256="0" * 64)
+    unrelated_bytes = cb.canonical_json(unrelated)
+    binding["amendment_chain_digests"] = [hashlib.sha256(unrelated_bytes).hexdigest()]
+    problems = cb.execution_binding_problems(binding, frozen_bytes, [(unrelated, unrelated_bytes)], repo)
+    assert any("does not continue the chain" in p for p in problems)
+
+
+def test_intervention_uncommitted_bytes_rejected(tmp_path):
+    """Blocking repro: intervention artifact must be committed, not just byte-matching."""
+    repo = make_git_repo(tmp_path)
+    assert git(repo, "rm", "-q", "--cached", "interventions/treatment.diff").returncode == 0
+    assert git(repo, "commit", "-q", "-m", "untrack intervention").returncode == 0
+    doc = freeze_template(repo)
+    doc["harness_pins"]["mumei_demo_commit"] = repo_head(repo)
+    problems = validate(doc, repo)
+    assert any("not committed" in p for p in problems)
+
+
+def test_intervention_dirty_bytes_rejected(tmp_path):
+    repo = make_git_repo(tmp_path)
+    doc = freeze_template(repo)
+    target = repo / "interventions" / "treatment.diff"
+    original = target.read_bytes()
+    target.write_bytes(original + b"\nextra")
+    # digest still pins original bytes — mutation makes both digest mismatch AND dirty;
+    # restore bytes but keep dirty via a second file change then revert content:
+    target.write_bytes(original)
+    (repo / "interventions" / "treatment.diff").write_bytes(original + b" ")
+    problems = validate(doc, repo)
+    assert problems != []
+
+
+def test_scan_corpus_parent_symlink_escape_rejected(tmp_path):
+    """Blocking repro: repo/linkparent -> tmp must not expose outside bytes to the scan."""
+    repo = make_git_repo(tmp_path)
+    outside = tmp_path / "outside-corpus"
+    shutil.copytree(CORPUS_SRC, outside)
+    linkparent = repo / "linkparent"
+    linkparent.symlink_to(tmp_path)
+    with pytest.raises(ValueError, match="symlink|escapes"):
+        cb.scan_corpus(linkparent / "outside-corpus", containment_root=repo)
+
+
+def test_scan_corpus_containment_positive_control(tmp_path):
+    repo = make_git_repo(tmp_path)
+    entries = cb.scan_corpus(repo / "bench-corpus", containment_root=repo)
+    assert len(entries) >= 3
+
+
+def test_verify_frozen_runs_non_fixed_point_check(tmp_path):
+    """Blocking repro: verify-frozen must run the non-fixed-point check too."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_template(repo)
+    doc_path = repo / "prereg.json"
+    doc_path.write_bytes(cb.canonical_json(frozen))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "add prereg")
+    frozen["harness_pins"]["mumei_demo_commit"] = repo_head(repo)
+    doc_path.write_bytes(cb.canonical_json(frozen))
+    result = run_cli("verify-frozen", "--input", str(doc_path), "--repo-root", str(repo))
+    assert result.returncode == 1
+    assert "already contains" in result.stdout
+
+
+def test_verify_chain_runs_non_fixed_point_check(tmp_path):
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_template(repo)
+    doc_path = repo / "prereg.json"
+    doc_path.write_bytes(cb.canonical_json(frozen))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "add prereg")
+    frozen["harness_pins"]["mumei_demo_commit"] = repo_head(repo)
+    doc_path.write_bytes(cb.canonical_json(frozen))
+    result = run_cli("verify-chain", "--input", str(doc_path), "--repo-root", str(repo))
+    assert result.returncode == 1
+    assert "already contains" in result.stdout
+
+
+def test_amendment_predating_freeze_rejected(tmp_path):
+    """Blocking repro: amendment timestamp before the freeze must not pass."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    effective = amend_field(frozen, {"harness_pins.model": "m2"})
+    amendment = make_amendment(
+        0, cb.frozen_document_digest(frozen_bytes), effective,
+        sorted(cb.json_diff_paths(frozen, effective)),
+        "2020-01-01T00:00:00Z",
+    )
+    entries = [(amendment, cb.canonical_json(amendment), effective)]
+    problems = cb.verify_amendment_chain(frozen_bytes, entries, repo)
+    assert any("predates the freeze" in p for p in problems)
+
+
+def test_amendment_effective_template_state_rejected(tmp_path):
+    """Blocking repro: amendments must never unfreeze the document."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    effective = amend_field(frozen, {"state": "template", "created_at_utc": None})
+    amendment = make_amendment(
+        0, cb.frozen_document_digest(frozen_bytes), effective,
+        sorted(cb.json_diff_paths(frozen, effective)),
+    )
+    entries = [(amendment, cb.canonical_json(amendment), effective)]
+    problems = cb.verify_amendment_chain(frozen_bytes, entries, repo)
+    assert any("immutable" in p or "must remain frozen" in p for p in problems)
+
+
+@pytest.mark.parametrize("field", ["schema", "measurement_id"])
+def test_amendment_immutable_identity_fields(tmp_path, field):
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    effective = amend_field(frozen, {field: "mutated-identity"})
+    amendment = make_amendment(
+        0, cb.frozen_document_digest(frozen_bytes), effective,
+        sorted(cb.json_diff_paths(frozen, effective)),
+    )
+    entries = [(amendment, cb.canonical_json(amendment), effective)]
+    problems = cb.verify_amendment_chain(frozen_bytes, entries, repo)
+    assert any("immutable" in p for p in problems)
+
+
+def test_amendment_harness_field_still_amendable_positive_control(tmp_path):
+    """Positive control: harness pin corrections remain valid amendments."""
+    repo = make_git_repo(tmp_path)
+    frozen_bytes, entries = make_chain(repo, tmp_path)
+    assert cb.verify_amendment_chain(frozen_bytes, entries, repo) == []
+
+
+def test_freeze_cli_rejects_same_output_and_receipt(tmp_path):
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    same = repo / "prereg.json"
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(same),
+        "--receipt-output", str(same),
+        "--mumei-version", "0.1.0", "--z3-version", "4.12.4",
+        "--model", "test-model", "--endpoint", "https://example.invalid/v1",
+        "--temperature", "0.0", "--verifier-binary", str(verifier),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode == 1
+    assert "different paths" in result.stdout
+
+
+def test_freeze_cli_rejects_symlink_output(tmp_path):
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    dangling = repo / "prereg.json"
+    dangling.symlink_to(tmp_path / "nowhere")
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(dangling),
+        "--receipt-output", str(repo / "receipt.json"),
+        "--mumei-version", "0.1.0", "--z3-version", "4.12.4",
+        "--model", "test-model", "--endpoint", "https://example.invalid/v1",
+        "--temperature", "0.0", "--verifier-binary", str(verifier),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode == 1
+    assert "symlink" in result.stdout
+
+
+def test_freeze_cli_rejects_output_outside_repo(tmp_path):
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(tmp_path / "frozen.json"),
+        "--receipt-output", str(repo / "receipt.json"),
+        "--mumei-version", "0.1.0", "--z3-version", "4.12.4",
+        "--model", "test-model", "--endpoint", "https://example.invalid/v1",
+        "--temperature", "0.0", "--verifier-binary", str(verifier),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode == 1
+    assert "escapes the repository" in result.stdout
+
+
+def test_receipt_consistency_with_frozen_document(tmp_path):
+    """Blocking repro: receipt fields must match the frozen document values."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    receipt = cb.build_freeze_receipt(frozen_bytes, frozen["cohort"]["corpus_digest"], SCRIPT)
+    receipt["mumei_demo_base_commit"] = frozen["harness_pins"]["mumei_demo_commit"]
+    assert cb.validate_freeze_receipt(receipt, frozen_bytes, SCRIPT, frozen_doc=frozen) == []
+    receipt["corpus_digest"] = "0" * 64
+    problems = cb.validate_freeze_receipt(receipt, frozen_bytes, SCRIPT, frozen_doc=frozen)
+    assert any("cohort digest" in p for p in problems)
+
+
+def test_verify_binding_evidence_commit_must_contain_artifacts(tmp_path):
+    """Blocking repro: evidence commit ancestry alone does not bind artifact bytes."""
+    repo = make_git_repo(tmp_path)
+    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    # write artifacts into repo but do NOT commit them; evidence commit is HEAD without them
+    frozen_path = repo / "prereg.json"
+    frozen_path.write_bytes(frozen_bytes)
+    binding_path = repo / "binding.json"
+    write_json(binding_path, binding)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode == 1
+    assert "does not contain" in result.stdout
+
+
+def test_verify_binding_happy_path_with_committed_artifacts(tmp_path):
+    """Positive control: committed artifacts pass the evidence-commit binding."""
+    repo = make_git_repo(tmp_path)
+    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    frozen_path = repo / "prereg.json"
+    frozen_path.write_bytes(frozen_bytes)
+    binding_path = repo / "binding.json"
+    write_json(binding_path, binding)
+    amendment_args = []
+    for index, (doc, raw) in enumerate(entries):
+        path = repo / f"amendment-{index}.json"
+        path.write_bytes(raw)
+        amendment_args.extend(["--amendments", str(path)])
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "protocol artifacts")
+    binding["evidence_commit"] = repo_head(repo)
+    write_json(binding_path, binding)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "binding update")
+    binding["evidence_commit"] = repo_head(repo)
+    write_json(binding_path, binding)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
