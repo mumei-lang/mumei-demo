@@ -1007,6 +1007,9 @@ def test_freshness_verification_claim_is_narrowed_not_overclaimed() -> None:
     # overclaim phrases absent — exact regressions of the pre-narrowing text
     assert "verifies all of this mechanically" not in flat
     assert "freshness semantics machine-checkable" not in flat
+    assert "freshness semantics are exact and machine-verifiable" not in flat
+    assert "exactly three properties are machine-verifiable" in flat
+    assert "never-reuse are runner construction procedure attestations" in flat
     # the probe env section uses the narrowed phrasing too
     assert "three mechanically verifiable freshness" in flat
     assert "make the freshness semantics machine-checkable" not in flat

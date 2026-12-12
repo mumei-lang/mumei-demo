@@ -241,8 +241,9 @@ final evidence files as exclusive-write handles (failing if the file already
 exists) and passes them as the process's stdout/stderr file descriptors, so
 no shell redirection, no temporary capture file, and no post-hoc copy exists.
 
-HOME/TMPDIR freshness semantics are exact and machine-verifiable: every
-process in the measurement — the environment construction, each of the three
+HOME/TMPDIR freshness semantics are exact; exactly three properties are
+machine-verifiable, while fresh-empty creation and never-reuse are runner
+construction procedure attestations: every process in the measurement — the environment construction, each of the three
 probe invocations, and each of the two audit processes — runs with its own
 distinct fresh empty absolute ephemeral `HOME` and its own distinct fresh
 empty absolute ephemeral `TMPDIR`. Cross-process reuse of either directory is
