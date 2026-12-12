@@ -121,6 +121,7 @@ HARNESS_PROVENANCE_KEYS = [
 
 PROBE_CODE = (
     'import json,os,sys; print(json.dumps({"base_executable":sys._base_executable,'
+    '"base_executable_realpath":os.path.realpath(sys._base_executable),'
     '"base_prefix":sys.base_prefix,"executable":sys.executable,"prefix":sys.prefix,'
     '"real_executable":os.path.realpath(sys.executable),"version":sys.version.split()[0]},'
     'sort_keys=True,separators=(",",":")))'
@@ -879,13 +880,15 @@ def test_venv_probe_runs_closed_shape_is_frozen() -> None:
     # the record is exactly three rows in fixed phase order
     assert "array of exactly three rows in" in flat
     assert "fixed phase order" in flat
-    # each row carries exactly these keys
-    for key in ("`phase`", "`exit_code`", "`stdout`", "`stderr`", "`stdout_json`"):
+    # each row carries exactly these six keys
+    for key in ("`phase`", "`exit_code`", "`stdout`", "`stderr`", "`stdout_json`", "`env`"):
         assert key in flat, f"row key {key} missing"
+    assert "exactly these six keys" in flat
     # stdout_json exact keys are pinned
-    for key in ("`base_executable`", "`base_prefix`", "`executable`", "`prefix`",
-                "`real_executable`", "`version`"):
+    for key in ("`base_executable`", "`base_executable_realpath`", "`base_prefix`",
+                "`executable`", "`prefix`", "`real_executable`", "`version`"):
         assert key in flat, f"stdout_json key {key} missing"
+    assert "seven keys" in flat
     assert "no missing or extra key" in flat
     # void conditions pinned
     assert "any nonzero" in flat
@@ -937,9 +940,10 @@ def test_base_interpreter_object_mechanizes_comparison() -> None:
     assert "`os.path.dirname(os.path.dirname(realpath))`" in flat
     # comparison rules mechanical
     assert '`stdout_json["real_executable"]` must equal `base_interpreter["realpath"]`' in flat
-    assert '`os.path.realpath(stdout_json["base_executable"])`' in flat
-    assert "explicit realpath" in flat
-    assert "never raw string equality" in flat
+    # recorded-values-only comparison — no live recomputation anywhere
+    assert '`stdout_json["base_executable_realpath"]`' in flat
+    assert "compares recorded values only and never recomputes" in flat
+    assert '`os.path.realpath(stdout_json["base_executable"])`' not in flat
     assert '`stdout_json["base_prefix"]` must equal' in flat
     assert '`base_interpreter["installation_root"]`' in flat
     # recorded object is the comparison input — replayable without live env
@@ -982,3 +986,25 @@ def test_home_tmpdir_freshness_semantics_are_machine_verifiable() -> None:
     # any violation is void, not advisory
     assert "Any sharing, reuse, relative path, or" in flat
     assert "inside-root value is fail-closed void surface" in flat
+
+
+def test_probe_row_env_records_make_freshness_machine_checkable() -> None:
+    flat = squashed(doc_text())
+    # env object exact shape: the nine audit-allowlist keys, exact values
+    assert "exactly the nine keys of the audit closed allowlist" in flat
+    assert "carrying the exact values the probe process ran with" in flat
+    # static assignments byte-exact verification is required
+    assert "`PATH` exactly `/usr/bin:/bin`" in flat
+    assert "`LC_ALL` exactly `C.UTF-8`" in flat
+    assert "`PYTHON_DOTENV_DISABLED` exactly `1`" in flat
+    assert "`PYTHONHASHSEED` exactly `0`" in flat
+    assert "`MUMEI_SPEC_CACHE_DIR` exactly empty" in flat
+    # pinned dynamic values byte-exact
+    assert "`MUMEI_BIN` the pinned binary path" in flat
+    assert "`PYTHONPATH` the pinned checkout path" in flat
+    # cross-process distinctness verifiable because values are recorded
+    assert "cross-process distinctness across the construction," in flat
+    assert "all probe rows, and both audit processes" in flat
+    # the internal-contradiction fix is documented: keyset alone insufficient
+    assert "the keyset alone would" in flat
+    assert "leave the values, and with them the freshness property, unverifiable" in flat

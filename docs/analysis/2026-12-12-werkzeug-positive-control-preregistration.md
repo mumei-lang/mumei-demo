@@ -542,7 +542,7 @@ do not themselves establish correctness or finding truth.
   "-c", "<exact-probe-code>"]` where `<exact-probe-code>` is exactly this
   string, byte for byte, with no whitespace or token drift:
 
-  `import json,os,sys; print(json.dumps({"base_executable":sys._base_executable,"base_prefix":sys.base_prefix,"executable":sys.executable,"prefix":sys.prefix,"real_executable":os.path.realpath(sys.executable),"version":sys.version.split()[0]},sort_keys=True,separators=(",",":")))`
+  `import json,os,sys; print(json.dumps({"base_executable":sys._base_executable,"base_executable_realpath":os.path.realpath(sys._base_executable),"base_prefix":sys.base_prefix,"executable":sys.executable,"prefix":sys.prefix,"real_executable":os.path.realpath(sys.executable),"version":sys.version.split()[0]},sort_keys=True,separators=(",",":")))`
 
   — the lexical venv interpreter path, never its
   `os.path.realpath` resolution, because Python locates `pyvenv.cfg` relative
@@ -566,11 +566,28 @@ do not themselves establish correctness or finding truth.
   (one of the three exact phase strings), `exit_code` (integer; any nonzero
   value voids the measurement), `stdout` (the raw probe stdout as a UTF-8
   string), `stderr` (string; any non-empty value voids
-  the measurement — interpreter startup noise is contamination), and
+  the measurement — interpreter startup noise is contamination),
   `stdout_json` (the parsed probe stdout object with exactly the keys
-  `base_executable`, `base_prefix`, `executable`, `prefix`,
-  `real_executable`, and `version` — no missing or extra key, matching the
-  `sort_keys` compact JSON the frozen code prints). The raw `stdout` is not
+  `base_executable`, `base_executable_realpath`, `base_prefix`,
+  `executable`, `prefix`, `real_executable`, and `version` — seven keys,
+  no missing or extra key, matching the
+  `sort_keys` compact JSON the frozen code prints), and `env` (an object
+  with exactly the nine keys of the audit closed allowlist —
+  `HOME`, `LC_ALL`, `MUMEI_BIN`, `MUMEI_SPEC_CACHE_DIR`, `PATH`,
+  `PYTHONHASHSEED`, `PYTHONPATH`, `PYTHON_DOTENV_DISABLED`, `TMPDIR` —
+  carrying the exact values the probe process ran with; no missing or
+  extra key). Each row has exactly these six keys — `phase`, `exit_code`,
+  `stdout`, `stderr`, `stdout_json`, `env` — and no others. The recorded
+  `env` values are what make the freshness semantics machine-checkable
+  for probe processes: a validator verifies the static assignments
+  (`PATH` exactly `/usr/bin:/bin`, `LC_ALL` exactly `C.UTF-8`,
+  `MUMEI_SPEC_CACHE_DIR` exactly empty, `PYTHON_DOTENV_DISABLED` exactly
+  `1`, `PYTHONHASHSEED` exactly `0`) and the pinned dynamic values
+  (`MUMEI_BIN` the pinned binary path, `PYTHONPATH` the pinned checkout
+  path) byte-exactly, and verifies `HOME`/`TMPDIR` absoluteness,
+  outsideness, and cross-process distinctness across the construction,
+  all probe rows, and both audit processes — the keyset alone would
+  leave the values, and with them the freshness property, unverifiable. The raw `stdout` is not
   decorative: a validator must verify byte-for-byte that `stdout` equals
   `json.dumps(stdout_json, sort_keys=True, separators=(",",":"))` plus
   exactly one trailing newline. This makes the parse strict and total —
@@ -609,9 +626,11 @@ do not themselves establish correctness or finding truth.
   `os.path.dirname(os.path.dirname(realpath))`. The comparison rules are
   fixed mechanically: in every probe row
   `stdout_json["real_executable"]` must equal `base_interpreter["realpath"]`;
-  `os.path.realpath(stdout_json["base_executable"])` — an explicit realpath
-  canonicalization, never raw string equality — must equal
-  `base_interpreter["realpath"]`; and `stdout_json["base_prefix"]` must equal
+  `stdout_json["base_executable_realpath"]` — the realpath canonicalization
+  of the base executable as recorded by the probe at execution time, so the
+  validator compares recorded values only and never recomputes a realpath
+  against a live filesystem — must equal `base_interpreter["realpath"]`;
+  and `stdout_json["base_prefix"]` must equal
   `base_interpreter["installation_root"]`. Because every input to these
   comparisons is recorded evidence, a validator can re-derive consistency
   even in an environment where the pinned interpreter no longer exists —
