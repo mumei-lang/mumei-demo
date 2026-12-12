@@ -17,6 +17,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import build_ci_evidence_pack, check_execution_chain, sigsum_witness, tsa_witness  # noqa: E402
+from scripts import evidence_containment as ec  # noqa: E402
 from scripts.verify_chain_evidence import (  # noqa: E402
     BENCH_CASE,
     LINKS_NOT_ESTABLISHED,
@@ -115,19 +116,27 @@ def _run_bench_stage(
 
 
 def _prepare_output(path: Path) -> Path:
-    if path.is_symlink():
-        raise RuntimeError("output directory must not be a symlink")
-    if path.exists():
-        if not path.is_dir():
-            raise RuntimeError("output path exists and is not a directory")
-        if any(path.iterdir()):
-            raise RuntimeError("output directory must not exist or must be empty")
-    else:
-        try:
-            path.mkdir(parents=True)
-        except OSError as exc:
-            raise RuntimeError("stage 'prepare-output' could not create the output directory") from exc
-    return path.resolve()
+    """Closure and one-issuance invariant for the persistent output root.
+
+    The binding is purely lexical — the caller lexicalizes with
+    ``os.path.abspath`` and this function never calls ``.resolve()``, which
+    would silently erase symlink identity of the target and its
+    parent components. A symlinked target, any symlinked or non-directory
+    parent component, or an existing non-directory target is refused before
+    any persistent byte is written. The absent-or-empty invariant is
+    unchanged: the chain-evidence tree is immutable one-issuance evidence,
+    never silently superseded. The directory itself is intentionally not
+    created here — the complete tree is built in a fresh unpredictable
+    sibling staging directory and published atomically by rename only after
+    every byte, witness and the final summary are written, so a failure
+    never leaves partial evidence at the final path.
+    """
+    problem = ec.output_root_problem(path)
+    if problem is not None:
+        raise RuntimeError(f"stage 'prepare-output' refused the output root: {problem}")
+    if path.exists() and any(path.iterdir()):
+        raise RuntimeError("output directory must not exist or must be empty")
+    return path
 
 
 def produce(
@@ -145,7 +154,7 @@ def produce(
         raise RuntimeError("source file is not a regular file")
     agent_repo = mumei_agent_repo.expanduser().resolve()
     agent_python = mumei_agent_python.expanduser().absolute()
-    output_path = _prepare_output(output.expanduser().absolute())
+    output_path = _prepare_output(Path(os.path.abspath(output.expanduser())))
 
     scenario_dir = Path(__file__).resolve().parents[1] / "scenarios" / "ci_evidence_pack"
     reference_contract = scenario_dir / "reference" / "safe_divide.mm"
@@ -269,83 +278,103 @@ def produce(
         except OSError as exc:
             raise RuntimeError(f"stage 'bench' could not retain fixed bundle ({type(exc).__name__})") from exc
 
+        # W4c packaging tail containment: the persistent output tree is an
+        # immutable one-issuance evidence tree. Every persistent byte — the
+        # copied artifacts, the witness artifacts and the final
+        # chain-evidence.json summary — is written into a fresh unpredictable
+        # sibling staging directory first, so no pre-planted contamination can
+        # exist at any write target, and published by a single atomic rename
+        # only after the complete tree is finished. A failure anywhere in the
+        # tail removes the staging tree and leaves nothing at the final path:
+        # no partial evidence is ever published. An active same-directory
+        # racing attacker is out of scope; pre-planted contamination is closed.
+        staging = ec.make_staging_dir(output_path)
+        published = False
         try:
-            for relative in REQUIRED_ARTIFACTS:
-                if relative.startswith("audit-pack/"):
-                    continue
-                destination = output_path / relative
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(work_path / relative, destination)
-            shutil.copytree(
-                work_path / "audit-pack",
-                output_path / "audit-pack",
-                symlinks=False,
-            )
-        except OSError as exc:
-            raise RuntimeError(f"stage 'copy-artifacts' failed ({type(exc).__name__})") from exc
+            try:
+                for relative in REQUIRED_ARTIFACTS:
+                    if relative.startswith("audit-pack/"):
+                        continue
+                    destination = staging / relative
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(work_path / relative, destination)
+                shutil.copytree(
+                    work_path / "audit-pack",
+                    staging / "audit-pack",
+                    symlinks=False,
+                )
+            except OSError as exc:
+                raise RuntimeError(f"stage 'copy-artifacts' failed ({type(exc).__name__})") from exc
 
-        external_certificate = _read_json(output_path / "chain.proof.json", "verify")
-        bundle_certificate = _read_json(output_path / "bundle" / "proof-cert.json", "native-bundle build")
-        log_records, load_problems = check_execution_chain.load_chain(output_path / "execution-log.jsonl")
-        head, fold_problems = check_execution_chain.verify_chain(log_records)
-        if load_problems or fold_problems or not log_records or head is None:
-            raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
-        build_id = _sha256(output_path / "bundle" / "native-bundle.json")
-        chain_head = log_records[-1].get("chain_digest")
-        # W2 weak external witness: inside a GitHub Actions run, bind the
-        # chain head to the run identity. The binding is externally
-        # confirmable because GitHub records runs server-side; its honest
-        # limits (retention, force-push, deletion) are documented in
-        # docs/CLOCK_AUTHENTICITY_POLICY.md. Outside CI no witness is
-        # produced and the time-authenticity grade degrades — never fails.
-        if os.environ.get("GITHUB_RUN_ID") and os.environ.get("GITHUB_REPOSITORY"):
-            witness = {
-                "schema": "mumei-demo.chain-witness/v1",
-                "chain_head": chain_head,
-                "produced_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "publication": {
-                    "kind": "github-actions-run",
-                    "repository": os.environ["GITHUB_REPOSITORY"],
-                    "run_id": os.environ["GITHUB_RUN_ID"],
-                    "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
-                    "commit_sha": os.environ.get("GITHUB_SHA", ""),
-                    "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
-                    "server_url": os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+            external_certificate = _read_json(staging / "chain.proof.json", "verify")
+            bundle_certificate = _read_json(staging / "bundle" / "proof-cert.json", "native-bundle build")
+            log_records, load_problems = check_execution_chain.load_chain(staging / "execution-log.jsonl")
+            head, fold_problems = check_execution_chain.verify_chain(log_records)
+            if load_problems or fold_problems or not log_records or head is None:
+                raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
+            build_id = _sha256(staging / "bundle" / "native-bundle.json")
+            chain_head = log_records[-1].get("chain_digest")
+            # W2 weak external witness: inside a GitHub Actions run, bind the
+            # chain head to the run identity. The binding is externally
+            # confirmable because GitHub records runs server-side; its honest
+            # limits (retention, force-push, deletion) are documented in
+            # docs/CLOCK_AUTHENTICITY_POLICY.md. Outside CI no witness is
+            # produced and the time-authenticity grade degrades — never fails.
+            if os.environ.get("GITHUB_RUN_ID") and os.environ.get("GITHUB_REPOSITORY"):
+                witness = {
+                    "schema": "mumei-demo.chain-witness/v1",
+                    "chain_head": chain_head,
+                    "produced_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "publication": {
+                        "kind": "github-actions-run",
+                        "repository": os.environ["GITHUB_REPOSITORY"],
+                        "run_id": os.environ["GITHUB_RUN_ID"],
+                        "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
+                        "commit_sha": os.environ.get("GITHUB_SHA", ""),
+                        "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
+                        "server_url": os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                    },
+                }
+                _write_json(staging / "witness.json", witness)
+            # W3 strong external witness: best-effort RFC 3161 TSA token
+            # binding the chain head to the authority's claimed time.
+            # Acquisition is online, verification offline; failure to acquire
+            # degrades the grade exactly like an absent CI witness — never
+            # fails.
+            tsa_witness.attempt_witness(chain_head, staging)
+            # sigsum transparency witness: same best-effort discipline —
+            # failure or absent configuration degrades the fork-resistance
+            # grade only.
+            sigsum_witness.attempt_witness(chain_head, staging)
+            artifacts = {relative: _sha256(staging / relative) for relative in REQUIRED_ARTIFACTS}
+            if (staging / "witness.json").is_file():
+                artifacts["witness.json"] = _sha256(staging / "witness.json")
+            if (staging / tsa_witness.TSA_METADATA_FILE).is_file():
+                artifacts[tsa_witness.TSA_METADATA_FILE] = _sha256(staging / tsa_witness.TSA_METADATA_FILE)
+                artifacts[tsa_witness.TSA_TOKEN_FILE] = _sha256(staging / tsa_witness.TSA_TOKEN_FILE)
+            if (staging / sigsum_witness.SIGSUM_METADATA_FILE).is_file():
+                artifacts[sigsum_witness.SIGSUM_METADATA_FILE] = _sha256(staging / sigsum_witness.SIGSUM_METADATA_FILE)
+                if (staging / sigsum_witness.SIGSUM_PROOF_FILE).is_file():
+                    artifacts[sigsum_witness.SIGSUM_PROOF_FILE] = _sha256(staging / sigsum_witness.SIGSUM_PROOF_FILE)
+            chain_evidence = {
+                "schema_version": "mumei-demo.chain-evidence/v4",
+                "producer": {"verifier": version},
+                "artifacts": artifacts,
+                "claims": {
+                    "source_sha256": _sha256(staging / "chain.mm"),
+                    "certificate_hash": external_certificate.get("certificate_hash"),
+                    "bundle_certificate_hash": bundle_certificate.get("certificate_hash"),
+                    "build_id": build_id,
+                    "chain_head": chain_head,
                 },
+                "links_not_established": LINKS_NOT_ESTABLISHED,
             }
-            _write_json(output_path / "witness.json", witness)
-        # W3 strong external witness: best-effort RFC 3161 TSA token binding
-        # the chain head to the authority's claimed time. Acquisition is
-        # online, verification offline; failure to acquire degrades the
-        # grade exactly like an absent CI witness — never fails.
-        tsa_witness.attempt_witness(chain_head, output_path)
-        # sigsum transparency witness: same best-effort discipline — failure
-        # or absent configuration degrades the fork-resistance grade only.
-        sigsum_witness.attempt_witness(chain_head, output_path)
-        artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
-        if (output_path / "witness.json").is_file():
-            artifacts["witness.json"] = _sha256(output_path / "witness.json")
-        if (output_path / tsa_witness.TSA_METADATA_FILE).is_file():
-            artifacts[tsa_witness.TSA_METADATA_FILE] = _sha256(output_path / tsa_witness.TSA_METADATA_FILE)
-            artifacts[tsa_witness.TSA_TOKEN_FILE] = _sha256(output_path / tsa_witness.TSA_TOKEN_FILE)
-        if (output_path / sigsum_witness.SIGSUM_METADATA_FILE).is_file():
-            artifacts[sigsum_witness.SIGSUM_METADATA_FILE] = _sha256(output_path / sigsum_witness.SIGSUM_METADATA_FILE)
-            if (output_path / sigsum_witness.SIGSUM_PROOF_FILE).is_file():
-                artifacts[sigsum_witness.SIGSUM_PROOF_FILE] = _sha256(output_path / sigsum_witness.SIGSUM_PROOF_FILE)
-        chain_evidence = {
-            "schema_version": "mumei-demo.chain-evidence/v4",
-            "producer": {"verifier": version},
-            "artifacts": artifacts,
-            "claims": {
-                "source_sha256": _sha256(output_path / "chain.mm"),
-                "certificate_hash": external_certificate.get("certificate_hash"),
-                "bundle_certificate_hash": bundle_certificate.get("certificate_hash"),
-                "build_id": build_id,
-                "chain_head": chain_head,
-            },
-            "links_not_established": LINKS_NOT_ESTABLISHED,
-        }
-        _write_json(output_path / "chain-evidence.json", chain_evidence)
+            _write_json(staging / "chain-evidence.json", chain_evidence)
+            ec.publish_staged_tree(staging, output_path)
+            published = True
+        finally:
+            if not published:
+                shutil.rmtree(staging, ignore_errors=True)
     return output_path
 
 
