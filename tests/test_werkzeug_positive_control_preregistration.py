@@ -108,6 +108,7 @@ HARNESS_PROVENANCE_KEYS = [
     "venv_probe_env_keyset",
     "venv_probe_executed_after_construction",
     "venv_probe_executed_before_each_audit",
+    "venv_probe_runs",
     "venv_probe_sys_executable_matches",
     "venv_probe_sys_prefix_matches",
     "venv_probe_version_matches",
@@ -115,6 +116,13 @@ HARNESS_PROVENANCE_KEYS = [
     "venv_python_inside_build_root",
     "venv_python_realpath_matches_base",
 ]
+
+PROBE_CODE = (
+    'import json,os,sys; print(json.dumps({"base_executable":sys._base_executable,'
+    '"base_prefix":sys.base_prefix,"executable":sys.executable,"prefix":sys.prefix,'
+    '"real_executable":os.path.realpath(sys.executable),"version":sys.version.split()[0]},'
+    'sort_keys=True,separators=(",",":")))'
+)
 
 TARGET_KEYS = {"run_id", "role", "repo", "url", "tag", "commit_sha", "language", "target_glob", "files"}
 FILE_PIN_KEYS = {"path", "bytes", "sha256", "git_blob_sha1"}
@@ -792,14 +800,16 @@ def test_venv_probe_replaces_unobservable_audit_internal_keys() -> None:
     assert "`os.path.realpath` resolution" in flat
     # probe environment is the same closed allowlist, cwd the build root
     assert "same closed `env -i` allowlist as the audit process" in flat
-    # probe runs after construction and before each audit
-    assert "once immediately after environment construction" in flat
-    assert "once" in flat and "before each audit process starts" in flat
+    # probe runs exactly three times in fixed phase order
+    assert "executed exactly three times per measurement" in flat
+    assert "`after_construction`" in flat
+    assert "`before_werkzeug_multipart_vulnerable`" in flat
+    assert "`before_werkzeug_multipart_patched`" in flat
     # probe reports sys.executable/sys.prefix/_base_executable/base_prefix/version
     assert "`sys._base_executable`" in flat
     assert "`sys.base_prefix`" in flat
-    # exact code string is part of the frozen recorded argv
-    assert "exact code string is part of the frozen probe argv" in flat
+    # the exact probe code is frozen byte-for-byte in the document
+    assert PROBE_CODE in doc_text()
 
 
 def test_harness_provenance_is_single_closed_enumeration() -> None:
@@ -832,3 +842,39 @@ def test_uv_digest_pin_mismatch_voids_measurement() -> None:
     toolchain = manifest()["toolchain"]
     assert toolchain["uv_binary_sha256"] == "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313"
     assert toolchain["uv_version"] == "uv 0.13.13 (x86_64-unknown-linux-gnu)"
+
+
+def test_venv_probe_runs_closed_shape_is_frozen() -> None:
+    flat = squashed(doc_text())
+    # argv alone is explicitly non-functional as verification evidence
+    assert "argv alone" in flat
+    assert "never from the argv alone" in flat
+    # the record is exactly three rows in fixed phase order
+    assert "array of exactly three rows in" in flat
+    assert "fixed phase order" in flat
+    # each row carries exactly these keys
+    for key in ("`phase`", "`exit_code`", "`stderr`", "`stdout_json`"):
+        assert key in flat, f"row key {key} missing"
+    # stdout_json exact keys are pinned
+    for key in ("`base_executable`", "`base_prefix`", "`executable`", "`prefix`",
+                "`real_executable`", "`version`"):
+        assert key in flat, f"stdout_json key {key} missing"
+    assert "no missing or extra key" in flat
+    # void conditions pinned
+    assert "any nonzero" in flat
+    assert "any non-empty value voids" in flat
+    assert "missing row, an extra" in flat
+    assert "wrong phase order is fail-closed void surface" in flat
+    # aggregate booleans derive across all rows
+    assert "derived across all three rows" in flat
+    # venv_probe_runs is in the closed harness enumeration
+    assert "venv_probe_runs" in HARNESS_PROVENANCE_KEYS
+    # sitecustomize/usercustomize preflight closure
+    assert "`sitecustomize.py` or `usercustomize.py`" in flat
+    assert "their presence voids" in flat
+    # exact probe argv token order pinned
+    assert '`[<venv-python-absolute-path>, "-B",' in flat
+    assert '"-c", "<exact-probe-code>"]' in flat
+    # the placeholder-free freeze statement
+    assert "byte for byte, with no whitespace or token drift" in flat
+    assert "<frozen-probe-code>" not in flat

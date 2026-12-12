@@ -365,7 +365,8 @@ do not themselves establish correctness or finding truth.
   `venv_probe_argv`, `venv_probe_base_executable_matches`,
   `venv_probe_base_prefix_match`, `venv_probe_cwd`, `venv_probe_env_keyset`,
   `venv_probe_executed_after_construction`,
-  `venv_probe_executed_before_each_audit`, `venv_probe_sys_executable_matches`,
+  `venv_probe_executed_before_each_audit`, `venv_probe_runs`,
+  `venv_probe_sys_executable_matches`,
   `venv_probe_sys_prefix_matches`, `venv_probe_version_matches`,
   `venv_python_distinct_from_base`, `venv_python_inside_build_root`,
   `venv_python_realpath_matches_base`. This single enumeration is the complete
@@ -503,28 +504,59 @@ do not themselves establish correctness or finding truth.
   `venv_probe_env_keyset`, `venv_probe_executed_after_construction`,
   `venv_probe_executed_before_each_audit`, `venv_probe_sys_executable_matches`,
   `venv_probe_sys_prefix_matches`, `venv_probe_base_executable_matches`,
-  `venv_probe_base_prefix_match`, `venv_probe_version_matches`. The probe is a
+  `venv_probe_base_prefix_match`, `venv_probe_version_matches`, and the run-recording object
+  `venv_probe_runs` specified below. The probe is a
   separate harness-invoked Python process, never a measurement inside the
   audit process — the audit process cannot observe itself for these values,
   so the probe is the machine-checkable substitute and its keys are honestly
   named `venv_probe_*`, never claimed to be audit-internal values. The probe
-  is run twice per measurement: once immediately after environment
-  construction (`venv_probe_executed_after_construction` boolean) and once
-  immediately before each audit process starts
-  (`venv_probe_executed_before_each_audit` boolean). The probe invocation is
-  frozen: argv exactly `[<venv-python-absolute-path>, "-B", "-c",
-  "<frozen-probe-code>"]` — the lexical venv interpreter path, never its
+  is executed exactly three times per measurement, in this fixed phase order:
+  once immediately after environment construction (phase
+  `after_construction`), once immediately before the vulnerable audit process
+  starts (phase `before_werkzeug_multipart_vulnerable`), and once immediately
+  before the patched audit process starts (phase
+  `before_werkzeug_multipart_patched`). The probe invocation is
+  frozen byte-exactly: argv exactly `[<venv-python-absolute-path>, "-B",
+  "-c", "<exact-probe-code>"]` where `<exact-probe-code>` is exactly this
+  string, byte for byte, with no whitespace or token drift:
+
+  `import json,os,sys; print(json.dumps({"base_executable":sys._base_executable,"base_prefix":sys.base_prefix,"executable":sys.executable,"prefix":sys.prefix,"real_executable":os.path.realpath(sys.executable),"version":sys.version.split()[0]},sort_keys=True,separators=(",",":")))`
+
+  — the lexical venv interpreter path, never its
   `os.path.realpath` resolution, because Python locates `pyvenv.cfg` relative
   to the invocation path and a realpath'd invocation silently runs the base
   interpreter without the venv site-packages. The probe environment is the
   same closed `env -i` allowlist as the audit process (the exact keyset in
   the lane object) and its cwd is the ephemeral build root; both are recorded
-  in `venv_probe_env_keyset` and `venv_probe_cwd`. The frozen probe code
-  prints `sys.executable`, `sys.prefix`, `sys._base_executable`,
-  `sys.base_prefix`, and the interpreter version as machine-readable lines;
-  the exact code string is part of the frozen probe argv recorded in
-  `venv_probe_argv`, so a validator re-derives every check from the recorded
-  argv alone. The booleans mean exactly: `venv_probe_sys_executable_matches`
+  in `venv_probe_env_keyset` and `venv_probe_cwd`. Because that allowlist
+  carries `PYTHONPATH` pointing at the pinned checkout, interpreter startup
+  would execute any `sitecustomize.py` or `usercustomize.py` present there as
+  unrecorded code — the preflight checkout scan that computes
+  `checkout_pycache_free` must therefore also verify the absence of both
+  files anywhere inside the pinned checkout (none exist in the pinned
+  checkout — verified at pre-registration time), and their presence voids
+  the measurement exactly as a `__pycache__` artifact does.
+
+  `venv_probe_runs` is the machine-checkable execution record — argv alone
+  proves nothing about what the probe observed, so the measured output is
+  recorded, never merely the invocation: an array of exactly three rows in
+  the fixed phase order above, where each row has exactly the keys `phase`
+  (one of the three exact phase strings), `exit_code` (integer; any nonzero
+  value voids the measurement), `stderr` (string; any non-empty value voids
+  the measurement — interpreter startup noise is contamination), and
+  `stdout_json` (the parsed probe stdout object with exactly the keys
+  `base_executable`, `base_prefix`, `executable`, `prefix`,
+  `real_executable`, and `version` — no missing or extra key, matching the
+  `sort_keys` compact JSON the frozen code prints). A missing row, an extra
+  row, or wrong phase order is fail-closed void surface. A validator
+  verifies every probe claim directly from the recorded `stdout_json`
+  values of these rows — never from the argv alone. The aggregate booleans
+  are derived across all three rows: a `*_matches` boolean is true only
+  when the predicate holds in every row. `venv_probe_executed_after_construction`
+  is the derived boolean that the `after_construction` row exists and is
+  well-formed; `venv_probe_executed_before_each_audit` is the derived
+  boolean that both audit-phase rows exist and are well-formed. The
+  booleans mean exactly: `venv_probe_sys_executable_matches`
   (probe `sys.executable` equals the lexical
   `<ephemeral-build-root>/.venv/bin/python` invocation path),
   `venv_probe_sys_prefix_matches` (probe `sys.prefix` equals exactly
