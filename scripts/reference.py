@@ -115,6 +115,9 @@ CLI_SCRIPTS = (
     ("scripts/run_starlette_positive_control.py", "run_starlette_positive_control"),
     ("scripts/validate_starlette_positive_control_evidence.py", "validate_starlette_positive_control_evidence"),
     ("scripts/build_starlette_positive_control_report.py", "build_starlette_positive_control_report"),
+    ("scripts/build_starlette_positive_control_adjudication_packet.py", "build_starlette_positive_control_adjudication_packet"),
+    ("scripts/validate_starlette_positive_control_adjudication.py", "validate_starlette_positive_control_adjudication"),
+    ("scripts/build_starlette_positive_control_closeout_report.py", "build_starlette_positive_control_closeout_report"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (

@@ -409,6 +409,15 @@ def test_parser_option_strings_match_golden_lists() -> None:
         ],
         "scripts/validate_starlette_positive_control_evidence.py": ["--report"],
         "scripts/build_starlette_positive_control_report.py": ["--repo-root", "--output"],
+        "scripts/build_starlette_positive_control_adjudication_packet.py": ["--evidence-root", "--output-dir"],
+        "scripts/validate_starlette_positive_control_adjudication.py": ["--evidence-root"],
+        "scripts/build_starlette_positive_control_closeout_report.py": [
+            "--evidence-root",
+            "--packet-dir",
+            "--adjudication",
+            "--output",
+            "--check",
+        ],
     }
     for script_path, parser in capture_parsers():
         option_strings = [

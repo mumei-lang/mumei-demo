@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Build the deterministic closeout status report for the Starlette positive-control cohort.
+
+The report is a recomputation over pinned bytes only. The detection endpoint is
+re-read from the pinned machine evidence and can never advance without valid
+independent human adjudication; with no valid adjudication artifact the
+adjudication state is reported as ``pending_independent_human``. This builder
+never modifies the pinned evidence and never manufactures human judgment.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import starlette_positive_control_adjudication as adj  # noqa: E402
+from build_starlette_positive_control_adjudication_packet import PACKET_NAME, TEMPLATE_NAME  # noqa: E402
+from validate_starlette_positive_control_adjudication import validate  # noqa: E402
+
+DEFAULT_OUTPUT = Path("docs/analysis/2026-12-12-starlette-positive-control-closeout.md")
+DEFAULT_PACKET_DIR = Path("proofs/starlette_positive_control_adjudication")
+EXECUTION_REPORT = "docs/analysis/2026-12-11-starlette-positive-control-execution.md"
+PREREGISTRATION = "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md"
+AMENDMENT = "docs/analysis/2026-12-12-starlette-positive-control-adjudication-amendment.md"
+
+
+def pin_row(rel: str, path: Path) -> str:
+    raw = path.read_bytes()
+    return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
+
+
+STATUS_BY_ADJUDICATION_STATE = {
+    "pending_independent_human": (
+        "machine-surface measurement closed out as pinned; independent human adjudication pending"
+    ),
+    "partial": (
+        "machine-surface measurement closed out as pinned; independent human adjudication partial "
+        "(schema/binding validity is procedural only; no verdict is established truth)"
+    ),
+    "complete": (
+        "machine-surface measurement closed out as pinned; independent human adjudication complete "
+        "(schema/binding validity is procedural only; no verdict is established truth)"
+    ),
+}
+
+
+def status_line(adjudication_state: str) -> str:
+    """Header status derived from the same adjudication state the endpoint table shows.
+
+    The header must never contradict the table: a fixed 'pending' string here
+    misreported partial/complete adjudication states (review blocking). Unknown
+    states fail closed rather than produce a mismatched report.
+    """
+    try:
+        return STATUS_BY_ADJUDICATION_STATE[adjudication_state]
+    except KeyError:
+        raise SystemExit(f"unknown adjudication state for status derivation: {adjudication_state!r}") from None
+
+
+def build_closeout(
+    repo_root: Path,
+    evidence_root: Path,
+    packet_dir: Path,
+    adjudication_path: Path | None,
+) -> str:
+    triage_path = evidence_root / "triage_verdicts.json"
+    triage = adj.strict_load(triage_path)
+    detection_state = triage["positive_control_detection_state"]
+    packet_rows = adj.derive_packet_rows(evidence_root)
+    required = [row for row in packet_rows if row["adjudication_scope"] == "required"]
+    optional = [row for row in packet_rows if row["adjudication_scope"] == "optional"]
+    candidates = [row for row in packet_rows if row["candidate_match"]]
+
+    packet_path = packet_dir / PACKET_NAME
+    template_path = packet_dir / TEMPLATE_NAME
+
+    adjudication_state = "pending_independent_human"
+    adjudication_note = (
+        "No valid adjudication artifact with non-pending decisions was supplied; "
+        "the pre-registered independent human adjudication has not been performed"
+    )
+    if adjudication_path is not None:
+        result = validate(adjudication_path, evidence_root)
+        if result["outcome"] != "valid":
+            adjudication_note = (
+                f"Supplied adjudication artifact `{adjudication_path}` is invalid and is not scored: "
+                + "; ".join(result["problems"][:5])
+            )
+        else:
+            doc = adj.strict_load(adjudication_path)
+            completeness = adj.adjudication_completeness(doc, packet_rows)
+            if completeness == "pending_independent_human":
+                adjudication_note = "The supplied adjudication artifact is valid but carries no non-pending decisions"
+            else:
+                adjudication_state = completeness
+                adjudication_note = (
+                    "The supplied adjudication artifact is schema/binding valid; validity is procedural only and "
+                    "this report does not treat any verdict as established truth"
+                )
+
+    pins = []
+    pin_inputs = [
+        ("target_manifest.json", evidence_root / "target_manifest.json"),
+        ("run_manifest.json", evidence_root / "run_manifest.json"),
+        ("triage_verdicts.json", triage_path),
+        ("starlette_form_vulnerable.audit.json", evidence_root / "starlette_form_vulnerable.audit.json"),
+        ("starlette_form_patched.audit.json", evidence_root / "starlette_form_patched.audit.json"),
+        ("inputs/vulnerable/starlette/formparsers.py", evidence_root / "inputs/vulnerable/starlette/formparsers.py"),
+        ("inputs/vulnerable/starlette/requests.py", evidence_root / "inputs/vulnerable/starlette/requests.py"),
+        ("inputs/patched/starlette/formparsers.py", evidence_root / "inputs/patched/starlette/formparsers.py"),
+        ("inputs/patched/starlette/requests.py", evidence_root / "inputs/patched/starlette/requests.py"),
+    ]
+    for rel, path in pin_inputs:
+        pins.append(pin_row(f"proofs/oss_positive_control_starlette_form_limit/{rel}", path))
+    for path, name in ((packet_path, PACKET_NAME), (template_path, TEMPLATE_NAME)):
+        if not path.is_file():
+            raise SystemExit(f"generated artifact missing; run the packet builder first: {path}")
+        pins.append(pin_row(f"proofs/starlette_positive_control_adjudication/{name}", path))
+
+    pin_table = "\n".join(pins)
+
+    vulnerable_required = sum(1 for row in required if row["run_side"] == "vulnerable")
+    patched_required = sum(1 for row in required if row["run_side"] == "patched")
+
+    header_status = status_line(adjudication_state)
+
+    text = f"""# Starlette positive-control closeout status (2026-12-12)
+
+- **Status:** {header_status}
+- **Cohort:** `starlette-form-limit-positive-control-2026-12-11`
+- **Pre-registration:** `{PREREGISTRATION}` (adjudication-artifact migration transparently amended before adjudication: `{AMENDMENT}`)
+- **Execution report:** `{EXECUTION_REPORT}`
+- **Evidence boundary:** {adj.CLOSEOUT_BOUNDARY}
+
+## 1. Endpoints
+
+| endpoint | state |
+|---|---|
+| positive-control detection state | `{detection_state}` |
+| adjudication state | `{adjudication_state}` |
+
+{adjudication_note}.
+
+The detection endpoint is read from the pinned machine evidence. Because this
+cohort contains zero pre-registered machine candidates and the vulnerable-run
+extraction/verification surface is frozen as incomplete, no adjudication
+outcome can convert the endpoint to `confirmed_detected` or to
+`missed_no_machine_candidate`: `inconclusive_environment_or_extraction` is the
+final machine-surface state for this pinned control. It is not a
+machine-surface miss and not a detection. Human adjudication can still advance
+only the per-finding classifications and the patched-run noise endpoint within
+the pre-registered taxonomy. No confirmed detection, no confirmed miss, no
+defect truth, no exploitability, and no production acceptance is established
+or claimed here.
+
+## 2. Adjudication packet machinery
+
+The reviewer packet and empty adjudication template are deterministic products
+of the pinned evidence, generated outside the closed pre-registered artifact
+root, which is never modified. Because pre-registration section 7 named
+`triage_verdicts.json` the adjudication artifact while section 8 void rule 7
+forbids overwriting any pinned artifact after inspection, the adjudication
+record is migrated to the separate post-adjudication schema by transparent
+pre-adjudication amendment
+(`{AMENDMENT}`); the row-shape differences and the rationale-vacuity rule
+change are documented there exactly:
+
+```bash
+python3 scripts/build_starlette_positive_control_adjudication_packet.py
+python3 scripts/validate_starlette_positive_control_adjudication.py proofs/starlette_positive_control_adjudication/adjudication-template.v0.json
+python3 scripts/build_starlette_positive_control_closeout_report.py --check
+```
+
+| surface | count |
+|---|---:|
+| machine finding rows total | {len(packet_rows)} |
+| pre-registered positive-control candidates | {len(candidates)} |
+| required adjudication scope rows | {len(required)} (vulnerable {vulnerable_required}, patched {patched_required}) |
+| optional adjudication scope rows | {len(optional)} |
+
+Required scope covers the rows the endpoints cannot advance without:
+unadjudicated machine findings and any positive-control candidates. Optional
+scope rows are deterministic operational classifications
+(`unsupported_or_inconclusive`, `environment_or_budget_failure`); reviewing
+them is permitted but never required, and their bucket is not a truth claim.
+The packet does not present every finding as requiring human judgment.
+
+The empty template carries `adjudicator: null`, every decision `pending`, and
+empty rationale/source lines. It manufactures no verdict. The validator is
+strict fail-closed: duplicate-key and non-finite JSON rejection, exact key
+sets, the pre-registered decision vocabulary, per-row fingerprint binding to
+the pinned audit findings, automated-identity adjudicator rejection,
+independence declarations, timestamps, source-line-tied rationale for decided
+rows, and machine/human artifact separation. An invalid or incomplete verdict
+sheet is not scored, matching the pre-registration as transparently amended
+before adjudication (the adjudication record lives in a separate
+post-adjudication artifact; the closed execution root is never modified).
+
+## 3. Digest pins
+
+Every generated artifact and every pinned input this report derives from:
+
+| artifact | bytes | sha256 |
+|---|---:|---|
+{pin_table}
+
+## 4. Non-establishment boundaries
+
+This closeout does not establish or claim:
+
+- confirmed detection or confirmed miss of the positive-control signature;
+- defect truth or falsity of any machine finding;
+- exploitability of any deployment, CVSS severity correctness, or universal
+  Starlette security;
+- correctness, adequacy, semantic equivalence, or production acceptance;
+- a complete noise surface (the patched-run operational surface is incomplete
+  because `requests.py` carries `unverifiable` per-function statuses);
+- any change to the historical execution record or its pins, which are immutable.
+"""
+    return text
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence-root", type=Path, default=None)
+    parser.add_argument("--packet-dir", type=Path, default=None)
+    parser.add_argument("--adjudication", type=Path, default=None)
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--check", action="store_true", help="verify the committed report matches regeneration without writing")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
+    packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
+    output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
+    containment = adj.output_containment_problems(output, evidence_root)
+    if containment:
+        raise SystemExit("output containment violation: " + "; ".join(containment))
+
+    text = build_closeout(REPO_ROOT, evidence_root, packet_dir, args.adjudication)
+    payload = text.encode("utf-8")
+
+    if args.check:
+        if not output.is_file():
+            print(f"closeout report absent: {output}")
+            return 1
+        existing = output.read_bytes()
+        if existing != payload:
+            print(f"closeout report differs from deterministic regeneration: {output}")
+            return 1
+        print(json.dumps({"outcome": "verified", "report": str(output)}, sort_keys=True))
+        return 0
+
+    if output.exists():
+        if output.is_symlink():
+            raise SystemExit(f"refusing symlink output path: {output}")
+        if output.read_bytes() == payload:
+            print(json.dumps({"outcome": "identical", "report": str(output)}, sort_keys=True))
+            return 0
+        raise SystemExit(f"refusing to overwrite differing existing report: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(payload)
+    print(json.dumps({"outcome": "written", "report": str(output)}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
