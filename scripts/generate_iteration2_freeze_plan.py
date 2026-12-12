@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import validate_iteration2_v2_schemas as v2  # noqa: E402
 import generate_iteration2_candidates as gen  # noqa: E402
 import validate_iteration2_generation_evidence as ge  # noqa: E402
-import generate_iteration2_candidates as gen  # noqa: E402
+import evidence_containment as ec  # noqa: E402
 
 INPUT_SCHEMA = "mumei-demo.replacement-implementation-recheck/v0"
 
@@ -618,7 +619,25 @@ def main() -> int:
         for problem in validation:
             print(f"FAIL: digested plan does not validate: {problem}")
         return 1
-    Path(args.output).write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n")
+    # The output plan is an immutable measurement contract, not regenerable
+    # diagnostic output: write-once semantics — identical regeneration is
+    # tolerated, a differing pre-existing target is a conflict, and pre-planted
+    # symlink/non-regular targets or symlinked parents are refused before any
+    # byte is written. `--output` is lexicalized with os.path.abspath (never
+    # `.resolve()`, which would erase pre-planted symlink semantics before the
+    # closure can inspect them). Deliberate pre-freeze draft revision requires
+    # the operator to remove the previous output first — an intentional
+    # hardening over the legacy silent overwrite. `plan_digest` is a
+    # digest-excluding canonical digest, so the full-byte write-once
+    # comparison has no self-digest circularity. An active same-directory
+    # racing attacker is out of scope; pre-planted contamination is closed.
+    out_path = Path(os.path.abspath(args.output))
+    payload = (json.dumps(plan, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    try:
+        ec.write_bytes_once_or_identical(out_path, payload)
+    except (ec.OverwriteConflict, ec.SymlinkTargetRefused, OSError) as exc:
+        print(f"FAIL: output write refused: {exc}")
+        return 1
     print(f"PASS: freeze plan written to {args.output} (digest {plan['plan_digest']}) — this is machinery output, not a freeze execution")
     return 0
 
