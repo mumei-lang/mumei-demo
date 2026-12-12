@@ -103,6 +103,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.negative-domain-mutation-sensitivity/v0": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.openrouter-preflight/v0": "docs/schemas/openrouter-preflight-v0.md",
     "mumei-demo.oss-positive-control-target-manifest/v0": "docs/schemas/oss-positive-control-target-manifest-v0.md",
+    "mumei-demo.oss-positive-control-target-manifest/v1": "docs/schemas/oss-positive-control-target-manifest-v1.md",
     "mumei-demo.lane-c-cache-policy/v0": "docs/schemas/lane-c-cache-policy-v0.md",
     "mumei-demo.lane-c-llm-provenance-binding/v0": "docs/schemas/lane-c-llm-provenance-binding-v0.md",
     "mumei-demo.lane-c-llm-provenance-binding/v1": "docs/schemas/lane-c-llm-provenance-binding-v1.md",
@@ -153,6 +154,7 @@ KNOWN_LAYOUT_SPECS = {
 # limitation documented honestly — never silently absent from the inventory.
 ARTIFACT_RESIDENT_SCHEMAS = {
     "mumei-demo.oss-positive-control-target-manifest/v0": ["proofs/oss_positive_control_starlette_form_limit/target_manifest.json"],
+    "mumei-demo.oss-positive-control-target-manifest/v1": ["proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json"],
     "mumei-demo.easter3-evidence-pack/v0": ["scenarios/real_migration_easter3/evidence/pack.json"],
     "mumei-demo.payment-ledger-evidence-pack/v0": ["scenarios/real_migration_payment_ledger/evidence/pack.json"],
     "mumei-demo.iteration2-replay-sidecar/v0": ["evidence/iteration2/round3/replay_sidecar_manifest.json"],

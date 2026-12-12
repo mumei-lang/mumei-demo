@@ -1,0 +1,190 @@
+{
+  "artifact_policy": {
+    "exact_execution_files": [
+      "target_manifest.json",
+      "werkzeug-LICENSE.txt",
+      "input_snapshot_manifest.json",
+      "run_manifest.json",
+      "inputs/vulnerable/werkzeug/sansio/multipart.py",
+      "inputs/vulnerable/werkzeug/formparser.py",
+      "inputs/patched/werkzeug/sansio/multipart.py",
+      "inputs/patched/werkzeug/formparser.py",
+      "werkzeug_multipart_vulnerable.audit.json",
+      "werkzeug_multipart_vulnerable.sarif.json",
+      "werkzeug_multipart_vulnerable.stdout.txt",
+      "werkzeug_multipart_vulnerable.stderr.txt",
+      "werkzeug_multipart_patched.audit.json",
+      "werkzeug_multipart_patched.sarif.json",
+      "werkzeug_multipart_patched.stdout.txt",
+      "werkzeug_multipart_patched.stderr.txt",
+      "triage_verdicts.json"
+    ],
+    "input_snapshot_manifest": "input_snapshot_manifest.json",
+    "root": "proofs/oss_positive_control_werkzeug_multipart_limit",
+    "run_manifest": "run_manifest.json",
+    "runs": [
+      {
+        "audit_json": "werkzeug_multipart_vulnerable.audit.json",
+        "input_dir": "inputs/vulnerable/werkzeug",
+        "run_id": "werkzeug_multipart_vulnerable",
+        "sarif_json": "werkzeug_multipart_vulnerable.sarif.json",
+        "stderr": "werkzeug_multipart_vulnerable.stderr.txt",
+        "stdout": "werkzeug_multipart_vulnerable.stdout.txt"
+      },
+      {
+        "audit_json": "werkzeug_multipart_patched.audit.json",
+        "input_dir": "inputs/patched/werkzeug",
+        "run_id": "werkzeug_multipart_patched",
+        "sarif_json": "werkzeug_multipart_patched.sarif.json",
+        "stderr": "werkzeug_multipart_patched.stderr.txt",
+        "stdout": "werkzeug_multipart_patched.stdout.txt"
+      }
+    ],
+    "triage_verdicts": "triage_verdicts.json"
+  },
+  "cohort_id": "werkzeug-multipart-limit-positive-control-2026-12-12",
+  "lane": {
+    "closed_environment": {
+      "construction": "env -i",
+      "dynamic_keys": [
+        "HOME",
+        "MUMEI_BIN",
+        "PYTHONPATH",
+        "TMPDIR"
+      ],
+      "exact_keyset": [
+        "HOME",
+        "LC_ALL",
+        "MUMEI_BIN",
+        "MUMEI_SPEC_CACHE_DIR",
+        "PATH",
+        "PYTHONHASHSEED",
+        "PYTHONPATH",
+        "PYTHON_DOTENV_DISABLED",
+        "TMPDIR"
+      ],
+      "fixed_assignments": {
+        "LC_ALL": "C.UTF-8",
+        "MUMEI_SPEC_CACHE_DIR": "",
+        "PATH": "/usr/bin:/bin",
+        "PYTHONHASHSEED": "0",
+        "PYTHON_DOTENV_DISABLED": "1"
+      },
+      "inherited_env_permitted": false,
+      "llm_credential_keys_absent": [
+        "LLM_API_KEY",
+        "OPENAI_API_KEY"
+      ]
+    },
+    "forbidden_flags": [
+      "--enable-native-replay",
+      "--enable-body-port",
+      "--auto-heal",
+      "--auto-migrate"
+    ],
+    "lane_id": "deterministic_static_lane_no_llm",
+    "llm_calls_permitted": false,
+    "network_exploit_or_server_execution_permitted": false,
+    "target_code_executed": false
+  },
+  "license_file": {
+    "bytes": 1475,
+    "git_blob_sha1": "c37cae49ec77ad6ebb25568c1605f1fee5313cfb",
+    "path": "werkzeug-LICENSE.txt",
+    "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b",
+    "source_commit": "9caf72ac060181a3171d91fd12279e071df430ca",
+    "source_path": "LICENSE.txt"
+  },
+  "positive_control": {
+    "advisory": {
+      "cve": "CVE-2024-49767",
+      "cwe": "CWE-400",
+      "ghsa": "GHSA-q34m-jh98-gwm2",
+      "pysec": "PYSEC-2026-3417"
+    },
+    "candidate_match_terms": [
+      "max_form_memory_size",
+      "field size",
+      "memory limit",
+      "resource limit",
+      "unbounded form",
+      "form parser",
+      "multipart",
+      "accumulated events"
+    ],
+    "confirmation_requires_independent_human": true,
+    "counting_unit": "one_cross_file_resource_limit_enforcement_omission",
+    "semantic_signature": "MultiPartParser.parse accumulates non-file Field Data events into a container without applying max_form_memory_size across accumulated events, while MultipartDecoder in sansio/multipart.py enforces max_form_memory_size only within single events, so a large non-file form field split across chunks bypasses the configured memory limit"
+  },
+  "preregistration": "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md",
+  "registration_status": "pre_registered",
+  "schema": "mumei-demo.oss-positive-control-target-manifest/v1",
+  "selection": {
+    "candidate_screening_note": "public advisory metadata and upstream source/diff reading only; no mumei audit output on either snapshot exists; no target code was built, installed, imported, or executed, and no reproduction is repeated",
+    "mumei_audit_run_before_selection": false,
+    "selected_by": "human_user",
+    "selection_before_mumei_findings": true,
+    "selection_date": "2026-12-12"
+  },
+  "targets": [
+    {
+      "commit_sha": "9caf72ac060181a3171d91fd12279e071df430ca",
+      "files": [
+        {
+          "bytes": 11490,
+          "git_blob_sha1": "fc873537877a2036449149cb43de4e679a925b6c",
+          "path": "werkzeug/sansio/multipart.py",
+          "sha256": "bbf5cbb3af2dbcfd803bbd3862ae73660ed9374037dd241a65f404e3482c76ea"
+        },
+        {
+          "bytes": 15305,
+          "git_blob_sha1": "e4b1f27fdec294785acc099e967ad1ddfdb4b53c",
+          "path": "werkzeug/formparser.py",
+          "sha256": "f6d38540d88e220c2b62d43a17bc01a8c64778d8b6ece58247e3b5b45f61ea0a"
+        }
+      ],
+      "language": "python",
+      "repo": "pallets/werkzeug",
+      "role": "vulnerable_positive_control",
+      "run_id": "werkzeug_multipart_vulnerable",
+      "tag": "3.0.5",
+      "target_glob": "werkzeug/{sansio/multipart.py,formparser.py}",
+      "url": "https://github.com/pallets/werkzeug"
+    },
+    {
+      "commit_sha": "5eaefc3996aa5cc8c5237d8b82f1b89eed6ea624",
+      "files": [
+        {
+          "bytes": 11637,
+          "git_blob_sha1": "731be0336537c8ce283b9d8dca17be821c8c6afa",
+          "path": "werkzeug/sansio/multipart.py",
+          "sha256": "7cc1a063d0af3034603602a8cf3d9c048a7488dd84304d8820e061df4ebf11cb"
+        },
+        {
+          "bytes": 15849,
+          "git_blob_sha1": "3c6875e265d3560a685d2f98d4f15bfbe0559112",
+          "path": "werkzeug/formparser.py",
+          "sha256": "9a4acff23e02631b61b98b4d44fb129ffc71ceca4b2c94657238293cd00605ba"
+        }
+      ],
+      "language": "python",
+      "repo": "pallets/werkzeug",
+      "role": "patched_negative_control",
+      "run_id": "werkzeug_multipart_patched",
+      "tag": "3.0.6",
+      "target_glob": "werkzeug/{sansio/multipart.py,formparser.py}",
+      "url": "https://github.com/pallets/werkzeug"
+    }
+  ],
+  "toolchain": {
+    "mumei_agent_commit_sha": "6fd0e97c457589b4e9f1e1fb1a1aa61f01401e09",
+    "mumei_agent_pyproject_sha256": "ecbd79675763d7688bbee32ff4fc150e978879ab275bb833a841e9fad722a193",
+    "mumei_agent_uv_lock_sha256": "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8",
+    "mumei_binary_sha256": "cea02126aaf1edb4c77cfe6bf259a3d2cf0be8ac5363bff2b61b655ec89e8947",
+    "mumei_commit_sha": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+    "mumei_version": "mumei 0.7.4",
+    "python_version": "3.12.16",
+    "uv_binary_sha256": "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313",
+    "uv_version": "uv 0.13.13 (x86_64-unknown-linux-gnu)"
+  }
+}
