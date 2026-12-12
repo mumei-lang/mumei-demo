@@ -187,39 +187,49 @@ This closeout does not establish or claim:
     return text
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--evidence-root", type=Path, default=adj.EVIDENCE_ROOT)
-    parser.add_argument("--packet-dir", type=Path, default=DEFAULT_PACKET_DIR)
-    parser.add_argument("--adjudication", type=Path, default=None)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--check", action="store_true", help="verify the committed report matches regeneration without writing")
-    args = parser.parse_args()
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
-    text = build_closeout(Path("."), args.evidence_root, args.packet_dir, args.adjudication)
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence-root", type=Path, default=None)
+    parser.add_argument("--packet-dir", type=Path, default=None)
+    parser.add_argument("--adjudication", type=Path, default=None)
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--check", action="store_true", help="verify the committed report matches regeneration without writing")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
+    packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
+    output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
+
+    text = build_closeout(REPO_ROOT, evidence_root, packet_dir, args.adjudication)
     payload = text.encode("utf-8")
 
     if args.check:
-        if not args.output.is_file():
-            print(f"closeout report absent: {args.output}")
+        if not output.is_file():
+            print(f"closeout report absent: {output}")
             return 1
-        existing = args.output.read_bytes()
+        existing = output.read_bytes()
         if existing != payload:
-            print(f"closeout report differs from deterministic regeneration: {args.output}")
+            print(f"closeout report differs from deterministic regeneration: {output}")
             return 1
-        print(json.dumps({"outcome": "verified", "report": str(args.output)}, sort_keys=True))
+        print(json.dumps({"outcome": "verified", "report": str(output)}, sort_keys=True))
         return 0
 
-    if args.output.exists():
-        if args.output.is_symlink():
-            raise SystemExit(f"refusing symlink output path: {args.output}")
-        if args.output.read_bytes() == payload:
-            print(json.dumps({"outcome": "identical", "report": str(args.output)}, sort_keys=True))
+    if output.exists():
+        if output.is_symlink():
+            raise SystemExit(f"refusing symlink output path: {output}")
+        if output.read_bytes() == payload:
+            print(json.dumps({"outcome": "identical", "report": str(output)}, sort_keys=True))
             return 0
-        raise SystemExit(f"refusing to overwrite differing existing report: {args.output}")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(payload)
-    print(json.dumps({"outcome": "written", "report": str(args.output)}, sort_keys=True))
+        raise SystemExit(f"refusing to overwrite differing existing report: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(payload)
+    print(json.dumps({"outcome": "written", "report": str(output)}, sort_keys=True))
     return 0
 
 

@@ -21,6 +21,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import starlette_positive_control_adjudication as adj  # noqa: E402
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIR = Path("proofs/starlette_positive_control_adjudication")
 PACKET_NAME = "adjudication-packet.v0.json"
 TEMPLATE_NAME = "adjudication-template.v0.json"
@@ -39,13 +40,18 @@ def write_bytes_once_or_identical(path: Path, payload: bytes) -> str:
     return "written"
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--evidence-root", type=Path, default=adj.EVIDENCE_ROOT)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
-    args = parser.parse_args()
+    parser.add_argument("--evidence-root", type=Path, default=None)
+    parser.add_argument("--output-dir", type=Path, default=None)
+    return parser
 
-    evidence_root = args.evidence_root
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+
+    evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
+    output_dir = args.output_dir or (REPO_ROOT / DEFAULT_OUTPUT_DIR)
     for required in (
         "target_manifest.json",
         "run_manifest.json",
@@ -64,8 +70,8 @@ def main() -> int:
     packet_bytes = adj.canonical_bytes(packet)
     template_bytes = adj.canonical_bytes(template)
 
-    packet_path = args.output_dir / PACKET_NAME
-    template_path = args.output_dir / TEMPLATE_NAME
+    packet_path = output_dir / PACKET_NAME
+    template_path = output_dir / TEMPLATE_NAME
     packet_state = write_bytes_once_or_identical(packet_path, packet_bytes)
     template_state = write_bytes_once_or_identical(template_path, template_bytes)
 

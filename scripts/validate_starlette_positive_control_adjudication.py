@@ -69,12 +69,20 @@ def report(path: Path, problems: list[str], outcome: str, completeness: str | No
     }
 
 
-def main() -> int:
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path)
-    parser.add_argument("--evidence-root", type=Path, default=adj.EVIDENCE_ROOT)
-    args = parser.parse_args()
-    result = validate(args.artifact, args.evidence_root)
+    parser.add_argument("--evidence-root", type=Path, default=None)
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
+    result = validate(args.artifact, evidence_root)
     print(json.dumps(result, sort_keys=True))
     return 0 if result["outcome"] == "valid" else 1
 
