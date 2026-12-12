@@ -215,6 +215,47 @@ def atomic_replace_bytes(path, data, private: bool = False) -> str:
     return "written"
 
 
+def _preflight_replace_target(path: Path) -> None:
+    """Validate one atomic-replace target before any file in a pair changes."""
+    path = Path(path)
+    _refuse_symlink_target_and_parents(path)
+    if os.path.lexists(path):
+        try:
+            mode = path.lstat().st_mode
+        except OSError as exc:
+            raise OverwriteConflict(f"replace target is not stat-able: {path}") from exc
+        if not stat.S_ISREG(mode):
+            raise OverwriteConflict(f"refusing to replace non-file existing artifact: {path}")
+
+
+def atomic_replace_pair_best_effort(primary_path, primary_bytes, secondary_path, secondary_bytes) -> str:
+    """Best-effort coherent replacement of a derived/authoritative pair.
+
+    ``primary_path`` is the authoritative machine-readable artifact and
+    ``secondary_path`` is derived output. Both paths are preflighted before
+    either is modified: symlink targets (including dangling), symlinked
+    parents, and existing non-regular targets are refused with neither file
+    changed. The secondary file is replaced first and the authoritative
+    primary second, each through the randomized-temp + atomic rename mechanism
+    of :func:`atomic_replace_bytes`.
+
+    This is best-effort coherent pair replacement, not cross-file atomicity.
+    Each individual file is atomic; readers can transiently observe mixed
+    generations, and a crash can leave a mixed pair. The ordering is chosen so
+    the authoritative primary artifact is published last. If secondary
+    succeeds and primary then fails despite preflight, the underlying error is
+    raised and the mixed state is left visible for repair/checking; no hidden
+    rollback is attempted.
+    """
+    primary_path = Path(primary_path)
+    secondary_path = Path(secondary_path)
+    _preflight_replace_target(primary_path)
+    _preflight_replace_target(secondary_path)
+    atomic_replace_bytes(secondary_path, secondary_bytes)
+    atomic_replace_bytes(primary_path, primary_bytes)
+    return "written"
+
+
 def write_bytes_once_or_identical(path, data, private: bool = False) -> str:
     """Fail-closed write-once: tolerate identical regeneration, refuse drift.
 

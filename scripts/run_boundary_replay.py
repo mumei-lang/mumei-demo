@@ -14,8 +14,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_contract_bench as rb  # noqa: E402
 import run_native_replay as nr  # noqa: E402
+from scripts import evidence_containment as ec  # noqa: E402
 from port_fidelity import (atom_params, atom_return_type, mm_literal, pin_requires,
                            split_port, struct_field_types)  # noqa: E402
 
@@ -666,8 +668,12 @@ def main(argv: list[str]) -> int:
         "specimen_hashes": specimen_hashes(boundaries),
         "rows": rows,
     }
-    RESULT_PATH.write_text(json.dumps(doc, indent=2) + "\n")
-    MARKDOWN_PATH.write_text(render_markdown(doc))
+    ec.atomic_replace_pair_best_effort(
+        RESULT_PATH,
+        (json.dumps(doc, indent=2) + "\n").encode("utf-8"),
+        MARKDOWN_PATH,
+        render_markdown(doc).encode("utf-8"),
+    )
     print(json.dumps({"inputs": len(rows), "passing": len(rows) - len(failed), "failing": len(failed)}, indent=2))
     return 1 if failed else 0
 

@@ -723,8 +723,12 @@ def main(argv: list[str]) -> int:
     doc = {"recorded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "drivers_hash": drivers_hash(), "specimen_hashes": specimen_hashes(cases),
            "input_hashes": input_hashes(), **doc}
-    RESULT_PATH.write_text(json.dumps(doc, indent=1) + "\n")
-    REPLAY_MD.write_text(render_markdown(doc))
+    ec.atomic_replace_pair_best_effort(
+        RESULT_PATH,
+        (json.dumps(doc, indent=1) + "\n").encode("utf-8"),
+        REPLAY_MD,
+        render_markdown(doc).encode("utf-8"),
+    )
     print(json.dumps(doc["summary"], indent=1))
     return 0
 
