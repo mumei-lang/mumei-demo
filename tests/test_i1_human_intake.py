@@ -879,9 +879,12 @@ def test_seal_refuses_binding_mutated_answer_capture(session, sheet, mutation):
     else:
         cap["captured_at_utc"] = "2000-01-01T00:00:00Z"
     cap_path.write_text(json.dumps(cap, indent=2) + "\n")
-    # materialize is refused, so no draft exists — seal must fail regardless
+    # place the draft sheet bytes directly (as materialize would have) so the
+    # seal refusal is attributable to the binding rejection, not a missing draft
+    (session["dir"] / "draft-sheet.json").write_bytes(sheet["bytes"])
     r = seal(session)
     assert r.returncode == 1
+    assert "binding" in r.stdout.decode() or "missing" in r.stdout.decode()
 
 
 def test_overflow_numeric_validator_report_rejected(session, sheet):
