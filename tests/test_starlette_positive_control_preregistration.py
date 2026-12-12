@@ -338,7 +338,6 @@ def test_layout_spec_and_registry_registration_are_digest_bound() -> None:
     assert entry["layout_spec_sha256"] == hashlib.sha256(LAYOUT.read_bytes()).hexdigest()
     assert entry["owner"] == [
         "proofs/oss_positive_control_starlette_form_limit/target_manifest.json",
-        "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json",
         "scripts/build_schema_registry.py",
         "scripts/run_starlette_positive_control.py",
         "scripts/validate_starlette_positive_control_evidence.py",

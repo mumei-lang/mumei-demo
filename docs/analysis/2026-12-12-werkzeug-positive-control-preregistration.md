@@ -3,7 +3,7 @@
 - **Status:** Pre-registered (`not_yet_executed`; no audit findings, detection counts, false-positive rates, or human verdicts are claimed here)
 - **Date:** 2026-12-12
 - **Cohort:** `werkzeug-multipart-limit-positive-control-2026-12-12`
-- **Machine-frozen target manifest:** `proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json`
+- **Machine-frozen target manifest:** `proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json` (schema `mumei-demo.oss-positive-control-target-manifest/v1`, whose machine-readable `closed_environment` object is the binding form of the environment contract in this document; the document text and the manifest object must agree exactly and are cross-validated)
 - **Complement to:** the Starlette form-limit positive-control cohort and the existing Track A real-OSS noise-floor cohort; this document does **not** modify, replace, re-score, or reinterpret either cohort
 
 > **Evidence boundary:** This document freezes the measurement design before any
@@ -173,7 +173,15 @@ defect, even in the same file, is not a positive-control detection.
 
 ## 6. Frozen toolchain and lane
 
-Lane: `deterministic_static_lane_no_llm`
+Lane: `deterministic_static_lane_no_llm` (the environment contract below is
+the prose form of the manifest's machine-readable `closed_environment` object:
+construction `env -i`; exact keyset `HOME`, `LC_ALL`, `MUMEI_BIN`,
+`MUMEI_SPEC_CACHE_DIR`, `PATH`, `PYTHONPATH`, `PYTHON_DOTENV_DISABLED`,
+`TMPDIR`; fixed assignments `PATH=/usr/bin:/bin`, `LC_ALL=C.UTF-8`,
+`MUMEI_SPEC_CACHE_DIR=` empty, `PYTHON_DOTENV_DISABLED=1`; dynamic keys `HOME`,
+`MUMEI_BIN`, `PYTHONPATH`, `TMPDIR` whose values are execution-time ephemeral
+paths or pinned inputs; `inherited_env_permitted` false; `LLM_API_KEY` and
+`OPENAI_API_KEY` absent by keyset exactness)
 
 Pinned toolchain:
 
@@ -347,11 +355,30 @@ do not themselves establish correctness or finding truth.
   rules), `dotenv_absent_in_checkout` (boolean), `uv_lock_sha256_match`
   (boolean, recomputed at runtime), `pyproject_sha256_match` (boolean,
   recomputed at runtime), `environment_built_from_pinned_lock` (boolean: the
-  Python environment was constructed from the pinned `uv.lock` bytes, with the
-  construction command recorded in the execution report), and
-  `python_executable` (the absolute interpreter path used). All boolean false
-  values or a non-empty `mumei_agent_untracked_files` array void the
-  measurement
+  Python environment was constructed from the pinned `uv.lock` bytes),
+  `python_executable` (the absolute interpreter path used),
+  `python_executable_outside_checkout` (boolean: the interpreter and the
+  virtual environment live in an ephemeral path outside the pinned source
+  checkout, so no checkout mutation can affect execution bytes),
+  `checkout_venv_free` (boolean: no `.venv` exists anywhere inside the pinned
+  checkout), `checkout_pycache_free` (boolean: no `__pycache__` directory or
+  `.pyc` file exists anywhere inside the pinned checkout),
+  `environment_construction_command` (the exact construction command line,
+  machine-readable rather than narrated in the report), and
+  `environment_construction_exit_code` (integer; must be exactly zero). The
+  construction command is no longer merely narrated in the execution report:
+  it is a machine-readable provenance field. All boolean false values, a
+  nonzero construction exit code, or a non-empty
+  `mumei_agent_untracked_files` array void the measurement
+
+  Ignored execution bytes closure: `mumei_agent_ignored_files` disclosure is
+  retained for transparency but is never a substitute for execution-bytes
+  pinning. Import-affecting artifacts inside the checkout are execution input
+  bytes the pin cannot see, so `__pycache__` directories and `.pyc` files must
+  be exactly zero inside the checkout before either audit process starts, and
+  the virtual environment must not exist inside the checkout at all — the
+  pinned lock-built environment lives at an ephemeral path outside it, and the
+  audit runs through that outside interpreter by absolute path
 - `preregistration_merge_commit` — the exact `main` merge commit of this
   pre-registration, recorded after merge; the execution machinery hardcodes it
   before running and a validator must verify (a) it is an ancestor of the
@@ -435,7 +462,11 @@ the following occur:
 7. any artifact is missing, extra, malformed, or overwritten after inspection;
 8. either audit process exceeds the 10-minute external wall-clock limit;
 9. an operational/extraction error is hidden rather than reported as
-   `environment_or_budget_failure` or `unsupported_or_inconclusive`.
+   `environment_or_budget_failure` or `unsupported_or_inconclusive`;
+10. a `.venv` directory, a `__pycache__` directory, or a `.pyc` file exists
+    anywhere inside the pinned `mumei-agent` checkout at audit time, the
+    interpreter path is inside the checkout, or the environment construction
+    exit code is nonzero.
 
 A pre-audit infrastructure failure before either audit process starts (for
 example, a git object fetch failure) may be recorded as `not_executed` and the

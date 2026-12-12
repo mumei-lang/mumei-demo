@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md"
 MANIFEST = ROOT / "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json"
-LAYOUT = ROOT / "docs/schemas/oss-positive-control-target-manifest-v0.md"
+LAYOUT = ROOT / "docs/schemas/oss-positive-control-target-manifest-v1.md"
 REGISTRY = ROOT / "schemas/registry.json"
-SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
+SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v1"
 
 TOP_KEYS = {
     "schema",
@@ -39,11 +39,34 @@ LANE_KEYS = {
     "llm_calls_permitted",
     "target_code_executed",
     "network_exploit_or_server_execution_permitted",
-    "required_unset_env",
-    "required_empty_env",
-    "required_env_assignments",
     "forbidden_flags",
+    "closed_environment",
 }
+CLOSED_ENV_KEYS = {
+    "construction",
+    "exact_keyset",
+    "fixed_assignments",
+    "dynamic_keys",
+    "inherited_env_permitted",
+    "llm_credential_keys_absent",
+}
+EXPECTED_KEYSET = [
+    "HOME",
+    "LC_ALL",
+    "MUMEI_BIN",
+    "MUMEI_SPEC_CACHE_DIR",
+    "PATH",
+    "PYTHONPATH",
+    "PYTHON_DOTENV_DISABLED",
+    "TMPDIR",
+]
+EXPECTED_FIXED = {
+    "LC_ALL": "C.UTF-8",
+    "MUMEI_SPEC_CACHE_DIR": "",
+    "PATH": "/usr/bin:/bin",
+    "PYTHON_DOTENV_DISABLED": "1",
+}
+EXPECTED_DYNAMIC = ["HOME", "MUMEI_BIN", "PYTHONPATH", "TMPDIR"]
 TOOLCHAIN_KEYS = {
     "mumei_commit_sha",
     "mumei_binary_sha256",
@@ -173,15 +196,60 @@ def test_lane_policy_forbids_llm_and_target_execution() -> None:
     assert lane["llm_calls_permitted"] is False
     assert lane["target_code_executed"] is False
     assert lane["network_exploit_or_server_execution_permitted"] is False
-    assert lane["required_unset_env"] == ["LLM_API_KEY", "OPENAI_API_KEY"]
-    assert lane["required_empty_env"] == ["MUMEI_SPEC_CACHE_DIR"]
-    assert lane["required_env_assignments"] == {"PYTHON_DOTENV_DISABLED": "1"}
     assert set(lane["forbidden_flags"]) == {
         "--enable-native-replay",
         "--enable-body-port",
         "--auto-heal",
         "--auto-migrate",
     }
+
+
+def test_closed_environment_is_machine_readable_and_exact() -> None:
+    env = manifest()["lane"]["closed_environment"]
+    assert set(env) == CLOSED_ENV_KEYS
+    assert env["construction"] == "env -i"
+    assert env["exact_keyset"] == EXPECTED_KEYSET
+    assert env["exact_keyset"] == sorted(env["exact_keyset"])
+    assert env["fixed_assignments"] == EXPECTED_FIXED
+    assert env["dynamic_keys"] == EXPECTED_DYNAMIC
+    assert env["inherited_env_permitted"] is False
+    assert env["llm_credential_keys_absent"] == ["LLM_API_KEY", "OPENAI_API_KEY"]
+    # schema invariant: fixed ∪ dynamic == keyset, credentials ∉ keyset
+    union = sorted(set(env["fixed_assignments"]) | set(env["dynamic_keys"]))
+    assert union == env["exact_keyset"]
+    assert not set(env["llm_credential_keys_absent"]) & set(env["exact_keyset"])
+
+
+def test_no_subtraction_contract_keys_remain() -> None:
+    lane = manifest()["lane"]
+    for legacy in ("required_unset_env", "required_empty_env", "required_env_assignments"):
+        assert legacy not in lane
+
+
+def test_doc_and_manifest_environment_contracts_cross_validate() -> None:
+    # Blocking-1 guard: the prose environment contract in the document must
+    # exactly mirror the machine-readable closed_environment object. The
+    # keyset and fixed-assignment enumerations are reconstructed verbatim
+    # from the manifest and must appear in the document as exact sequences,
+    # so drift in either direction (member dropped, reordered, or added on
+    # one side only) fails this test — presence of individual names
+    # elsewhere in the document cannot mask it.
+    flat = squashed(doc_text())
+    env = manifest()["lane"]["closed_environment"]
+    keyset_phrase = "exact keyset " + ", ".join(f"`{key}`" for key in env["exact_keyset"])
+    assert keyset_phrase in flat, "doc keyset enumeration does not exactly match manifest exact_keyset"
+    # fixed assignments enumeration: members must appear with exact values
+    for name, value in env["fixed_assignments"].items():
+        needle = f"`{name}={value}`" if value else f"`{name}=`"
+        assert needle in flat, f"fixed assignment {name} missing or wrong in doc"
+    # dynamic keys enumeration must list exactly the manifest dynamic keys
+    dynamic_phrase = "dynamic keys " + ", ".join(f"`{key}`" for key in env["dynamic_keys"])
+    assert dynamic_phrase in flat, "doc dynamic-keys enumeration does not exactly match manifest"
+    assert "inherited_env_permitted` false" in flat
+    assert "absent by keyset exactness" in flat
+    assert "env -i" in flat
+    for key in env["llm_credential_keys_absent"]:
+        assert f"`{key}`" in flat, f"credential {key} absence not documented"
 
 
 def test_toolchain_pins_are_exact() -> None:
@@ -381,6 +449,15 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "not self-declared mutable text",
         "`env -i`",
         "recall-oriented",
+        "python_executable_outside_checkout",
+        "checkout_venv_free",
+        "checkout_pycache_free",
+        "environment_construction_command",
+        "environment_construction_exit_code",
+        "never a substitute for execution-bytes",
+        "ephemeral path outside",
+        "closed_environment` object",
+        "cross-validated",
     ]
     flat = squashed(text)
     for phrase in required:
@@ -433,15 +510,26 @@ def test_layout_spec_and_registry_registration_are_digest_bound() -> None:
     assert f"`{SCHEMA}`" in layout_text
     assert "producer-generated protocol metadata only" in layout_text
     assert "not measurement evidence" in squashed(layout_text)
+    assert "closed_environment" in layout_text
+    assert "env -i" in layout_text
+    assert "keyset exactness" in squashed(layout_text)
+    assert "inherited_env_permitted" in layout_text
     registry = strict_json(REGISTRY)
     entries = [e for e in registry["entries"] if e["id"] == SCHEMA]
     assert len(entries) == 1
     entry = entries[0]
-    assert entry["layout_spec"] == "docs/schemas/oss-positive-control-target-manifest-v0.md"
+    assert entry["layout_spec"] == "docs/schemas/oss-positive-control-target-manifest-v1.md"
     assert entry["layout_spec_sha256"] == hashlib.sha256(LAYOUT.read_bytes()).hexdigest()
-    assert "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json" in entry["owner"]
-    assert "proofs/oss_positive_control_starlette_form_limit/target_manifest.json" in entry["owner"]
+    assert entry["owner"] == [
+        "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json",
+        "scripts/build_schema_registry.py",
+    ]
     assert entry["status"] == "active"
+    # the shared v0 schema still exists and keeps the Starlette manifest only
+    v0_entries = [e for e in registry["entries"] if e["id"] == "mumei-demo.oss-positive-control-target-manifest/v0"]
+    assert len(v0_entries) == 1
+    assert "proofs/oss_positive_control_starlette_form_limit/target_manifest.json" in v0_entries[0]["owner"]
+    assert "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json" not in v0_entries[0]["owner"]
 
 
 def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
