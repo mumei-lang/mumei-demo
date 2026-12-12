@@ -1973,3 +1973,79 @@ def test_verify_binding_in_repo_symlink_rejected(tmp_path):
     )
     assert result.returncode != 0
     assert "symlink" in result.stdout
+
+
+def test_verify_binding_repeated_amendment_flags_not_dropped(tmp_path):
+    """argparse last-wins must not silently drop repeated amendment flags."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    dup_args = [
+        "--amendments", str(repo / "amendment-0.json"),
+        "--amendments", str(repo / "amendment-0.json"),
+        "--effective-docs", str(repo / "effective-0.json"),
+        "--effective-docs", str(repo / "effective-0.json"),
+    ]
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        *dup_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+
+
+def test_verify_binding_single_occurrence_multi_file_form(tmp_path):
+    """Positive control: one --amendments occurrence with multiple files works."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        "--amendments", str(repo / "amendment-0.json"),
+        "--effective-docs", str(repo / "effective-0.json"),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode == 0, result.stdout
+
+
+def test_endpoint_whitespace_control_rejected(tmp_path):
+    """Adversarial repro: newline/control characters in the endpoint must fail closed."""
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    for evil in ("https://example.com/\ninjected", "https://example.com/ x", "https://example.com/\x7f".encode().decode("unicode_escape")):
+        result = run_cli(
+            "freeze", "--input", str(input_path), "--output", str(repo / "frozen-evil.json"),
+            "--receipt-output", str(repo / "receipt-evil.json"),
+            "--repo-root", str(repo), "--mumei-version", "0.1.0", "--z3-version", "4.12",
+            "--model", "m", "--endpoint", evil, "--temperature", "0.0",
+            "--verifier-binary", str(verifier),
+        )
+        assert result.returncode != 0, evil
+        assert not (repo / "frozen-evil.json").exists()
+
+
+def test_endpoint_clean_positive_control(tmp_path):
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(repo / "frozen-ok.json"),
+        "--receipt-output", str(repo / "receipt-ok.json"),
+        "--repo-root", str(repo), "--mumei-version", "0.1.0", "--z3-version", "4.12",
+        "--model", "m", "--endpoint", "https://example.com/v1/endpoint", "--temperature", "0.0",
+        "--verifier-binary", str(verifier),
+    )
+    assert result.returncode == 0, result.stdout
+
+
+@pytest.mark.parametrize("command", ["validate", "verify-frozen", "verify-chain"])
+def test_cli_directory_input_no_crash(tmp_path, command):
+    """Malformed input (a directory) must be a structured failure, never a traceback."""
+    repo = make_git_repo(tmp_path)
+    args = {"validate": ["--input", str(repo)], "verify-frozen": ["--input", str(repo)],
+            "verify-chain": ["--input", str(repo)]}[command]
+    result = run_cli(command, *args, "--repo-root", str(repo))
+    assert result.returncode == 1
+    assert "Traceback" not in result.stderr

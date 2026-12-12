@@ -882,6 +882,9 @@ def validate_preregistration(doc, repo_root: Path) -> list[str]:
                     parts = None
             else:
                 parts = None
+            if isinstance(endpoint, str) and any(ord(c) < 0x21 or ord(c) == 0x7f for c in endpoint):
+                problems.append("harness_pins.endpoint: whitespace/control characters are never allowed")
+                parts = None
             if parts is not None:
                 if parts.username is not None or parts.password is not None:
                     problems.append("harness_pins.endpoint: userinfo is never allowed (credential-bearing URLs are forbidden)")
@@ -1167,8 +1170,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="verify a frozen document plus its amendment chain against the freeze pin",
     )
     chain.add_argument("--input", type=Path, required=True)
-    chain.add_argument("--amendments", type=Path, nargs="*", default=[])
-    chain.add_argument("--effective-docs", type=Path, nargs="*", default=[],
+    chain.add_argument("--amendments", type=Path, nargs="+", action="append", default=[])
+    chain.add_argument("--effective-docs", type=Path, nargs="+", action="append", default=[],
                        help="effective post-amendment documents, parallel to --amendments")
     chain.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
 
@@ -1193,9 +1196,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     binding.add_argument("--binding", type=Path, required=True)
     binding.add_argument("--input", type=Path, required=True, help="frozen document")
-    binding.add_argument("--amendments", type=Path, nargs="*", default=[])
+    binding.add_argument("--amendments", type=Path, nargs="+", action="append", default=[])
     binding.add_argument("--receipt", type=Path, required=True, help="freeze receipt bytes pinned by the binding")
-    binding.add_argument("--effective-docs", type=Path, nargs="*", default=[],
+    binding.add_argument("--effective-docs", type=Path, nargs="+", action="append", default=[],
                          help="effective post-amendment documents, parallel to --amendments")
     binding.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
     return parser
@@ -1203,6 +1206,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    # repeated --amendments/--effective-docs flags accumulate via action="append"
+    # (nested lists); flatten so no occurrence is silently dropped
+    for attr in ("amendments", "effective_docs"):
+        value = getattr(args, attr, None)
+        if value and isinstance(value[0], list):
+            setattr(args, attr, [item for group in value for item in group])
     if args.command == "build-cohort":
         sys.stdout.buffer.write(canonical_json(build_cohort(args.corpus_dir, args.repo_root)))
         return 0
@@ -1213,7 +1222,7 @@ def main(argv=None) -> int:
     if args.command == "validate":
         try:
             doc = strict_load(args.input)
-        except (ValueError, UnicodeDecodeError) as exc:
+        except (ValueError, UnicodeDecodeError, OSError) as exc:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"strict json: {exc}"]}, indent=2, sort_keys=True))
             return 1
         problems = validate_preregistration(doc, args.repo_root)
@@ -1222,7 +1231,11 @@ def main(argv=None) -> int:
         print(json.dumps({"schema": SCHEMA, "outcome": outcome, "problems": problems}, indent=2, sort_keys=True))
         return 0 if not problems else 1
     if args.command == "verify-frozen":
-        raw = args.input.read_bytes()
+        try:
+            raw = args.input.read_bytes()
+        except OSError as exc:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"input unreadable: {exc}"]}, indent=2, sort_keys=True))
+            return 1
         try:
             doc = strict_loads(raw)
         except (ValueError, UnicodeDecodeError) as exc:
@@ -1242,7 +1255,11 @@ def main(argv=None) -> int:
         }, indent=2, sort_keys=True))
         return 0 if not problems else 1
     if args.command == "verify-chain":
-        raw = args.input.read_bytes()
+        try:
+            raw = args.input.read_bytes()
+        except OSError as exc:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"input unreadable: {exc}"]}, indent=2, sort_keys=True))
+            return 1
         if len(args.effective_docs) not in (0, len(args.amendments)):
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
                 "--effective-docs must be empty or exactly parallel to --amendments"
