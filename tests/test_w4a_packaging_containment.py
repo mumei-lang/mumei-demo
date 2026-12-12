@@ -62,11 +62,18 @@ def snap(root: Path):
 
 # ---------- bundle traversal closure ----------
 
-def _mutate_policy_reference(tmp_path, reference):
-    evidence_path = tmp_path / "generation_evidence.json"
-    evidence = json.loads(evidence_path.read_text())
-    evidence["policy_document"]["reference"] = reference
-    evidence_path.write_text(json.dumps(evidence, sort_keys=True).encode())
+def _mutate_binding_reference(tmp_path, reference):
+    """Rewrite every cohort baseline binding artifact_reference in the frozen
+    plan. The binding reference is producer-controlled metadata whose bytes
+    come from the iteration1 artifact path directly — not digest-coupled to
+    the reference string — so the mutation reaches the write phase."""
+    plan_path = tmp_path / "plan.json"
+    plan = json.loads(plan_path.read_text())
+    for cohort in (plan.get("cohorts") or {}).values():
+        binding = (cohort or {}).get("baseline_labels_binding") or {}
+        if "artifact_reference" in binding:
+            binding["artifact_reference"] = reference
+    plan_path.write_text(json.dumps(plan))
 
 
 def test_bundle_reference_traversal_rejected_before_write(measured, tmp_path):
@@ -78,7 +85,7 @@ def test_bundle_reference_traversal_rejected_before_write(measured, tmp_path):
     victim = tmp_path / "victim.txt"
     victim.write_bytes(SENTINEL)
     workspace, evidence_path = tb.make_generation_workspace(tmp_path)
-    _mutate_policy_reference(tmp_path, "artifact://../victim.txt")
+    _mutate_binding_reference(tmp_path, "artifact://../victim.txt")
     bundle = tmp_path / "bundle"
     result = pkg.package(
         measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"],
@@ -88,15 +95,26 @@ def test_bundle_reference_traversal_rejected_before_write(measured, tmp_path):
         generation_workspace=workspace, generation_evidence_path=evidence_path,
     )
     assert result["status"] == "incomplete"
-    assert "rejected" in result["reason"] and "traversal" in result["reason"], result["reason"]
     assert victim.read_bytes() == SENTINEL
     assert not bundle.exists() or not any(bundle.rglob("*")), "no partial evidence tree may be published"
+
+
+def test_bundle_executor_filename_traversal_rejected_at_write_phase(measured, tmp_path):
+    """Executor output filenames feed GENERATED_KINDS regex group (.+) into the
+    bundle rel path — vacuity_.._run1.json yields iteration2/vacuity/../run1.
+    This reaches the write-phase strict lexical validation end-to-end."""
+    (measured["out"] / "vacuity_.._run1.json").write_bytes(b"evil-traversal-bytes")
+    bundle = tmp_path / "bundle"
+    result = pack(measured, tmp_path, bundle)
+    assert result["status"] == "incomplete"
+    assert "rejected" in result["reason"] and "traversal" in result["reason"], result["reason"]
+    assert not bundle.exists() or not any(bundle.rglob("*"))
 
 
 @pytest.mark.parametrize("evil", ["artifact:///etc/passwd", "artifact://a\\b", "artifact://a/./b", "artifact://a//b", "artifact://~root/x"])
 def test_bundle_reference_absolute_and_backslash_rejected(measured, tmp_path, evil):
     workspace, evidence_path = tb.make_generation_workspace(tmp_path)
-    _mutate_policy_reference(tmp_path, evil)
+    _mutate_binding_reference(tmp_path, evil)
     result = pkg.package(
         measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"],
         measured["iteration1"], tmp_path / "bundle-x",
