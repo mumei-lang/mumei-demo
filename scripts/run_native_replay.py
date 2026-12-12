@@ -27,6 +27,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_contract_bench as rb  # noqa: E402
 from port_fidelity import atom_params, pin_requires, pinned_port  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import evidence_containment as ec  # noqa: E402
+
+
+def read_child_replay_output(path: Path) -> str:
+    """Read a child-created replay output file across the trusted-child handoff.
+
+    The Go/Rust replay children write ``out.jsonl`` inside scratch they
+    control, so the file is untrusted data at the parent handoff: a
+    pre-planted symlink or nonregular (a FIFO would hang the read
+    indefinitely) is refused before a single byte is read — never opened.
+    Ordinary absence preserves the legacy semantics exactly (empty output,
+    downstream missing-case failure); contamination fails closed with a
+    RuntimeError instead of parsing victim bytes as replay rows.
+    """
+    try:
+        data = ec.closed_read_bytes(path)
+    except FileNotFoundError:
+        return ""
+    except ec.UntrustedSourceRefused as exc:
+        raise RuntimeError(f"replay driver output is contaminated: {exc}") from exc
+    return data.decode("utf-8")
+
 PARAM_RE = re.compile(r"(\w+)\s*:\s*(\[i64\]|i64|bool|Str)")
 
 
@@ -83,8 +106,7 @@ def run_native_driver(language: str, specimen: str, tree: Path, requests: list[d
                        REPLAY_OUT=str(Path(tmp) / "out.jsonl"), GOFLAGS="-mod=mod")
             proc = subprocess.run(["go", "test", "-run", "^TestNativeReplay$", "-count=1", "."],
                                   capture_output=True, text=True, cwd=work, env=env, timeout=timeout)
-            out = Path(tmp) / "out.jsonl"
-            stdout = out.read_text() if out.exists() else ""
+            stdout = read_child_replay_output(Path(tmp) / "out.jsonl")
     elif language == "rust":
         # run.sh ships `cargo build --release`, so replay with release overflow semantics (wrapping).
         with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
@@ -110,8 +132,7 @@ def run_native_driver(language: str, specimen: str, tree: Path, requests: list[d
             env.update(REPLAY_IN=str(Path(tmp) / "in.txt"), REPLAY_OUT=str(Path(tmp) / "out.jsonl"))
             proc = subprocess.run(["cargo", "test", "--release", "--offline", "-q", "native_replay::native_replay"],
                                   capture_output=True, text=True, cwd=work, env=env, timeout=timeout)
-            out = Path(tmp) / "out.jsonl"
-            stdout = out.read_text() if out.exists() else ""
+            stdout = read_child_replay_output(Path(tmp) / "out.jsonl")
     elif language == "solidity":
         raise ValueError("Solidity drivers use the Foundry result runner")
     else:

@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import (  # noqa: E402
     check_execution_chain,
+    evidence_containment,
     run_contract_bench,
     run_machine_tv_bench,
     sigsum_verify,
@@ -124,6 +125,25 @@ _REPLAY_FILES = (
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _write_replay_manifest(path: Path, payload: bytes) -> str | None:
+    """Write the canonical replay manifest with trusted-child write closure.
+
+    The replay manifest lives in the replay scratch root where verify-cert
+    children execute, so a child can pre-create ``manifest.json`` as a
+    symlink or nonregular before the parent writes. Exclusive no-follow
+    creation refuses anything pre-planted: zero bytes are written through a
+    child-controlled redirection. Returns None on success, otherwise a
+    detail string — the replay check fails closed, never writes through.
+    """
+    try:
+        evidence_containment.atomic_write_bytes(path, payload)
+    except (evidence_containment.OverwriteConflict, evidence_containment.SymlinkTargetRefused) as exc:
+        return f"replay manifest path is contaminated: {exc}"
+    except OSError as exc:
+        return f"could not write canonical replay manifest: {type(exc).__name__}"
+    return None
 
 
 def canonical_verify_manifest(build_id: str, evidence_sha256: str) -> bytes:
@@ -1563,8 +1583,19 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
         staged_record = replay_root / "bundle/native-bundle.json"
         staged_evidence = replay_root / "evidence.json"
         try:
-            replay_record_bytes = staged_record.read_bytes()
-            replay_evidence_bytes = staged_evidence.read_bytes()
+            # W5a trusted-child closure: the verify-cert children above ran
+            # with replay_root as their working directory, so the staged
+            # inputs are child-influenced by the time the parent reads them
+            # back for digest recomputation — a child can replace them with
+            # symlinks/nonregulars. Zero bytes are read on contamination.
+            replay_record_bytes = evidence_containment.closed_read_bytes(staged_record)
+            replay_evidence_bytes = evidence_containment.closed_read_bytes(staged_evidence)
+        except evidence_containment.UntrustedSourceRefused as exc:
+            third = {
+                "name": "native_bundle_verify",
+                "ok": False,
+                "detail": f"replay input is contaminated: {exc}",
+            }
         except OSError as exc:
             third = {
                 "name": "native_bundle_verify",
@@ -1573,18 +1604,18 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
             }
         else:
             replay_manifest = replay_root / "manifest.json"
-            try:
-                replay_manifest.write_bytes(
-                    canonical_verify_manifest(
-                        _sha256(replay_record_bytes),
-                        _sha256(replay_evidence_bytes),
-                    )
-                )
-            except OSError as exc:
+            manifest_error = _write_replay_manifest(
+                replay_manifest,
+                canonical_verify_manifest(
+                    _sha256(replay_record_bytes),
+                    _sha256(replay_evidence_bytes),
+                ),
+            )
+            if manifest_error is not None:
                 third = {
                     "name": "native_bundle_verify",
                     "ok": False,
-                    "detail": f"could not write canonical replay manifest: {type(exc).__name__}",
+                    "detail": manifest_error,
                 }
             else:
                 third = run(
@@ -1622,7 +1653,15 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
         staged_bench_record = replay_root / "bench/bundle/native-bundle.json"
         bench_case, bench_case_error = _reviewed_bench_case()
         try:
-            bench_record_bytes = staged_bench_record.read_bytes()
+            # W5a: same trusted-child closure as the manifest-input reads —
+            # children executed inside replay_root before this read.
+            bench_record_bytes = evidence_containment.closed_read_bytes(staged_bench_record)
+        except evidence_containment.UntrustedSourceRefused as exc:
+            fifth = {
+                "name": "bench_accept_object",
+                "ok": False,
+                "detail": f"retained benchmark record is contaminated: {exc}",
+            }
         except OSError as exc:
             fifth = {
                 "name": "bench_accept_object",

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import os
 import posixpath
+import stat
 import tempfile
 from pathlib import Path
 
@@ -344,6 +345,154 @@ def make_staging_dir(output_dir: Path) -> Path:
     output_dir = Path(output_dir)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(prefix=output_dir.name + ".staging-", dir=output_dir.parent))
+
+
+class UntrustedSourceRefused(Exception):
+    """A read/copy source failed containment closure and zero bytes were read."""
+
+
+def read_source_problem(path) -> str | None:
+    """Closure problem for reading ``path`` as untrusted child-created data.
+
+    Returns None when every existing component of the path is free of
+    symlinks and the final component is a regular file. A symlink anywhere
+    in the path, a non-regular final component (FIFO, socket, device,
+    directory), or an unresolvable component is a refusal — never a
+    sanitize-and-proceed. An absent final path is reported distinctly as
+    ``missing:`` so callers with ordinary-absent semantics can distinguish
+    it from contamination; absence itself never reads any byte either.
+
+    Scope limitation, same as the write helpers: an active attacker racing
+    inside the same directory is out of scope; pre-planted contamination is
+    always closed. The check is lexical/lstat-based and deliberately never
+    calls ``.resolve()`` on the target, which would erase symlink identity.
+    """
+    path = Path(path)
+    if path.is_symlink():
+        return f"read source is a symlink — never followed: {path}"
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            return f"read source parent component is a symlink: {parent}"
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return f"missing: {path}"
+    except OSError:
+        return f"read source is not stat-able: {path}"
+    if not stat.S_ISREG(mode):
+        return f"read source is not a regular file: {path}"
+    return None
+
+
+def closed_read_bytes(path) -> bytes:
+    """Read a regular file only after no-follow closure; zero bytes on refusal.
+
+    Raises :class:`UntrustedSourceRefused` for any contamination (symlink,
+    non-regular, symlinked parent) before a single byte is read — a FIFO or
+    device is never opened, so the read cannot hang. Raises
+    :class:`FileNotFoundError` for the ordinary-absent case so callers can
+    preserve legitimate absent-file semantics. Other IO failures surface as
+    ``OSError``.
+    """
+    path = Path(path)
+    problem = read_source_problem(path)
+    if problem is not None:
+        if problem.startswith("missing:"):
+            raise FileNotFoundError(problem)
+        raise UntrustedSourceRefused(problem)
+    return path.read_bytes()
+
+
+def copy_file_closed(source, destination, *, preserve_mode: bool = False) -> str:
+    """Copy one file across a trust handoff with closure on both ends.
+
+    The source — typically child-created scratch output being handed back to
+    the parent — must pass :func:`read_source_problem` closure: no symlink
+    component, regular file. Any contamination raises
+    :class:`UntrustedSourceRefused` before a single byte is read, so a FIFO
+    source cannot hang the copy and a symlink victim is never opened. The
+    destination is written with :func:`atomic_write_bytes` — exclusive
+    create, never overwriting, never following a symlink — because handoff
+    destinations live in fresh parent-controlled scratch/staging trees where
+    a pre-existing target is itself contamination. ``preserve_mode=True``
+    copies the source permission bits onto the destination for executable
+    artifacts. Returns ``"copied"``.
+    """
+    source = Path(source)
+    destination = Path(destination)
+    data = closed_read_bytes(source)
+    atomic_write_bytes(destination, data)
+    if preserve_mode:
+        import shutil as _shutil
+
+        _shutil.copymode(source, destination)
+    return "copied"
+
+
+def copy_tree_closed(source_dir, destination) -> str:
+    """Copy a whole tree across a trust handoff, scanning before any byte moves.
+
+    The source tree — typically child/agent-produced output being handed
+    back to the parent — is walked once with ``os.walk(followlinks=False)``
+    before anything is copied. Any symlink or non-regular entry anywhere in
+    the tree (including dangling symlinks, empty-directory symlinks, FIFOs,
+    sockets, devices) refuses the entire copy with zero bytes read and zero
+    bytes written; the walk itself never descends into a symlinked
+    directory, so no attacker-controlled listing is ever enumerated. Only
+    when the scan is clean are regular files copied, each through
+    :func:`copy_file_closed` (mode bits preserved, matching ``shutil.copytree``
+    permission behaviour for the regular-file case).
+
+    The destination must not exist at all: handoff destinations live in
+    fresh parent-controlled scratch/staging trees, so a pre-existing
+    destination is contamination, never a merge target. Returns ``"copied"``.
+    """
+    import shutil as _shutil
+
+    source_dir = Path(source_dir)
+    destination = Path(destination)
+    if destination.exists() or destination.is_symlink():
+        raise OverwriteConflict(f"copy destination already exists: {destination}")
+    if not source_dir.is_dir() or source_dir.is_symlink():
+        raise UntrustedSourceRefused(f"copy source is not a real directory: {source_dir}")
+    problems: list[str] = []
+    entries: list[tuple[Path, str]] = []  # (absolute source, relpath)
+    directories: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(source_dir, followlinks=False):
+        base = Path(dirpath)
+        for name in list(dirnames):
+            entry = base / name
+            rel = entry.relative_to(source_dir).as_posix()
+            if entry.is_symlink():
+                problems.append(f"tree entry is a symlink: {rel!r}")
+            else:
+                directories.append(rel)
+        for name in filenames:
+            entry = base / name
+            rel = entry.relative_to(source_dir).as_posix()
+            if entry.is_symlink():
+                problems.append(f"tree entry is a symlink: {rel!r}")
+                continue
+            try:
+                mode = entry.lstat().st_mode
+            except OSError:
+                problems.append(f"tree entry is not stat-able: {rel!r}")
+                continue
+            if not stat.S_ISREG(mode):
+                problems.append(f"tree entry is not a regular file: {rel!r}")
+                continue
+            entries.append((entry, rel))
+    if problems:
+        raise UntrustedSourceRefused("; ".join(problems))
+    for rel in directories:
+        (destination / rel).mkdir(parents=True, exist_ok=True)
+    for entry, rel in entries:
+        target = destination / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy_file_closed(entry, target, preserve_mode=True)
+    if not entries and not directories:
+        destination.mkdir(parents=True, exist_ok=False)
+    return "copied"
 
 
 def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None) -> str:
