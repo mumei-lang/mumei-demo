@@ -117,8 +117,7 @@ def test_summary_is_bounded_and_not_a_verdict(tmp_path):
     path = tmp_path / "summary.md"
     doc = diff(stage_changes=1)
     doc["stage_changes"] = [{"stage_differences": {"build": {"base_status": "ok", "repeat_status": "ok"}}}]
-    stability.write_summary(path, doc, [])
-    text = path.read_text()
+    text = stability.summary_text(doc, [])
     assert "not a proof grade" in text
     assert "Diagnostic changes: 0" in text
     assert "Timing-only stage differences: 1" in text
