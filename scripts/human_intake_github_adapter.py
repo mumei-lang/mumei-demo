@@ -22,7 +22,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evidence_containment as ec  # noqa: E402
 
 REPO_COMPONENT_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+COMMENT_ID_RE = re.compile(r"[1-9][0-9]*")
 GH_TIMEOUT_SECONDS = 30
+# Independent copy of the I3a transport cap: this adapter must not depend on
+# or execute the offline ingestion core, but it must not permanently occupy a
+# write-once path with bytes I3a can never ingest.
+MAX_TRANSCRIPT_BYTES = 4194304
 
 
 def _out(payload: dict) -> int:
@@ -51,13 +56,13 @@ def validate_repo_name(repo: str) -> tuple[str | None, str | None, str | None]:
     return owner, name, None
 
 
-def validate_comment_id(comment_id: int) -> str | None:
-    if not isinstance(comment_id, int) or isinstance(comment_id, bool) or comment_id < 1:
-        return "comment id must be a positive integer"
+def validate_comment_id(comment_id: str) -> str | None:
+    if not isinstance(comment_id, str) or COMMENT_ID_RE.fullmatch(comment_id) is None:
+        return "comment id must match [1-9][0-9]*"
     return None
 
 
-def build_gh_api_argv(gh_bin: str, owner: str, repo: str, comment_id: int) -> list[str]:
+def build_gh_api_argv(gh_bin: str, owner: str, repo: str, comment_id: str) -> list[str]:
     return [gh_bin, "api", f"repos/{owner}/{repo}/issues/comments/{comment_id}"]
 
 
@@ -92,6 +97,10 @@ def cmd_fetch_issue_comment(args) -> int:
     transcript, error = run_gh_api(argv)
     if error:
         return _error(error)
+    if not transcript:
+        return _error("gh api returned empty stdout")
+    if len(transcript) > MAX_TRANSCRIPT_BYTES:
+        return _error("gh api stdout exceeds transcript size cap")
     try:
         write_transcript(Path(args.transcript_out), transcript)
     except (ec.SymlinkTargetRefused, ec.OverwriteConflict, OSError):
@@ -108,7 +117,7 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", required=True)
     fetch = sub.add_parser("fetch-issue-comment")
     fetch.add_argument("--repo", required=True)
-    fetch.add_argument("--comment-id", required=True, type=int)
+    fetch.add_argument("--comment-id", required=True)
     fetch.add_argument("--transcript-out", required=True)
     fetch.add_argument("--gh-bin", default="gh")
     fetch.set_defaults(func=cmd_fetch_issue_comment)

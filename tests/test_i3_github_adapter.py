@@ -160,8 +160,8 @@ def test_repo_validation_rejects_nul_unit_level():
     assert problem
 
 
-@pytest.mark.parametrize("comment_id", ["0", "-1"])
-def test_nonpositive_comment_id_rejected_before_invocation(tmp_path, comment_id):
+@pytest.mark.parametrize("comment_id", ["0", "-1", "+5", " 5", "1_0", "05", "", "５", "１２", "1 "])
+def test_non_strict_lexical_comment_id_rejected_before_invocation(tmp_path, comment_id):
     fake = make_fake_gh(tmp_path, b"{}")
     out = tmp_path / "transcript.json"
     proc = run_cli(success_args(fake, out, comment_id=comment_id))
@@ -171,7 +171,10 @@ def test_nonpositive_comment_id_rejected_before_invocation(tmp_path, comment_id)
     assert not (tmp_path / "argv.json").exists()
 
 
-@pytest.mark.parametrize("value,ok", [(1, True), (922337203685477580799, True), (True, False), (0, False), (-2, False)])
+@pytest.mark.parametrize("value,ok", [
+    ("1", True), ("922337203685477580799", True), ("9" * 5000, True), (1, False), (True, False),
+    ("0", False), ("+1", False), ("01", False), ("1_0", False), ("５", False), ("", False),
+])
 def test_comment_id_unit_validation(value, ok):
     assert (hga.validate_comment_id(value) is None) is ok
 
@@ -197,13 +200,43 @@ def test_nonzero_gh_writes_no_transcript_and_never_leaks_stderr_stdout_or_token(
     assert not out.exists()
 
 
+def test_empty_zero_exit_stdout_is_error_and_writes_no_transcript(tmp_path):
+    fake = make_fake_gh(tmp_path, b"")
+    out = tmp_path / "transcript.json"
+    proc = run_cli(success_args(fake, out))
+    assert proc.returncode != 0
+    assert proc.stdout == b'{"reason":"gh api returned empty stdout","status":"error"}\n'
+    assert proc.stderr == b""
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("size,accepted", [(hga.MAX_TRANSCRIPT_BYTES, True), (hga.MAX_TRANSCRIPT_BYTES + 1, False)])
+def test_transcript_size_cap_boundary_fail_closed_without_write_occupancy(tmp_path, monkeypatch, capsys, size, accepted):
+    transcript = b"x" * size
+    monkeypatch.setattr(hga, "run_gh_api", lambda argv: (transcript, None))
+    out = tmp_path / "transcript.json"
+    args = types.SimpleNamespace(repo="owner/repo", comment_id="1", transcript_out=str(out), gh_bin="gh")
+    rc = hga.cmd_fetch_issue_comment(args)
+    stdout = capsys.readouterr().out.encode()
+    if accepted:
+        assert rc == 0
+        assert stdout == expected_success(transcript)
+        assert out.read_bytes() == transcript
+        assert stat.S_IMODE(out.stat().st_mode) == 0o600
+    else:
+        assert rc != 0
+        assert stdout == b'{"reason":"gh api stdout exceeds transcript size cap","status":"error"}\n'
+        assert not out.exists()
+        assert list(tmp_path.glob("*.tmp-containment")) == []
+
+
 def test_timeout_is_controlled_failure_without_transcript(tmp_path, monkeypatch, capsys):
     def timeout_run(argv, **kwargs):
         raise subprocess.TimeoutExpired(argv, hga.GH_TIMEOUT_SECONDS)
 
     monkeypatch.setattr(hga.subprocess, "run", timeout_run)
     out = tmp_path / "transcript.json"
-    args = types.SimpleNamespace(repo="owner/repo", comment_id=1, transcript_out=str(out), gh_bin="gh")
+    args = types.SimpleNamespace(repo="owner/repo", comment_id="1", transcript_out=str(out), gh_bin="gh")
     assert hga.cmd_fetch_issue_comment(args) != 0
     result = json.loads(capsys.readouterr().out)
     assert result == {"status": "error", "reason": "gh api timed out"}
@@ -336,7 +369,7 @@ def test_write_fault_after_temp_write_has_no_success_or_partial_target_or_siblin
     monkeypatch.setattr(hga.ec.os, "link", failing_link)
     monkeypatch.setattr(hga, "run_gh_api", lambda argv: (b"fetched bytes", None))
     out = tmp_path / "transcript.json"
-    args = types.SimpleNamespace(repo="owner/repo", comment_id=1, transcript_out=str(out), gh_bin="gh")
+    args = types.SimpleNamespace(repo="owner/repo", comment_id="1", transcript_out=str(out), gh_bin="gh")
     assert hga.cmd_fetch_issue_comment(args) != 0
     result = json.loads(capsys.readouterr().out)
     assert result == {"status": "error", "reason": "transcript write failed fail-closed"}
@@ -354,7 +387,7 @@ def test_subprocess_invocation_never_uses_shell_and_exact_endpoint(monkeypatch):
         return types.SimpleNamespace(returncode=1, stdout=b"", stderr=b"hidden")
 
     monkeypatch.setattr(hga.subprocess, "run", fake_run)
-    transcript, error = hga.run_gh_api(hga.build_gh_api_argv("fake-gh", "owner", "repo", 123))
+    transcript, error = hga.run_gh_api(hga.build_gh_api_argv("fake-gh", "owner", "repo", "123"))
     assert transcript is None
     assert error == "gh api exited nonzero (1)"
     argv, kwargs = calls[0]
