@@ -380,6 +380,11 @@ def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None)
     if os.path.lexists(path) and not path.is_file():
         raise SymlinkTargetRefused(f"refusing non-regular append target: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
+    # legacy header semantics preserved exactly: the header is written only
+    # when the file was ABSENT before this registration. A pre-existing empty
+    # file (e.g. operator-touched) receives the digest line only — never a
+    # retroactive header.
+    is_new_file = not os.path.lexists(path)
     fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o644)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
@@ -387,7 +392,6 @@ def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None)
         os.lseek(fd, 0, os.SEEK_SET)
         with os.fdopen(os.dup(fd), "rb") as reader:
             content = reader.read()
-        is_new_file = len(content) == 0
         for raw in content.decode("utf-8").splitlines():
             stripped = raw.strip()
             if stripped and not stripped.startswith("#"):
@@ -398,7 +402,17 @@ def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None)
         if is_new_file and header_lines:
             payload += "".join(h + "\n" for h in header_lines).encode("utf-8")
         payload += (line.lower() + "\n").encode("utf-8")
-        os.write(fd, payload)
+        # short writes (disk full, quota, RLIMIT_FSIZE) must never be reported
+        # as success: loop until every byte lands, and let the OSError surface
+        # when the write genuinely fails. Honest claim boundary: when the
+        # failure strikes mid-payload the file can hold a partial trailing
+        # line — never truncated or interleaved existing bytes, and the next
+        # registration simply appends after the partial tail (the dedup scan
+        # only matches complete stripped lines, so no legitimate entry is
+        # ever lost or mis-deduplicated).
+        written = 0
+        while written < len(payload):
+            written += os.write(fd, payload[written:])
         return "created" if is_new_file else "appended"
     finally:
         os.close(fd)

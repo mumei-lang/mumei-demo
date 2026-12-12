@@ -283,3 +283,63 @@ def test_registry_append_dedup_helper_direct(tmp_path):
     assert ec.append_line_dedup(reg, DIGEST_B) == "appended"
     assert ec.append_line_dedup(reg, DIGEST_A) == "duplicate"
     assert reg.read_text() == "# h\n" + DIGEST_A + "\n" + DIGEST_B + "\n"
+
+
+# ---------- registry short-write + empty-file semantics (#863 review) ----------
+
+def test_registry_short_write_never_reported_as_success(tmp_path):
+    """RLIMIT_FSIZE caps the append mid-line: the helper must raise — never
+    return success with a truncated partial line silently landing. Resource
+    limits are restored in all paths."""
+    import resource
+    import evidence_containment as ec
+    reg = tmp_path / "reg.txt"
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (7, hard))
+    try:
+        with pytest.raises(OSError):
+            ec.append_line_dedup(reg, DIGEST_A)
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    assert reg.stat().st_size <= 7, "only partial bytes may physically land — but success was never claimed"
+
+
+def test_registry_preexisting_empty_file_no_header_legacy_exact(tmp_path):
+    """legacy semantics: header only for an ABSENT file. A pre-existing empty
+    file receives the digest line only — byte-exact with the legacy writer."""
+    import evidence_containment as ec
+    reg = tmp_path / "empty.txt"
+    reg.write_bytes(b"")
+    result = ec.append_line_dedup(reg, DIGEST_A, header_lines=["# h1", "# h2"])
+    assert result == "appended"
+    assert reg.read_bytes() == (DIGEST_A + "\n").encode(), "65 bytes, no retroactive header — legacy exact"
+
+
+def test_registry_absent_file_gets_header(tmp_path):
+    import evidence_containment as ec
+    reg = tmp_path / "fresh.txt"
+    result = ec.append_line_dedup(reg, DIGEST_A, header_lines=["# h1", "# h2"])
+    assert result == "created"
+    assert reg.read_text().startswith("# h1\n# h2\n")
+
+
+def test_registry_witness_register_empty_existing_byte_exact(tmp_path):
+    """end-to-end through register_expected_digest: pre-existing empty registry
+    file receives exactly digest+newline — matching the legacy writer."""
+    reg = tmp_path / "reg.txt"
+    reg.write_bytes(b"")
+    sw.register_expected_digest(reg, DIGEST_A)
+    assert reg.read_bytes() == (DIGEST_A + "\n").encode()
+
+
+def test_registry_write_loop_completes_multiwrite_payload(tmp_path):
+    """the payload is fully written even when os.write returns short counts —
+    simulated by a small RLIMIT_FSIZE retry loop is impractical; instead assert
+    a large multi-line payload lands completely."""
+    import evidence_containment as ec
+    reg = tmp_path / "reg.txt"
+    for digest in [f"{i:064x}" for i in range(40)]:
+        assert ec.append_line_dedup(reg, digest) in ("created", "appended")
+    lines = [l for l in reg.read_text().splitlines() if l.strip()]
+    assert len(lines) == 40
+    assert all(len(l) == 64 for l in lines)
