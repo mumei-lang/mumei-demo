@@ -544,6 +544,34 @@ def session_bound_captures(session, challenge):
     return bound, inconsistencies
 
 
+def session_integrity_problems(session, challenge) -> list[str]:
+    """Structural integrity of the session artifact set, beyond per-artifact
+    schema validity: binding inconsistencies (foreign/tampered artifacts) and
+    duplicate capture/validation indexes across bound artifacts. A session
+    with any of these is selection-ambiguous contaminated evidence — seal and
+    materialize must fail closed, never pick one side of a conflict."""
+    problems = []
+    bound_captures, cap_inconsistencies = session_bound_captures(session, challenge)
+    problems.extend(cap_inconsistencies)
+    bound_validations, val_inconsistencies = session_bound_validations(session, challenge)
+    problems.extend(val_inconsistencies)
+    seen = {}
+    for entry in bound_captures:
+        idx = entry["obj"]["capture_index"]
+        if idx in seen:
+            problems.append(f"duplicate capture_index {idx} across bound captures ({seen[idx]} and {entry['path']})")
+        else:
+            seen[idx] = entry["path"]
+    seen_v = {}
+    for entry in bound_validations:
+        idx = entry["obj"]["validation_index"]
+        if idx in seen_v:
+            problems.append(f"duplicate validation_index {idx} across bound validations ({seen_v[idx]} and {entry['path']})")
+        else:
+            seen_v[idx] = entry["path"]
+    return problems
+
+
 def session_bound_validations(session, challenge):
     bound = []
     inconsistencies = []
@@ -790,6 +818,12 @@ def cmd_materialize(args) -> int:
         return fail(error)
     if terminal_exists(session):
         return fail("terminal provenance exists — materialization closed")
+    # fail-closed session integrity: duplicate indexes or any binding
+    # inconsistency make the session selection-ambiguous contaminated
+    # evidence — materialization never proceeds
+    integrity = session_integrity_problems(session, challenge)
+    if integrity:
+        return fail(f"session integrity violation — materialization refused fail-closed: {integrity[0]}")
     # centralized cross-artifact binding: a schema-valid but foreign or
     # tampered capture (wrong nonce/reviewer/session, predating issuance)
     # never materializes into a canonical sheet
@@ -956,6 +990,12 @@ def cmd_seal(args) -> int:
         return fail("sheet bytes unreadable")
     sheet_digest = sha256_hex(sheet_bytes)
 
+    # fail-closed session integrity: a duplicate capture/validation index or
+    # any binding inconsistency is selection ambiguity — sealing conflicting
+    # evidence into a terminal artifact is never permitted
+    integrity = session_integrity_problems(session, challenge)
+    if integrity:
+        return fail(f"session integrity violation — sealing refused fail-closed: {integrity[0]}")
     # centralized cross-artifact binding: schema-validity alone never
     # establishes the right to seal — nonce, claimed reviewer, session id and
     # timestamp ordering against the challenge are all verified
@@ -1268,8 +1308,64 @@ def cmd_status(args) -> int:
     prov_entry = session["provenance"]
     terminal_state = None
     if prov_entry and prov_entry["obj"] and not prov_entry["problems"]:
-        terminal_state = prov_entry["obj"]["terminal_state"]
-        state = terminal_state.upper()
+        # cross-artifact consistency: schema validity alone never establishes
+        # a terminal provenance as the state derivation root — every digest
+        # reference must match the artifacts actually present, the identity
+        # fields must match the challenge, and terminal ordering must hold.
+        # A fabricated schema-valid provenance is a quarantine-required
+        # inconsistency and never derives the session state.
+        prov = prov_entry["obj"]
+        consistency = []
+        if not (challenge_entry and challenge_entry["obj"] and not challenge_entry["problems"]):
+            consistency.append("provenance exists but no valid challenge artifact is present")
+        else:
+            challenge_obj = challenge_entry["obj"]
+            if prov["challenge_artifact_sha256"] != challenge_entry["sha256"]:
+                consistency.append("provenance challenge digest does not match the actual challenge artifact")
+            if prov["intake_session_id"] != challenge_obj["intake_session_id"]:
+                consistency.append("provenance session id does not match the challenge")
+            for field in ("workflow", "sheet_kind", "review_stage", "reviewer_pseudonym", "cohort_binding_sha256"):
+                if prov[field] != challenge_obj[field]:
+                    consistency.append(f"provenance {field} does not match the challenge")
+            terminal_at = parse_strict_timestamp(prov.get("terminal_at_utc"))
+            issued = parse_strict_timestamp(challenge_obj.get("issued_at_utc"))
+            if terminal_at is not None and issued is not None and terminal_at < issued:
+                consistency.append("provenance terminal timestamp predates challenge issuance")
+            bound_entries2, _ = session_bound_captures(session, challenge_obj)
+            bound_ventries2, _ = session_bound_validations(session, challenge_obj)
+            actual_answer_digests = sorted(
+                entry["sha256"] for entry in bound_entries2 if entry["obj"]["purpose"] == "judgment-answer"
+            )
+            if sorted(prov["answer_capture_artifact_sha256s"]) != actual_answer_digests:
+                consistency.append("provenance answer capture digests do not match the actual bound answer artifacts")
+            if prov["selected_answer_capture_sha256"] is not None and prov["selected_answer_capture_sha256"] not in actual_answer_digests:
+                consistency.append("provenance selected answer digest is not an actual bound answer artifact")
+            actual_validation_digests = sorted(entry["sha256"] for entry in bound_ventries2)
+            if sorted(prov["validation_artifact_sha256s"]) != actual_validation_digests:
+                consistency.append("provenance validation digests do not match the actual bound validation artifacts")
+            actual_attestations = [
+                entry["sha256"] for entry in bound_entries2 if entry["obj"]["purpose"] == "attestation"
+            ]
+            if prov["attestation_capture_artifact_sha256"] is not None and prov["attestation_capture_artifact_sha256"] not in actual_attestations:
+                consistency.append("provenance attestation digest is not an actual bound attestation artifact")
+            if prov["canonical_sheet_sha256"] is not None:
+                sealed_sheet = session_dir / "sealed-sheet.json"
+                if not sealed_sheet.is_file() or sealed_sheet.is_symlink():
+                    consistency.append("provenance references a canonical sheet but no regular sealed-sheet.json exists")
+                else:
+                    sheet_bytes = sealed_sheet.read_bytes()
+                    if sha256_hex(sheet_bytes) != prov["canonical_sheet_sha256"]:
+                        consistency.append("provenance canonical sheet digest does not match sealed-sheet.json")
+                    elif prov["canonical_sheet_byte_count"] != len(sheet_bytes):
+                        consistency.append("provenance canonical sheet byte count does not match sealed-sheet.json")
+        if consistency:
+            inconsistencies.append(
+                f"provenance artifact is schema-valid but cross-artifact inconsistent — quarantine-required inconsistency, terminal state not derived: {consistency[0]}"
+            )
+            inconsistencies.extend(consistency[1:])
+        else:
+            terminal_state = prov["terminal_state"]
+            state = terminal_state.upper()
     elif prov_entry and prov_entry["problems"]:
         inconsistencies.append("provenance artifact invalid — quarantine-required inconsistency")
     print(json.dumps({

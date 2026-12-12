@@ -861,7 +861,7 @@ def test_materialize_and_seal_refuse_tampered_answer_binding(session, sheet):
     cap_path.write_text(json.dumps(cap, indent=2) + "\n")
     r = cli("materialize", "--session-dir", session["dir"], "--capture-index", "1", "--out", "draft-sheet.json")
     assert r.returncode == 1
-    assert "bound capture" in r.stdout.decode() or "binding" in r.stdout.decode()
+    assert "integrity" in r.stdout.decode() or "binding" in r.stdout.decode() or "bound capture" in r.stdout.decode()
     out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
     assert out["inconsistencies"], "tampered capture must surface as a binding inconsistency"
     assert any("nonce" in i or "reviewer" in i or "predates" in i for i in out["inconsistencies"])
@@ -884,7 +884,7 @@ def test_seal_refuses_binding_mutated_answer_capture(session, sheet, mutation):
     (session["dir"] / "draft-sheet.json").write_bytes(sheet["bytes"])
     r = seal(session)
     assert r.returncode == 1
-    assert "binding" in r.stdout.decode() or "missing" in r.stdout.decode()
+    assert "integrity" in r.stdout.decode() or "binding" in r.stdout.decode() or "missing" in r.stdout.decode()
 
 
 def test_overflow_numeric_validator_report_rejected(session, sheet):
@@ -1045,3 +1045,97 @@ def test_golden_session_masked_byte_fixture_pins(session, sheet):
         assert pins[name] == (size, digest), f"{name} masked byte fixture drift: {pins[name]} != {(size, digest)}"
     for name, size in expected_sizes.items():
         assert pins[name][0] == size, f"{name} byte size drift: {pins[name][0]} != {size}"
+
+
+# ---------- #867 blocking F/G regressions ----------
+
+def test_seal_refused_with_conflicting_duplicate_capture_index(session, sheet):
+    """Blocking F: a schema-valid, binding-clean but content-conflicting duplicate
+    capture_index is selection ambiguity — seal must fail closed even though the
+    indexed selection resolves, and status reports the inconsistency."""
+    assert capture_answer(session, sheet).returncode == 0
+    # plant a conflicting duplicate capture-000001 payload at a second path by
+    # copying the artifact bytes pattern: write a second capture artifact with
+    # the same index but different raw content, both schema-valid/binding-clean
+    cap1 = json.loads((session["dir"] / "capture-000001.json").read_text())
+    challenge = json.loads((session["dir"] / "challenge.json").read_text())
+    dup = dict(cap1)
+    different_raw = b"different-conflicting-answer-bytes"
+    dup["raw_content_base64"] = base64.b64encode(different_raw).decode()
+    dup["raw_content_sha256"] = hashlib.sha256(different_raw).hexdigest()
+    dup["raw_content_byte_count"] = len(different_raw)
+    # both artifacts must be inside the session glob — rename original aside
+    (session["dir"] / "capture-000001.json").rename(session["dir"] / "capture-000003.json")
+    # rewrite capture indexes: original becomes index 3 in content to stay unique?
+    # no — the test needs DUPLICATE index 1: keep dup at capture-000001.json and
+    # adjust the moved original content to also carry capture_index 1
+    orig = json.loads((session["dir"] / "capture-000003.json").read_text())
+    assert orig["capture_index"] == 1
+    (session["dir"] / "capture-000001.json").write_bytes((json.dumps(dup, indent=2) + "\n").encode())
+    # now two artifacts, both capture_index 1, differing content
+    # materialize the original sheet bytes path is impossible — ambiguity must hard-stop
+    r = cli("materialize", "--session-dir", session["dir"], "--capture-index", "1", "--out", "draft-sheet.json")
+    assert r.returncode == 1
+    assert "integrity" in r.stdout.decode()
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert any("duplicate capture_index" in i for i in out["inconsistencies"])
+    # seal never happens either
+    (session["dir"] / "draft-sheet.json").write_bytes(sheet["bytes"])
+    r = seal(session)
+    assert r.returncode == 1
+    assert "integrity" in r.stdout.decode()
+
+
+def test_clean_session_still_seals_control(session, sheet):
+    """Nonvacuity control for blocking F: a session without integrity problems
+    seals normally."""
+    drive_to_pre_seal(session, sheet)
+    r = seal(session)
+    assert r.returncode == 0, r.stdout
+
+
+def test_status_fabricated_provenance_not_state_root(session, sheet):
+    """Blocking G: a schema-valid but fabricated provenance (no matching
+    artifacts, fabricated digests) never derives the session state — status
+    reports cross-artifact inconsistency instead of SEALED."""
+    # craft fabricated provenance referencing nonexistent artifact digests
+    prov = {
+        "schema": hi.PROVENANCE_SCHEMA,
+        "intake_session_id": json.loads((session["dir"] / "challenge.json").read_text())["intake_session_id"],
+        "workflow": "t7c2", "sheet_kind": "reviewer-verdicts", "review_stage": "single-stage",
+        "reviewer_pseudonym": "reviewer-one",
+        "cohort_binding_sha256": hashlib.sha256(b"binding").hexdigest(),
+        "challenge_artifact_sha256": "0" * 64,
+        "answer_capture_artifact_sha256s": ["1" * 64],
+        "selected_answer_capture_sha256": "1" * 64,
+        "canonical_sheet_sha256": "3" * 64,
+        "canonical_sheet_byte_count": 10,
+        "validation_artifact_sha256s": ["5" * 64],
+        "attestation_capture_artifact_sha256": "4" * 64,
+        "terminal_state": "sealed",
+        "terminal_at_utc": "2099-01-01T00:00:00Z",
+        "terminal_reason": "",
+        "privacy_class": "private",
+        "boundary": hi.BOUNDARY,
+    }
+    # note: future terminal timestamp makes schema validation fail — use a past
+    # but post-issuance-plausible timestamp instead; artifact validator checks
+    # future-against-now at load time, so use a clearly past timestamp
+    prov["terminal_at_utc"] = "2026-01-01T00:00:00Z"
+    assert hi.validate_provenance(prov) == [], "fabricated provenance must be schema-valid for this test to be nonvacuous"
+    (session["dir"] / "provenance.json").write_bytes((json.dumps(prov, indent=2) + "\n").encode())
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] != "SEALED", "fabricated provenance must not derive SEALED state"
+    assert out["inconsistencies"], "fabricated provenance must surface inconsistencies"
+    assert any("cross-artifact inconsistent" in i or "does not match" in i for i in out["inconsistencies"])
+
+
+def test_status_clean_sealed_session_consistent_control(session, sheet):
+    """Nonvacuity control for blocking G: a genuinely sealed session passes
+    cross-artifact consistency and derives SEALED."""
+    drive_to_pre_seal(session, sheet)
+    assert seal(session).returncode == 0
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] == "SEALED"
+    assert out["terminal_state"] == "sealed"
+    assert out["inconsistencies"] == []
