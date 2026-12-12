@@ -1,0 +1,1853 @@
+"""I2 manual terminal wizard — attack/test matrix coverage.
+
+All fixtures are synthetic. No network, no LLM, no live measurement, no target
+execution, no live witness acquisition. The wizard is a handoff-only convenience
+layer: these tests prove fail-closed binding, containment, strict JSON stdout,
+digest ordering, correction invalidation, pristine rejection, stdout non-leak,
+Track A guard enforcement, and byte-exact canonical generation — never that any
+verdict is true.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import stat
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import evidence_containment as ec  # noqa: E402
+import human_intake as hi  # noqa: E402
+import human_intake_wizard as wiz  # noqa: E402
+import starlette_positive_control_adjudication as starlette_adj  # noqa: E402
+
+FIXED_NOW = "2026-01-01T00:00:00Z"
+PSEUDONYM = "reviewer-hana"
+
+
+@pytest.fixture(autouse=True)
+def fixed_clock(monkeypatch):
+    monkeypatch.setattr(wiz, "_utcnow", lambda: FIXED_NOW)
+    yield
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_json(path: Path, obj) -> bytes:
+    raw = wiz.canonical_sheet_bytes(obj)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return raw
+
+
+def write_i1_json(path: Path, obj) -> bytes:
+    raw = hi.canonical_bytes(obj)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return raw
+
+
+def make_challenge_obj(session_id, workflow, sheet_kind, review_stage, binding, pseudonym=PSEUDONYM, prior=None, nonce=None):
+    return {
+        "schema": hi.CHALLENGE_SCHEMA,
+        "intake_session_id": session_id,
+        "workflow": workflow,
+        "sheet_kind": sheet_kind,
+        "review_stage": review_stage,
+        "reviewer_pseudonym": pseudonym,
+        "cohort_binding_sha256": binding,
+        "challenge_nonce": nonce or "ab" * 16,
+        "prior_stage_provenance_sha256": prior,
+        "issued_at_utc": FIXED_NOW,
+        "privacy_class": "private",
+        "boundary": hi.BOUNDARY,
+    }
+
+
+def run_cli(argv, capsys, stdin_text=None, monkeypatch=None):
+    if stdin_text is not None and monkeypatch is not None:
+        import io
+
+        monkeypatch.setattr(sys, "stdin", io.StringIO(stdin_text))
+    rc = wiz.main(argv)
+    out = capsys.readouterr()
+    return rc, out.out, out.err
+
+
+def parse_stdout(out: str):
+    return json.loads(out)
+
+
+# ---------- T7 fixtures ----------
+
+T7_PACKET_IDS = ["t7pkt-a", "t7pkt-b"]
+
+
+def t7_packet(packet_id):
+    return {
+        "schema": "mumei-demo.t7c2-blinded-packet/v0",
+        "packet_id": packet_id,
+        "prompt": f"synthetic review prompt for {packet_id}",
+    }
+
+
+def t7_template(packet_ids=T7_PACKET_IDS):
+    return {
+        "schema": wiz.SCHEMA_T7,
+        "preregistration": "docs/analysis/synthetic.md",
+        "reviewer_id": "",
+        "reviewer_is_independent_human": False,
+        "not_packet_author_attestation": False,
+        "verdicts": [
+            {
+                "packet_id": packet_id,
+                "verdict": "",
+                "duration_seconds": None,
+                "rationale": "",
+                "external_reference": None,
+            }
+            for packet_id in packet_ids
+        ],
+    }
+
+
+# ---------- track A fixtures ----------
+
+TRACKA_PACKET_IDS = ["tapkt-1", "tapkt-2"]
+
+
+def tracka_packet(packet_id):
+    return {
+        "schema": "mumei-demo.track-a-oss-blinded-packet/v0",
+        "packet_id": packet_id,
+        "source_excerpt": f"synthetic pinned source for {packet_id}",
+    }
+
+
+def tracka_blinded_template(packet_ids=TRACKA_PACKET_IDS):
+    return {
+        "schema": wiz.SCHEMA_TRACK_A_BLINDED,
+        "reviewer_id": "",
+        "completion_declaration": False,
+        "packets": [
+            {
+                "packet_id": packet_id,
+                "review_duration_seconds": None,
+                "defect_reports": [],
+                "notes": "",
+            }
+            for packet_id in packet_ids
+        ],
+        "boundary": "synthetic blinded boundary",
+    }
+
+
+def tracka_unblinded_template(blinded_sha, packet_ids=TRACKA_PACKET_IDS):
+    findings = {
+        packet_ids[0]: [
+            {
+                "fingerprint": "aa" * 32,
+                "message": "synthetic machine finding one",
+                "evidence_tier": "verified_defect_evidence",
+                "verification_basis": "z3-counterexample",
+                "function_guess": "parse_one",
+                "line": 10,
+                "adjudication": "",
+                "rationale": "",
+            }
+        ],
+        packet_ids[1]: [
+            {
+                "fingerprint": "bb" * 32,
+                "message": "synthetic machine finding two",
+                "evidence_tier": "static_warning",
+                "verification_basis": "pattern",
+                "function_guess": "parse_two",
+                "line": 20,
+                "adjudication": "",
+                "rationale": "",
+            }
+        ],
+    }
+    defects = {
+        packet_ids[0]: [
+            {
+                "defect_id": "d-1",
+                "description": "synthetic blinded defect one",
+                "in_scope": True,
+                "confidence": "uncertain",
+                "machine_visibility": "",
+                "machine_fingerprint": None,
+                "rationale": "",
+            }
+        ],
+        packet_ids[1]: [],
+    }
+    return {
+        "schema": wiz.SCHEMA_TRACK_A_UNBLINDED,
+        "reviewer_id": PSEUDONYM,
+        "completion_declaration": False,
+        "blinded_verdicts_sha256": blinded_sha,
+        "manifest_sha256": "cc" * 32,
+        "packets": [
+            {
+                "packet_id": packet_id,
+                "machine_findings": findings[packet_id],
+                "blinded_defects": defects[packet_id],
+            }
+            for packet_id in packet_ids
+        ],
+        "boundary": "synthetic unblinded boundary",
+    }
+
+
+def make_provenance_obj(session_id, canonical_sha, workflow="track-a", sheet_kind="blinded-verdicts", review_stage="blinded", pseudonym=PSEUDONYM):
+    return {
+        "schema": hi.PROVENANCE_SCHEMA,
+        "intake_session_id": session_id,
+        "workflow": workflow,
+        "sheet_kind": sheet_kind,
+        "review_stage": review_stage,
+        "reviewer_pseudonym": pseudonym,
+        "cohort_binding_sha256": "dd" * 32,
+        "challenge_artifact_sha256": "ee" * 32,
+        "answer_capture_artifact_sha256s": ["ff" * 32],
+        "selected_answer_capture_sha256": "ff" * 32,
+        "canonical_sheet_sha256": canonical_sha,
+        "canonical_sheet_byte_count": 100,
+        "validation_artifact_sha256s": ["ab" * 32],
+        "attestation_capture_artifact_sha256": "cd" * 32,
+        "terminal_state": "sealed",
+        "terminal_at_utc": FIXED_NOW,
+        "terminal_reason": "",
+        "privacy_class": "private",
+        "boundary": hi.BOUNDARY,
+    }
+
+
+# ---------- starlette fixtures ----------
+
+STARLETTE_INPUT_TEXT_VULN = "line one\nline two\nline three\nline four\nline five\n"
+STARLETTE_INPUT_TEXT_PATCH = "patched one\npatched two\npatched three\n"
+
+
+def build_starlette_evidence_root(root: Path):
+    """Minimal synthetic pinned evidence tree satisfying verify_input_pins and
+    derive_packet_rows — two runs, one finding each, four input files."""
+    rows_spec = []
+    for run_side in ("vulnerable", "patched"):
+        for name, text in (("formparsers.py", STARLETTE_INPUT_TEXT_VULN if run_side == "vulnerable" else STARLETTE_INPUT_TEXT_PATCH), ("requests.py", "requests line one\nrequests two\n")):
+            rel = Path("inputs") / run_side / "starlette" / name
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(text.encode("utf-8"))
+            rows_spec.append((run_side, name, text))
+    targets = []
+    for run_id, run_side in (("starlette_form_vulnerable", "vulnerable"), ("starlette_form_patched", "patched")):
+        files = []
+        for side, name, text in rows_spec:
+            if side == run_side:
+                raw = text.encode("utf-8")
+                files.append({"path": f"starlette/{name}", "sha256": sha(raw), "bytes": len(raw)})
+        targets.append({"run_id": run_id, "files": files})
+    write_json(root / "target_manifest.json", {"schema": "synthetic-target-manifest", "targets": targets})
+    write_json(root / "run_manifest.json", {"schema": "synthetic-run-manifest", "runs": list(starlette_adj.RUN_IDS)})
+
+    def finding(run_side, index):
+        return {
+            "fingerprint": hashlib.sha256(f"fp-{run_side}-{index}".encode()).hexdigest(),
+            "source_file": f"/pinned/inputs/{run_side}/starlette/formparsers.py",
+            "line": 2,
+            "category": "input-validation",
+            "severity": "medium",
+            "confidence": "uncertain",
+            "evidence_tier": "static_warning",
+            "verification_basis": "pattern",
+            "triage_bucket": "unadjudicated_machine_finding",
+            "message": f"synthetic finding {run_side} {index}",
+        }
+
+    vuln_finding = finding("vulnerable", 0)
+    patch_finding = finding("patched", 0)
+    write_json(root / "starlette_form_vulnerable.audit.json", {"schema": "synthetic-audit", "findings": [vuln_finding]})
+    write_json(root / "starlette_form_patched.audit.json", {"schema": "synthetic-audit", "findings": [patch_finding]})
+    write_json(
+        root / "triage_verdicts.json",
+        {
+            "schema": "synthetic-triage",
+            "rows": [
+                {
+                    "run_id": "starlette_form_vulnerable",
+                    "finding_index": 0,
+                    "fingerprint": vuln_finding["fingerprint"],
+                    "bucket": "unadjudicated_machine_finding",
+                    "candidate_match": True,
+                },
+                {
+                    "run_id": "starlette_form_patched",
+                    "finding_index": 0,
+                    "fingerprint": patch_finding["fingerprint"],
+                    "bucket": "unadjudicated_machine_finding",
+                    "candidate_match": False,
+                },
+            ],
+        },
+    )
+    return root
+
+
+def starlette_packet_and_template(evidence_root: Path):
+    packet = starlette_adj.build_packet(evidence_root)
+    template = starlette_adj.build_empty_template(evidence_root)
+    return packet, template
+
+
+# ---------- session builder ----------
+
+
+def setup_session(tmp_path: Path, driver_schema: str, *, with_inputs=True):
+    """Build template + inputs + challenge wired with the exact cohort binding.
+    Returns dict of paths/objects."""
+    session_dir = tmp_path / "session"
+    session_dir.mkdir()
+    template_path = tmp_path / "template.json"
+    input_paths = []
+    extra = {}
+
+    if driver_schema == wiz.SCHEMA_T7:
+        template = t7_template()
+        inputs = [t7_packet(pid) for pid in T7_PACKET_IDS]
+    elif driver_schema == wiz.SCHEMA_TRACK_A_BLINDED:
+        template = tracka_blinded_template()
+        inputs = [tracka_packet(pid) for pid in TRACKA_PACKET_IDS]
+    elif driver_schema == wiz.SCHEMA_TRACK_A_UNBLINDED:
+        blinded_sha = "99" * 32
+        template = tracka_unblinded_template(blinded_sha)
+        inputs = [tracka_packet(pid) for pid in TRACKA_PACKET_IDS]
+        extra["blinded_sha"] = blinded_sha
+    elif driver_schema == wiz.SCHEMA_STARLETTE:
+        evidence_root = build_starlette_evidence_root(tmp_path / "evidence")
+        packet, template = starlette_packet_and_template(evidence_root)
+        inputs = [packet]
+        extra["evidence_root"] = evidence_root
+    else:
+        raise AssertionError(driver_schema)
+
+    template_raw = write_json(template_path, template)
+    template_sha = sha(template_raw)
+    input_sha256s = []
+    for index, obj in enumerate(inputs):
+        path = tmp_path / f"input-{index}.json"
+        raw = write_json(path, obj)
+        input_paths.append(path)
+        input_sha256s.append(sha(raw))
+
+    driver = wiz.DRIVERS[driver_schema]
+    binding = wiz.cohort_binding_digest(driver, template_sha, input_sha256s)
+
+    session_id = hashlib.sha256(f"session-{driver_schema}-{tmp_path}".encode()).hexdigest()[:32]
+    prior_sha = None
+    if driver_schema == wiz.SCHEMA_TRACK_A_UNBLINDED:
+        prior_dir = tmp_path / "prior-session"
+        prior_dir.mkdir()
+        prior_session_id = hashlib.sha256(b"prior-session").hexdigest()[:32]
+        provenance = make_provenance_obj(prior_session_id, extra["blinded_sha"])
+        prov_raw = write_i1_json(prior_dir / "provenance.json", provenance)
+        prior_sha = sha(prov_raw)
+        prior_challenge = make_challenge_obj(
+            prior_session_id, "track-a", "blinded-verdicts", "blinded", "dd" * 32,
+        )
+        write_i1_json(prior_dir / "challenge.json", prior_challenge)
+        extra["prior_dir"] = prior_dir
+
+    challenge = make_challenge_obj(
+        session_id, driver["workflow"], driver["sheet_kind"], driver["review_stage"], binding, prior=prior_sha,
+    )
+    write_i1_json(session_dir / "challenge.json", challenge)
+
+    return {
+        "session_dir": session_dir,
+        "template_path": template_path,
+        "input_paths": input_paths,
+        "template": template,
+        "inputs": inputs,
+        "binding": binding,
+        "driver": driver,
+        **extra,
+    }
+
+
+def cli_base(fixture) -> list[str]:
+    argv = ["--session-dir", str(fixture["session_dir"]), "--template", str(fixture["template_path"])]
+    for path in fixture["input_paths"]:
+        argv += ["--input-artifact", str(path)]
+    if "prior_dir" in fixture:
+        argv += ["--prior-session-dir", str(fixture["prior_dir"])]
+    if "evidence_root" in fixture:
+        argv += ["--evidence-root", str(fixture["evidence_root"])]
+    return argv
+
+
+def start_session(fixture, capsys) -> tuple[int, str]:
+    rc, out, _err = run_cli(["start"] + cli_base(fixture), capsys)
+    return rc, out
+
+
+def answer(fixture, capsys, question_id, literal):
+    return run_cli(["answer"] + cli_base(fixture) + ["--question-id", question_id, f"--literal={literal}"], capsys)
+
+
+def fill_t7_answers(fixture, capsys, verdict="approve_spec_change", rationale="synthetic human rationale"):
+    """Drive the full T7 golden sequence through the answer command."""
+    assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+    for index in range(len(fixture["template"]["verdicts"])):
+        assert answer(fixture, capsys, f"verdicts.{index}.#row_action", "answer_row")[0] == 0
+        assert answer(fixture, capsys, f"verdicts.{index}.verdict", verdict)[0] == 0
+        assert answer(fixture, capsys, f"verdicts.{index}.duration_seconds", "120")[0] == 0
+        assert answer(fixture, capsys, f"verdicts.{index}.rationale", rationale)[0] == 0
+        assert answer(fixture, capsys, f"verdicts.{index}.#external_reference_present", "false")[0] == 0
+    assert answer(fixture, capsys, "sheet.reviewer_is_independent_human", "true")[0] == 0
+    assert answer(fixture, capsys, "sheet.not_packet_author_attestation", "true")[0] == 0
+
+
+def fill_tracka_blinded_answers(fixture, capsys):
+    assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+    for index in range(len(fixture["template"]["packets"])):
+        assert answer(fixture, capsys, f"packets.{index}.review_duration_seconds", "300")[0] == 0
+        assert answer(fixture, capsys, f"packets.{index}.notes", "synthetic notes")[0] == 0
+        assert answer(fixture, capsys, f"packets.{index}.#defect_count", "1")[0] == 0
+        base = f"packets.{index}.defect_reports.0"
+        assert answer(fixture, capsys, f"{base}.defect_id", f"defect-{index}")[0] == 0
+        assert answer(fixture, capsys, f"{base}.description", "synthetic defect description")[0] == 0
+        assert answer(fixture, capsys, f"{base}.in_scope", "true")[0] == 0
+        assert answer(fixture, capsys, f"{base}.confidence", "uncertain")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_function", "false")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_line_start", "true")[0] == 0
+        assert answer(fixture, capsys, f"{base}.line_start", "5")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_line_end", "true")[0] == 0
+        assert answer(fixture, capsys, f"{base}.line_end", "9")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_severity", "false")[0] == 0
+    assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+
+
+def fill_tracka_unblinded_answers(fixture, capsys):
+    for index, packet in enumerate(fixture["template"]["packets"]):
+        for finding_index in range(len(packet["machine_findings"])):
+            base = f"packets.{index}.machine_findings.{finding_index}"
+            assert answer(fixture, capsys, f"{base}.adjudication", "uncertain")[0] == 0
+            assert answer(fixture, capsys, f"{base}.rationale", "synthetic adjudication rationale")[0] == 0
+        for defect_index in range(len(packet["blinded_defects"])):
+            base = f"packets.{index}.blinded_defects.{defect_index}"
+            assert answer(fixture, capsys, f"{base}.machine_visibility", "machine_missed")[0] == 0
+            assert answer(fixture, capsys, f"{base}.rationale", "synthetic visibility rationale")[0] == 0
+    assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+
+
+def fill_starlette_answers(fixture, capsys, decision="positive_control_true_positive"):
+    rows = fixture["template"]["rows"]
+    for index, row in enumerate(rows):
+        use_decision = decision if row["row_id"].endswith("/0") and index == 0 else "pending"
+        assert answer(fixture, capsys, f"rows.{index}.decision", use_decision)[0] == 0
+        rationale = "synthetic row rationale" if use_decision != "pending" else ""
+        lines = "[1, 2]" if use_decision != "pending" else "[]"
+        assert answer(fixture, capsys, f"rows.{index}.rationale", rationale)[0] == 0
+        assert answer(fixture, capsys, f"rows.{index}.source_lines", lines)[0] == 0
+    assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+    assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+    assert answer(fixture, capsys, "sheet.independence_declarations.not_machine_output_producer", "true")[0] == 0
+    assert answer(fixture, capsys, "sheet.independence_declarations.not_target_selector", "true")[0] == 0
+    assert answer(fixture, capsys, "sheet.independence_declarations.not_audit_implementation_author", "true")[0] == 0
+
+
+def finish_session(fixture, capsys):
+    return run_cli(["finish"] + cli_base(fixture), capsys)
+
+
+# ---------- 1. golden question sequences ----------
+
+
+class TestGoldenSequences:
+    def test_t7_golden_sequence(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        rc, _out = start_session(fixture, capsys)
+        assert rc == 0
+        sequence = []
+        while True:
+            rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+            assert rc == 0
+            payload = parse_stdout(out)
+            if payload["status"] == "ready_to_finish":
+                break
+            sequence.append((payload["question_id"], payload["input_kind"], payload["control_only"]))
+            rc, _o, _e = answer(fixture, capsys, payload["question_id"], self._literal_for(payload))
+            assert rc == 0
+        expected_ids = [
+            "sheet.reviewer_id",
+            "verdicts.0.#row_action", "verdicts.0.verdict", "verdicts.0.duration_seconds",
+            "verdicts.0.rationale", "verdicts.0.#external_reference_present",
+            "verdicts.1.#row_action", "verdicts.1.verdict", "verdicts.1.duration_seconds",
+            "verdicts.1.rationale", "verdicts.1.#external_reference_present",
+            "sheet.reviewer_is_independent_human", "sheet.not_packet_author_attestation",
+        ]
+        assert [qid for qid, _kind, _c in sequence] == expected_ids
+        kinds = {qid: kind for qid, kind, _c in sequence}
+        assert kinds["sheet.reviewer_id"] == "nonempty_string"
+        assert kinds["verdicts.0.verdict"] == "enum"
+        assert kinds["verdicts.0.duration_seconds"] == "number"
+        controls = {qid: c for qid, _k, c in sequence}
+        assert controls["verdicts.0.#row_action"] is True
+        assert controls["verdicts.0.verdict"] is False
+
+    def _literal_for(self, payload):
+        qid = payload["question_id"]
+        if payload["input_kind"] == "enum":
+            return payload["enum_values"][0]
+        if payload["input_kind"] == "boolean":
+            if payload["control_only"]:
+                return "false"
+            return "true"
+        if payload["input_kind"] == "number":
+            return "60"
+        if payload["input_kind"] == "integer":
+            return "0"
+        if qid in ("sheet.reviewer_id", "sheet.adjudicator"):
+            return PSEUDONYM
+        return "synthetic text"
+
+    def test_t7_external_reference_branch_included_when_true(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        rc, out, _ = answer(fixture, capsys, "verdicts.0.#external_reference_present", "true")
+        assert rc == 0
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        plan_ids = self._plan_ids(fixture, capsys)
+        assert "verdicts.0.#external_reference_present" in plan_ids
+        idx = plan_ids.index("verdicts.0.#external_reference_present")
+        assert plan_ids[idx + 1] == "verdicts.0.external_reference"
+
+    def _plan_ids(self, fixture, capsys):
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        input_objects = [json.loads(path.read_bytes().decode("utf-8")) for path in fixture["input_paths"]]
+        packet_context, _ = wiz.build_packet_context(fixture["driver"], input_objects)
+        plan = wiz.active_question_plan(fixture["driver"], fixture["template"], packet_context, state["answers"])
+        return [question["question_id"] for question in plan]
+
+    def test_tracka_blinded_golden_sequence(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "1")[0] == 0
+        assert answer(fixture, capsys, "packets.0.defect_reports.0.#has_line_start", "true")[0] == 0
+        assert answer(fixture, capsys, "packets.0.defect_reports.0.#has_line_end", "true")[0] == 0
+        plan_ids = self._plan_ids(fixture, capsys)
+        expected_prefix = [
+            "sheet.reviewer_id",
+            "packets.0.review_duration_seconds",
+            "packets.0.notes",
+            "packets.0.#defect_count",
+            "packets.0.defect_reports.0.defect_id",
+            "packets.0.defect_reports.0.description",
+            "packets.0.defect_reports.0.in_scope",
+            "packets.0.defect_reports.0.confidence",
+            "packets.0.defect_reports.0.#has_function",
+            "packets.0.defect_reports.0.#has_line_start",
+            "packets.0.defect_reports.0.line_start",
+            "packets.0.defect_reports.0.#has_line_end",
+            "packets.0.defect_reports.0.line_end",
+            "packets.0.defect_reports.0.#has_severity",
+        ]
+        assert plan_ids[: len(expected_prefix)] == expected_prefix
+        assert plan_ids[-1] == "sheet.completion_declaration"
+
+    def test_tracka_unblinded_golden_sequence(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        plan_ids = self._plan_ids(fixture, capsys)
+        assert plan_ids[0] == "packets.0.machine_findings.0.adjudication"
+        assert plan_ids[1] == "packets.0.machine_findings.0.rationale"
+        assert plan_ids[2] == "packets.0.blinded_defects.0.machine_visibility"
+        assert "packets.0.blinded_defects.0.machine_fingerprint" not in plan_ids
+        assert answer(fixture, capsys, "packets.0.blinded_defects.0.machine_visibility", "machine_detected")[0] == 0
+        plan_ids = self._plan_ids(fixture, capsys)
+        assert "packets.0.blinded_defects.0.machine_fingerprint" in plan_ids
+        fp_pos = plan_ids.index("packets.0.blinded_defects.0.machine_fingerprint")
+        rat_pos = plan_ids.index("packets.0.blinded_defects.0.rationale")
+        assert fp_pos < rat_pos
+
+    def test_starlette_golden_sequence(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        plan_ids = self._plan_ids(fixture, capsys)
+        row_count = len(fixture["template"]["rows"])
+        for index in range(row_count):
+            base = index * 3
+            assert plan_ids[base] == f"rows.{index}.decision"
+            assert plan_ids[base + 1] == f"rows.{index}.rationale"
+            assert plan_ids[base + 2] == f"rows.{index}.source_lines"
+        tail = plan_ids[row_count * 3:]
+        # no non-pending decision yet — declaration/identity questions inactive
+        assert tail == []
+        assert answer(fixture, capsys, "rows.0.decision", "positive_control_true_positive")[0] == 0
+        plan_ids = self._plan_ids(fixture, capsys)
+        tail = plan_ids[row_count * 3:]
+        assert tail[0] == "sheet.adjudicator"
+        assert tail[1] == "sheet.#has_conflict_of_interest"
+        assert "sheet.conflict_of_interest" not in tail
+        assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "true")[0] == 0
+        plan_ids = self._plan_ids(fixture, capsys)
+        assert "sheet.conflict_of_interest" in plan_ids
+
+
+# ---------- 2/3. byte fixtures, pins, nonvacuity ----------
+
+
+class TestCanonicalBytes:
+    def test_t7_finish_byte_fixture_and_pin(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        payload = parse_stdout(out)
+        assert payload["status"] == "draft_generated"
+        raw = (fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes()
+        assert raw == wiz.canonical_sheet_bytes(json.loads(raw.decode("utf-8")))
+        pin_sha = sha(raw)
+        assert payload["draft_sha256"] == pin_sha
+        assert payload["draft_byte_count"] == len(raw)
+        # honest local-shape scope — never a full-validation claim while the
+        # authoritative scorer requires coordinator-private answer key material
+        assert payload["validation_scope"] == wiz.SCOPE_LOCAL_SHAPE
+        # exact byte-structure: sorted keys, two-space indent, trailing newline
+        assert raw.endswith(b"\n") and not raw.endswith(b"\n\n")
+        decoded = json.loads(raw.decode("utf-8"))
+        assert decoded["verdicts"][0]["verdict"] == "approve_spec_change"
+        assert decoded["verdicts"][0]["duration_seconds"] == 120
+        assert decoded["verdicts"][0]["external_reference"] is None
+        assert decoded["reviewer_id"] == PSEUDONYM
+        assert decoded["reviewer_is_independent_human"] is True
+
+    def test_nonvacuity_single_answer_change_flips_digest(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        first = parse_stdout(out)["draft_sha256"]
+        assert answer(fixture, capsys, "verdicts.0.rationale", "different human rationale")[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_is_independent_human", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.not_packet_author_attestation", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        second = parse_stdout(out)["draft_sha256"]
+        assert first != second
+
+    def test_tracka_blinded_sheet_structure(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_tracka_blinded_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        raw = (fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes()
+        decoded = json.loads(raw.decode("utf-8"))
+        defect = decoded["packets"][0]["defect_reports"][0]
+        assert defect["confidence"] == "uncertain"
+        assert defect["line_start"] == 5 and defect["line_end"] == 9
+        assert "function" not in defect
+        assert "severity" not in defect
+        assert set(defect) == {"defect_id", "description", "in_scope", "confidence", "line_start", "line_end"}
+
+    def test_tracka_unblinded_sheet_structure(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_tracka_unblinded_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        raw = (fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes()
+        decoded = json.loads(raw.decode("utf-8"))
+        defect = decoded["packets"][0]["blinded_defects"][0]
+        assert defect["machine_visibility"] == "machine_missed"
+        assert defect["machine_fingerprint"] is None
+        finding = decoded["packets"][0]["machine_findings"][0]
+        assert finding["adjudication"] == "uncertain"
+        # immutable machine fields exactly preserved
+        assert finding["message"] == "synthetic machine finding one"
+        assert finding["fingerprint"] == "aa" * 32
+        assert finding["line"] == 10
+
+    def test_starlette_sheet_structure_and_authoritative_scope(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_starlette_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        payload = parse_stdout(out)
+        assert payload["validation_scope"] == wiz.SCOPE_EVIDENCE_ROOT
+        raw = (fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes()
+        decoded = json.loads(raw.decode("utf-8"))
+        assert decoded["rows"][0]["decision"] == "positive_control_true_positive"
+        assert decoded["rows"][0]["source_lines"] == [1, 2]
+        assert decoded["rows"][1]["decision"] == "pending"
+        assert decoded["adjudicator"] == PSEUDONYM
+        assert decoded["adjudicated_at_utc"] == FIXED_NOW
+        assert decoded["conflict_of_interest"] is None
+
+    def test_fixed_clock_pin_stable_across_runs(self, tmp_path, capsys):
+        """Deterministic byte fixture: identical answers + fixed clock produce
+        identical canonical bytes across independent sessions."""
+        digests = []
+        for iteration in range(2):
+            sub = tmp_path / f"run{iteration}"
+            sub.mkdir()
+            fixture = setup_session(sub, wiz.SCHEMA_STARLETTE)
+            assert start_session(fixture, capsys)[0] == 0
+            fill_starlette_answers(fixture, capsys)
+            rc, out, _err = finish_session(fixture, capsys)
+            assert rc == 0
+            digests.append(parse_stdout(out)["draft_sha256"])
+        assert digests[0] == digests[1]
+
+
+# ---------- 4/5. T7 leave_blank / needs_more_context ----------
+
+
+class TestT7Semantics:
+    def test_leave_blank_rows_byte_exact_template_rows(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.verdict", "approve_spec_change")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.duration_seconds", "30")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.rationale", "rationale")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#external_reference_present", "false")[0] == 0
+        assert answer(fixture, capsys, "verdicts.1.#row_action", "leave_blank")[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_is_independent_human", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.not_packet_author_attestation", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        # split cohort possible: blank row remains byte-structure exact template row
+        assert decoded["verdicts"][1] == fixture["template"]["verdicts"][1]
+        assert decoded["verdicts"][1]["verdict"] == ""
+        assert decoded["verdicts"][1]["duration_seconds"] is None
+
+    def test_needs_more_context_roundtrips_exactly(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys, verdict="needs_more_context")
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        assert decoded["verdicts"][0]["verdict"] == "needs_more_context"
+        assert decoded["verdicts"][1]["verdict"] == "needs_more_context"
+        # never converted to a decisive verdict
+        assert decoded["verdicts"][0]["verdict"] not in ("approve_spec_change", "reject_spec_change", "fix_implementation")
+
+
+# ---------- 6/7/8/9. track A ----------
+
+
+class TestTrackA:
+    def test_zero_defect_count_and_optional_omission(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        for index in range(2):
+            assert answer(fixture, capsys, f"packets.{index}.review_duration_seconds", "10")[0] == 0
+            assert answer(fixture, capsys, f"packets.{index}.notes", "")[0] == 0
+            assert answer(fixture, capsys, f"packets.{index}.#defect_count", "0")[0] == 0
+        assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        assert decoded["packets"][0]["defect_reports"] == []
+        assert decoded["packets"][0]["notes"] == ""
+
+    def test_duplicate_defect_id_rejected_at_finish(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        for index in range(2):
+            assert answer(fixture, capsys, f"packets.{index}.review_duration_seconds", "10")[0] == 0
+            assert answer(fixture, capsys, f"packets.{index}.notes", "")[0] == 0
+            count = "2" if index == 0 else "0"
+            assert answer(fixture, capsys, f"packets.{index}.#defect_count", count)[0] == 0
+        if True:
+            for defect_index in (0, 1):
+                base = f"packets.0.defect_reports.{defect_index}"
+                assert answer(fixture, capsys, f"{base}.defect_id", "same-id")[0] == 0
+                assert answer(fixture, capsys, f"{base}.description", "dup description")[0] == 0
+                assert answer(fixture, capsys, f"{base}.in_scope", "true")[0] == 0
+                assert answer(fixture, capsys, f"{base}.confidence", "certain")[0] == 0
+                for opt in ("function", "line_start", "line_end", "severity"):
+                    assert answer(fixture, capsys, f"{base}.#has_{opt}", "false")[0] == 0
+        assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "duplicate defect_id" in out
+        assert not (fixture["session_dir"] / "wizard-draft-sheet.json").exists()
+
+    def test_invalid_line_ordering_rejected(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        for index in range(2):
+            assert answer(fixture, capsys, f"packets.{index}.review_duration_seconds", "10")[0] == 0
+            assert answer(fixture, capsys, f"packets.{index}.notes", "")[0] == 0
+            count = "1" if index == 0 else "0"
+            assert answer(fixture, capsys, f"packets.{index}.#defect_count", count)[0] == 0
+        base = "packets.0.defect_reports.0"
+        assert answer(fixture, capsys, f"{base}.defect_id", "d1")[0] == 0
+        assert answer(fixture, capsys, f"{base}.description", "desc")[0] == 0
+        assert answer(fixture, capsys, f"{base}.in_scope", "true")[0] == 0
+        assert answer(fixture, capsys, f"{base}.confidence", "certain")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_function", "false")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_line_start", "true")[0] == 0
+        assert answer(fixture, capsys, f"{base}.line_start", "9")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_line_end", "true")[0] == 0
+        assert answer(fixture, capsys, f"{base}.line_end", "5")[0] == 0
+        assert answer(fixture, capsys, f"{base}.#has_severity", "false")[0] == 0
+        assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "line_end before line_start" in out
+
+    def test_uncertain_confidence_roundtrips(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_tracka_blinded_answers(fixture, capsys)
+        rc, _out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        assert decoded["packets"][0]["defect_reports"][0]["confidence"] == "uncertain"
+
+    def test_unblinded_immutable_fields_and_uncertain_roundtrip(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_tracka_unblinded_answers(fixture, capsys)
+        rc, _out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        original = fixture["template"]["packets"][0]["machine_findings"][0]
+        generated = decoded["packets"][0]["machine_findings"][0]
+        for key in ("fingerprint", "message", "evidence_tier", "verification_basis", "function_guess", "line"):
+            assert generated[key] == original[key]
+        assert generated["adjudication"] == "uncertain"
+        carried = decoded["packets"][0]["blinded_defects"][0]
+        original_carried = fixture["template"]["packets"][0]["blinded_defects"][0]
+        for key in ("defect_id", "description", "in_scope", "confidence"):
+            assert carried[key] == original_carried[key]
+        assert carried["machine_visibility"] == "machine_missed"
+
+    def test_machine_detected_requires_same_packet_fingerprint(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        base = "packets.0.blinded_defects.0"
+        assert answer(fixture, capsys, f"{base}.machine_visibility", "machine_detected")[0] == 0
+        # wrong fingerprint — not one of this packet's machine findings
+        assert answer(fixture, capsys, f"{base}.machine_fingerprint", "00" * 32)[0] == 0
+        assert answer(fixture, capsys, f"{base}.rationale", "rationale")[0] == 0
+        for index, packet in enumerate(fixture["template"]["packets"]):
+            for finding_index in range(len(packet["machine_findings"])):
+                fbase = f"packets.{index}.machine_findings.{finding_index}"
+                assert answer(fixture, capsys, f"{fbase}.adjudication", "confirmed_defect")[0] == 0
+                assert answer(fixture, capsys, f"{fbase}.rationale", "rationale")[0] == 0
+        assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "machine_detected requires a fingerprint" in out
+        # correction with the exact fingerprint succeeds
+        assert answer(fixture, capsys, f"{base}.machine_fingerprint", "aa" * 32)[0] == 0
+        assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+
+    def test_non_detected_visibility_emits_null_fingerprint(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        base = "packets.0.blinded_defects.0"
+        assert answer(fixture, capsys, f"{base}.machine_visibility", "machine_detected")[0] == 0
+        assert answer(fixture, capsys, f"{base}.machine_fingerprint", "aa" * 32)[0] == 0
+        # correction to machine_missed inactivates the fingerprint answer
+        assert answer(fixture, capsys, f"{base}.machine_visibility", "machine_missed")[0] == 0
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        payload = parse_stdout(out)
+        assert payload["inactive_answer_count"] == 1
+
+    def test_prior_stage_guard_rejects_mismatches(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        # tamper: replace prior provenance terminal_state while keeping digests
+        provenance_path = fixture["prior_dir"] / "provenance.json"
+        provenance = json.loads(provenance_path.read_bytes().decode("utf-8"))
+        provenance["terminal_state"] = "quarantined"
+        provenance["terminal_reason"] = "tampered"
+        write_i1_json(provenance_path, provenance)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        payload = json.loads(out)
+        assert payload["status"] == "error"
+
+    def test_prior_stage_missing_refused(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        argv = ["start", "--session-dir", str(fixture["session_dir"]), "--template", str(fixture["template_path"])]
+        for path in fixture["input_paths"]:
+            argv += ["--input-artifact", str(path)]
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "prior-session-dir" in out
+
+    def test_fake_prior_digest_hard_stop(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        # corrupt one byte of the prior provenance so the digest chain breaks
+        provenance_path = fixture["prior_dir"] / "provenance.json"
+        raw = bytearray(provenance_path.read_bytes())
+        idx = raw.index(b"sealed")
+        raw[idx] = ord("x")
+        # keep it parseable by rewriting valid json with a different reason-less tweak:
+        provenance = json.loads(provenance_path.read_bytes().decode("utf-8"))
+        provenance["canonical_sheet_byte_count"] = 101
+        write_i1_json(provenance_path, provenance)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "digest" in out or "prior" in out
+
+    def test_blinded_spoiler_keys_reject_start(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        packet_path = fixture["input_paths"][0]
+        packet = json.loads(packet_path.read_bytes().decode("utf-8"))
+        packet["answer_key"] = {"nested": "spoiler"}
+        write_json(packet_path, packet)
+        # recompute binding since input bytes changed
+        (tmp_path / "second").mkdir()
+        fixture2 = setup_session(tmp_path / "second", wiz.SCHEMA_TRACK_A_BLINDED)
+        input_raws = []
+        input_shas = []
+        for path in fixture2["input_paths"]:
+            obj = json.loads(path.read_bytes().decode("utf-8"))
+            obj["producer_triage"] = {"leak": True}
+            raw = write_json(path, obj)
+            input_shas.append(sha(raw))
+        template_sha = sha(fixture2["template_path"].read_bytes())
+        binding = wiz.cohort_binding_digest(fixture2["driver"], template_sha, input_shas)
+        challenge = json.loads((fixture2["session_dir"] / "challenge.json").read_bytes().decode("utf-8"))
+        challenge["cohort_binding_sha256"] = binding
+        write_i1_json(fixture2["session_dir"] / "challenge.json", challenge)
+        rc, out = start_session(fixture2, capsys)
+        assert rc == 1
+        assert "spoiler key" in out
+
+
+# ---------- 10/11. starlette + declarations ----------
+
+
+class TestStarlette:
+    def test_pending_rows_remain_pending(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        rows = fixture["template"]["rows"]
+        for index in range(len(rows)):
+            assert answer(fixture, capsys, f"rows.{index}.decision", "pending")[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.rationale", "")[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.source_lines", "[]")[0] == 0
+        # adjudicator/declaration questions never activate for an all-pending sheet
+        rc, out, _err = answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)
+        assert rc == 1
+        assert "not active" in out
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        assert all(row["decision"] == "pending" for row in decoded["rows"])
+        # all-pending sheets keep null adjudicator/timestamp/declarations
+        assert decoded["adjudicator"] is None
+        assert decoded["adjudicated_at_utc"] is None
+        assert decoded["independence_declarations"]["not_machine_output_producer"] is None
+
+    def test_candidate_vocabulary_enforced(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        rows = fixture["template"]["rows"]
+        # row 0 is the candidate row in the fixture (candidate_match true);
+        # decide row 1 (non-candidate) with a candidate-only decision
+        candidate_row = None
+        noncandidate_row = None
+        packet_rows = {row["row_id"]: row for row in fixture["inputs"][0]["rows"]}
+        for index, row in enumerate(rows):
+            if packet_rows[row["row_id"]]["candidate_match"]:
+                candidate_row = index
+            else:
+                noncandidate_row = index
+        assert candidate_row is not None and noncandidate_row is not None
+        for index in range(len(rows)):
+            decision = "pending"
+            if index == noncandidate_row:
+                decision = "positive_control_true_positive"
+            assert answer(fixture, capsys, f"rows.{index}.decision", decision)[0] == 0
+            rationale = "rationale" if decision != "pending" else ""
+            lines = "[1]" if decision != "pending" else "[]"
+            assert answer(fixture, capsys, f"rows.{index}.rationale", rationale)[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.source_lines", lines)[0] == 0
+        assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+        for key in ("not_machine_output_producer", "not_target_selector", "not_audit_implementation_author"):
+            assert answer(fixture, capsys, f"sheet.independence_declarations.{key}", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "candidate" in out
+
+    def test_out_of_range_source_lines_rejected_without_clamping(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        rows = fixture["template"]["rows"]
+        packet_rows = {row["row_id"]: row for row in fixture["inputs"][0]["rows"]}
+        candidate_row = next(
+            index for index, row in enumerate(rows) if packet_rows[row["row_id"]]["candidate_match"]
+        )
+        for index in range(len(rows)):
+            decision = "positive_control_true_positive" if index == candidate_row else "pending"
+            assert answer(fixture, capsys, f"rows.{index}.decision", decision)[0] == 0
+            rationale = "rationale" if decision != "pending" else ""
+            lines = "[999999]" if decision != "pending" else "[]"
+            assert answer(fixture, capsys, f"rows.{index}.rationale", rationale)[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.source_lines", lines)[0] == 0
+        assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+        for key in ("not_machine_output_producer", "not_target_selector", "not_audit_implementation_author"):
+            assert answer(fixture, capsys, f"sheet.independence_declarations.{key}", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "outside the pinned source file" in out or "source lines" in out
+
+    def test_false_declarations_cause_validation_failure_not_coercion(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_starlette_answers(fixture, capsys)
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_machine_output_producer", "false")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "not exactly true" in out or "independence" in out
+        # the false value is preserved in the state, never coerced
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert state["answers"]["sheet.independence_declarations.not_machine_output_producer"]["value"] is False
+
+    def test_t7_false_attestation_fails_honestly(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        assert answer(fixture, capsys, "sheet.reviewer_is_independent_human", "false")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "never corrected" in out
+
+
+# ---------- 12. lexical rejection ----------
+
+
+class TestLexicalRejection:
+    @pytest.mark.parametrize("literal", ["True", "TRUE", " true", "true ", "yes", "1", "", "falsey"])
+    def test_boolean_whitespace_and_spelling_rejected(self, tmp_path, capsys, literal):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = answer(fixture, capsys, "sheet.reviewer_is_independent_human", literal)
+        assert rc == 1
+        assert "boolean" in out
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "sheet.reviewer_is_independent_human" not in state["answers"]
+
+    @pytest.mark.parametrize("literal", ["Approve_Spec_Change", "approve-spec-change", "approve_spec_change ", " approve_spec_change"])
+    def test_enum_spelling_rejected(self, tmp_path, capsys, literal):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        rc, out, _err = answer(fixture, capsys, "verdicts.0.verdict", literal)
+        assert rc == 1
+        assert "enum" in out
+
+    @pytest.mark.parametrize("literal", ["1e999", "NaN", "Infinity", "-Infinity", " 5", "5 ", "abc", ""])
+    def test_nonfinite_and_malformed_number_rejected(self, tmp_path, capsys, literal):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        rc, out, _err = answer(fixture, capsys, "verdicts.0.duration_seconds", literal)
+        assert rc == 1
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "verdicts.0.duration_seconds" not in state["answers"]
+
+    @pytest.mark.parametrize("literal", ["1.5", "1e3", " 3", "3 ", "03", "-", ""])
+    def test_malformed_integer_rejected(self, tmp_path, capsys, literal):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = answer(fixture, capsys, "packets.0.#defect_count", literal)
+        assert rc == 1
+
+    def test_negative_defect_count_range_rejected(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = answer(fixture, capsys, "packets.0.#defect_count", "-1")
+        assert rc == 1
+        assert ">= 0" in out
+
+    def test_zero_or_negative_review_duration_rejected(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "0")[0] == 1
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "-5")[0] == 1
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "0.5")[0] == 0
+
+    @pytest.mark.parametrize("literal", ["[1, 0]", "[-2]", "[1.5]", '["1"]', "[1,]", "1,2", "[1", "not a list", "  [1]"])
+    def test_malformed_integer_list_rejected(self, tmp_path, capsys, literal):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = answer(fixture, capsys, "rows.0.source_lines", literal)
+        assert rc == 1, literal
+
+    def test_empty_integer_list_accepted(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "rows.0.source_lines", "[]")[0] == 0
+
+    def test_sha256_kind_exact_form(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        base = "packets.0.blinded_defects.0"
+        assert answer(fixture, capsys, f"{base}.machine_visibility", "machine_detected")[0] == 0
+        assert answer(fixture, capsys, f"{base}.machine_fingerprint", "AA" * 32)[0] == 1
+        assert answer(fixture, capsys, f"{base}.machine_fingerprint", "aa" * 31)[0] == 1
+        assert answer(fixture, capsys, f"{base}.machine_fingerprint", "aa" * 32)[0] == 0
+
+    def test_rejection_leaves_question_active(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, _out, _err = answer(fixture, capsys, "sheet.reviewer_is_independent_human", "maybe")
+        assert rc == 1
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        payload = parse_stdout(out)
+        assert payload["question_id"] == "sheet.reviewer_id"
+
+
+# ---------- 13. correction invalidation ----------
+
+
+class TestCorrectionInvalidation:
+    def _confirmed_t7(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        digest = parse_stdout(out)["draft_sha256"]
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", digest], capsys)
+        assert rc == 0, out
+        return fixture, digest
+
+    def test_correction_invalidates_declarations_and_confirmation(self, tmp_path, capsys):
+        fixture, digest = self._confirmed_t7(tmp_path, capsys)
+        assert answer(fixture, capsys, "verdicts.0.verdict", "reject_spec_change")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert state["final_confirmation"] is None
+        assert state["draft_sha256"] is None
+        assert "sheet.reviewer_is_independent_human" not in state["answers"]
+        assert "sheet.not_packet_author_attestation" not in state["answers"]
+
+    def test_same_value_reentry_invalidates_nothing(self, tmp_path, capsys):
+        fixture, digest = self._confirmed_t7(tmp_path, capsys)
+        assert answer(fixture, capsys, "verdicts.0.verdict", "approve_spec_change")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert state["final_confirmation"] is not None
+        assert state["draft_sha256"] == digest
+
+    def test_declaration_correction_preserves_judgments(self, tmp_path, capsys):
+        fixture, digest = self._confirmed_t7(tmp_path, capsys)
+        assert answer(fixture, capsys, "sheet.reviewer_is_independent_human", "false")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "verdicts.0.verdict" in state["answers"]
+        assert state["draft_sha256"] is None
+        assert state["final_confirmation"] is None
+
+    def test_identity_correction_preserves_declarations(self, tmp_path, capsys):
+        fixture, digest = self._confirmed_t7(tmp_path, capsys)
+        # reviewer_id must still equal the challenge pseudonym at finish, but the
+        # correction itself only clears draft/confirmation
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert state["final_confirmation"] is not None
+        # same-value identity re-entry: nothing invalidated
+        assert answer(fixture, capsys, "sheet.reviewer_id", "reviewer-hana")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert state["final_confirmation"] is not None
+
+    def test_structural_edit_inactivates_dependents(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.verdict", "approve_spec_change")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.duration_seconds", "30")[0] == 0
+        # structural correction to leave_blank inactivates the judgment answers
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "leave_blank")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "verdicts.0.verdict" not in state["answers"]
+        assert "verdicts.0.verdict" in state["inactive_answers"]
+        assert "verdicts.0.duration_seconds" in state["inactive_answers"]
+        # flipping back does not silently reactivate them
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "verdicts.0.verdict" not in state["answers"]
+        assert "verdicts.0.verdict" in state["inactive_answers"]
+
+    def test_defect_count_shrink_inactivates_higher_indexes(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "2")[0] == 0
+        for defect_index in (0, 1):
+            assert answer(fixture, capsys, f"packets.0.defect_reports.{defect_index}.defect_id", f"d{defect_index}")[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "1")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "packets.0.defect_reports.0.defect_id" in state["answers"]
+        assert "packets.0.defect_reports.1.defect_id" not in state["answers"]
+        assert "packets.0.defect_reports.1.defect_id" in state["inactive_answers"]
+
+
+# ---------- 14/15. resume / replay ----------
+
+
+class TestResume:
+    def test_resume_after_interruption_reloads_exact_state(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        before = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        assert rc == 0
+        after = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert before["answers"] == after["answers"]
+        payload = parse_stdout(out)
+        assert "sheet.reviewer_id" in payload["answered_question_ids"]
+
+    def test_start_refuses_to_overwrite_existing_state(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "never overwrites" in out or "already exists" in out
+
+    def test_template_drift_refuses_resume(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        template = json.loads(fixture["template_path"].read_bytes().decode("utf-8"))
+        template["preregistration"] = "docs/analysis/tampered.md"
+        write_json(fixture["template_path"], template)
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        assert rc == 1
+        assert "template digest drift" in out
+
+    def test_input_digest_drift_refuses_resume(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        packet = json.loads(fixture["input_paths"][0].read_bytes().decode("utf-8"))
+        packet["prompt"] = "tampered prompt"
+        write_json(fixture["input_paths"][0], packet)
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        assert rc == 1
+        assert "input artifact digest drift" in out
+
+    def test_replay_into_different_session_refused(self, tmp_path, capsys):
+        (tmp_path / "one").mkdir()
+        (tmp_path / "two").mkdir()
+        fixture = setup_session(tmp_path / "one", wiz.SCHEMA_T7)
+        other = setup_session(tmp_path / "two", wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        # replay the state bytes into the second session (same template/inputs)
+        (other["session_dir"] / "wizard-state.json").write_bytes((fixture["session_dir"] / "wizard-state.json").read_bytes())
+        rc, out, _err = run_cli(["status"] + cli_base(other), capsys)
+        assert rc == 1
+        assert "challenge digest mismatch" in out or "intake session id mismatch" in out or "binding" in out
+
+    def test_corrupt_state_never_repaired_or_deleted(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        state_path = fixture["session_dir"] / "wizard-state.json"
+        original = state_path.read_bytes()
+        state = json.loads(original.decode("utf-8"))
+        state["status"] = "final_confirmed"  # cache tampering attempt
+        write_i1_json(state_path, state)
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        # recomputation never trusts the cached status
+        payload = parse_stdout(out)
+        assert payload["status"] == "in_progress"
+        assert state_path.read_bytes() != b""
+
+
+# ---------- 16/17. prefill / spoilers ----------
+
+
+class TestPrefillRejection:
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("reviewer_id", "reviewer-hana"),
+            ("reviewer_is_independent_human", True),
+            ("not_packet_author_attestation", True),
+        ],
+    )
+    def test_t7_prefilled_sheet_fields_reject(self, tmp_path, capsys, field, value):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        template = json.loads(fixture["template_path"].read_bytes().decode("utf-8"))
+        template[field] = value
+        write_json(fixture["template_path"], template)
+        self._rewire(fixture)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "prefilled" in out or "pristine" in out
+
+    def _rewire(self, fixture):
+        """Recompute the challenge binding after template/input bytes change."""
+        input_shas = [sha(path.read_bytes()) for path in fixture["input_paths"]]
+        template_sha = sha(fixture["template_path"].read_bytes())
+        binding = wiz.cohort_binding_digest(fixture["driver"], template_sha, input_shas)
+        challenge = json.loads((fixture["session_dir"] / "challenge.json").read_bytes().decode("utf-8"))
+        challenge["cohort_binding_sha256"] = binding
+        write_i1_json(fixture["session_dir"] / "challenge.json", challenge)
+
+    def test_t7_prefilled_row_verdict_rejects(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        template = json.loads(fixture["template_path"].read_bytes().decode("utf-8"))
+        template["verdicts"][0]["verdict"] = "approve_spec_change"
+        write_json(fixture["template_path"], template)
+        self._rewire(fixture)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "prefilled" in out
+
+    def test_tracka_prefilled_completion_rejects(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        template = json.loads(fixture["template_path"].read_bytes().decode("utf-8"))
+        template["completion_declaration"] = True
+        write_json(fixture["template_path"], template)
+        self._rewire(fixture)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+
+    def test_starlette_prefilled_row_rejects(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        template = json.loads(fixture["template_path"].read_bytes().decode("utf-8"))
+        template["rows"][0]["decision"] = "false_positive"
+        write_json(fixture["template_path"], template)
+        self._rewire(fixture)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "prefilled" in out
+
+    def test_unsupported_schema_fails_closed(self, tmp_path, capsys):
+        template_path = tmp_path / "template.json"
+        write_json(template_path, {"schema": "mumei-demo.werkzeug-positive-control-adjudication/v0", "rows": []})
+        input_path = tmp_path / "input.json"
+        write_json(input_path, {"packet_id": "x"})
+        rc, out, _err = run_cli(
+            ["binding-digest", "--template", str(template_path), "--input-artifact", str(input_path)], capsys
+        )
+        assert rc == 1
+        assert "unsupported template schema" in out
+
+
+# ---------- 18/19. containment ----------
+
+
+class TestContainment:
+    def test_symlink_template_zero_read(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        victim = tmp_path / "victim.json"
+        victim.write_bytes(b'{"schema": "attacker-controlled"}')
+        link = tmp_path / "link-template.json"
+        os.symlink(victim, link)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["template_path"]))] = str(link)
+        before = victim.read_bytes()
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert victim.read_bytes() == before
+        assert "symlink" in out
+
+    def test_symlink_input_zero_read(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        victim = tmp_path / "victim-input.json"
+        victim.write_bytes(fixture["input_paths"][0].read_bytes())
+        link = tmp_path / "link-input.json"
+        os.symlink(victim, link)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["input_paths"][0]))] = str(link)
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "symlink" in out
+
+    def test_fifo_input_no_hang(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        fifo = tmp_path / "fifo-input.json"
+        os.mkfifo(fifo)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["input_paths"][0]))] = str(fifo)
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "not a regular file" in out
+
+    def test_symlinked_parent_of_state_write_refused(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        victim_dir = tmp_path / "victim-dir"
+        victim_dir.mkdir()
+        session_link = tmp_path / "session-link"
+        # replace the real session dir with a symlinked parent path scenario:
+        # state file itself a pre-planted symlink
+        state_link = fixture["session_dir"] / "wizard-state.json"
+        victim = tmp_path / "victim-state.json"
+        victim.write_bytes(b"precious victim bytes")
+        os.symlink(victim, state_link)
+        before = victim.read_bytes()
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert victim.read_bytes() == before
+
+    def test_draft_write_symlink_victim_untouched(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        victim = tmp_path / "victim-draft.json"
+        victim_bytes = b"precious victim draft bytes"
+        victim.write_bytes(victim_bytes)
+        draft_path = fixture["session_dir"] / "wizard-draft-sheet.json"
+        os.symlink(victim, draft_path)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        payload = json.loads(out)
+        assert payload["status"] == "error"
+        assert "draft_sha256" not in out
+        assert victim.read_bytes() == victim_bytes
+
+    def test_no_writes_outside_session_dir(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        input_digests_before = {str(p): sha(p.read_bytes()) for p in fixture["input_paths"]}
+        template_digest_before = sha(fixture["template_path"].read_bytes())
+        challenge_digest_before = sha((fixture["session_dir"] / "challenge.json").read_bytes())
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, _out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        for path in fixture["input_paths"]:
+            assert sha(path.read_bytes()) == input_digests_before[str(path)]
+        assert sha(fixture["template_path"].read_bytes()) == template_digest_before
+        assert sha((fixture["session_dir"] / "challenge.json").read_bytes()) == challenge_digest_before
+        # only the two wizard scratch files were added inside the session dir
+        names = sorted(p.name for p in fixture["session_dir"].iterdir())
+        assert names == ["challenge.json", "wizard-draft-sheet.json", "wizard-state.json"]
+
+    def test_session_dir_symlink_refused(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        link = tmp_path / "session-symlink"
+        os.symlink(fixture["session_dir"], link)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["session_dir"]))] = str(link)
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+
+
+# ---------- 20. stdout sentinel non-leak ----------
+
+
+class TestStdoutNonLeak:
+    def test_answer_sentinel_never_in_any_output(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        sentinel = "SENTINEL-SECRET-RATIONALE-9f27c1"
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys, rationale=sentinel)
+        captured_outputs = []
+        for argv_extra in (["next"], ["status"]):
+            rc, out, err = run_cli(argv_extra + cli_base(fixture), capsys)
+            captured_outputs.append((out, err))
+        rc, out, err = finish_session(fixture, capsys)
+        assert rc == 0
+        captured_outputs.append((out, err))
+        digest = parse_stdout(out)["draft_sha256"]
+        for argv_extra in (["review"], ["confirm", "--sheet-sha256", digest], ["handoff"]):
+            rc, out, err = run_cli(argv_extra + cli_base(fixture), capsys)
+            captured_outputs.append((out, err))
+        # error output path: invalid literal for an answered question
+        rc, out, err = answer(fixture, capsys, "verdicts.0.verdict", "not-an-enum")
+        captured_outputs.append((out, err))
+        for out, err in captured_outputs:
+            assert sentinel not in out
+            assert sentinel not in err
+
+    def test_sentinel_not_in_run_stderr_prompts(self, tmp_path, capsys, monkeypatch):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        sentinel = "SENTINEL-SECRET-NOTES-71ac"
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.rationale", sentinel)[0] == 0
+        rc, out, err = run_cli(["run"] + cli_base(fixture), capsys, stdin_text="", monkeypatch=monkeypatch)
+        assert sentinel not in err
+        assert sentinel not in out
+
+
+# ---------- 21. size cap ----------
+
+
+class TestSizeCap:
+    def test_oversized_sheet_fails_honestly(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        huge = "x" * (wiz.MAX_SHEET_BYTES + 100)
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        for index in range(2):
+            assert answer(fixture, capsys, f"verdicts.{index}.#row_action", "answer_row")[0] == 0
+            assert answer(fixture, capsys, f"verdicts.{index}.verdict", "approve_spec_change")[0] == 0
+            assert answer(fixture, capsys, f"verdicts.{index}.duration_seconds", "1")[0] == 0
+            assert answer(fixture, capsys, f"verdicts.{index}.rationale", huge)[0] == 0
+            assert answer(fixture, capsys, f"verdicts.{index}.#external_reference_present", "false")[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_is_independent_human", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.not_packet_author_attestation", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "capturable range" in out
+        assert "draft_sha256" not in out
+        assert not (fixture["session_dir"] / "wizard-draft-sheet.json").exists()
+
+
+# ---------- 22. scratch file modes ----------
+
+
+class TestScratchModes:
+    def test_state_and_draft_mode_0600(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        state_mode = stat.S_IMODE((fixture["session_dir"] / "wizard-state.json").stat().st_mode)
+        assert state_mode == 0o600
+        fill_t7_answers(fixture, capsys)
+        rc, _out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        draft_mode = stat.S_IMODE((fixture["session_dir"] / "wizard-draft-sheet.json").stat().st_mode)
+        assert draft_mode == 0o600
+        assert stat.S_IMODE((fixture["session_dir"] / "wizard-state.json").stat().st_mode) == 0o600
+
+
+# ---------- 23/24. confirm/handoff ----------
+
+
+class TestConfirmHandoff:
+    def test_confirm_requires_exact_digest_not_yes_no(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        digest = parse_stdout(out)["draft_sha256"]
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", "yes"], capsys)
+        assert rc == 1
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", "00" * 32], capsys)
+        assert rc == 1
+        assert "does not exactly equal" in out
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", digest], capsys)
+        assert rc == 0
+        assert parse_stdout(out)["status"] == "final_confirmed"
+
+    def test_handoff_only_after_final_confirmation(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = run_cli(["handoff"] + cli_base(fixture), capsys)
+        assert rc == 1
+        rc, out, _err = finish_session(fixture, capsys)
+        digest = parse_stdout(out)["draft_sha256"]
+        rc, out, _err = run_cli(["handoff"] + cli_base(fixture), capsys)
+        assert rc == 1
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", digest], capsys)
+        assert rc == 0
+        rc, out, _err = run_cli(["handoff"] + cli_base(fixture), capsys)
+        assert rc == 0
+        payload = parse_stdout(out)
+        assert payload["status"] == "handoff_instructions"
+        assert payload["evidence_strength"] == "direct-human-terminal"
+        assert "never proof of humanity" in payload["note"]
+        assert len(payload["steps"]) == 6
+        # handoff never executes anything: no I1 artifacts created
+        names = sorted(p.name for p in fixture["session_dir"].iterdir())
+        assert names == ["challenge.json", "wizard-draft-sheet.json", "wizard-state.json"]
+
+    def test_draft_drift_invalidates_confirmation(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        digest = parse_stdout(out)["draft_sha256"]
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", digest], capsys)
+        assert rc == 0
+        # external edit of the draft bytes — never repaired, only reported
+        draft_path = fixture["session_dir"] / "wizard-draft-sheet.json"
+        draft_path.write_bytes(b"tampered draft bytes\n")
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        payload = parse_stdout(out)
+        assert payload["confirmation_valid"] is False
+        assert any("drift" in item for item in payload.get("inconsistencies", []))
+        rc, out, _err = run_cli(["handoff"] + cli_base(fixture), capsys)
+        assert rc == 1
+
+    def test_review_reports_current_and_stale(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_t7_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        rc, out, _err = run_cli(["review"] + cli_base(fixture), capsys)
+        payload = parse_stdout(out)
+        assert payload["current"] is True
+        assert payload["draft_sha256"] == parse_stdout(out)["draft_sha256"]
+        # any answer edit marks the draft stale (metadata cleared)
+        assert answer(fixture, capsys, "verdicts.0.verdict", "reject_spec_change")[0] == 0
+        rc, out, _err = run_cli(["review"] + cli_base(fixture), capsys)
+        assert rc == 1  # no current draft — finish required again
+
+
+# ---------- run loop / misc ----------
+
+
+class TestRunLoop:
+    def test_run_loop_eof_pauses_without_completion(self, tmp_path, capsys, monkeypatch):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        stdin_text = f"{PSEUDONYM}\n"
+        rc, out, err = run_cli(["run"] + cli_base(fixture), capsys, stdin_text=stdin_text, monkeypatch=monkeypatch)
+        assert rc == 0
+        payload = parse_stdout(out)
+        assert payload["status"] == "run_paused"
+        assert payload["answers_recorded"] == 1
+        # prompts went to stderr, stdout remained machine-readable
+        assert "question" in err
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert state["answers"]["sheet.reviewer_id"]["value"] == PSEUDONYM
+
+    def test_run_loop_rejects_and_reasks(self, tmp_path, capsys, monkeypatch):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        # first token invalid (whitespace boolean for reviewer id is valid string —
+        # use an invalid reviewer then valid); reviewer_id is nonempty_string so
+        # empty string is rejected, then valid answer accepted
+        stdin_text = "\n" + PSEUDONYM + "\n"
+        rc, out, err = run_cli(["run"] + cli_base(fixture), capsys, stdin_text=stdin_text, monkeypatch=monkeypatch)
+        payload = parse_stdout(out)
+        assert payload["answers_recorded"] == 1
+        assert "input rejected" in err
+
+    def test_binding_digest_command_no_write(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        argv = ["binding-digest", "--template", str(fixture["template_path"])]
+        for path in fixture["input_paths"]:
+            argv += ["--input-artifact", str(path)]
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 0
+        payload = parse_stdout(out)
+        assert payload["status"] == "binding_digest"
+        assert payload["cohort_binding_sha256"] == fixture["binding"]
+        # no wizard state written — this command never writes
+        assert not (fixture["session_dir"] / "wizard-state.json").exists()
+
+    def test_duplicate_input_digest_rejected(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        argv = [
+            "binding-digest",
+            "--template", str(fixture["template_path"]),
+            "--input-artifact", str(fixture["input_paths"][0]),
+            "--input-artifact", str(fixture["input_paths"][0]),
+        ]
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "duplicate" in out
+
+    def test_duplicate_input_digest_distinct_paths_rejected(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        clone = tmp_path / "clone-input.json"
+        clone.write_bytes(fixture["input_paths"][0].read_bytes())
+        argv = [
+            "binding-digest",
+            "--template", str(fixture["template_path"]),
+            "--input-artifact", str(fixture["input_paths"][0]),
+            "--input-artifact", str(clone),
+        ]
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "duplicate input artifact digest" in out
+
+    def test_input_coverage_mismatch_rejected(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        argv = ["binding-digest", "--template", str(fixture["template_path"]), "--input-artifact", str(fixture["input_paths"][0])]
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "coverage mismatch" in out
+
+    def test_terminal_provenance_refuses_start(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        (fixture["session_dir"] / "provenance.json").write_bytes(b"malformed junk")
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "terminal provenance" in out
+
+    def test_binding_mismatch_challenge_refused(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        challenge = json.loads((fixture["session_dir"] / "challenge.json").read_bytes().decode("utf-8"))
+        challenge["cohort_binding_sha256"] = "00" * 32
+        write_i1_json(fixture["session_dir"] / "challenge.json", challenge)
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "cohort binding" in out
+
+    def test_wizard_state_exact_keys_and_boundary(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert set(state) == set(wiz.STATE_KEYS)
+        assert state["boundary"] == wiz.WIZARD_BOUNDARY
+        assert state["state_format"] == "mumei-demo-human-intake-wizard-state/v1"
+        assert state["wizard_format_version"] == 1
+        assert state["question_plan_version"] == "t7c2-single-v1"
+        assert state["input_artifact_sha256s"] == sorted(state["input_artifact_sha256s"])
+        assert state["prior_session_provenance_sha256"] is None
+
+    def test_cohort_binding_preimage_exact_shape(self):
+        driver = wiz.DRIVERS[wiz.SCHEMA_T7]
+        obj = wiz.cohort_binding_object(driver, "aa" * 32, ["cc" * 32, "bb" * 32])
+        assert list(sorted(obj.keys())) == sorted(obj.keys())
+        assert set(obj) == {"binding_format", "input_artifact_sha256s", "review_stage", "sheet_kind", "template_sha256", "workflow"}
+        assert obj["binding_format"] == "mumei-demo-human-intake-cohort-binding/v1"
+        assert obj["input_artifact_sha256s"] == ["bb" * 32, "cc" * 32]
+        assert obj["template_sha256"] == "aa" * 32
+        digest = wiz.cohort_binding_digest(driver, "aa" * 32, ["cc" * 32, "bb" * 32])
+        assert digest == wiz.cohort_binding_digest(driver, "aa" * 32, ["bb" * 32, "cc" * 32])
+
+    def test_finish_before_all_answers_fails(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "unanswered" in out
+
+    def test_machine_output_never_copied_into_judgment_fields(self, tmp_path, capsys):
+        """Machine finding messages are display context only — generated sheets
+        carry exactly the human-entered adjudication/rationale, never machine text."""
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_UNBLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_tracka_unblinded_answers(fixture, capsys)
+        rc, _out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        decoded = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        finding = decoded["packets"][0]["machine_findings"][0]
+        assert finding["rationale"] == "synthetic adjudication rationale"
+        assert finding["message"] not in finding["rationale"]
+        assert finding["adjudication"] == "uncertain"
+
+
+# ---------- 2b. exact sha256/size byte-fixture pins per driver ----------
+# Pins are regression bindings over the deterministic synthetic fixtures with the
+# injected fixed clock (no production CLI time override exists). Any byte drift
+# in canonical generation fails these tests exactly.
+
+BYTE_PINS = {
+    wiz.SCHEMA_T7: ("9f77d2e674d841304b39ca616e9b27cefead366a1a3d9e72e3a4b3e478d114ea", 632),
+    wiz.SCHEMA_TRACK_A_BLINDED: ("aeb5e0e2806b516b31bcc5d5f8c78a9ed3994d035a62a9f5a75f845f9a9c3bd8", 946),
+    wiz.SCHEMA_TRACK_A_UNBLINDED: ("0048a1e386a3ed7d3aac4610c87962c114a533a2aa0fce60388ad417b01b104d", 1775),
+    wiz.SCHEMA_STARLETTE: ("00f11464f4e8b0860d263cc0605504cf8bee7b04411e774b1c7ed05ef027f5df", 1821),
+}
+
+FILLERS = {}
+
+
+class TestByteFixturePins:
+    def _fill(self, fixture, capsys, schema):
+        if schema == wiz.SCHEMA_T7:
+            fill_t7_answers(fixture, capsys)
+        elif schema == wiz.SCHEMA_TRACK_A_BLINDED:
+            fill_tracka_blinded_answers(fixture, capsys)
+        elif schema == wiz.SCHEMA_TRACK_A_UNBLINDED:
+            fill_tracka_unblinded_answers(fixture, capsys)
+        elif schema == wiz.SCHEMA_STARLETTE:
+            fill_starlette_answers(fixture, capsys)
+
+    @pytest.mark.parametrize("schema", list(BYTE_PINS))
+    def test_exact_canonical_pin_per_driver(self, tmp_path, capsys, schema):
+        fixture = setup_session(tmp_path, schema)
+        assert start_session(fixture, capsys)[0] == 0
+        self._fill(fixture, capsys, schema)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+        expected_sha, expected_bytes = BYTE_PINS[schema]
+        payload = parse_stdout(out)
+        assert payload["draft_sha256"] == expected_sha
+        assert payload["draft_byte_count"] == expected_bytes
+        raw = (fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes()
+        assert sha(raw) == expected_sha
+        assert len(raw) == expected_bytes
+
+
+# ---------- 18b. symlinked parent closure ----------
+
+
+class TestSymlinkedParentClosure:
+    def test_symlinked_parent_of_template_zero_read(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        real_dir = tmp_path / "real-parent"
+        real_dir.mkdir()
+        moved = real_dir / "template.json"
+        moved.write_bytes(fixture["template_path"].read_bytes())
+        link_dir = tmp_path / "link-parent"
+        os.symlink(real_dir, link_dir)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["template_path"]))] = str(link_dir / "template.json")
+        before = moved.read_bytes()
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "symlink" in out
+        assert moved.read_bytes() == before
+
+    def test_symlinked_parent_of_input_zero_read(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        real_dir = tmp_path / "real-in-parent"
+        real_dir.mkdir()
+        moved = real_dir / "input.json"
+        moved.write_bytes(fixture["input_paths"][0].read_bytes())
+        link_dir = tmp_path / "link-in-parent"
+        os.symlink(real_dir, link_dir)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["input_paths"][0]))] = str(link_dir / "input.json")
+        before = moved.read_bytes()
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "symlink" in out
+        assert moved.read_bytes() == before
+
+    def test_fifo_template_no_hang(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        fifo = tmp_path / "fifo-template.json"
+        os.mkfifo(fifo)
+        argv = ["start"] + cli_base(fixture)
+        argv[argv.index(str(fixture["template_path"]))] = str(fifo)
+        rc, out, _err = run_cli(argv, capsys)
+        assert rc == 1
+        assert "not a regular file" in out
+
+
+# ---------- 23b. no production time override ----------
+
+
+class TestNoTimeOverride:
+    def test_parser_has_no_now_or_time_options(self):
+        parser = wiz.build_parser()
+        for action in parser._actions:
+            for option in action.option_strings:
+                assert "now" not in option and "time" not in option
+        # recursive check on subparsers
+        for action in parser._actions:
+            if hasattr(action, "choices") and action.choices:
+                for sub in action.choices.values():
+                    for sub_action in sub._actions:
+                        for option in sub_action.option_strings:
+                            assert "now" not in option and "time" not in option
