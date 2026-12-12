@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md"
 MANIFEST = ROOT / "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json"
+REPORT = ROOT / "docs/analysis/2026-12-12-werkzeug-positive-control-execution.md"
 LAYOUT = ROOT / "docs/schemas/oss-positive-control-target-manifest-v1.md"
 REGISTRY = ROOT / "schemas/registry.json"
 SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v1"
@@ -493,7 +494,7 @@ def test_candidate_terms_are_nonempty_unique_strings() -> None:
         assert type(term) is str and term.strip() == term and len(term) > 3
 
 
-def test_artifact_policy_is_exact_and_pre_execution_state_clean() -> None:
+def test_artifact_policy_is_exact_and_post_execution_state_closed() -> None:
     policy = manifest()["artifact_policy"]
     assert set(policy) == ARTIFACT_POLICY_KEYS
     assert policy["root"] == "proofs/oss_positive_control_werkzeug_multipart_limit"
@@ -506,9 +507,10 @@ def test_artifact_policy_is_exact_and_pre_execution_state_clean() -> None:
 
     root = ROOT / policy["root"]
     present = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-    # Pre-execution: only the frozen manifest may exist. Any audit output,
-    # vendored input, or manifest-of-execution before the run is contamination.
-    assert present == {"target_manifest.json"}
+    # Post-execution: the merged evidence bundle is exactly the frozen closed
+    # artifact set. Missing evidence, extra files, or a rerun-shaped duplicate
+    # artifact are contamination.
+    assert present == EXPECTED_ARTIFACT_FILES
 
 
 def test_every_run_artifact_filename_is_run_id_prefixed() -> None:
@@ -1036,3 +1038,33 @@ def test_probe_row_env_records_make_freshness_machine_checkable() -> None:
     # the internal-contradiction fix is documented: keyset alone insufficient
     assert "the keyset alone would" in flat
     assert "leave the values, and with them the freshness property, unverifiable" in flat
+
+
+def report_text() -> str:
+    return REPORT.read_text(encoding="utf-8")
+
+
+def test_execution_report_digest_pins_exactly_cover_closed_artifact_set() -> None:
+    text = report_text()
+    rows = re.findall(r"^\| `([^`]+)` \| (\d+) \| `([0-9a-f]{64})` \|$", text, re.MULTILINE)
+    pins = {path: (int(size), digest) for path, size, digest in rows}
+    assert len(rows) == len(pins) == 17
+    assert set(pins) == EXPECTED_ARTIFACT_FILES
+    root = ROOT / "proofs/oss_positive_control_werkzeug_multipart_limit"
+    for rel, (size, digest) in pins.items():
+        data = (root / rel).read_bytes()
+        assert len(data) == size, rel
+        assert hashlib.sha256(data).hexdigest() == digest, rel
+
+
+def test_execution_report_preserves_inconclusive_and_adjudication_boundary() -> None:
+    flat = squashed(report_text())
+    assert "positive-control detection state: `inconclusive_environment_or_extraction`" in report_text()
+    assert "adjudication state: `pending_independent_human`" in report_text()
+    assert "12 `unsupported_or_inconclusive` rows" in report_text()
+    assert "per-function verification surface includes `unverifiable` statuses" in report_text()
+    assert "not an infrastructure failure claim, not a detection, and not a machine-surface miss" in report_text()
+    assert "not path-relocatable as-is" in report_text()
+    assert "confirmed truth without independent human adjudication" in report_text()
+    assert "positive control detected" not in flat
+    assert "confirmed_detected" not in flat
