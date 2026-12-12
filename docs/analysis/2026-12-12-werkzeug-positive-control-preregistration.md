@@ -228,7 +228,7 @@ env -i \
   PYTHON_DOTENV_DISABLED=1 \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
-  <python-absolute-path> -B -m agent audit \
+  <venv-python-absolute-path> -B -m agent audit \
     --code-file <absolute-artifact-input-dir> \
     --language python \
     --format json \
@@ -359,7 +359,8 @@ do not themselves establish correctness or finding truth.
   (boolean, recomputed at runtime), `pyproject_sha256_match` (boolean,
   recomputed at runtime), `environment_built_from_pinned_lock` (boolean: the
   Python environment was constructed from the pinned `uv.lock` bytes),
-  `python_executable` (the absolute interpreter path used),
+  `python_executable` (the absolute interpreter path used — exactly
+  `<venv-python-absolute-path>`, never the base interpreter),
   `python_executable_outside_checkout` (boolean: the interpreter and the
   virtual environment live in an ephemeral path outside the pinned source
   checkout, so no checkout mutation can affect execution bytes),
@@ -386,7 +387,7 @@ do not themselves establish correctness or finding truth.
   before any build step (a drifted copy voids the measurement); the
   construction command is exactly `[<uv-absolute-path>, "--no-config",
   "sync", "--locked", "--no-install-project", "--no-python-downloads",
-  "--python", "<python-absolute-path>", "--project",
+  "--python", "<base-python-absolute-path>", "--project",
   "<ephemeral-build-root>"]` run with cwd set to that same ephemeral build
   root, so the argv is independent of the caller's cwd. `--no-config` leads
   the argv as a uv global option ahead of the subcommand — the position uv
@@ -403,7 +404,7 @@ do not themselves establish correctness or finding truth.
   or project-level `uv.toml`/`[tool.uv]` configuration, and undiscovered
   configuration is unrecorded execution input; `--no-python-downloads`
   forbids uv fetching interpreter bytes outside the pin set; and `--python
-  <python-absolute-path>` pins the exact interpreter — the same absolute
+  <base-python-absolute-path>` pins the exact base interpreter — the absolute
   Python 3.12.16 interpreter whose version the harness verifies — so uv
   cannot select a different interpreter through `.python-version` files,
   PATH resolution, or its own managed-python chain. The construction
@@ -417,7 +418,32 @@ do not themselves establish correctness or finding truth.
   `uv_version` (the exact `uv --version` output string) and
   `uv_binary_path` (the absolute path of the uv binary used) are recorded in
   the harness provenance as machine-readable keys, so version drift is at
-  least visible to a validator. The uv binary itself remains version-sensitive
+  least visible to a validator.
+
+  Base versus venv interpreter separation: the two interpreter roles are
+  distinct placeholders and must never be conflated.
+  `<base-python-absolute-path>` is the pre-existing pinned Python 3.12.16
+  interpreter uv consumes as construction input; it exists before any build
+  step. `<venv-python-absolute-path>` is exactly
+  `<ephemeral-build-root>/.venv/bin/python` — the interpreter of the virtual
+  environment the construction creates — and it is the interpreter every
+  audit process runs. Running the audit with the base interpreter instead
+  would silently bypass the lock-built dependencies, because the venv
+  site-packages never enters `sys.path`; running construction with the venv
+  placeholder would be circular, because it does not exist yet. Harness
+  provenance records the relationship machine-checkably:
+  `python_executable` is exactly `<venv-python-absolute-path>`,
+  `python_executable_outside_checkout` requires it to resolve outside the
+  pinned source checkout, `venv_python_inside_build_root` (boolean: the venv
+  interpreter path is inside the ephemeral build root),
+  `venv_python_realpath_matches` (boolean: `os.path.realpath` of the venv
+  interpreter resolves within the build root and does not escape through a
+  symlink chain into the checkout or a system path),
+  `venv_python_version_match` (boolean: the venv interpreter reports exactly
+  the pinned `python_version` `3.12.16`), and
+  `venv_python_distinct_from_base` (boolean: the audit interpreter path is
+  not the base interpreter path — the audit never runs the lock-bypassing
+  base interpreter directly). All boolean false values void the measurement The uv binary itself remains version-sensitive
   tooling outside the current pin set — an honest residual limitation: this
   amendment does not digest-pin uv because the installer-distributed binary
   hash is not a stable upstream artifact pin; closing that gap is future

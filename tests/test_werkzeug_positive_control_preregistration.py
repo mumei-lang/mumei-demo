@@ -246,6 +246,22 @@ def test_run_rows_freeze_per_process_started_at_utc() -> None:
     assert "vulnerable row's start precedes the patched row's start" in flat
 
 
+def test_base_and_venv_interpreters_are_separated() -> None:
+    flat = squashed(doc_text())
+    # construction consumes the base interpreter; the audit runs the venv one
+    assert '"--python", "<base-python-absolute-path>"' in flat
+    assert "<venv-python-absolute-path -B -m agent audit" in flat
+    # the venv interpreter location is exactly frozen
+    assert "`<ephemeral-build-root>/.venv/bin/python`" in flat
+    # all four relationship booleans are frozen harness keys
+    for key in ("venv_python_inside_build_root", "venv_python_realpath_matches",
+                "venv_python_version_match", "venv_python_distinct_from_base"):
+        assert f"`{key}`" in flat
+    # the circularity/bypass failure modes are documented as the reason
+    assert "silently bypass" in flat
+    assert "circular" in flat
+
+
 def test_construction_shape_freezes_cwd_and_env_keyset() -> None:
     flat = squashed(doc_text())
     # harness provenance carries cwd and env keyset as exact keys
@@ -254,7 +270,7 @@ def test_construction_shape_freezes_cwd_and_env_keyset() -> None:
     # exact frozen argv pattern
     assert '`[<uv-absolute-path>, "--no-config",' in flat
     assert '"sync", "--locked", "--no-install-project", "--no-python-downloads",' in flat
-    assert '"--python", "<python-absolute-path>", "--project",' in flat
+    assert '"--python", "<base-python-absolute-path>", "--project",' in flat
     assert '"--project",' in flat
     # frozen env keyset: exactly four names
     assert "`HOME` (fresh ephemeral" in flat
@@ -275,9 +291,11 @@ def test_frozen_command_shape_carries_bytecode_prevention() -> None:
     # the writable pinned checkout during the audit itself, contradicting
     # the pycache-zero void requirement.
     flat = squashed(doc_text())
-    assert "<python-absolute-path -B -m agent audit \\" in flat
+    assert "<venv-python-absolute-path -B -m agent audit \\" in flat
     # and the non-`-B` shape must not appear as the audit invocation
-    assert "<python-absolute-path -m agent audit" not in flat
+    assert "<venv-python-absolute-path -m agent audit" not in flat
+    # and the audit never runs the base interpreter directly
+    assert "<python-absolute-path -B -m agent audit" not in flat
 
 
 def test_doc_and_manifest_environment_contracts_cross_validate() -> None:
@@ -519,7 +537,7 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "absolute path of the tool",
         "`git ls-files --others --ignored --exclude-standard`",
         "never collapses ignored directories",
-        "<python-absolute-path -B -m agent audit",
+        "<venv-python-absolute-path -B -m agent audit",
         "Bytecode generation prevention",
         "voiding the measurement under the zero-count requirement",
         "PYTHONDONTWRITEBYTECODE",
@@ -536,6 +554,14 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "`UV_CACHE_DIR`",
         "`uv_version`",
         "`uv_binary_path`",
+        "`venv_python_inside_build_root`",
+        "`venv_python_realpath_matches`",
+        "`venv_python_version_match`",
+        "`venv_python_distinct_from_base`",
+        "Base versus venv interpreter separation",
+        "silently bypass the lock-built dependencies",
+        "circular, because it does not exist yet",
+        "`<ephemeral-build-root>/.venv/bin/python`",
         "honest residual limitation",
         "closes uv configuration",
         "independent of the caller's cwd",
@@ -628,7 +654,7 @@ def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
         "PYTHON_DOTENV_DISABLED=1",
         "MUMEI_BIN=<pinned-mumei-binary>",
         "PYTHONPATH=<pinned-mumei-agent-checkout>",
-        "<python-absolute-path> -B -m agent audit",
+        "<venv-python-absolute-path> -B -m agent audit",
         "--code-file <absolute-artifact-input-dir>",
         "--output <artifact-root>/<run>.audit.json",
         "> <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt",
