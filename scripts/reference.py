@@ -108,6 +108,7 @@ CLI_SCRIPTS = (
     ("scripts/publish_execution_chain_head.py", "publish_execution_chain_head"),
     ("scripts/check_execution_chain_continuity.py", "check_execution_chain_continuity"),
     ("scripts/sigsum_monitor.py", "sigsum_monitor"),
+    ("scripts/sigsum_token.py", "sigsum_token"),
     ("scripts/t7c2_blinded_packets.py", "t7c2_blinded_packets"),
     ("scripts/track_a_adjudication.py", "track_a_adjudication"),
     ("scripts/package_blinded_reviewer_distribution.py", "package_blinded_reviewer_distribution"),
@@ -199,6 +200,20 @@ ENVIRONMENT_VARIABLES = (
         "unset (per-pack artifact only)",
         "Path of the shared sigsum expected-digest registry file the producer appends every accepted "
         "submission to; the monitor lane consumes the committed copy of this registry.",
+    ),
+    (
+        "MUMEI_DEMO_SIGSUM_TOKEN",
+        "unset (no rate-limit token attached)",
+        "Optional '<domain> <signature hex>' sigsum submit-token header value for rate limiting, "
+        "created offline with `scripts/sigsum_token.py`; a static non-secret string by upstream "
+        "design. Live witnessing remains dormant until the operator publishes the DNS record (mumei-demo#468).",
+    ),
+    (
+        "MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY",
+        "unset (required when MUMEI_DEMO_SIGSUM_TOKEN is set)",
+        "Hex-encoded 32-byte Ed25519 rate-limit *public* key the submit token is cryptographically "
+        "verified against before any network use; non-secret public material. Mandatory when the "
+        "token is configured: an unverifiable token is never submitted.",
     ),
     (
         "NL_REQUIREMENTS_FILE",

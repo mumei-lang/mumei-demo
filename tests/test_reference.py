@@ -325,6 +325,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--state-file",
             "--output",
         ],
+        "scripts/sigsum_token.py": [],
         "scripts/run_native_replay.py": ["--check", "--mumei-bin", "--jobs", "--timeout"],
         "scripts/run_boundary_replay.py": [
             "--check",
