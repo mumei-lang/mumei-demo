@@ -36,12 +36,16 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import evidence_containment as ec  # noqa: E402
 
 SCHEMA = "mumei-demo.iteration2-replay-sidecar/v1"  # v1: baseline witness replay_inputs included; the round-3 ad-hoc v2 layout shared the v0 string — a semantic-versioning defect recorded in the round-4 report
 
@@ -79,8 +83,30 @@ def build_sidecar(
     refusals_path: Path | None = None,
 ) -> dict:
     """Gather every byte source mechanically, validate completeness fail-closed,
-    write the sidecar tree + tarball + manifest + inventory + smoke replay."""
+    write the sidecar tree + tarball + manifest + inventory + smoke replay.
+
+    One-issuance immutable emission: the output root must be absent or empty —
+    a non-empty existing output is a conflict requiring explicit operator
+    deletion, never silent supersession. All content is built in a fresh
+    unpredictable sibling staging directory (no pre-planted contamination can
+    exist inside it) and published by atomic rename only after every
+    completeness/digest validation and the tarball structural validation
+    succeeds — an incomplete issuance leaves no partial evidence at the final
+    path. Keys used as path components (cid/run/defect_id) are strictly
+    rejected when they carry separators, dot components, or non-normalized
+    spellings — byte-compatible for every existing valid key. An active
+    same-directory racing attacker is out of scope."""
     problems: list[str] = []
+
+    output_dir = Path(os.path.abspath(output_dir))
+    root_problem = ec.output_root_problem(output_dir)
+    if root_problem is not None:
+        return {"status": "conflict", "reason": root_problem}
+    if output_dir.exists() and any(output_dir.iterdir()):
+        return {
+            "status": "conflict",
+            "reason": f"output root is not empty: {output_dir} — one-issuance sidecar evidence is never superseded; delete it explicitly as an operator decision",
+        }
 
     if not mumei_bin.is_file():
         return {"status": "incomplete", "reason": f"executor binary missing: {mumei_bin}"}
@@ -100,6 +126,10 @@ def build_sidecar(
             rows.append({"id": key["id"], "run": key["run"], "cohort": cohort_name})
     if not rows:
         return {"status": "incomplete", "reason": "frozen plan carries no cohort keys — nothing to package"}
+    for row in rows:
+        component_problem = ec.path_component_problem(row["id"])
+        if component_problem is not None:
+            return {"status": "incomplete", "reason": f"cohort key id {row['id']!r} rejected as a path component: {component_problem} — producer-controlled keys are never written as traversal"}
 
     refused_rows: set[tuple[str, int]] = set()
     if refusals_path is not None:
@@ -112,8 +142,9 @@ def build_sidecar(
             if cid is not None and run is not None:
                 refused_rows.add((cid, int(run)))
 
-    tree = output_dir / "sidecar-tree"
-    tree.mkdir(parents=True, exist_ok=True)
+    staging = ec.make_staging_dir(output_dir)
+    tree = staging / "sidecar-tree"
+    tree.mkdir(parents=True)
     inventory: list[dict] = []
 
     def place(rel: str, data: bytes, *, executable: bool = False) -> str:
@@ -160,6 +191,10 @@ def build_sidecar(
             actual = sha256_bytes(data)
             if sha and actual != sha:
                 problems.append(f"replay input digest mismatch for {w.get('defect_id')}: {actual} != pinned {sha} — never package divergent witness bytes")
+                continue
+            defect_component_problem = ec.path_component_problem(w.get("defect_id"))
+            if defect_component_problem is not None:
+                problems.append(f"witness defect_id {w.get('defect_id')!r} rejected as a path component: {defect_component_problem}")
                 continue
             place(f"replay_inputs/{w.get('defect_id')}/{src.name}", data)
 
@@ -213,6 +248,7 @@ def build_sidecar(
         ports[key] = entry
 
     if problems:
+        shutil.rmtree(staging, ignore_errors=True)
         return {"status": "incomplete", "reason": "; ".join(problems)}
 
     manifest = {
@@ -266,8 +302,10 @@ print('smoke replay ok:', v.get('outcome', 'no-outcome-key'), '| z3:', v.get('z3
     inventory_bytes = json.dumps({"schema": SCHEMA + ".inventory", "files": inventory}, indent=2, sort_keys=True).encode() + b"\n"
     (tree / "inventory.json").write_bytes(inventory_bytes)
 
-    # tarball emission — flat root tree, never nested (round-3 packaging defect)
-    tarball = output_dir / "it2-replay-sidecar.tar.gz"
+    # tarball emission — flat root tree, never nested (round-3 packaging defect).
+    # Created inside the fresh staging area: no pre-planted symlink victim can
+    # be truncated because the staging tree cannot contain planted entries.
+    tarball = staging / "it2-replay-sidecar.tar.gz"
     with tarfile.open(tarball, "w:gz") as tar:
         for item in sorted(tree.rglob("*")):
             if item.is_file():
@@ -292,6 +330,7 @@ print('smoke replay ok:', v.get('outcome', 'no-outcome-key'), '| z3:', v.get('z3
         if "inventory.json" not in names:
             validation_problems.append("inventory.json missing")
     if validation_problems:
+        shutil.rmtree(staging, ignore_errors=True)
         return {"status": "incomplete", "reason": "tarball structure validation failed: " + "; ".join(validation_problems)}
 
     reconciliation = {
@@ -306,14 +345,21 @@ print('smoke replay ok:', v.get('outcome', 'no-outcome-key'), '| z3:', v.get('z3
         ],
         "file_count": len(inventory) + 1,
     }
-    (output_dir / "reconciliation.json").write_bytes(json.dumps(reconciliation, indent=2, sort_keys=True).encode() + b"\n")
+    (staging / "reconciliation.json").write_bytes(json.dumps(reconciliation, indent=2, sort_keys=True).encode() + b"\n")
+
+    # publication: the complete validated tree is atomically renamed into the
+    # absent/empty output root — an incomplete issuance never leaves partial
+    # evidence at the final path.
+    final_tarball = output_dir / "it2-replay-sidecar.tar.gz"
+    final_manifest = output_dir / "sidecar-tree" / "sidecar_manifest.json"
+    ec.publish_staged_tree(staging, output_dir)
 
     return {
         "status": "complete",
-        "sidecar_tarball": str(tarball),
+        "sidecar_tarball": str(final_tarball),
         "sidecar_tarball_sha256": tarball_digest,
-        "sidecar_tarball_bytes": tarball.stat().st_size,
-        "manifest": str(tree / "sidecar_manifest.json"),
+        "sidecar_tarball_bytes": final_tarball.stat().st_size,
+        "manifest": str(final_manifest),
         "inventory_files": len(inventory) + 1,
         "measured_rows": len(rows),
     }

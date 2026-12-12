@@ -24,11 +24,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import evidence_containment as ec  # noqa: E402
 
 BUNDLE_SCHEMA = "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1"
 
@@ -311,32 +315,61 @@ def package(
     if problems:
         return incomplete(problems[0])
 
-    # phase 3: write — only after completeness is established
-    if output_dir.exists():
-        shutil.rmtree(output_dir)
-    output_dir.mkdir(parents=True)
-    files: list[dict] = []
+    # phase 3: write — only after completeness is established. The bundle is
+    # an immutable one-issuance evidence tree: never silently superseded.
+    # Output contract: absent or empty directory only — a non-empty existing
+    # output is a conflict requiring explicit operator deletion outside the
+    # tool (the legacy unconditional rmtree is removed). Every member path is
+    # strictly validated lexically before any write: reference-derived
+    # traversal (artifact://../victim or normalized-equivalent spellings) is
+    # rejected, never sanitized. The complete tree is built in a fresh
+    # unpredictable sibling staging directory — no pre-planted contamination
+    # can exist inside it — and published atomically by rename only after the
+    # full tree is written, so a failure mid-write never leaves partial
+    # evidence at the final path. An active same-directory racing attacker is
+    # out of scope; pre-planted contamination is closed.
+    output_dir = Path(os.path.abspath(output_dir))
+    root_problem = ec.output_root_problem(output_dir)
+    if root_problem is not None:
+        return {"status": "conflict", "reason": root_problem}
+    if output_dir.exists() and any(output_dir.iterdir()):
+        return {
+            "status": "conflict",
+            "reason": f"output root is not empty: {output_dir} — immutable one-issuance evidence is never superseded; delete it explicitly as an operator decision",
+        }
     for role, rel, data, reference in deduped:
-        dest = output_dir / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
-        entry = {"path": rel, "sha256": sha256_bytes(data), "role": role}
-        if role == "artifact":
-            entry["reference"] = reference
-        files.append(entry)
+        rel_problem = ec.strict_relative_path_problem(rel)
+        if rel_problem is not None:
+            return incomplete(f"bundle member path {rel!r} rejected: {rel_problem} — reference-derived traversal is never written")
 
-    pinned = {
-        "schema": BUNDLE_SCHEMA,
-        "synthetic_fixture": synthetic,
-        "boundary": SYNTHETIC_BUNDLE_BOUNDARY if synthetic else REAL_SHAPED_BUNDLE_BOUNDARY,
-        "producer_reference": {
-            "repository": "mumei-lang/mumei-demo",
-            "merge_commit": producer_merge_commit,
-            "note": producer_note,
-        },
-        "files": sorted(files, key=lambda e: e["path"]),
-    }
-    (output_dir / "PINNED_SOURCE.json").write_text(json.dumps(pinned, indent=2, sort_keys=True))
+    staging = ec.make_staging_dir(output_dir)
+    try:
+        files: list[dict] = []
+        for role, rel, data, reference in deduped:
+            dest = staging / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+            entry = {"path": rel, "sha256": sha256_bytes(data), "role": role}
+            if role == "artifact":
+                entry["reference"] = reference
+            files.append(entry)
+
+        pinned = {
+            "schema": BUNDLE_SCHEMA,
+            "synthetic_fixture": synthetic,
+            "boundary": SYNTHETIC_BUNDLE_BOUNDARY if synthetic else REAL_SHAPED_BUNDLE_BOUNDARY,
+            "producer_reference": {
+                "repository": "mumei-lang/mumei-demo",
+                "merge_commit": producer_merge_commit,
+                "note": producer_note,
+            },
+            "files": sorted(files, key=lambda e: e["path"]),
+        }
+        (staging / "PINNED_SOURCE.json").write_text(json.dumps(pinned, indent=2, sort_keys=True))
+        ec.publish_staged_tree(staging, output_dir)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     return {
         "status": "packaged",
         "bundle": str(output_dir),
