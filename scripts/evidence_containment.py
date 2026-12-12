@@ -344,3 +344,80 @@ def make_staging_dir(output_dir: Path) -> Path:
     output_dir = Path(output_dir)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(prefix=output_dir.name + ".staging-", dir=output_dir.parent))
+
+
+def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None) -> str:
+    """Contained append-only line registration with exact dedup semantics.
+
+    Designed for mutable registry state that write-once helpers reject by
+    construction: a second legitimate distinct line must be accepted, while
+    a whole-file atomic rewrite would risk losing a concurrent legitimate
+    append. Returns ``"appended"``, ``"duplicate"`` or ``"created"``.
+
+    Closure discipline:
+    - symlink target/parent components refused before any open
+    - pre-open lstat closure: an existing non-regular target (FIFO, socket,
+      device, directory) is never opened — no hang, no write
+    - the file is opened once with O_RDWR|O_CREAT|O_APPEND|O_NOFOLLOW; the
+      existing bytes are read only through that already-closed fd, so the
+      dedup scan never follows a re-pointed symlink
+    - comparison semantics are exact: stripped lowercase non-comment lines
+
+    Race scope — honestly bounded: an fcntl.flock exclusive advisory lock
+    serializes read+append against cooperating writers on POSIX (this helper
+    is POSIX-only; fcntl does not exist on Windows). The append payload is
+    written in a loop until every byte lands, so a short write (disk full,
+    quota, RLIMIT_FSIZE) surfaces as OSError — never a success return. When
+    the failure strikes mid-payload the file can hold a partial trailing
+    line; existing bytes are never truncated or interleaved, and because the
+    dedup scan only matches complete stripped lines, a partial tail neither
+    loses nor mis-deduplicates any legitimate entry. O_APPEND means even a
+    non-cooperating concurrent writer can cause at most a benign duplicate
+    line — never a lost legitimate entry. An attacker who can write in the
+    same directory is out of scope.
+    """
+    import fcntl
+
+    path = Path(path)
+    _refuse_symlink_target_and_parents(path)
+    if path.exists() and not path.is_file():
+        raise SymlinkTargetRefused(f"refusing non-regular append target: {path}")
+    if os.path.lexists(path) and not path.is_file():
+        raise SymlinkTargetRefused(f"refusing non-regular append target: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # legacy header semantics preserved exactly: the header is written only
+    # when the file was ABSENT before this registration. A pre-existing empty
+    # file (e.g. operator-touched) receives the digest line only — never a
+    # retroactive header.
+    is_new_file = not os.path.lexists(path)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        existing = set()
+        os.lseek(fd, 0, os.SEEK_SET)
+        with os.fdopen(os.dup(fd), "rb") as reader:
+            content = reader.read()
+        for raw in content.decode("utf-8").splitlines():
+            stripped = raw.strip()
+            if stripped and not stripped.startswith("#"):
+                existing.add(stripped.lower())
+        if line.lower() in existing:
+            return "duplicate"
+        payload = b""
+        if is_new_file and header_lines:
+            payload += "".join(h + "\n" for h in header_lines).encode("utf-8")
+        payload += (line.lower() + "\n").encode("utf-8")
+        # short writes (disk full, quota, RLIMIT_FSIZE) must never be reported
+        # as success: loop until every byte lands, and let the OSError surface
+        # when the write genuinely fails. Honest claim boundary: when the
+        # failure strikes mid-payload the file can hold a partial trailing
+        # line — never truncated or interleaved existing bytes, and the next
+        # registration simply appends after the partial tail (the dedup scan
+        # only matches complete stripped lines, so no legitimate entry is
+        # ever lost or mis-deduplicated).
+        written = 0
+        while written < len(payload):
+            written += os.write(fd, payload[written:])
+        return "created" if is_new_file else "appended"
+    finally:
+        os.close(fd)

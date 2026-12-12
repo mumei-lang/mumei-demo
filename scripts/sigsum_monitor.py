@@ -28,17 +28,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts import sigsum_verify  # noqa: E402
+from scripts.evidence_containment import (  # noqa: E402
+    OverwriteConflict,
+    SymlinkTargetRefused,
+    atomic_replace_bytes,
+)
 from scripts.sigsum_verify import key_hash  # noqa: E402
 
 MONITOR_SCHEMA = "mumei-demo.sigsum-monitor/v1"
@@ -320,8 +327,22 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def url_has_credential_parts(url: str) -> bool:
+    """userinfo/query/fragment can carry credentials — never written, never sent."""
+    parts = urlsplit(url)
+    return bool(parts.username or parts.password or parts.query or parts.fragment)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+
+    if url_has_credential_parts(args.log_url):
+        print(
+            "sigsum monitor configuration error: --log-url carries userinfo/query/fragment — "
+            "credential-shaped URL parts are rejected before any network access or output write",
+            file=sys.stderr,
+        )
+        return 3
 
     try:
         try:
@@ -365,10 +386,21 @@ def main(argv: list[str] | None = None) -> int:
 
     report["scanned_at"] = int(time.time())
     payload = json.dumps(report, indent=2, sort_keys=True)
-    if args.output:
-        args.output.write_text(payload + "\n", encoding="utf-8")
-    if args.state_file:
-        args.state_file.write_text(str(report["scan"]["tree_size"]) + "\n", encoding="utf-8")
+    # Report/state are regenerable mutable operational output — atomic
+    # replacement is the correct semantic (never write-once). Write ordering:
+    # the report is written BEFORE the state checkpoint so a state advance can
+    # never precede the report evidence it summarizes; a crash between the two
+    # costs only a rescan, never correctness. A write refusal (symlink,
+    # nonregular target, filesystem failure) is an operational failure — never
+    # a successful scan — and exits nonzero.
+    try:
+        if args.output:
+            atomic_replace_bytes(Path(os.path.abspath(args.output)), (payload + "\n").encode("utf-8"))
+        if args.state_file:
+            atomic_replace_bytes(Path(os.path.abspath(args.state_file)), (str(report["scan"]["tree_size"]) + "\n").encode("utf-8"))
+    except (OSError, OverwriteConflict, SymlinkTargetRefused) as exc:
+        print(f"sigsum monitor operational error: refusing or failing to write output: {type(exc).__name__}", file=sys.stderr)
+        return 2
 
     if report["status"] == "alert":
         print(

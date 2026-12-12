@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -43,6 +44,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+import scripts.evidence_containment as ec
 from scripts.evidence_containment import (
     OverwriteConflict,
     SymlinkTargetRefused,
@@ -299,21 +301,23 @@ def register_expected_digest(registry_path: Path, checksum_hex: str) -> None:
     The registry is line-based text (hex per line, ``#`` comments) exactly
     as the monitor's ``--expected-digests`` input consumes it.
     """
-    existing = set()
-    if registry_path.is_file():
-        for line in registry_path.read_text(encoding="utf-8").splitlines():
-            stripped = line.strip()
-            if stripped and not stripped.startswith("#"):
-                existing.add(stripped.lower())
-    if checksum_hex.lower() in existing:
-        return
-    is_new_file = not registry_path.is_file()
-    with registry_path.open("a", encoding="utf-8") as handle:
-        if is_new_file:
-            handle.write("# sigsum expected-digest registry: checksums of leaves this operator\n")
-            handle.write("# legitimately submitted. The key-usage monitor alerts on any leaf\n")
-            handle.write("# carrying our key hash that is not listed here.\n")
-        handle.write(checksum_hex.lower() + "\n")
+    # Mutable registry state: write-once helpers are wrong here by
+    # construction (a second legitimate distinct digest must be accepted),
+    # while a whole-file rewrite risks losing a concurrent legitimate
+    # append. The contained append-dedup helper opens once with
+    # O_APPEND|O_NOFOLLOW behind symlink/nonregular closure, never opening a
+    # FIFO/socket/device, and never following a re-pointed symlink for the
+    # dedup read.
+    registry_path = Path(os.path.abspath(registry_path))
+    ec.append_line_dedup(
+        registry_path,
+        checksum_hex,
+        header_lines=[
+            "# sigsum expected-digest registry: checksums of leaves this operator",
+            "# legitimately submitted. The key-usage monitor alerts on any leaf",
+            "# carrying our key hash that is not listed here.",
+        ],
+    )
 
 
 def attempt_witness(chain_head: str, output_path: Path) -> None:
@@ -333,8 +337,6 @@ def attempt_witness(chain_head: str, output_path: Path) -> None:
     registered leaf, so the monitor never false-alarms on our own
     legitimate submissions.
     """
-    import os
-
     seed_hex = os.environ.get("MUMEI_DEMO_SIGSUM_KEY")
     log_key_hex = os.environ.get("MUMEI_DEMO_SIGSUM_LOG_KEY")
     if not seed_hex or not log_key_hex:
