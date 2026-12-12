@@ -19,6 +19,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import evidence_containment as ec  # noqa: E402
 import starlette_positive_control_adjudication as adj  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -28,16 +29,17 @@ TEMPLATE_NAME = "adjudication-template.v0.json"
 
 
 def write_bytes_once_or_identical(path: Path, payload: bytes) -> str:
-    """Fail-closed write: refuse to overwrite different bytes, tolerate identical regeneration."""
-    if path.exists():
-        if path.is_symlink():
-            raise SystemExit(f"refusing symlink output path: {path}")
-        if path.read_bytes() == payload:
-            return "identical"
-        raise SystemExit(f"refusing to overwrite differing existing artifact: {path}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(payload)
-    return "written"
+    """Fail-closed write: refuse to overwrite different bytes, tolerate identical regeneration.
+
+    Canonical implementation lives in ``evidence_containment``: atomic
+    randomized-temp writes that never follow symlinks and never overwrite.
+    """
+    try:
+        return ec.write_bytes_once_or_identical(path, payload)
+    except ec.SymlinkTargetRefused as exc:
+        raise SystemExit(str(exc)) from None
+    except ec.OverwriteConflict as exc:
+        raise SystemExit(f"refusing to overwrite differing existing artifact: {path}") from exc
 
 
 def build_parser() -> argparse.ArgumentParser:

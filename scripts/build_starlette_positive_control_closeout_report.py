@@ -19,6 +19,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import evidence_containment as ec  # noqa: E402
 import starlette_positive_control_adjudication as adj  # noqa: E402
 from build_starlette_positive_control_adjudication_packet import PACKET_NAME, TEMPLATE_NAME  # noqa: E402
 from validate_starlette_positive_control_adjudication import validate  # noqa: E402
@@ -262,16 +263,13 @@ def main(argv=None) -> int:
         print(json.dumps({"outcome": "verified", "report": str(output)}, sort_keys=True))
         return 0
 
-    if output.exists():
-        if output.is_symlink():
-            raise SystemExit(f"refusing symlink output path: {output}")
-        if output.read_bytes() == payload:
-            print(json.dumps({"outcome": "identical", "report": str(output)}, sort_keys=True))
-            return 0
-        raise SystemExit(f"refusing to overwrite differing existing report: {output}")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(payload)
-    print(json.dumps({"outcome": "written", "report": str(output)}, sort_keys=True))
+    try:
+        state = ec.write_bytes_once_or_identical(output, payload)
+    except ec.SymlinkTargetRefused as exc:
+        raise SystemExit(str(exc)) from None
+    except ec.OverwriteConflict:
+        raise SystemExit(f"refusing to overwrite differing existing report: {output}") from None
+    print(json.dumps({"outcome": state, "report": str(output)}, sort_keys=True))
     return 0
 
 
