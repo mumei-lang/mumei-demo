@@ -38,6 +38,8 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_containment as ec
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.evidence_edges import (  # noqa: E402
@@ -605,7 +607,10 @@ def main(argv: list[str] | None = None) -> int:
     report = build_report(args.root, lanes, accept_producer_declared=args.accept_producer_declared)
     text = json.dumps(report, indent=2) + "\n"
     if args.output:
-        args.output.write_text(text, encoding="utf-8")
+        # User-supplied output path: the CLI contract intentionally allows
+        # replacement, but a pre-planted symlink or non-regular existing
+        # artifact is fail-closed, never followed or clobbered.
+        ec.atomic_replace_bytes(args.output, text.encode("utf-8"))
     if args.json or args.output:
         if args.json:
             print(text, end="")

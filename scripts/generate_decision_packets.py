@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import evidence_containment as ec
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SCHEMA = "mumei-demo.human-decision-packet/v0"
@@ -262,7 +264,11 @@ def write_all(repo_root: Path) -> list[Path]:
         files = generate(repo_root)[lane]
         for name, content in sorted(files.items()):
             path = packet_dir / name
-            path.write_bytes(content)
+            # Intentional regenerable output: deterministic generated packets
+            # are allowed to replace their committed predecessors byte-for-byte,
+            # but never through a symlink or over a non-regular file, and never
+            # leaving a partial target behind.
+            ec.atomic_replace_bytes(path, content)
             written.append(path)
     return written
 

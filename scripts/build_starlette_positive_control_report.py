@@ -8,6 +8,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import evidence_containment as ec
+
 ARTIFACT_ROOT = Path("proofs/oss_positive_control_starlette_form_limit")
 REPORT_PATH = Path("docs/analysis/2026-12-11-starlette-positive-control-execution.md")
 PREREGISTRATION_MERGE_COMMIT = "d3ad01510538d1042823528b1f9943d5eccd577d"
@@ -341,9 +343,15 @@ def main() -> int:
     args = build_parser().parse_args()
     report = build_report(args.repo_root)
     output = args.repo_root / args.output
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(report, encoding="utf-8")
+    # Immutable evidence: the digest-pinned measurement report is written
+    # once. Identical byte regeneration is tolerated (deterministic rebuild),
+    # but differing bytes, a non-file target, or any symlink component are
+    # fail-closed — an intentional update after re-measurement requires the
+    # deliberate act of removing the previous report first.
+    state = ec.write_bytes_once_or_identical(output, report.encode("utf-8"))
     print(output)
+    if state == "identical":
+        print("identical regeneration — bytes unchanged")
     return 0
 
 

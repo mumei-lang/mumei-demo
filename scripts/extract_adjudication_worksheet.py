@@ -11,6 +11,7 @@ from urllib.parse import quote
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec  # noqa: E402
 import run_specimen_audits as rsa  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -234,11 +235,16 @@ def main(argv: list[str]) -> int:
     finding_reviews = rsa.load_finding_reviews(specimens_root)
     generated_by = "scripts/extract_adjudication_worksheet.py"
     default_name = "ADJUDICATION_WORKSHEET_WITH_LLM.md" if args.llm else "ADJUDICATION_WORKSHEET.md"
-    output = Path(args.output).resolve() if args.output else specimens_root / default_name
+    # Lexical absolute path only: resolve() would erase a pre-planted symlink
+    # that the write closure must refuse rather than follow.
+    output = Path(os.path.abspath(args.output)) if args.output else specimens_root / default_name
     other_coverages, other_missing = load_coverages(specimens_root, not args.llm)
     text = render(coverages, finding_reviews, specimens_root, args.llm, generated_by,
                   args.include_audit_links, output.parent, other_coverages, other_missing)
-    output.write_text(text, encoding="utf-8")
+    # Regenerable working document with user-supplied output path semantics:
+    # replacement is the intentional CLI contract, but a pre-planted symlink
+    # or non-regular existing artifact is fail-closed, never followed.
+    ec.atomic_replace_bytes(output, text.encode("utf-8"))
     print(f"wrote {output}")
     return 0
 
