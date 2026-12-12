@@ -28,6 +28,9 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import evidence_containment as ec  # noqa: E402
 import human_intake as hi  # noqa: E402
+import starlette_positive_control_adjudication as _starlette_adj  # noqa: E402
+import t7c2_blinded_packets as _t7  # noqa: E402
+import track_a_adjudication as _ta  # noqa: E402
 
 STATE_FORMAT = "mumei-demo-human-intake-wizard-state/v1"
 WIZARD_FORMAT_VERSION = 1
@@ -51,10 +54,13 @@ BLINDING_SPOILER_KEYS = frozenset(
     {"expected_verdict", "answer_key", "machine_positive_rows", "producer_triage", "auto_provisional"}
 )
 
-SCHEMA_T7 = "mumei-demo.t7c2-reviewer-verdicts/v0"
-SCHEMA_TRACK_A_BLINDED = "mumei-demo.track-a-oss-blinded-verdicts/v0"
-SCHEMA_TRACK_A_UNBLINDED = "mumei-demo.track-a-oss-finding-adjudications/v0"
-SCHEMA_STARLETTE = "mumei-demo.starlette-positive-control-adjudication/v0"
+# driver schema constants are imported, never redefined as literals — the schema
+# registry scanner owns the single textual definition in each workflow module and
+# this file must not drift the mechanical inventory
+SCHEMA_T7 = _t7.SCHEMA_VERDICT_SHEET
+SCHEMA_TRACK_A_BLINDED = _ta.SCHEMA_BLINDED_VERDICTS
+SCHEMA_TRACK_A_UNBLINDED = _ta.SCHEMA_FINDING_ADJUDICATIONS
+SCHEMA_STARLETTE = _starlette_adj.SCHEMA_ADJUDICATION
 
 DRIVERS = {
     SCHEMA_T7: {
@@ -200,7 +206,7 @@ def validate_input_coverage(driver, template_obj, input_objects) -> list[str]:
         packet = input_objects[0]
         if not isinstance(packet, dict):
             return ["starlette adjudication packet is not an object"]
-        if packet.get("schema") != "mumei-demo.starlette-positive-control-adjudication-packet/v0":
+        if packet.get("schema") != _starlette_adj.SCHEMA_PACKET:
             problems.append("input packet schema mismatch for starlette positive control")
         packet_rows = {row.get("row_id"): row.get("fingerprint") for row in packet.get("rows", []) if isinstance(row, dict)}
         for index, row in enumerate(template_obj.get("rows", [])):
@@ -1378,9 +1384,7 @@ def validate_generated_sheet(driver, sheet_obj, packet_context, evidence_root=No
             problems.append("evidence root unavailable — validation fails closed rather than degrading to shape-only")
         else:
             try:
-                import starlette_positive_control_adjudication as starlette_adj
-
-                validation = starlette_adj.validate_adjudication_document(sheet_obj, Path(evidence_root))
+                validation = _starlette_adj.validate_adjudication_document(sheet_obj, Path(evidence_root))
             except (OSError, ValueError) as exc:
                 validation = [f"evidence root validation failed closed: {exc}"]
             problems.extend(validation)
