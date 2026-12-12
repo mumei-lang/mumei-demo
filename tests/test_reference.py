@@ -398,6 +398,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/package_iteration2_bundle.py": ["--plan", "--executor-output", "--candidate-dir", "--iteration1-artifact", "--candidate-manifest", "--output-dir", "--producer-merge-commit", "--synthetic", "--generation-workspace", "--generation-evidence", "--producer-note"],
         "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--generation-freeze-handoff", "--executor-identity", "--lane", "--output"],
         "scripts/t7c2_blinded_packets.py": [],
+        "scripts/human_intake.py": [],
         "scripts/track_a_adjudication.py": [],
         "scripts/package_blinded_reviewer_distribution.py": [],
         "scripts/run_starlette_positive_control.py": [
