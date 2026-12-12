@@ -1317,3 +1317,13 @@ def test_validate_artifact_unknown_schema_sentinel_not_echoed(tmp_path):
     proc = run_cli(["validate-artifact", str(artifact)])
     assert payload(proc)["status"] == "invalid"
     assert SENTINEL.encode() not in proc.stdout
+
+
+def test_validate_artifact_extra_key_sentinel_not_echoed(tmp_path):
+    artifact = tmp_path / "artifact.json"
+    artifact.write_text(json.dumps({"schema": hic.CHANNEL_EVIDENCE_SCHEMA, SENTINEL: "x"}))
+    proc = run_cli(["validate-artifact", str(artifact)])
+    out = payload(proc)
+    assert out["status"] == "invalid"
+    assert SENTINEL.encode() not in proc.stdout
+    assert any("exact-keys violation" in problem for problem in out["problems"])

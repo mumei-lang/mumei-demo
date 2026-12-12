@@ -55,8 +55,14 @@ def _out(payload: dict) -> int:
     return 0
 
 
+def _sanitize_public_problem(problem: str) -> str:
+    # Exact-key failures must not echo attacker-controlled extra key bytes into
+    # stdout. Keep the failure class without carrying object content.
+    return re.sub(r"(?:missing|unknown) keys \[.*\]$", "exact-keys violation", str(problem))
+
+
 def _error(reason: str, **extra) -> int:
-    payload = {"status": "error", "reason": reason}
+    payload = {"status": "error", "reason": _sanitize_public_problem(reason)}
     payload.update(extra)
     print(json.dumps(payload, sort_keys=True, separators=(",", ":")))
     return 2
@@ -1277,6 +1283,7 @@ def cmd_validate_artifact(args) -> int:
         problems = validate_channel_link(obj, now=now)
     else:
         problems = ["unknown channel artifact schema"]
+    problems = [_sanitize_public_problem(problem) for problem in problems]
     return _out({"status": "valid" if not problems else "invalid", "problems": problems})
 
 
@@ -1321,7 +1328,7 @@ def _public_inconsistency(problem: str) -> str:
     problem = re.sub(r"^channel-[^:]*\.json: ", "", problem)
     problem = re.sub(r"\((?:capture|validation)-[^)]*\)", "", problem)
     problem = re.sub(r"(?:capture|validation)-\d{6}\.json", "artifact", problem)
-    return problem
+    return _sanitize_public_problem(problem)
 
 
 def derive_status(session_dir: Path) -> dict:
