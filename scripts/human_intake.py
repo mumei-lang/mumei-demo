@@ -1127,7 +1127,25 @@ def cmd_quarantine(args) -> int:
     if error:
         return fail(error)
     if terminal_exists(session):
-        return fail("terminal provenance exists — quarantine never overwrites")
+        # honesty: a terminal artifact — even a schema-valid but cross-artifact
+        # inconsistent (tampered) one — occupies the write-once terminal slot.
+        # The write-once posture never rewrites it inside the state machine;
+        # the junk bytes themselves are tamper evidence. Operator recovery is
+        # out-of-band, never silent overwrite. Quarantine remains fully
+        # reachable for every session without a terminal artifact.
+        return fail(
+            "terminal provenance exists — quarantine never overwrites write-once terminal artifacts; "
+            "if the existing terminal artifact is cross-artifact inconsistent it is tamper evidence "
+            "requiring operator recovery outside the intake state machine"
+        )
+    if (session_dir / "provenance.json").exists() or (session_dir / "provenance.json").is_symlink():
+        # schema-invalid/corrupt provenance debris still occupies the
+        # write-once path — the quarantine write would conflict. Report the
+        # occupation honestly rather than as a bare write failure.
+        return fail(
+            "provenance.json debris occupies the write-once terminal path — quarantine cannot write; "
+            "the debris is tamper evidence requiring operator recovery outside the intake state machine"
+        )
     if not args.reason:
         return fail("quarantine requires a non-empty reason")
     answer_digests = [
@@ -1333,16 +1351,22 @@ def cmd_status(args) -> int:
                 consistency.append("provenance terminal timestamp predates challenge issuance")
             bound_entries2, _ = session_bound_captures(session, challenge_obj)
             bound_ventries2, _ = session_bound_validations(session, challenge_obj)
-            actual_answer_digests = sorted(
-                entry["sha256"] for entry in bound_entries2 if entry["obj"]["purpose"] == "judgment-answer"
+            actual_answer_entries = sorted(
+                (entry for entry in bound_entries2 if entry["obj"]["purpose"] == "judgment-answer"),
+                key=lambda e: e["obj"]["capture_index"],
             )
-            if sorted(prov["answer_capture_artifact_sha256s"]) != actual_answer_digests:
-                consistency.append("provenance answer capture digests do not match the actual bound answer artifacts")
+            actual_answer_digests = [entry["sha256"] for entry in actual_answer_entries]
+            # exact ascending capture_index order — never a sorted-multiset
+            # comparison: a reordered digest list is tampered provenance even
+            # when the multiset matches
+            if prov["answer_capture_artifact_sha256s"] != actual_answer_digests:
+                consistency.append("provenance answer capture digests do not match the actual bound answer artifacts in ascending capture_index order")
             if prov["selected_answer_capture_sha256"] is not None and prov["selected_answer_capture_sha256"] not in actual_answer_digests:
                 consistency.append("provenance selected answer digest is not an actual bound answer artifact")
-            actual_validation_digests = sorted(entry["sha256"] for entry in bound_ventries2)
-            if sorted(prov["validation_artifact_sha256s"]) != actual_validation_digests:
-                consistency.append("provenance validation digests do not match the actual bound validation artifacts")
+            actual_validation_entries = sorted(bound_ventries2, key=lambda e: e["obj"]["validation_index"])
+            actual_validation_digests = [entry["sha256"] for entry in actual_validation_entries]
+            if prov["validation_artifact_sha256s"] != actual_validation_digests:
+                consistency.append("provenance validation digests do not match the actual bound validation artifacts in ascending validation_index order")
             actual_attestations = [
                 entry["sha256"] for entry in bound_entries2 if entry["obj"]["purpose"] == "attestation"
             ]
@@ -1358,6 +1382,51 @@ def cmd_status(args) -> int:
                         consistency.append("provenance canonical sheet digest does not match sealed-sheet.json")
                     elif prov["canonical_sheet_byte_count"] != len(sheet_bytes):
                         consistency.append("provenance canonical sheet byte count does not match sealed-sheet.json")
+                # terminal semantic chain (spec §8): the digest match above is
+                # never sufficient — the sheet bytes must actually be the raw
+                # bytes of the selected capture, validated by at least one
+                # valid validation artifact, and attested for this sheet digest
+                if prov["terminal_state"] == "sealed":
+                    selected_entries = [
+                        entry for entry in actual_answer_entries
+                        if entry["sha256"] == prov["selected_answer_capture_sha256"]
+                    ]
+                    if not selected_entries:
+                        consistency.append("provenance selected answer digest matches no actual answer artifact — sheet provenance chain broken")
+                    else:
+                        selected_raw = base64.b64decode(selected_entries[0]["obj"]["raw_content_base64"], validate=True)
+                        if sha256_hex(selected_raw) != prov["canonical_sheet_sha256"]:
+                            consistency.append("selected capture raw bytes do not match the provenance canonical sheet digest — the sealed sheet did not become the sheet from this capture")
+                    sheet_validations = [
+                        entry for entry in actual_validation_entries
+                        if entry["sha256"] in prov["validation_artifact_sha256s"]
+                        and entry["obj"]["outcome"] == "valid"
+                        and entry["obj"]["subject_sha256"] == prov["canonical_sheet_sha256"]
+                    ]
+                    if not sheet_validations:
+                        consistency.append("no referenced validation artifact with outcome=valid for the canonical sheet digest — terminal validation rule unmet")
+                    att_entries = [
+                        entry for entry in bound_entries2
+                        if entry["obj"]["purpose"] == "attestation" and entry["sha256"] == prov["attestation_capture_artifact_sha256"]
+                    ]
+                    if not att_entries:
+                        consistency.append("provenance attestation digest matches no actual attestation artifact")
+                    else:
+                        try:
+                            att_raw = base64.b64decode(att_entries[0]["obj"]["raw_content_base64"], validate=True)
+                            att_obj = strict_json_bytes(att_raw)
+                            att_problems = validate_attestation_object(att_obj)
+                            if att_problems:
+                                consistency.append(f"referenced attestation object invalid: {att_problems[0]}")
+                            else:
+                                if att_obj["challenge_nonce"] != challenge_obj["challenge_nonce"]:
+                                    consistency.append("referenced attestation nonce does not match the challenge")
+                                if att_obj["reviewer_pseudonym"] != challenge_obj["reviewer_pseudonym"]:
+                                    consistency.append("referenced attestation reviewer does not match the challenge")
+                                if att_obj["canonical_sheet_sha256"] != prov["canonical_sheet_sha256"]:
+                                    consistency.append("referenced attestation binds a different sheet digest than the canonical sheet")
+                        except (ValueError, json.JSONDecodeError) as exc:
+                            consistency.append(f"referenced attestation raw bytes are not strict JSON: {exc}")
         if consistency:
             inconsistencies.append(
                 f"provenance artifact is schema-valid but cross-artifact inconsistent — quarantine-required inconsistency, terminal state not derived: {consistency[0]}"

@@ -1139,3 +1139,116 @@ def test_status_clean_sealed_session_consistent_control(session, sheet):
     assert out["state"] == "SEALED"
     assert out["terminal_state"] == "sealed"
     assert out["inconsistencies"] == []
+
+
+# ---------- #867 blocking H1/H2 regressions ----------
+
+def _seal_two_capture_session(session, tmp_path):
+    """Two-answer correction session sealed on capture index 2 (mirrors the
+    independent review repro harness)."""
+    s1 = tmp_path / "sheet1.json"
+    s2 = tmp_path / "sheet2.json"
+    s1.write_text('{"x":1}\n')
+    s2.write_text('{"x":2}\n')
+    for s in (s1, s2):
+        r = cli("capture", "--session-dir", session["dir"], "--purpose", "judgment-answer",
+                "--channel", "manual-terminal", "--capture-method", "direct-entry", "--raw-file", s)
+        assert r.returncode == 0, r.stdout
+    r = cli("materialize", "--session-dir", session["dir"], "--capture-index", "2", "--out", "draft-sheet.json")
+    assert r.returncode == 0
+    report = tmp_path / "valid-report.json"
+    report.write_text('{"outcome":"valid","problems":[]}')
+    r = cli("record-validation", "--session-dir", session["dir"], "--sheet", "draft-sheet.json",
+            "--validator-name", "test-validator", "--validator-report", report)
+    assert r.returncode == 0
+    attestation = json.loads(cli("present", "--session-dir", session["dir"], "--sheet", "draft-sheet.json").stdout)["attestation"]
+    att_file = tmp_path / "attestation-input.json"
+    att_file.write_text(json.dumps(attestation, indent=2) + "\n")
+    r = cli("capture", "--session-dir", session["dir"], "--purpose", "attestation",
+            "--channel", "manual-terminal", "--capture-method", "copy-paste-human", "--raw-file", att_file)
+    assert r.returncode == 0
+    r = cli("seal", "--session-dir", session["dir"], "--sheet", "draft-sheet.json",
+            "--answer-capture-index", "2", "--validation-index", "1", "--attestation-capture-index", "3")
+    assert r.returncode == 0, r.stdout
+
+
+def test_status_clean_two_capture_seal_consistent_control(session, tmp_path):
+    """Nonvacuity control: the exact repro harness session is consistent and
+    derives SEALED with zero inconsistencies."""
+    _seal_two_capture_session(session, tmp_path)
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] == "SEALED"
+    assert out["inconsistencies"] == []
+
+
+def test_h1_sheet_swap_breaking_semantic_chain_detected(session, tmp_path):
+    """Blocking H1: replacing the sealed sheet and updating only the provenance
+    digest/count leaves capture raw bytes, validation subject, and attestation
+    binding pointing at the old sheet — terminal semantic chain violation must
+    be reported, state never derived."""
+    _seal_two_capture_session(session, tmp_path)
+    replacement = b'{"x":3}\n'
+    (session["dir"] / "sealed-sheet.json").write_bytes(replacement)
+    prov_path = session["dir"] / "provenance.json"
+    prov = json.loads(prov_path.read_text())
+    prov["canonical_sheet_sha256"] = hashlib.sha256(replacement).hexdigest()
+    prov["canonical_sheet_byte_count"] = len(replacement)
+    prov_path.write_text(json.dumps(prov, indent=2) + "\n")
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] != "SEALED", "semantic-chain-broken provenance must not derive SEALED"
+    assert any("cross-artifact inconsistent" in i for i in out["inconsistencies"])
+    chain_hits = [i for i in out["inconsistencies"] if "raw bytes" in i or "validation" in i or "attestation" in i]
+    assert chain_hits, f"expected chain-specific inconsistencies, got {out['inconsistencies']}"
+
+
+def test_h2_reordered_digest_list_detected(session, tmp_path):
+    """Blocking H2: answer digest list order is ascending capture_index — a
+    reversed-but-multiset-identical list is tampered provenance."""
+    _seal_two_capture_session(session, tmp_path)
+    prov_path = session["dir"] / "provenance.json"
+    prov = json.loads(prov_path.read_text())
+    assert len(prov["answer_capture_artifact_sha256s"]) == 2
+    prov["answer_capture_artifact_sha256s"] = list(reversed(prov["answer_capture_artifact_sha256s"]))
+    prov_path.write_text(json.dumps(prov, indent=2) + "\n")
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] != "SEALED"
+    assert any("ascending capture_index order" in i for i in out["inconsistencies"])
+
+
+def test_seal_not_overblocked_by_unrelated_schema_invalid_debris(session, sheet):
+    """Spec clarification: unrelated schema-invalid artifact debris (neither
+    binding nor selection relevant) must not over-block a clean seal — only
+    binding/selection/terminal-consistency breakers fail closed."""
+    drive_to_pre_seal(session, sheet)
+    # debris: schema-invalid capture artifact (duplicate keys) at an unused index
+    (session["dir"] / "capture-000009.json").write_bytes(b'{"schema": "x", "schema": "y"}')
+    (session["dir"] / "validation-000009.json").write_bytes(b"not json at all")
+    r = seal(session)
+    assert r.returncode == 0, f"unrelated debris must not over-block sealing: {r.stdout.decode()}"
+
+
+def test_quarantine_reachable_for_non_terminal_session(session, sheet):
+    assert capture_answer(session, sheet).returncode == 0
+    r = cli("quarantine", "--session-dir", session["dir"], "--reason", "operator suspicion")
+    assert r.returncode == 0, r.stdout
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["terminal_state"] == "quarantined"
+
+
+def test_quarantine_inconsistent_terminal_reports_tamper_evidence(session, sheet):
+    """Spec clarification: a session whose write-once terminal slot is occupied
+    (even by inconsistent junk) cannot be rewritten in-state-machine — the error
+    must honestly report tamper-evidence recovery rather than silently refuse."""
+    drive_to_pre_seal(session, sheet)
+    assert seal(session).returncode == 0
+    r = cli("quarantine", "--session-dir", session["dir"], "--reason", "late suspicion")
+    assert r.returncode == 1
+    assert "write-once" in r.stdout.decode() and "tamper evidence" in r.stdout.decode()
+
+
+def test_quarantine_schema_invalid_provenance_debris_honest_error(session, sheet):
+    assert capture_answer(session, sheet).returncode == 0
+    (session["dir"] / "provenance.json").write_bytes(b"garbage-not-json")
+    r = cli("quarantine", "--session-dir", session["dir"], "--reason", "x")
+    assert r.returncode == 1
+    assert "debris" in r.stdout.decode() or "write-once" in r.stdout.decode()
