@@ -25,12 +25,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import evidence_containment as ec  # noqa: E402
 import evaluate_baseline_witness_retention as retention_eval  # noqa: E402
 import replay_requires_witness as replay_eval  # noqa: E402
 import validate_iteration2_measurement_manifests as mm  # noqa: E402
@@ -302,7 +304,7 @@ def measure_row(
     vacuity_bytes = json.dumps(vacuity_artifact, sort_keys=True).encode()
     vacuity_ref = GENERATED_REFERENCE_SCHEMES["vacuity"].format(id=cid, run=run)
     vacuity_path = output_dir / f"vacuity_{cid}_run{run}.json"
-    vacuity_path.write_bytes(vacuity_bytes)
+    ec.atomic_write_bytes(vacuity_path, vacuity_bytes)
     vacuity_digest = sha256_bytes(vacuity_bytes)
     access_log.record(vacuity_ref, vacuity_digest, scope)
 
@@ -314,7 +316,7 @@ def measure_row(
     retention_bytes = json.dumps(retention_artifact, sort_keys=True).encode()
     retention_ref = GENERATED_REFERENCE_SCHEMES["retention"].format(id=cid, run=run)
     retention_path = output_dir / f"retention_{cid}_run{run}.json"
-    retention_path.write_bytes(retention_bytes)
+    ec.atomic_write_bytes(retention_path, retention_bytes)
     retention_digest = sha256_bytes(retention_bytes)
     access_log.record(retention_ref, retention_digest, scope)
 
@@ -351,7 +353,7 @@ def measure_row(
     evidence_bytes = json.dumps(row_evidence, sort_keys=True).encode()
     evidence_ref = GENERATED_REFERENCE_SCHEMES["row_evidence"].format(id=cid, run=run)
     evidence_path = output_dir / f"row_evidence_{cid}_run{run}.json"
-    evidence_path.write_bytes(evidence_bytes)
+    ec.atomic_write_bytes(evidence_path, evidence_bytes)
     evidence_digest = sha256_bytes(evidence_bytes)
     access_log.record(evidence_ref, evidence_digest, scope)
 
@@ -443,7 +445,25 @@ def measure(
     """Run the measurement session. Returns a result summary dict; artifacts
     are written to output_dir. Never raises for operational paths — the result
     discriminates completed/aborted/incomplete."""
-    output_dir.mkdir(parents=True, exist_ok=True)
+    # Output-tree containment: the iteration2 measurement output tree is
+    # immutable one-issuance measurement evidence. Lexical binding only —
+    # never .resolve() symlink erasure. The root is closed before any write:
+    # symlink root/parents and non-directory targets are refused, and a
+    # pre-existing non-empty root is an operator conflict (never silently
+    # merged or superseded). No incremental writes reach the final tree:
+    # every artifact is written strictly write-once into a fresh
+    # unpredictable staging sibling, and only a terminal state (completed:
+    # reports+manifest, manifest sealed last; aborted: completed-cohort
+    # reports+invalidation trigger evidence+invalidation record) is published
+    # with one rename. A crash or incomplete session publishes nothing.
+    # Scope honestly bounded: one rename per tree — no multi-tree atomicity
+    # claimed; an active same-directory racing attacker is out of scope.
+    output_dir = Path(os.path.abspath(output_dir))
+    root_problem = ec.output_root_problem(output_dir)
+    if root_problem:
+        return {"status": "incomplete", "reason": f"output root closure refused measurement fail-closed: {root_problem}"}
+    if output_dir.exists() and any(output_dir.iterdir()):
+        return {"status": "incomplete", "reason": f"output root is not empty: {output_dir} — immutable one-issuance measurement evidence is never merged or superseded; clear it explicitly as an operator decision"}
     access_log = AccessLog("measure_iteration2.py@v0")
 
     # session start is the first action — everything from here is measurement phase
@@ -602,6 +622,11 @@ def measure(
     reports: dict[str, dict] = {}
     cohorts_completed: list[str] = []
     abort_record: dict | None = None
+    cohort_row_artifacts: dict[str, list[str]] = {}
+
+    # fresh unpredictable staging sibling: every measurement artifact lands
+    # here first; the final output tree sees nothing until terminal publication
+    staging = ec.make_staging_dir(output_dir)
 
     try:
         for cohort_name in v2.COHORT_NAMES:
@@ -625,9 +650,14 @@ def measure(
                         detected_in_cohort=cohort_name,
                     )
                 access_log.record(entry["artifact_reference"], sha256_bytes(candidate_bytes), cohort_name)
+                cohort_row_artifacts.setdefault(cohort_name, []).extend([
+                    f"vacuity_{item['id']}_run{item['run']}.json",
+                    f"retention_{item['id']}_run{item['run']}.json",
+                    f"row_evidence_{item['id']}_run{item['run']}.json",
+                ])
                 row = measure_row(
                     item, candidate, entry["artifact_reference"], entry["sha256"],
-                    plan, ports[item["id"]], witness_root, str(mumei_bin), output_dir,
+                    plan, ports[item["id"]], witness_root, str(mumei_bin), staging,
                     access_log, plan_digest_value,
                 )
                 rows_out.append(row)
@@ -653,8 +683,8 @@ def measure(
             cohorts_completed.append(cohort_name)
     except MeasurementAbort as abort:
         evidence_bytes = json.dumps({"reason": abort.reason}, sort_keys=True).encode()
-        evidence_path = output_dir / "invalidation_trigger_evidence.json"
-        evidence_path.write_bytes(evidence_bytes)
+        evidence_path = staging / "invalidation_trigger_evidence.json"
+        ec.atomic_write_bytes(evidence_path, evidence_bytes)
         abort.evidence_reference = {
             "reference": "artifact://iteration2/invalidation-trigger-evidence",
             "sha256": sha256_bytes(evidence_bytes),
@@ -664,9 +694,33 @@ def measure(
             plan_digest_value, abort, detected, actor, timestamp,
         )
         record_path = output_dir / "invalidation_record.json"
-        record_path.write_bytes(json.dumps(abort_record, sort_keys=True).encode())
+        ec.atomic_write_bytes(staging / "invalidation_record.json", json.dumps(abort_record, sort_keys=True).encode())
         for name, report in reports.items():
-            (output_dir / f"report.{name}.json").write_bytes(json.dumps(report, sort_keys=True).encode())
+            ec.atomic_write_bytes(staging / f"report.{name}.json", json.dumps(report, sort_keys=True).encode())
+        # terminal aborted composition, exact: completed-cohort reports plus
+        # the row artifacts those reports reference (rows embed
+        # evidence_artifacts digest references), plus the invalidation
+        # trigger evidence and invalidation record. Row artifacts of any
+        # cohort without a completed report — above all the cohort the abort
+        # fired in — are orphan measurement bytes referenced by nothing;
+        # publishing them would leave unreferenced partial measurement in the
+        # evidence root while the invalidation record declares
+        # salvage_performed false. They are measurement intermediates inside
+        # staging, never evidence: removed before publication, never copied
+        # anywhere as evidence.
+        for orphan_cohort, artifact_names in cohort_row_artifacts.items():
+            if orphan_cohort in cohorts_completed:
+                continue
+            for artifact_name in artifact_names:
+                try:
+                    (staging / artifact_name).unlink()
+                except FileNotFoundError:
+                    pass
+        # terminal aborted bundle publication — one rename (rmdir+rename when
+        # a pre-existing empty output dir was accepted); no manifest seal
+        # exists for an invalidated measurement: completed-cohort reports and
+        # the invalidation evidence are the terminal state
+        ec.publish_staged_tree(staging, output_dir)
         return {
             "status": "aborted",
             "reason": abort.reason,
@@ -675,7 +729,7 @@ def measure(
         }
 
     for name, report in reports.items():
-        (output_dir / f"report.{name}.json").write_bytes(json.dumps(report, sort_keys=True).encode())
+        ec.atomic_write_bytes(staging / f"report.{name}.json", json.dumps(report, sort_keys=True).encode())
 
     executor = plan["measurement_executor"]
     manifest = {
@@ -697,7 +751,15 @@ def measure(
         "trust_boundary": mm.MANIFEST_TRUST_BOUNDARY,
     }
     manifest_path = output_dir / "measurement_manifest.json"
-    manifest_path.write_bytes(json.dumps(manifest, sort_keys=True).encode())
+    # the manifest is the measurement seal over sibling artifacts — written
+    # last inside staging, then the terminal completed bundle is published
+    # with one rename: the "manifest present, rows partial" state cannot exist
+    ec.atomic_write_bytes(staging / "measurement_manifest.json", json.dumps(manifest, sort_keys=True).encode())
+    # publication is one atomic rename onto an absent path; when a
+    # pre-existing empty output dir was accepted, publication is the
+    # rmdir+rename sequence documented in publish_staged_tree — never a
+    # destructive overwrite, since the empty directory carries no content
+    ec.publish_staged_tree(staging, output_dir)
     return {
         "status": "completed",
         "cohorts_measured": cohorts_completed,
