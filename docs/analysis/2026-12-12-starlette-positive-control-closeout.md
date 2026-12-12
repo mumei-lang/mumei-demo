@@ -2,7 +2,7 @@
 
 - **Status:** machine-surface measurement closed out as pinned; independent human adjudication pending
 - **Cohort:** `starlette-form-limit-positive-control-2026-12-11`
-- **Pre-registration:** `docs/analysis/2026-12-11-starlette-positive-control-preregistration.md`
+- **Pre-registration:** `docs/analysis/2026-12-11-starlette-positive-control-preregistration.md` (adjudication-artifact migration transparently amended before adjudication: `docs/analysis/2026-12-12-starlette-positive-control-adjudication-amendment.md`)
 - **Execution report:** `docs/analysis/2026-12-11-starlette-positive-control-execution.md`
 - **Evidence boundary:** closeout status recomputation over pinned bytes only; detection state remains a machine-surface endpoint and human adjudication remains the only path to any confirmed classification; nothing here is correctness, adequacy, exploitability, or production acceptance evidence
 
@@ -31,7 +31,13 @@ or claimed here.
 
 The reviewer packet and empty adjudication template are deterministic products
 of the pinned evidence, generated outside the closed pre-registered artifact
-root, which is never modified:
+root, which is never modified. Because pre-registration section 7 named
+`triage_verdicts.json` the adjudication artifact while section 8 void rule 7
+forbids overwriting any pinned artifact after inspection, the adjudication
+record is migrated to the separate post-adjudication schema by transparent
+pre-adjudication amendment
+(`docs/analysis/2026-12-12-starlette-positive-control-adjudication-amendment.md`); the row-shape differences and the rationale-vacuity rule
+change are documented there exactly:
 
 ```bash
 python3 scripts/build_starlette_positive_control_adjudication_packet.py
@@ -60,7 +66,9 @@ sets, the pre-registered decision vocabulary, per-row fingerprint binding to
 the pinned audit findings, automated-identity adjudicator rejection,
 independence declarations, timestamps, source-line-tied rationale for decided
 rows, and machine/human artifact separation. An invalid or incomplete verdict
-sheet is not scored, matching the pre-registration.
+sheet is not scored, matching the pre-registration as transparently amended
+before adjudication (the adjudication record lives in a separate
+post-adjudication artifact; the closed execution root is never modified).
 
 ## 3. Digest pins
 
@@ -77,8 +85,8 @@ Every generated artifact and every pinned input this report derives from:
 | `proofs/oss_positive_control_starlette_form_limit/inputs/vulnerable/starlette/requests.py` | 12303 | `8ff5749426520d23b0ed5960ff591bcca59c32c3b2a4cf3543578a968b0b35f6` |
 | `proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/formparsers.py` | 12079 | `748b5a89cb7ab2a54b994b3cd9d96db0b5250f33c0481a193c807cc722257ec6` |
 | `proofs/oss_positive_control_starlette_form_limit/inputs/patched/starlette/requests.py` | 12708 | `8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44` |
-| `proofs/starlette_positive_control_adjudication/adjudication-packet.v0.json` | 112154 | `826bc5f8a8063d8e8d2b1d441e7c1ef3fe645ef0354f9c83f0472251a89f5e52` |
-| `proofs/starlette_positive_control_adjudication/adjudication-template.v0.json` | 11943 | `6c68e00f6dae889dc0847253ce41515e914b887c2b926a67fa0ba44c8ce9ae37` |
+| `proofs/starlette_positive_control_adjudication/adjudication-packet.v0.json` | 112252 | `b8d0f747c52569a64fabab9cc7acb363f32e11fcc791e3424324f00b386e0cae` |
+| `proofs/starlette_positive_control_adjudication/adjudication-template.v0.json` | 12039 | `02e8b71fba3dc72a55e3964f3f4e98eb2ba78bc2c87944d378dd548e0280784b` |
 
 ## 4. Non-establishment boundaries
 

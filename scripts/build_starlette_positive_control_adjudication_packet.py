@@ -52,6 +52,9 @@ def main(argv=None) -> int:
 
     evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
     output_dir = args.output_dir or (REPO_ROOT / DEFAULT_OUTPUT_DIR)
+    containment = adj.output_containment_problems(output_dir, evidence_root)
+    if containment:
+        raise SystemExit("output containment violation: " + "; ".join(containment))
     for required in (
         "target_manifest.json",
         "run_manifest.json",

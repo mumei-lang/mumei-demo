@@ -14,8 +14,10 @@ defect truth, exploitability, correctness, adequacy, or production acceptance.
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -24,6 +26,7 @@ SCHEMA_PACKET = "mumei-demo.starlette-positive-control-adjudication-packet/v0"
 SCHEMA_ADJUDICATION = "mumei-demo.starlette-positive-control-adjudication/v0"
 COHORT = "starlette-form-limit-positive-control-2026-12-11"
 EVIDENCE_ROOT = Path("proofs/oss_positive_control_starlette_form_limit")
+AMENDMENT_DOC = "docs/analysis/2026-12-12-starlette-positive-control-adjudication-amendment.md"
 RUN_IDS = ("starlette_form_vulnerable", "starlette_form_patched")
 
 PACKET_BOUNDARY = (
@@ -62,6 +65,29 @@ REQUIRED_SCOPE_BUCKETS = frozenset({"unadjudicated_machine_finding", "positive_c
 FORBIDDEN_ADJUDICATOR_TOKENS = frozenset(
     {"ai", "auto", "bot", "claude", "devin", "gpt", "llm", "machine", "model", "synthetic"}
 )
+# Tokens of length >= 3 are also rejected as *substrings* of any alphanumeric word in the
+# identifier, so compound forms like "automated-reviewer" or "automation-botnet" fail
+# closed rather than slipping through word-boundary tokenization. Short ambiguous tokens
+# ("ai") stay exact-word-only to avoid rejecting ordinary pseudonyms. This is a strict
+# pseudonym hygiene rule, not semantic verification of humanity.
+FORBIDDEN_ADJUDICATOR_SUBSTRINGS = frozenset(
+    {
+        "agent",
+        "auto",
+        "automated",
+        "automation",
+        "bot",
+        "claude",
+        "copilot",
+        "devin",
+        "gpt",
+        "llm",
+        "machine",
+        "model",
+        "robot",
+        "synthetic",
+    }
+)
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 
@@ -69,6 +95,7 @@ TEMPLATE_ROW_KEYS = {"row_id", "run_id", "finding_index", "fingerprint", "decisi
 TEMPLATE_TOP_KEYS = {
     "schema",
     "cohort",
+    "amendment",
     "target_manifest_sha256",
     "triage_verdicts_sha256",
     "adjudicator",
@@ -93,6 +120,52 @@ def sha256_bytes(data: bytes) -> str:
 
 def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
+
+
+def valid_iso_utc_timestamp(value: Any) -> bool:
+    """Strict ISO-8601 UTC timestamp validation: shape plus real calendar date/time.
+
+    The regex alone accepts impossible values like ``2026-99-99T99:99:99Z``; the
+    calendar parse rejects those fail-closed.
+    """
+    if not isinstance(value, str) or not ISO_UTC_RE.match(value):
+        return False
+    try:
+        datetime.datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError:
+        return False
+    return True
+
+
+def path_has_symlink_component(path: Path) -> bool:
+    """True when any existing component of the path as written is a symlink."""
+    current = Path(path)
+    while True:
+        if current.is_symlink():
+            return True
+        parent = current.parent
+        if parent == current:
+            return False
+        current = parent
+
+
+def output_containment_problems(output_path: Path, evidence_root: Path) -> list[str]:
+    """Fail-closed containment checks for generated-output paths.
+
+    Generated artifacts must never land inside the closed evidence root, never
+    contain it, and never traverse a symlink path component (which could smuggle
+    writes into the root or overwrite machine artifacts through aliasing).
+    """
+    problems: list[str] = []
+    if path_has_symlink_component(output_path):
+        problems.append(f"output path has a symlink component: {output_path}")
+    out_real = Path(os.path.realpath(output_path))
+    root_real = Path(os.path.realpath(evidence_root))
+    if out_real == root_real or root_real in out_real.parents:
+        problems.append(f"output path is inside the closed evidence root: {output_path}")
+    elif out_real in root_real.parents:
+        problems.append(f"output path contains the closed evidence root: {output_path}")
+    return problems
 
 
 def canonical_bytes(doc: Any) -> bytes:
@@ -301,6 +374,7 @@ def build_packet(evidence_root: Path) -> dict[str, Any]:
         },
         "boundary": PACKET_BOUNDARY,
         "adjudication_protocol": {
+            "amendment": AMENDMENT_DOC,
             "independence_requirements": [
                 "the adjudicator is a real human, never an automated reviewer, LLM-simulated identity, producer self-review, rehearsal verdict, or synthetic verdict sheet",
                 "the adjudicator did not produce the machine output",
@@ -337,6 +411,7 @@ def build_empty_template(evidence_root: Path) -> dict[str, Any]:
     return {
         "schema": SCHEMA_ADJUDICATION,
         "cohort": COHORT,
+        "amendment": AMENDMENT_DOC,
         "target_manifest_sha256": sha256_file(paths["target_manifest"]),
         "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
         "adjudicator": None,
@@ -365,8 +440,13 @@ def build_empty_template(evidence_root: Path) -> dict[str, Any]:
 
 def adjudicator_is_automated(adjudicator: str) -> bool:
     lowered = adjudicator.casefold()
-    tokens = set(re.split(r"[^a-z0-9]+", lowered))
-    return bool(tokens & FORBIDDEN_ADJUDICATOR_TOKENS)
+    words = [word for word in re.split(r"[^a-z0-9]+", lowered) if word]
+    for word in words:
+        if word in FORBIDDEN_ADJUDICATOR_TOKENS:
+            return True
+        if any(token in word for token in FORBIDDEN_ADJUDICATOR_SUBSTRINGS):
+            return True
+    return False
 
 
 def validate_adjudication_document(doc: Any, evidence_root: Path) -> list[str]:
@@ -391,6 +471,8 @@ def validate_adjudication_document(doc: Any, evidence_root: Path) -> list[str]:
         problems.append("cohort mismatch")
     if doc["boundary"] != ADJUDICATION_BOUNDARY:
         problems.append("boundary text mismatch")
+    if doc["amendment"] != AMENDMENT_DOC:
+        problems.append("amendment reference mismatch")
 
     paths = evidence_paths(evidence_root)
     expected_target = sha256_file(paths["target_manifest"])
@@ -410,6 +492,10 @@ def validate_adjudication_document(doc: Any, evidence_root: Path) -> list[str]:
 
     evidence_rows = derive_packet_rows(evidence_root)
     expected_rows = {row["row_id"]: row for row in evidence_rows}
+    line_counts = {
+        row["artifact_path"]: len(row["text"].splitlines())
+        for row in input_file_rows(evidence_root)
+    }
     seen_ids = set()
     any_decided = False
     row_problems = False
@@ -454,6 +540,18 @@ def validate_adjudication_document(doc: Any, evidence_root: Path) -> list[str]:
             or not all(isinstance(item, int) and not isinstance(item, bool) and item >= 1 for item in source_lines)
         ):
             problems.append(f"row {row_id} decided without pinned source line references")
+        else:
+            rel = expected["file_artifact_path"]
+            line_count = line_counts.get(rel) if rel else None
+            if line_count is None:
+                problems.append(f"row {row_id} decided but its finding does not bind a pinned input file")
+            else:
+                out_of_range = [item for item in source_lines if item > line_count]
+                if out_of_range:
+                    problems.append(
+                        f"row {row_id} source lines {out_of_range} outside the pinned source file "
+                        f"line range 1..{line_count}"
+                    )
 
     if seen_ids != set(expected_rows):
         missing = sorted(set(expected_rows) - seen_ids)
@@ -466,8 +564,8 @@ def validate_adjudication_document(doc: Any, evidence_root: Path) -> list[str]:
             problems.append("decided rows require a pseudonymous adjudicator identifier")
         elif adjudicator_is_automated(adjudicator):
             problems.append("adjudicator identifier matches automated-identity tokens; automated verdicts are invalid")
-        if not isinstance(doc["adjudicated_at_utc"], str) or not ISO_UTC_RE.match(doc["adjudicated_at_utc"]):
-            problems.append("decided rows require an ISO-8601 UTC adjudicated_at_utc timestamp")
+        if not valid_iso_utc_timestamp(doc["adjudicated_at_utc"]):
+            problems.append("decided rows require a real calendar ISO-8601 UTC adjudicated_at_utc timestamp")
         declarations = doc["independence_declarations"]
         if isinstance(declarations, dict):
             for key in sorted(INDEPENDENCE_KEYS):

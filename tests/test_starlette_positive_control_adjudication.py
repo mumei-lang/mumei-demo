@@ -638,3 +638,237 @@ def test_closeout_partial_adjudication_state(tmp_path):
     sheet = write_json(tmp_path / "partial.json", partial)
     text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, sheet)
     assert "`partial`" in text
+
+
+# ---------------------------------------------------------------------------
+# Review-fix regressions: calendar timestamps, compound automation tokens,
+# pinned source-line range binding, output containment, amendment binding
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "bad_ts",
+    [
+        "2026-99-99T99:99:99Z",
+        "2026-13-01T00:00:00Z",
+        "2026-00-01T00:00:00Z",
+        "2026-12-32T00:00:00Z",
+        "2026-02-30T00:00:00Z",
+        "2026-12-12T24:00:00Z",
+        "2026-12-12T23:60:00Z",
+        "2026-12-12T23:59:60Z",
+        "2026-12-12T00:00:00.99999999999999999999Z99",
+    ],
+)
+def test_impossible_calendar_timestamp_rejected(tmp_path, bad_ts):
+    """Regression: the bare regex accepted 2026-99-99T99:99:99Z; calendar validation must not."""
+    doc = decided_template(EVIDENCE)
+    doc["adjudicated_at_utc"] = bad_ts
+    problems = validate_doc(tmp_path, doc)
+    assert any("timestamp" in problem for problem in problems), (bad_ts, problems)
+
+
+@pytest.mark.parametrize("good_ts", ["2026-12-12T00:00:00Z", "2026-02-28T23:59:59Z", "2024-02-29T12:00:00Z", "2026-12-12T00:00:00.5Z"])
+def test_real_calendar_timestamp_accepted(tmp_path, good_ts):
+    """Non-vacuity: real calendar timestamps still validate clean."""
+    doc = decided_template(EVIDENCE)
+    doc["adjudicated_at_utc"] = good_ts
+    problems = validate_doc(tmp_path, doc)
+    assert problems == [], problems
+
+
+@pytest.mark.parametrize(
+    "adjudicator",
+    [
+        "automated-reviewer",
+        "automation-botnet",
+        "automated",
+        "automation",
+        "robot-reviewer",
+        "copilot-judge",
+        "agent-007",
+        "machinery-of-review",
+        "modeler-x",
+    ],
+)
+def test_compound_automated_adjudicator_rejected(tmp_path, adjudicator):
+    """Regression: compound automation identities slipped through word tokenization."""
+    doc = decided_template(EVIDENCE)
+    doc["adjudicator"] = adjudicator
+    problems = validate_doc(tmp_path, doc)
+    assert any("automated-identity" in problem for problem in problems), (adjudicator, problems)
+
+
+@pytest.mark.parametrize(
+    "adjudicator",
+    [
+        "reviewer-test-pseudonym-1",
+        "aditya-r",
+        "human-reviewer-two",
+        "j-smith",
+        "auditor-prime",
+    ],
+)
+def test_legitimate_pseudonyms_accepted(tmp_path, adjudicator):
+    """Non-vacuity: ordinary pseudonyms without automation tokens still pass."""
+    doc = decided_template(EVIDENCE)
+    doc["adjudicator"] = adjudicator
+    problems = validate_doc(tmp_path, doc)
+    assert problems == [], (adjudicator, problems)
+
+
+def test_source_line_outside_pinned_range_rejected(tmp_path):
+    """Regression: source_lines=[999999] was accepted; range binding must reject it."""
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = [999999]
+    problems = validate_doc(tmp_path, doc)
+    assert any("outside the pinned source file line range" in problem for problem in problems), problems
+
+
+def test_source_line_at_exact_file_boundary_accepted(tmp_path):
+    """Non-vacuity: the exact final line of the pinned file is in range."""
+    doc = decided_template(EVIDENCE)
+    row = doc["rows"][0]
+    packet_rows = adj.derive_packet_rows(EVIDENCE)
+    expected = next(item for item in packet_rows if item["row_id"] == row["row_id"])
+    rel = expected["file_artifact_path"]
+    line_counts = {
+        item["artifact_path"]: len(item["text"].splitlines())
+        for item in adj.input_file_rows(EVIDENCE)
+    }
+    row["source_lines"] = [1, line_counts[rel]]
+    problems = validate_doc(tmp_path, doc)
+    assert problems == [], problems
+
+
+def test_source_line_one_past_boundary_rejected(tmp_path):
+    doc = decided_template(EVIDENCE)
+    row = doc["rows"][0]
+    packet_rows = adj.derive_packet_rows(EVIDENCE)
+    expected = next(item for item in packet_rows if item["row_id"] == row["row_id"])
+    rel = expected["file_artifact_path"]
+    line_counts = {
+        item["artifact_path"]: len(item["text"].splitlines())
+        for item in adj.input_file_rows(EVIDENCE)
+    }
+    row["source_lines"] = [line_counts[rel] + 1]
+    problems = validate_doc(tmp_path, doc)
+    assert any("outside the pinned source file line range" in problem for problem in problems), problems
+
+
+@pytest.mark.parametrize("bad_line", [0, -1, True, "12"])
+def test_source_line_type_matrix_rejected(tmp_path, bad_line):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = [bad_line]
+    problems = validate_doc(tmp_path, doc)
+    assert problems, bad_line
+
+
+# --- output containment (packet/closeout builders) ---
+
+
+def test_containment_rejects_output_inside_evidence_root(tmp_path):
+    evidence_copy = copy_evidence(tmp_path)
+    inside = evidence_copy / "adjudication"
+    problems = adj.output_containment_problems(inside, evidence_copy)
+    assert any("inside the closed evidence root" in problem for problem in problems)
+
+
+def test_containment_rejects_output_equal_to_evidence_root(tmp_path):
+    evidence_copy = copy_evidence(tmp_path)
+    problems = adj.output_containment_problems(evidence_copy, evidence_copy)
+    assert problems
+
+
+def test_containment_rejects_output_containing_evidence_root(tmp_path):
+    evidence_copy = copy_evidence(tmp_path)
+    problems = adj.output_containment_problems(evidence_copy.parent, evidence_copy)
+    assert any("contains the closed evidence root" in problem for problem in problems)
+
+
+def test_containment_rejects_symlink_component(tmp_path):
+    evidence_copy = copy_evidence(tmp_path)
+    link = tmp_path / "link-dir"
+    real = tmp_path / "real-dir"
+    real.mkdir()
+    link.symlink_to(real)
+    problems = adj.output_containment_problems(link / "subdir", evidence_copy)
+    assert any("symlink component" in problem for problem in problems)
+
+
+def test_containment_accepts_sibling_output(tmp_path):
+    """Non-vacuity: a sibling output directory outside the evidence root passes."""
+    evidence_copy = copy_evidence(tmp_path)
+    sibling = tmp_path / "generated-output"
+    assert adj.output_containment_problems(sibling, evidence_copy) == []
+
+
+def test_packet_builder_cli_refuses_output_inside_evidence_root(tmp_path):
+    evidence_copy = copy_evidence(tmp_path)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/build_starlette_positive_control_adjudication_packet.py",
+            "--evidence-root", str(evidence_copy),
+            "--output-dir", str(evidence_copy),
+        ],
+        capture_output=True, text=True, cwd=Path("."),
+    )
+    assert result.returncode != 0
+    assert "containment" in result.stderr or "containment" in result.stdout
+
+
+def test_packet_builder_cli_refuses_nested_output_inside_evidence_root(tmp_path):
+    """Regression: --output-dir inside the 17-file closed root exited 0 and polluted it."""
+    evidence_copy = copy_evidence(tmp_path)
+    nested = evidence_copy / "adjudication"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/build_starlette_positive_control_adjudication_packet.py",
+            "--evidence-root", str(evidence_copy),
+            "--output-dir", str(nested),
+        ],
+        capture_output=True, text=True, cwd=Path("."),
+    )
+    assert result.returncode != 0
+    assert not nested.exists(), "closed root must not be polluted"
+
+
+# --- amendment binding (review item 1) ---
+
+
+def test_amendment_document_exists_and_covers_required_content():
+    doc_path = Path("docs/analysis/2026-12-12-starlette-positive-control-adjudication-amendment.md")
+    assert doc_path.is_file()
+    text = doc_path.read_text(encoding="utf-8")
+    for required in (
+        "before any",
+        "post-adjudication artifact",
+        "row_id",
+        "decision",
+        "rationale",
+        "outcome-independent",
+        "void rule 7",
+    ):
+        assert required in text, required
+
+
+def test_template_binds_amendment():
+    template = adj.build_empty_template(EVIDENCE)
+    assert template["amendment"] == adj.AMENDMENT_DOC
+
+
+def test_amendment_mismatch_rejected(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["amendment"] = "docs/analysis/some-other-doc.md"
+    problems = validate_doc(tmp_path, doc)
+    assert any("amendment reference mismatch" in problem for problem in problems)
+
+
+def test_closeout_references_amendment():
+    text = Path("docs/analysis/2026-12-12-starlette-positive-control-closeout.md").read_text(encoding="utf-8")
+    assert "2026-12-12-starlette-positive-control-adjudication-amendment.md" in text
+    assert "as transparently amended" in text
+    # the bare imprecise claim must not stand alone
+    assert "matching the pre-registration.\n" not in text

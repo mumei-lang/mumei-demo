@@ -27,6 +27,7 @@ DEFAULT_OUTPUT = Path("docs/analysis/2026-12-12-starlette-positive-control-close
 DEFAULT_PACKET_DIR = Path("proofs/starlette_positive_control_adjudication")
 EXECUTION_REPORT = "docs/analysis/2026-12-11-starlette-positive-control-execution.md"
 PREREGISTRATION = "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md"
+AMENDMENT = "docs/analysis/2026-12-12-starlette-positive-control-adjudication-amendment.md"
 
 
 def pin_row(rel: str, path: Path) -> str:
@@ -103,7 +104,7 @@ def build_closeout(
 
 - **Status:** machine-surface measurement closed out as pinned; independent human adjudication pending
 - **Cohort:** `starlette-form-limit-positive-control-2026-12-11`
-- **Pre-registration:** `{PREREGISTRATION}`
+- **Pre-registration:** `{PREREGISTRATION}` (adjudication-artifact migration transparently amended before adjudication: `{AMENDMENT}`)
 - **Execution report:** `{EXECUTION_REPORT}`
 - **Evidence boundary:** {adj.CLOSEOUT_BOUNDARY}
 
@@ -132,7 +133,13 @@ or claimed here.
 
 The reviewer packet and empty adjudication template are deterministic products
 of the pinned evidence, generated outside the closed pre-registered artifact
-root, which is never modified:
+root, which is never modified. Because pre-registration section 7 named
+`triage_verdicts.json` the adjudication artifact while section 8 void rule 7
+forbids overwriting any pinned artifact after inspection, the adjudication
+record is migrated to the separate post-adjudication schema by transparent
+pre-adjudication amendment
+(`{AMENDMENT}`); the row-shape differences and the rationale-vacuity rule
+change are documented there exactly:
 
 ```bash
 python3 scripts/build_starlette_positive_control_adjudication_packet.py
@@ -161,7 +168,9 @@ sets, the pre-registered decision vocabulary, per-row fingerprint binding to
 the pinned audit findings, automated-identity adjudicator rejection,
 independence declarations, timestamps, source-line-tied rationale for decided
 rows, and machine/human artifact separation. An invalid or incomplete verdict
-sheet is not scored, matching the pre-registration.
+sheet is not scored, matching the pre-registration as transparently amended
+before adjudication (the adjudication record lives in a separate
+post-adjudication artifact; the closed execution root is never modified).
 
 ## 3. Digest pins
 
@@ -205,6 +214,9 @@ def main(argv=None) -> int:
     evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
     packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
     output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
+    containment = adj.output_containment_problems(output, evidence_root)
+    if containment:
+        raise SystemExit("output containment violation: " + "; ".join(containment))
 
     text = build_closeout(REPO_ROOT, evidence_root, packet_dir, args.adjudication)
     payload = text.encode("utf-8")
