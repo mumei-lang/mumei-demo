@@ -1421,6 +1421,12 @@ def main(argv=None) -> int:
             binding_real = None
             root_real_b = None
         if binding_real is not None and root_real_b is not None:
+            written_binding = Path(os.path.abspath(args.binding))
+            if written_binding != binding_real:
+                problems.append(
+                    f"execution binding: binding document path has a symlink component: {args.binding} "
+                    f"resolves to {binding_real}"
+                )
             if root_real_b not in binding_real.parents:
                 problems.append(
                     f"execution binding: binding document is outside the repository root: {args.binding}; "
@@ -1457,12 +1463,24 @@ def main(argv=None) -> int:
             for candidate in candidate_inputs:
                 try:
                     candidate_real = Path(os.path.realpath(candidate))
-                except OSError:
+                except OSError as exc:
+                    problems.append(f"execution binding: cannot resolve protocol artifact path {candidate}: {exc}")
                     continue
                 if candidate_real == root_real or root_real not in candidate_real.parents:
                     problems.append(
                         f"execution binding: protocol artifact is outside the repository root: {candidate}; "
                         "the evidence commit tree binding cannot cover it and verification fails closed"
+                    )
+                    continue
+                # closed artifact identity: no component of the as-written path
+                # may be a symlink — realpath resolution alone would accept a
+                # symlink that happens to resolve back inside the repository,
+                # decoupling the verified bytes from the committed path identity
+                written = Path(os.path.abspath(candidate))
+                if written != candidate_real:
+                    problems.append(
+                        f"execution binding: protocol artifact path has a symlink component: {candidate} "
+                        f"resolves to {candidate_real}"
                     )
                     continue
                 relpath = candidate_real.relative_to(root_real).as_posix()
@@ -1481,7 +1499,11 @@ def main(argv=None) -> int:
                         "the evidence commit must bind the protocol artifact bytes into its tree"
                     )
                     continue
-                local_bytes = candidate_real.read_bytes()
+                try:
+                    local_bytes = candidate_real.read_bytes()
+                except OSError as exc:
+                    problems.append(f"execution binding: cannot read protocol artifact bytes {candidate}: {exc}")
+                    continue
                 tree_bytes = probe.stdout
                 if tree_bytes != local_bytes:
                     problems.append(

@@ -1958,3 +1958,18 @@ def test_verify_binding_effective_doc_bytes_mismatch_detected(tmp_path):
     assert result.returncode != 0
     assert "tree bytes" in result.stdout, result.stdout
 
+
+
+def test_verify_binding_in_repo_symlink_rejected(tmp_path):
+    """An in-repo symlinked artifact path must not satisfy closed artifact identity."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    link = repo / "prereg-link.json"
+    link.symlink_to(frozen_path.name)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(link),
+        "--receipt", str(receipt_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "symlink" in result.stdout
