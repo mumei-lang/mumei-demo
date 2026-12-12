@@ -26,10 +26,10 @@ REPO = Path(__file__).resolve().parent.parent
 VENDORED = REPO / "proofs" / "replacement_recheck" / "vendored"
 ROUND1_REPORT = REPO / "proofs" / "replacement_recheck" / "measurement_report.json"
 OUT = Path("/tmp/it2-r4-freeze-input/baseline_report_round4.json")
-OUT.parent.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, str(REPO / "scripts"))
 import generate_iteration2_candidates as gen  # noqa: E402
+import evidence_containment as ec  # noqa: E402
 
 
 def sha256_file(p: Path) -> str:
@@ -143,7 +143,13 @@ def main() -> int:
         "problems": problems,
     }
     # mumei_binary pin is recorded at freeze time by the executor identity, not by this assembly
-    OUT.write_text(json.dumps(report, indent=2) + "\n")
+    # Regenerable assembly/diagnostic output (not write-once evidence):
+    # corpus-divergence failure artifacts must rewrite atomically, and the
+    # embedded pins.mumei_demo_commit intentionally drifts across commits.
+    # atomic_replace_bytes closes pre-planted symlink/nonregular targets and
+    # symlinked parents before any byte is written; an active same-directory
+    # racing attacker is out of scope (fixed /tmp scratch output).
+    ec.atomic_replace_bytes(OUT, (json.dumps(report, indent=2) + "\n").encode("utf-8"))
     print(json.dumps({
         "rows": len(rows), "ports": len(ports), "problems": problems,
         "sha256": hashlib.sha256(OUT.read_bytes()).hexdigest(),
