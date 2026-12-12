@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import types
 from pathlib import Path
 
@@ -184,6 +185,21 @@ def bench_args(tmp_path, output_name="report.json", retain=True):
     if retain:
         args += ["--retain-bundles", str(tmp_path / "retained")]
     return args
+
+
+def legacy_write_text_oracle(path: Path, text: str) -> None:
+    """Pre-migration write pattern as a proof-of-hole oracle.
+
+    The pre-migration implementations wrote their regenerable outputs with
+    `Path.write_text(...)` directly on the final output path
+    (run_machine_tv_bench.py: `output.write_text(json.dumps(doc, indent=2) + "\n")`;
+    compare_machine_tv_runs.py: `args.output.write_text(json.dumps(diff, ...) + "\n")`;
+    generate_machine_tv_instruction_stream_pilot.py: `args.output.write_text(encoded)`),
+    which silently follows symlinks and truncates/rewrites the victim even
+    when the payload bytes are identical. This oracle reproduces exactly that
+    write operation — same primitive, same final path, same payload — so the
+    pre/post contrast is about the write path, not the bytes."""
+    path.write_text(text, encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -523,13 +539,43 @@ def test_report_output_symlink_victim_refused(tmp_path, monkeypatch):
 
 
 def test_report_output_byte_identical_victim_behind_symlink_refused(tmp_path, monkeypatch):
+    """Byte-identical victim: the victim holds exactly the bytes the writer
+    intends to emit (produced by a real frozen run, pinned). Pre-migration
+    oracle witness: the legacy write_text pattern follows the symlink and
+    rewrites the victim even when the bytes are identical (mtime/ctime move
+    while content is unchanged — proving write-through actually happened,
+    not just byte equality). Post-migration: refusal precedes any open, so
+    the victim's bytes *and* nanosecond timestamps are untouched."""
     freeze_bench(monkeypatch)
+    # intended bytes: exactly what the writer emits, pinned
+    assert bench.main(bench_args(tmp_path, output_name="scratch-report.json", retain=False)) == 0
+    intended = (tmp_path / "scratch-report.json").read_bytes()
+    assert (hashlib.sha256(intended).hexdigest(), len(intended)) == REPORT_PIN
+
+    # pre-migration oracle witness: legacy pattern follows the symlink and
+    # rewrites the byte-identical victim — content unchanged, yet the write
+    # really happened, witnessed by mtime/ctime moving
+    oracle_victim = tmp_path / "oracle-victim.json"
+    oracle_victim.write_bytes(intended)
+    oracle_link = tmp_path / "oracle-report.json"
+    os.symlink(oracle_victim, oracle_link)
+    oracle_before = oracle_victim.stat()
+    time.sleep(0.02)  # beyond coarse inode-timestamp granularity: the rewrite witness must move mtime/ctime
+    legacy_write_text_oracle(oracle_link, intended.decode("utf-8"))
+    oracle_after = oracle_victim.stat()
+    assert oracle_victim.read_bytes() == intended
+    assert (oracle_after.st_mtime_ns, oracle_after.st_ctime_ns) != (oracle_before.st_mtime_ns, oracle_before.st_ctime_ns)
+
+    # migrated writer: refused before any open — bytes and timestamps untouched
     victim = tmp_path / "victim-identical.json"
-    victim.write_bytes(b"x")  # content irrelevant: refusal must precede any content comparison
+    victim.write_bytes(intended)
     report = tmp_path / "report.json"
     os.symlink(victim, report)
-    assert bench.main(bench_args(tmp_path)) == 1
-    assert victim.read_bytes() == b"x"
+    before = victim.stat()
+    assert bench.main(bench_args(tmp_path, retain=False)) == 1
+    after = victim.stat()
+    assert victim.read_bytes() == intended
+    assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 
 def test_report_output_fifo_no_hang(tmp_path, monkeypatch):
@@ -780,14 +826,42 @@ def test_compare_output_symlink_victim_refused(tmp_path, monkeypatch):
 
 
 def test_compare_output_byte_identical_victim_behind_symlink_refused(tmp_path, monkeypatch):
+    """Byte-identical victim holding exactly the intended compare-diff bytes
+    (produced by a real frozen run, pinned). Pre-migration oracle witness:
+    the legacy write_text pattern follows the symlink and rewrites the victim
+    even when bytes are identical — content unchanged, mtime/ctime move.
+    Post-migration: refusal precedes any open, victim bytes and nanosecond
+    timestamps untouched."""
     freeze_compare(monkeypatch)
     base, repeat = compare_inputs(tmp_path)
+    # intended bytes: exactly what the writer emits, pinned
+    scratch = tmp_path / "scratch-diff.json"
+    assert compare.main([str(base), str(repeat), "--output", str(scratch)]) == 0
+    intended = scratch.read_bytes()
+    assert (hashlib.sha256(intended).hexdigest(), len(intended)) == COMPARE_DIFF_PIN
+
+    # pre-migration oracle witness: write-through really happens
+    oracle_victim = tmp_path / "oracle-victim.json"
+    oracle_victim.write_bytes(intended)
+    oracle_link = tmp_path / "oracle-diff.json"
+    os.symlink(oracle_victim, oracle_link)
+    oracle_before = oracle_victim.stat()
+    time.sleep(0.02)  # beyond coarse inode-timestamp granularity: the rewrite witness must move mtime/ctime
+    legacy_write_text_oracle(oracle_link, intended.decode("utf-8"))
+    oracle_after = oracle_victim.stat()
+    assert oracle_victim.read_bytes() == intended
+    assert (oracle_after.st_mtime_ns, oracle_after.st_ctime_ns) != (oracle_before.st_mtime_ns, oracle_before.st_ctime_ns)
+
+    # migrated writer: refused before any open
     victim = tmp_path / "victim.json"
-    victim.write_bytes(b"anything")
+    victim.write_bytes(intended)
     out = tmp_path / "diff.json"
     os.symlink(victim, out)
+    before = victim.stat()
     assert compare.main([str(base), str(repeat), "--output", str(out)]) == 1
-    assert victim.read_bytes() == b"anything"
+    after = victim.stat()
+    assert victim.read_bytes() == intended
+    assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 
 def test_compare_output_fifo_no_hang(tmp_path, monkeypatch):
@@ -947,6 +1021,45 @@ def test_pilot_artifact_symlink_victim_refused(tmp_path, monkeypatch):
         run_pilot(tmp_path, monkeypatch, out)
     assert victim.read_bytes() == b"ORIGINAL-ARTIFACT"
     assert victim.stat().st_mtime_ns == victim_mtime
+
+
+def test_pilot_artifact_byte_identical_victim_behind_symlink_refused(tmp_path, monkeypatch):
+    """Byte-identical victim holding exactly the intended artifact bytes
+    (produced by a real frozen run, pinned). Pre-migration oracle witness:
+    the legacy write_text pattern follows the symlink and rewrites the victim
+    even when bytes are identical — content unchanged, mtime/ctime move.
+    Post-migration: refusal precedes any open, victim bytes and nanosecond
+    timestamps untouched."""
+    # intended bytes: exactly what the writer emits, pinned
+    scratch = tmp_path / "scratch" / "pilot-stream.json"
+    assert run_pilot(tmp_path, monkeypatch, scratch) == 0
+    intended = scratch.read_bytes()
+    assert (hashlib.sha256(intended).hexdigest(), len(intended)) == PILOT_ARTIFACT_PIN
+
+    # pre-migration oracle witness: write-through really happens
+    oracle_victim = tmp_path / "oracle-victim.json"
+    oracle_victim.write_bytes(intended)
+    oracle_link = tmp_path / "oracle-stream.json"
+    os.symlink(oracle_victim, oracle_link)
+    oracle_before = oracle_victim.stat()
+    time.sleep(0.02)  # beyond coarse inode-timestamp granularity: the rewrite witness must move mtime/ctime
+    legacy_write_text_oracle(oracle_link, intended.decode("utf-8"))
+    oracle_after = oracle_victim.stat()
+    assert oracle_victim.read_bytes() == intended
+    assert (oracle_after.st_mtime_ns, oracle_after.st_ctime_ns) != (oracle_before.st_mtime_ns, oracle_before.st_ctime_ns)
+
+    # migrated writer: refused before any open
+    out = tmp_path / "stream" / "pilot-stream.json"
+    out.parent.mkdir(parents=True)
+    victim = tmp_path / "victim-artifact-identical.json"
+    victim.write_bytes(intended)
+    os.symlink(victim, out)
+    before = victim.stat()
+    with pytest.raises(ec.SymlinkTargetRefused):
+        run_pilot(tmp_path, monkeypatch, out)
+    after = victim.stat()
+    assert victim.read_bytes() == intended
+    assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 
 def test_pilot_artifact_parent_symlink_refused(tmp_path, monkeypatch):
