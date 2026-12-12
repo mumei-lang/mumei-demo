@@ -38,6 +38,8 @@ import re
 import sys
 from pathlib import Path
 
+import evidence_containment as ec
+
 ROOT = Path(__file__).resolve().parents[1]
 
 OPEN_STATUSES = {"needs_review", "unformalized"}
@@ -306,7 +308,10 @@ def main() -> int:
             problems.extend(validate_merged_pack(lane, lane_dir, merged, entries))
             text = render(merged)
             if text != pack_path.read_text(encoding="utf-8"):
-                pack_path.write_text(text, encoding="utf-8")
+                # Intentional regenerable output: the pack is deterministically
+                # regenerated in place when stale — atomically, never through a
+                # symlink, never partially.
+                ec.atomic_replace_bytes(pack_path, text.encode("utf-8"))
 
     result = {
         "schema": "mumei-demo.decision-packet-pack-integration/v0",
