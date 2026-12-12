@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import check_execution_chain  # noqa: E402
+from scripts.evidence_containment import append_bytes_line  # noqa: E402
 
 LEDGER_SCHEMA = "mumei-demo.chain-head-publication/v1"
 
@@ -44,9 +45,8 @@ def publish(log_path: Path, ledger_path: Path, lane: str | None = None) -> dict:
     }
     if lane is not None:
         entry["lane"] = lane
-    ledger_path.parent.mkdir(parents=True, exist_ok=True)
-    with ledger_path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(entry, separators=(",", ":")) + "\n")
+    line = json.dumps(entry, separators=(",", ":")) + "\n"
+    append_bytes_line(ledger_path, line.encode("utf-8"))
     return entry
 
 
