@@ -374,3 +374,94 @@ def test_no_sentinel_shaped_output_in_conflict_or_incomplete(measured, tmp_path,
     captured = capsys.readouterr()
     assert SENTINEL not in captured.out.encode() + captured.err.encode()
     assert SENTINEL not in json.dumps(result).encode()
+
+# ---------- sidecar run component closure (reviewer repro regression) ----------
+
+def test_sidecar_run_traversal_reviewer_repro_rejected(tmp_path):
+    """Reviewer repro for #862: run='1/../../../../evil' — the traversal-resolved
+    vacuity input artifact exists, and the pre-fix implementation overwrote the
+    outside victim with witness bytes returning status complete. Post-fix:
+    rejected as a path component before any read/write, victim untouched."""
+    base = tmp_path / "deep" / "inputroot"
+    base.mkdir(parents=True)
+    inp = ts.make_inputs(base)
+    evilrun = "1/../../../../evil"
+    plan = json.loads(inp["plan_path"].read_text())
+    plan["cohorts"]["training"]["keys"][0]["run"] = evilrun
+    inp["plan_path"].write_text(json.dumps(plan))
+    vacdir = inp["vacuity_dir"] / "vacuity_PY05-D01_run1"
+    vacdir.mkdir()
+    input_artifact = (inp["vacuity_dir"] / f"vacuity_PY05-D01_run{evilrun}.json").resolve()
+    input_artifact.parent.mkdir(parents=True, exist_ok=True)
+    input_artifact.write_text(json.dumps({"witness_sha256": "ab" * 32, "witness_raw_values": {"x": 1}}))
+    victim = base / "evil.json"
+    victim.write_bytes(b"VICTIM-ORIGINAL")
+    result = ps.build_sidecar(**inp)
+    assert result["status"] != "complete", "run traversal must never reach a complete issuance"
+    assert victim.read_bytes() == b"VICTIM-ORIGINAL", "outside victim bytes must be unchanged"
+    assert not (inp["output_dir"] / "sidecar-tree").exists(), "no partial final tree"
+
+
+def test_sidecar_run_traversal_counterfactual_nonvacuity(tmp_path):
+    """Nonvacuity: a naive f-string path embedding of the same run value does
+    resolve the traversal — the hole was real, not theoretical."""
+    # mirror the reviewer repro layout exactly: vac nested inside deep/inputroot
+    base = tmp_path / "deep" / "inputroot"
+    vac = base / "vac"
+    nested = vac / "vacuity_PY05-D01_run1"
+    nested.mkdir(parents=True)
+    evilrun = "1/../../../../evil"
+    victim = base / "evil.json"
+    victim.write_bytes(b"VICTIM-ORIGINAL")
+    naive_path = vac / f"vacuity_PY05-D01_run{evilrun}.json"
+    resolved = naive_path.resolve()
+    assert vac not in resolved.parents, "naive embedding escapes the vacuity input root — hole confirmed real"
+    # and the write-side embedding escapes the sidecar tree identically
+    tree = base / "out" / "sidecar-tree"
+    write_naive = tree / "vacuity-witnesses" / f"PY05-D01_run{evilrun}.json"
+    assert tree not in write_naive.resolve().parents
+    assert write_naive.resolve() == victim.resolve(), "write-side naive embedding lands exactly on the victim"
+    import evidence_containment as ec
+    assert ec.path_component_problem(evilrun) is not None
+
+
+@pytest.mark.parametrize("evil", ["1/../x", "../2", "1/./2", "1\\2", "", "."])
+def test_sidecar_run_separator_variants_rejected(tmp_path, evil):
+    inp = ts.make_inputs(tmp_path / f"rin{abs(hash(evil)) % 1000}")
+    plan = json.loads(inp["plan_path"].read_text())
+    plan["cohorts"]["training"]["keys"][0]["run"] = evil
+    inp["plan_path"].write_text(json.dumps(plan))
+    result = ps.build_sidecar(**inp)
+    assert result["status"] == "incomplete", evil
+    assert "run" in result["reason"]
+
+
+def test_sidecar_integer_run_byte_compatible(tmp_path):
+    """integer-like valid runs pass strict validation unchanged — existing
+    valid keys (run 1, 2) remain byte-compatible end to end."""
+    inp = ts.make_inputs(tmp_path / "in")
+    result = ps.build_sidecar(**inp)
+    assert result["status"] == "complete"
+    tree = inp["output_dir"] / "sidecar-tree"
+    assert (tree / "vacuity-witnesses" / "PY05-D01_run1.json").is_file()
+    assert (tree / "vacuity-witnesses" / "PY05-D01_run2.json").is_file()
+
+
+# ---------- output parent non-directory closure ----------
+
+@pytest.mark.parametrize("mod", ["bundle", "sidecar"])
+def test_output_parent_regular_file_refused(measured, tmp_path, mod):
+    """an existing regular file as the output parent component is a structured
+    pre-write refusal — never a crash-only mkdir failure."""
+    parent_file = tmp_path / "parent-file"
+    parent_file.write_bytes(b"i am a file")
+    out = parent_file / "output"
+    if mod == "bundle":
+        result = pack(measured, tmp_path, out)
+    else:
+        inp = ts.make_inputs(tmp_path / "in-pf")
+        inp["output_dir"] = out
+        result = ps.build_sidecar(**inp)
+    assert result["status"] in ("conflict", "incomplete"), result
+    assert parent_file.read_bytes() == b"i am a file"
+

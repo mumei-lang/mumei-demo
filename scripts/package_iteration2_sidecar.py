@@ -130,6 +130,15 @@ def build_sidecar(
         component_problem = ec.path_component_problem(row["id"])
         if component_problem is not None:
             return {"status": "incomplete", "reason": f"cohort key id {row['id']!r} rejected as a path component: {component_problem} — producer-controlled keys are never written as traversal"}
+        # run is equally a path carrier: it is embedded verbatim into both the
+        # vacuity input read path and the vacuity-witnesses output path, so a
+        # separator/dot-carrying run traverses on READ (input artifact lookup)
+        # and on WRITE (witness copy) alike. Strict single-component
+        # validation before any path derivation — integer-like valid runs are
+        # digit strings and pass unchanged (byte-compatible).
+        run_problem = ec.path_component_problem(str(row["run"]))
+        if run_problem is not None:
+            return {"status": "incomplete", "reason": f"cohort key run {row['run']!r} rejected as a path component: {run_problem} — producer-controlled keys are never written as traversal"}
 
     refused_rows: set[tuple[str, int]] = set()
     if refusals_path is not None:

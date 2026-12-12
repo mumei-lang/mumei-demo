@@ -304,6 +304,8 @@ def output_root_problem(path) -> str | None:
     for parent in (path.parent, *path.parent.parents):
         if parent.is_symlink():
             return f"output root parent component is a symlink: {parent}"
+        if parent.exists() and not parent.is_dir():
+            return f"output root parent component is an existing non-directory: {parent}"
     if path.exists() and not path.is_dir():
         return f"output root exists and is not a directory: {path}"
     return None
