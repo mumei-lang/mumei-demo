@@ -210,16 +210,24 @@ transparency log. Its strength and its limits are exactly these:
   exceeded`, measured against live seasalp). The token machinery is
   implemented offline: `scripts/sigsum_token.py` constructs and
   verifies tokens locally (pinned against the upstream documented test
-  keypair) and `scripts/sigsum_witness.py` attaches the optional
+  keypair, and emitting the zone-relative `_sigsum_v1 IN TXT "<hex>"`
+  record line exactly as upstream `sigsum-token record` does) and
+  `scripts/sigsum_witness.py` attaches the optional
   `MUMEI_DEMO_SIGSUM_TOKEN` value as the header on the add-leaf POST.
-  Live acquisition remains dormant until the operator registers a
-  domain, generates the rate-limit keypair (distinct from the
-  leaf-signing key, per the upstream recommendation) and publishes the
-  DNS record (mumei-demo#468); whether the wired header is accepted by
-  the live log is unverified until that prerequisite is met. The token
-  is a static, non-secret string, so no additional secret custody is
-  needed beyond the rate-limit private key itself. All offline
-  verification paths are unaffected.
+  When the token is configured, the operator also sets
+  `MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY` (the rate-limit *public* key —
+  non-secret), and the token is cryptographically verified against it
+  and the pinned log key before any network use: malformed,
+  noncanonical, wrong-key and wrong-log-key tokens are rejected with
+  zero requests emitted. Live acquisition remains dormant until the
+  operator registers a domain, generates the rate-limit keypair
+  (distinct from the leaf-signing key, per the upstream
+  recommendation) and publishes the DNS record (mumei-demo#468);
+  whether the wired header is accepted by the live log is unverified
+  until that prerequisite is met. The token is a static, non-secret
+  string, so no additional secret custody is needed beyond the
+  rate-limit private key itself. All offline verification paths are
+  unaffected.
 - **Limit — availability at acquisition time**: submission and
   cosignature collection are online operations with a bounded budget
   (5 minutes). Log downtime, network failure or budget expiry degrades

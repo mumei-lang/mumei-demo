@@ -8,8 +8,9 @@ logs for per-domain rate limiting (sigsum-go ``pkg/submit-token`` and log-go
   ``b"sigsum.org/v1/submit-token\\x00" + <log public key raw bytes>``
 - the add-leaf request carries it as ``Sigsum-Token: <domain> <signature hex>``
 - the log verifies the signature against a key looked up from the DNS TXT
-  record ``_sigsum_v1.<domain>``; the DNS label value is the hex-encoded
-  rate-limit public key
+  record ``_sigsum_v1.<domain>``; the operator publishes it with the
+  zone-relative owner line ``_sigsum_v1 IN TXT "<hex>"`` exactly as upstream
+  ``sigsum-token record`` emits it
 
 Boundary: this is offline machinery only. Live witnessing remains dormant
 until the operator registers a domain and publishes the DNS record
@@ -113,12 +114,15 @@ def parse_token_header(value: str) -> tuple[str, bytes]:
     return domain, bytes.fromhex(parts[1])
 
 
-def dns_txt_record(domain: str, rate_limit_public_key: bytes) -> str:
-    """The DNS TXT record line an operator publishes, e.g. `_sigsum_v1.example.org IN TXT "<hex>"`."""
-    domain = validate_domain(domain)
+def dns_txt_record(rate_limit_public_key: bytes) -> str:
+    """The DNS TXT record line exactly as upstream `sigsum-token record` emits it:
+    `_sigsum_v1 IN TXT "<hex>"` — a zone-relative owner name meant for the domain's
+    own zone file. The log looks up `_sigsum_v1.<domain>` at verification time; the
+    owner is deliberately NOT the FQDN form, matching upstream byte-for-byte.
+    """
     if len(rate_limit_public_key) != 32:
         raise SigsumTokenError("rate-limit public key must be 32 raw bytes")
-    return f'{DNS_LABEL}.{domain} IN TXT "{rate_limit_public_key.hex()}"'
+    return f'{DNS_LABEL} IN TXT "{rate_limit_public_key.hex()}"'
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -130,9 +134,8 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--log-key-hex", required=True, help="hex-encoded 32-byte log public key")
     create.add_argument("--domain", required=True)
 
-    record = sub.add_parser("record", help="print the DNS TXT record line for the rate-limit public key")
+    record = sub.add_parser("record", help="print the zone-relative DNS TXT record line exactly as upstream sigsum-token record")
     record.add_argument("--rate-limit-public-key-hex", required=True)
-    record.add_argument("--domain", required=True)
 
     verify = sub.add_parser("verify", help="offline-verify a token against the rate-limit public key")
     verify.add_argument("--rate-limit-public-key-hex", required=True)
@@ -157,7 +160,7 @@ def main(argv=None) -> int:
             return 0
         if args.command == "record":
             public_key = _decode_hex(args.rate_limit_public_key_hex, 32, "rate-limit public key")
-            print(dns_txt_record(args.domain, public_key))
+            print(dns_txt_record(public_key))
             return 0
         if args.command == "verify":
             public_key = _decode_hex(args.rate_limit_public_key_hex, 32, "rate-limit public key")

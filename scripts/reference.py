@@ -209,6 +209,13 @@ ENVIRONMENT_VARIABLES = (
         "design. Live witnessing remains dormant until the operator publishes the DNS record (mumei-demo#468).",
     ),
     (
+        "MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY",
+        "unset (required when MUMEI_DEMO_SIGSUM_TOKEN is set)",
+        "Hex-encoded 32-byte Ed25519 rate-limit *public* key the submit token is cryptographically "
+        "verified against before any network use; non-secret public material. Mandatory when the "
+        "token is configured: an unverifiable token is never submitted.",
+    ),
+    (
         "NL_REQUIREMENTS_FILE",
         "`spec_text.md`",
         "Read from repos.env, then the process environment; selects the natural-language requirements input.",

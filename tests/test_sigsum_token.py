@@ -231,20 +231,27 @@ def test_parse_rejects_non_string():
 # ---------------------------------------------------------------------------
 
 
-def test_dns_txt_record_exact_golden():
-    record = dns_txt_record(UPSTREAM_DOMAIN, bytes.fromhex(UPSTREAM_PUBLIC_HEX))
-    assert record == f'{DNS_LABEL}.{UPSTREAM_DOMAIN} IN TXT "{UPSTREAM_PUBLIC_HEX}"'
-    assert record == f'_sigsum_v1.test.sigsum.org IN TXT "{UPSTREAM_PUBLIC_HEX}"'
+def test_dns_txt_record_exact_upstream_format():
+    """Zone-relative owner exactly as upstream `sigsum-token record` emits it.
+
+    Upstream (sigsum-go cmd/sigsum-token) prints `%s IN TXT "%x"` with label
+    `_sigsum_v1` and takes no domain argument: the record is meant for the
+    domain's own zone file, and the log expands `_sigsum_v1.<domain>` at lookup
+    time. We mirror that byte-for-byte rather than emitting an FQDN owner.
+    """
+    record = dns_txt_record(bytes.fromhex(UPSTREAM_PUBLIC_HEX))
+    assert record == f'_sigsum_v1 IN TXT "{UPSTREAM_PUBLIC_HEX}"'
+
+
+def test_dns_txt_record_has_no_domain_suffix():
+    record = dns_txt_record(bytes.fromhex(UPSTREAM_PUBLIC_HEX))
+    assert UPSTREAM_DOMAIN not in record
+    assert "_sigsum_v1." not in record
 
 
 def test_dns_txt_record_rejects_wrong_key_length():
     with pytest.raises(SigsumTokenError):
-        dns_txt_record(UPSTREAM_DOMAIN, b"\x00" * 16)
-
-
-def test_dns_txt_record_rejects_bad_domain():
-    with pytest.raises(SigsumTokenError):
-        dns_txt_record("nodot", bytes.fromhex(UPSTREAM_PUBLIC_HEX))
+        dns_txt_record(b"\x00" * 16)
 
 
 # ---------------------------------------------------------------------------
@@ -331,10 +338,9 @@ def test_cli_record_exact_output():
     result = _run_cli(
         "record",
         "--rate-limit-public-key-hex", UPSTREAM_PUBLIC_HEX,
-        "--domain", UPSTREAM_DOMAIN,
     )
     assert result.returncode == 0
-    assert result.stdout.strip() == f'_sigsum_v1.{UPSTREAM_DOMAIN} IN TXT "{UPSTREAM_PUBLIC_HEX}"'
+    assert result.stdout.strip() == f'_sigsum_v1 IN TXT "{UPSTREAM_PUBLIC_HEX}"'
 
 
 def test_cli_derive_public_key_matches_upstream():
@@ -352,7 +358,7 @@ def test_cli_no_command_exits_nonzero():
 def test_cli_main_returns_two_for_unknown_command_path():
     # defensive: argparse requires a command, so the fallthrough is unreachable via CLI;
     # the in-process call still returns a nonzero code rather than raising.
-    assert cli_main(["record", "--rate-limit-public-key-hex", UPSTREAM_PUBLIC_HEX, "--domain", UPSTREAM_DOMAIN]) == 0
+    assert cli_main(["record", "--rate-limit-public-key-hex", UPSTREAM_PUBLIC_HEX]) == 0
 
 
 # ---------------------------------------------------------------------------
@@ -400,7 +406,7 @@ class HeaderCapturingLog:
         self.server.server_close()
 
 
-def _submit(log, submit_token=None):
+def _submit(log, submit_token=None, rate_limit_public_key=None):
     key = _key()
     return sigsum_witness.submit_and_collect(
         b"\x11" * 32,
@@ -410,14 +416,23 @@ def _submit(log, submit_token=None):
         quorum_hint=2,
         poll_interval_seconds=0,
         submit_token=submit_token,
+        rate_limit_public_key=rate_limit_public_key,
     )
+
+
+def _make_valid_token(log, domain=UPSTREAM_DOMAIN):
+    """A cryptographically valid token for the mock log plus its rate-limit keypair."""
+    rate_limit_key = _key()
+    log_key_bytes = _raw(log.log_key)
+    signature = make_submit_token(rate_limit_key, log_key_bytes)
+    return format_token_header(domain, signature), _raw(rate_limit_key)
 
 
 def test_witness_attaches_token_header_on_add_leaf():
     log = HeaderCapturingLog()
     try:
-        header = f"{UPSTREAM_DOMAIN} {GOLDEN_SIGNATURE_HEX}"
-        status, _proof = _submit(log, submit_token=header)
+        header, public_key = _make_valid_token(log)
+        status, _proof = _submit(log, submit_token=header, rate_limit_public_key=public_key)
         assert status == "complete"
         assert len(log.posts) == 1
         path, _body, headers = log.posts[0]
@@ -441,8 +456,8 @@ def test_witness_without_token_sends_no_token_header():
 def test_witness_token_header_absent_on_gets():
     log = HeaderCapturingLog()
     try:
-        header = f"{UPSTREAM_DOMAIN} {GOLDEN_SIGNATURE_HEX}"
-        _submit(log, submit_token=header)
+        header, public_key = _make_valid_token(log)
+        _submit(log, submit_token=header, rate_limit_public_key=public_key)
         assert log.gets, "expected tree-head polling requests"
         for _path, headers in log.gets:
             assert HEADER_NAME not in headers
@@ -486,14 +501,17 @@ def test_witness_token_error_chains_token_error():
 # ---------------------------------------------------------------------------
 
 
-def _witness_env(log, monkeypatch, tmp_path, token=None):
+def _witness_env(log, monkeypatch, tmp_path, token=None, token_public_key=None):
     seed = _key()
     monkeypatch.setenv("MUMEI_DEMO_SIGSUM_KEY", seed.private_bytes_raw().hex())
     monkeypatch.setenv("MUMEI_DEMO_SIGSUM_LOG_KEY", _raw(log.log_key).hex())
     monkeypatch.setenv("MUMEI_DEMO_SIGSUM_LOG_URL", log.url)
     monkeypatch.delenv(sigsum_witness.SIGSUM_TOKEN_ENV, raising=False)
+    monkeypatch.delenv("MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY", raising=False)
     if token is not None:
         monkeypatch.setenv(sigsum_witness.SIGSUM_TOKEN_ENV, token)
+    if token_public_key is not None:
+        monkeypatch.setenv("MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY", token_public_key.hex())
     monkeypatch.setattr(sigsum_witness, "DEFAULT_POLL_INTERVAL_SECONDS", 0)
     return seed
 
@@ -501,8 +519,8 @@ def _witness_env(log, monkeypatch, tmp_path, token=None):
 def test_attempt_witness_passes_token_through(monkeypatch, tmp_path, capsys):
     log = HeaderCapturingLog()
     try:
-        header = f"{UPSTREAM_DOMAIN} {GOLDEN_SIGNATURE_HEX}"
-        _witness_env(log, monkeypatch, tmp_path, token=header)
+        header, public_key = _make_valid_token(log)
+        _witness_env(log, monkeypatch, tmp_path, token=header, token_public_key=public_key)
         chain_head = "ab" * 32
         outdir = tmp_path / "pack"
         outdir.mkdir()
@@ -559,3 +577,149 @@ def test_cli_source_has_no_secret_printing():
     for statement in prints:
         assert "rate_limit_key" not in statement
         assert "seed" not in statement
+
+
+# ---------------------------------------------------------------------------
+# Review-fix regressions: pre-network cryptographic verification
+# ---------------------------------------------------------------------------
+
+
+def test_wellformed_wrong_signature_token_never_reaches_network():
+    """Regression: a well-formed token with a wrong signature used to POST once.
+
+    With the rate-limit public key configured, cryptographic verification runs
+    before any network use and zero requests must be emitted.
+    """
+    log = HeaderCapturingLog()
+    try:
+        wrong_key = _key()
+        signature = make_submit_token(wrong_key, _raw(log.log_key))
+        header = format_token_header(UPSTREAM_DOMAIN, signature)
+        # present the correct-rate-limit-key-shaped but non-matching public key:
+        different_public_key = _raw(_key())
+        with pytest.raises(sigsum_witness.SigsumWitnessError, match="does not verify"):
+            _submit(log, submit_token=header, rate_limit_public_key=different_public_key)
+        assert log.posts == []
+        assert log.gets == []
+    finally:
+        log.stop()
+
+
+def test_token_signed_for_wrong_log_key_never_reaches_network():
+    """Token valid for a *different* log key must fail verification pre-network."""
+    log = HeaderCapturingLog()
+    try:
+        rate_limit_key = _key()
+        foreign_log_key = _raw(_key())
+        signature = make_submit_token(rate_limit_key, foreign_log_key)
+        header = format_token_header(UPSTREAM_DOMAIN, signature)
+        with pytest.raises(sigsum_witness.SigsumWitnessError, match="does not verify"):
+            _submit(log, submit_token=header, rate_limit_public_key=_raw(rate_limit_key))
+        assert log.posts == []
+        assert log.gets == []
+    finally:
+        log.stop()
+
+
+def test_token_without_rate_limit_public_key_never_reaches_network():
+    """A token configured without its verification key is misconfiguration, fail-closed."""
+    log = HeaderCapturingLog()
+    try:
+        header, _public_key = _make_valid_token(log)
+        with pytest.raises(sigsum_witness.SigsumWitnessError, match="without the rate-limit public key"):
+            _submit(log, submit_token=header, rate_limit_public_key=None)
+        assert log.posts == []
+        assert log.gets == []
+    finally:
+        log.stop()
+
+
+def test_valid_token_with_correct_key_passes_pre_network_verification():
+    """Non-vacuity: the cryptographically valid token still submits exactly once."""
+    log = HeaderCapturingLog()
+    try:
+        header, public_key = _make_valid_token(log)
+        status, _proof = _submit(log, submit_token=header, rate_limit_public_key=public_key)
+        assert status == "complete"
+        assert len(log.posts) == 1
+        assert log.posts[0][2].get(HEADER_NAME) == header
+    finally:
+        log.stop()
+
+
+def test_upstream_golden_token_verifies_against_upstream_key():
+    """End-to-end interop: golden vector verifies through the witness path."""
+    log = HeaderCapturingLog()
+    try:
+        # craft a token with the upstream documented rate-limit seed over the mock log key
+        upstream_key = Ed25519PrivateKey.from_private_bytes(UPSTREAM_SEED)
+        signature = make_submit_token(upstream_key, _raw(log.log_key))
+        header = format_token_header(UPSTREAM_DOMAIN, signature)
+        status, _proof = _submit(log, submit_token=header, rate_limit_public_key=bytes.fromhex(UPSTREAM_PUBLIC_HEX))
+        assert status == "complete"
+        assert len(log.posts) == 1
+    finally:
+        log.stop()
+
+
+def test_attempt_witness_wrong_signature_token_degrades_without_submission(monkeypatch, tmp_path, capsys):
+    log = HeaderCapturingLog()
+    try:
+        wrong_key = _key()
+        signature = make_submit_token(wrong_key, _raw(log.log_key))
+        header = format_token_header(UPSTREAM_DOMAIN, signature)
+        # env carries a mismatched public key: operator misconfiguration
+        _witness_env(log, monkeypatch, tmp_path, token=header, token_public_key=_raw(_key()))
+        outdir = tmp_path / "pack"
+        outdir.mkdir()
+        sigsum_witness.attempt_witness("ab" * 32, outdir)
+        assert log.posts == []
+        assert not (outdir / sigsum_witness.SIGSUM_PROOF_FILE).exists()
+        assert "degraded" in capsys.readouterr().out
+    finally:
+        log.stop()
+
+
+def test_attempt_witness_token_without_key_env_degrades_without_submission(monkeypatch, tmp_path, capsys):
+    log = HeaderCapturingLog()
+    try:
+        header, _public_key = _make_valid_token(log)
+        _witness_env(log, monkeypatch, tmp_path, token=header, token_public_key=None)
+        outdir = tmp_path / "pack"
+        outdir.mkdir()
+        sigsum_witness.attempt_witness("ab" * 32, outdir)
+        assert log.posts == []
+        assert not (outdir / sigsum_witness.SIGSUM_PROOF_FILE).exists()
+        assert "degraded" in capsys.readouterr().out
+    finally:
+        log.stop()
+
+
+def test_attempt_witness_malformed_token_key_hex_degrades(monkeypatch, tmp_path, capsys):
+    log = HeaderCapturingLog()
+    try:
+        header, _public_key = _make_valid_token(log)
+        _witness_env(log, monkeypatch, tmp_path, token=header)
+        monkeypatch.setenv("MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY", "zz")
+        outdir = tmp_path / "pack"
+        outdir.mkdir()
+        sigsum_witness.attempt_witness("ab" * 32, outdir)
+        assert log.posts == []
+        assert "degraded" in capsys.readouterr().out
+    finally:
+        log.stop()
+
+
+def test_attempt_witness_wrong_length_token_key_degrades(monkeypatch, tmp_path, capsys):
+    log = HeaderCapturingLog()
+    try:
+        header, _public_key = _make_valid_token(log)
+        _witness_env(log, monkeypatch, tmp_path, token=header)
+        monkeypatch.setenv("MUMEI_DEMO_SIGSUM_TOKEN_PUBLIC_KEY", "ab" * 16)
+        outdir = tmp_path / "pack"
+        outdir.mkdir()
+        sigsum_witness.attempt_witness("ab" * 32, outdir)
+        assert log.posts == []
+        assert "misconfigured token public key length" in capsys.readouterr().out
+    finally:
+        log.stop()
