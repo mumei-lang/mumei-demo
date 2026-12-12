@@ -81,7 +81,9 @@ TOOLCHAIN_KEYS = {
     "uv_version",
 }
 HARNESS_PROVENANCE_KEYS = [
+    "base_interpreter",
     "checkout_pycache_free",
+    "checkout_startup_customization_free",
     "checkout_venv_free",
     "dotenv_absent_in_checkout",
     "environment_built_from_pinned_lock",
@@ -298,7 +300,7 @@ def test_base_and_venv_interpreters_are_separated() -> None:
     flat = squashed(doc_text())
     # construction consumes the base interpreter; the audit runs the venv one
     assert '"--python", "<base-python-absolute-path>"' in flat
-    assert "<venv-python-absolute-path -B -m agent audit" in flat
+    assert '"<venv-python-absolute-path>","-B","-m","agent","audit"' in flat
     # the venv interpreter location is exactly frozen
     assert "`<ephemeral-build-root>/.venv/bin/python`" in flat
     # interpreter-relationship booleans are frozen harness keys
@@ -351,11 +353,12 @@ def test_frozen_command_shape_carries_bytecode_prevention() -> None:
     # the writable pinned checkout during the audit itself, contradicting
     # the pycache-zero void requirement.
     flat = squashed(doc_text())
-    assert "<venv-python-absolute-path -B -m agent audit \\" in flat
+    # array form: the interpreter token is immediately followed by -B
+    assert '"<venv-python-absolute-path>","-B","-m","agent","audit"' in flat
     # and the non-`-B` shape must not appear as the audit invocation
-    assert "<venv-python-absolute-path -m agent audit" not in flat
+    assert '"<venv-python-absolute-path>","-m"' not in flat
     # and the audit never runs the base interpreter directly
-    assert "<python-absolute-path -B -m agent audit" not in flat
+    assert '"<base-python-absolute-path>","-B","-m","agent","audit"' not in flat
 
 
 def test_doc_and_manifest_environment_contracts_cross_validate() -> None:
@@ -599,7 +602,7 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "absolute path of the tool",
         "`git ls-files --others --ignored --exclude-standard`",
         "never collapses ignored directories",
-        "<venv-python-absolute-path -B -m agent audit",
+        '"<venv-python-absolute-path>","-B","-m","agent","audit"',
         "Bytecode generation prevention",
         "voiding the measurement under the zero-count requirement",
         "PYTHONDONTWRITEBYTECODE",
@@ -707,34 +710,55 @@ def test_layout_spec_and_registry_registration_are_digest_bound() -> None:
     assert "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json" not in v0_entries[0]["owner"]
 
 
-def test_audit_command_block_has_no_forbidden_execution_flags() -> None:
+FROZEN_AUDIT_ARGV = [
+    "/usr/bin/env", "-i",
+    "PATH=/usr/bin:/bin",
+    "HOME=<fresh-empty-ephemeral-home>",
+    "TMPDIR=<ephemeral-tempdir>",
+    "LC_ALL=C.UTF-8",
+    "MUMEI_SPEC_CACHE_DIR=",
+    "PYTHON_DOTENV_DISABLED=1",
+    "PYTHONHASHSEED=0",
+    "MUMEI_BIN=<pinned-mumei-binary>",
+    "PYTHONPATH=<pinned-mumei-agent-checkout>",
+    "<venv-python-absolute-path>",
+    "-B", "-m", "agent", "audit",
+    "--code-file", "<absolute-artifact-input-dir>",
+    "--language", "python",
+    "--format", "json",
+    "--output", "<artifact-root>/<run>.audit.json",
+    "--sarif-output", "<artifact-root>/<run>.sarif.json",
+    "--fail-on", "never",
+]
+
+
+def test_audit_command_shape_is_exact_frozen_argv_array() -> None:
+    # the frozen audit command is a JSON argv array, never a shell string —
+    # reconstructed verbatim token-by-token; any drift in token count,
+    # order, or env-assignment order fails non-vacuously
     text = doc_text()
-    blocks = re.findall(r"```bash\n(.*?)```", text, flags=re.S)
-    assert len(blocks) == 1
-    command = blocks[0]
-    for required in [
-        "env -i",
-        "PATH=/usr/bin:/bin",
-        "HOME=<fresh-empty-ephemeral-home>",
-        "TMPDIR=<ephemeral-tempdir>",
-        "LC_ALL=C.UTF-8",
-        "MUMEI_SPEC_CACHE_DIR=",
-        "PYTHON_DOTENV_DISABLED=1",
-        "MUMEI_BIN=<pinned-mumei-binary>",
-        "PYTHONPATH=<pinned-mumei-agent-checkout>",
-        "<venv-python-absolute-path> -B -m agent audit",
-        "--code-file <absolute-artifact-input-dir>",
-        "--output <artifact-root>/<run>.audit.json",
-        "> <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt",
-        "--language python",
-        "--format json",
-        "--sarif-output <artifact-root>/<run>.sarif.json",
-        "--fail-on never",
-    ]:
-        assert required in command
-    assert "env -u" not in command, "subtraction-based env inheritance is not closed-world"
+    canonical = "[" + ",".join(f'"{token}"' for token in FROZEN_AUDIT_ARGV) + "]"
+    assert canonical in text, "exact frozen argv array missing or drifted"
+    assert len(FROZEN_AUDIT_ARGV) == 28
+    flat = squashed(text)
+    # redirect tokens are forbidden inside the argv — capture is a runner
+    # contract of exclusive-write handles on the final evidence files
+    assert "Redirect tokens are forbidden inside the argv" in flat
+    assert "exclusive-write handles" in flat
+    assert "no shell redirection" in flat
+    # no shell interpretation anywhere
+    assert "No shell" in flat
+    assert "control operator is permitted" in flat
+    # exec form design decision is explicit and validator-friendly
+    assert "/usr/bin/env" in canonical
+    assert "exec form" in flat
+    assert "byte-identical to what the" in flat
+    # the recorded command is the argv array in runs[].command
+    assert "`runs[].command`" in flat
+    # subtraction-based env inheritance stays forbidden
+    assert "env -u" not in text
     for forbidden in manifest()["lane"]["forbidden_flags"]:
-        assert forbidden not in command
+        assert forbidden not in canonical
 
 
 def test_no_starlette_terms_or_paths_leak_into_werkzeug_manifest() -> None:
@@ -763,8 +787,8 @@ def test_audit_environment_pins_pythonhashseed() -> None:
     assert env["fixed_assignments"]["PYTHONHASHSEED"] == "0"
     assert "PYTHONHASHSEED" not in env["dynamic_keys"]
     flat = squashed(doc_text())
-    # frozen command shape carries the exact assignment
-    assert "PYTHONHASHSEED=0 \\" in flat
+    # frozen command shape carries the exact assignment as an argv token
+    assert '"PYTHONHASHSEED=0"' in flat
     # the justification and the honest limitation are documented
     assert "Hash randomization is a runtime semantic input" in flat
     assert "pinned public input rather than per-process unrecorded entropy" in flat
@@ -806,8 +830,11 @@ def test_venv_probe_replaces_unobservable_audit_internal_keys() -> None:
     assert "`before_werkzeug_multipart_vulnerable`" in flat
     assert "`before_werkzeug_multipart_patched`" in flat
     # probe reports sys.executable/sys.prefix/_base_executable/base_prefix/version
-    assert "`sys._base_executable`" in flat
-    assert "`sys.base_prefix`" in flat
+    # (carried inside the frozen probe code string itself)
+    assert "sys._base_executable" in PROBE_CODE
+    assert "sys.base_prefix" in PROBE_CODE
+    assert "sys.executable" in PROBE_CODE
+    assert "sys.prefix" in PROBE_CODE
     # the exact probe code is frozen byte-for-byte in the document
     assert PROBE_CODE in doc_text()
 
@@ -853,7 +880,7 @@ def test_venv_probe_runs_closed_shape_is_frozen() -> None:
     assert "array of exactly three rows in" in flat
     assert "fixed phase order" in flat
     # each row carries exactly these keys
-    for key in ("`phase`", "`exit_code`", "`stderr`", "`stdout_json`"):
+    for key in ("`phase`", "`exit_code`", "`stdout`", "`stderr`", "`stdout_json`"):
         assert key in flat, f"row key {key} missing"
     # stdout_json exact keys are pinned
     for key in ("`base_executable`", "`base_prefix`", "`executable`", "`prefix`",
@@ -878,3 +905,80 @@ def test_venv_probe_runs_closed_shape_is_frozen() -> None:
     # the placeholder-free freeze statement
     assert "byte for byte, with no whitespace or token drift" in flat
     assert "<frozen-probe-code>" not in flat
+
+
+def test_probe_raw_stdout_closure_is_byte_exact() -> None:
+    flat = squashed(doc_text())
+    # raw stdout recorded per row, canonical equality check is the only
+    # accepted comparison — strict total parse, exactly one newline
+    assert "`stdout` (the raw probe stdout as a UTF-8" in flat
+    assert "byte-for-byte" in flat
+    assert 'json.dumps(stdout_json, sort_keys=True, separators=(",",":"))' in flat
+    assert "exactly one trailing newline" in flat
+    assert "strict and total" in flat
+    # void cases explicit
+    assert "an extra output line, a missing newline, two newlines, or" in flat
+    assert "malformed JSON are all void surface" in flat
+    # lenient parsing forbidden
+    assert "Prefix extraction, lenient parsing," in flat
+    assert "scanning for the JSON object inside noise output is forbidden" in flat
+
+
+def test_base_interpreter_object_mechanizes_comparison() -> None:
+    flat = squashed(doc_text())
+    # object shape frozen
+    assert "`base_interpreter` mechanizes the base-interpreter comparison" in flat
+    for key in ("`path`", "`realpath`", "`installation_root`"):
+        assert key in flat, f"base_interpreter key {key} missing"
+    # path is the construction argv token — one recorded value, no parallel truth
+    assert "byte-identical to the token following" in flat
+    assert "`--python` in the recorded construction argv" in flat
+    # installation_root derivation frozen
+    assert "`os.path.dirname(os.path.dirname(realpath))`" in flat
+    # comparison rules mechanical
+    assert '`stdout_json["real_executable"]` must equal `base_interpreter["realpath"]`' in flat
+    assert '`os.path.realpath(stdout_json["base_executable"])`' in flat
+    assert "explicit realpath" in flat
+    assert "never raw string equality" in flat
+    assert '`stdout_json["base_prefix"]` must equal' in flat
+    assert '`base_interpreter["installation_root"]`' in flat
+    # recorded object is the comparison input — replayable without live env
+    assert "recorded object is the comparison input, never a live recomputation" in flat
+    # present in the closed enumeration constant
+    assert "base_interpreter" in HARNESS_PROVENANCE_KEYS
+
+
+def test_startup_customization_is_separate_closure_key() -> None:
+    flat = squashed(doc_text())
+    # not a rider on the pycache scan — its own provenance key
+    assert "its own provenance key, not a rider on" in flat
+    assert "`checkout_startup_customization_free`" in flat
+    assert "checkout_startup_customization_free" in HARNESS_PROVENANCE_KEYS
+    # absence verification requirement and void surface
+    assert "no" in flat and "`sitecustomize.py` and no `usercustomize.py`" in flat
+    assert "their" in flat and "presence voids" in flat
+
+
+def test_home_tmpdir_freshness_semantics_are_machine_verifiable() -> None:
+    flat = squashed(doc_text())
+    # per-process distinctness is required, not optional
+    assert "its own" in flat
+    assert "distinct fresh empty absolute ephemeral `HOME`" in flat
+    assert "distinct fresh" in flat
+    assert "empty absolute ephemeral `TMPDIR`" in flat
+    # the shared-HOME failure mode is the documented reason
+    assert "unrecorded input to the second audit" in flat
+    # at minimum the two audits never share either directory
+    assert "vulnerable and patched audits never share a `HOME` or a `TMPDIR`" in flat
+    # validator mechanically checks the three properties from recorded values
+    assert "distinctness" in flat
+    assert "absoluteness" in flat
+    assert "outsideness" in flat
+    assert "the `HOME` values differ and the" in flat
+    assert "`TMPDIR` values differ" in flat
+    assert "`runs[].command`" in flat
+    # probe invocations get their own directories
+    assert "probe invocations use their own directories" in flat
+    # any violation is void, not advisory
+    assert "Any sharing, reuse, relative path, or" in flat
+    assert "inside-root value is fail-closed void surface" in flat

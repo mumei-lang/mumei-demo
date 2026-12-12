@@ -218,28 +218,48 @@ Mandatory environment/process constraints:
 - no target build, install, import, test, server, exploit, or native replay is
   permitted.
 
-Frozen audit command shape, instantiated once per run:
+Frozen audit command shape, instantiated once per run — a JSON array of
+exact argv tokens, never a shell string:
 
-```bash
-env -i \
-  PATH=/usr/bin:/bin \
-  HOME=<fresh-empty-ephemeral-home> \
-  TMPDIR=<ephemeral-tempdir> \
-  LC_ALL=C.UTF-8 \
-  MUMEI_SPEC_CACHE_DIR= \
-  PYTHON_DOTENV_DISABLED=1 \
-  PYTHONHASHSEED=0 \
-  MUMEI_BIN=<pinned-mumei-binary> \
-  PYTHONPATH=<pinned-mumei-agent-checkout> \
-  <venv-python-absolute-path> -B -m agent audit \
-    --code-file <absolute-artifact-input-dir> \
-    --language python \
-    --format json \
-    --output <artifact-root>/<run>.audit.json \
-    --sarif-output <artifact-root>/<run>.sarif.json \
-    --fail-on never \
-    > <artifact-root>/<run>.stdout.txt 2> <artifact-root>/<run>.stderr.txt
 ```
+["/usr/bin/env","-i","PATH=/usr/bin:/bin","HOME=<fresh-empty-ephemeral-home>","TMPDIR=<ephemeral-tempdir>","LC_ALL=C.UTF-8","MUMEI_SPEC_CACHE_DIR=","PYTHON_DOTENV_DISABLED=1","PYTHONHASHSEED=0","MUMEI_BIN=<pinned-mumei-binary>","PYTHONPATH=<pinned-mumei-agent-checkout>","<venv-python-absolute-path>","-B","-m","agent","audit","--code-file","<absolute-artifact-input-dir>","--language","python","--format","json","--output","<artifact-root>/<run>.audit.json","--sarif-output","<artifact-root>/<run>.sarif.json","--fail-on","never"]
+```
+
+The array is the command: exactly these 28 tokens in exactly this order,
+including the exact order of the environment-assignment tokens. No shell
+interpretation, substitution, expansion, or control operator is permitted at
+any point — the runner executes the array directly (exec form), so what the
+run manifest records in `runs[].command` is byte-identical to what the
+operating system was asked to execute, with each `<...>` placeholder
+substituted by its pinned execution value. The `/usr/bin/env -i` exec form is
+deliberate: the environment assignments are visible inside the recorded argv
+itself rather than in an unrecorded subprocess env mapping, so a validator
+can verify the closed environment from the command array alone. Redirect
+tokens are forbidden inside the argv: stdout and stderr capture is a runner
+contract, not shell syntax — the runner opens the row's `stdout`/`stderr`
+final evidence files as exclusive-write handles (failing if the file already
+exists) and passes them as the process's stdout/stderr file descriptors, so
+no shell redirection, no temporary capture file, and no post-hoc copy exists.
+
+HOME/TMPDIR freshness semantics are exact and machine-verifiable: every
+process in the measurement — the environment construction, each of the three
+probe invocations, and each of the two audit processes — runs with its own
+distinct fresh empty absolute ephemeral `HOME` and its own distinct fresh
+empty absolute ephemeral `TMPDIR`. Cross-process reuse of either directory is
+forbidden: a shared `HOME` would let the first audit's cache or user-site
+state become unrecorded input to the second audit, so at minimum the
+vulnerable and patched audits never share a `HOME` or a `TMPDIR`, and the
+probe invocations use their own directories rather than the construction's or
+any audit's. Each value must be an absolute path outside the evidence
+artifact root, the pinned checkout, and the input roots, and each directory
+must be created fresh and empty for its process and never reused. A validator
+verifies all of this mechanically from the recorded `runs[].command`
+environment-assignment values and the construction/probe env records alone:
+for every pair of distinct processes the `HOME` values differ and the
+`TMPDIR` values differ (distinctness); every value is an absolute path
+(absoluteness); no value lies inside the artifact root, the pinned checkout,
+or the input roots (outsideness). Any sharing, reuse, relative path, or
+inside-root value is fail-closed void surface.
 
 The audit process environment is closed by construction: `env -i` starts from
 an empty environment, not from the invoker's inherited one, and exactly the
@@ -353,7 +373,8 @@ do not themselves establish correctness or finding truth.
   (never a mere echo of the toolchain object). The object carries exactly the
   keys in the following closed enumeration and no others; a validator must fail
   closed on any missing key and on any extra key:
-  `checkout_pycache_free`, `checkout_venv_free`, `dotenv_absent_in_checkout`,
+  `base_interpreter`, `checkout_pycache_free`, `checkout_startup_customization_free`,
+  `checkout_venv_free`, `dotenv_absent_in_checkout`,
   `environment_built_from_pinned_lock`, `environment_construction_command`,
   `environment_construction_cwd`, `environment_construction_env_keyset`,
   `environment_construction_env_values`, `environment_construction_exit_code`,
@@ -471,7 +492,8 @@ do not themselves establish correctness or finding truth.
   voids the measurement — construction with unpinned tooling is not a
   reproducible measurement.
 
-  Interpreter binding keys: `python_executable` is exactly
+  Interpreter binding keys: `base_interpreter` (the object mechanized in
+  the probe paragraph below); `python_executable` is exactly
   `<venv-python-absolute-path>`, never the base interpreter;
   `python_executable_outside_checkout` (boolean: the interpreter and the
   virtual environment live in an ephemeral path outside the pinned source
@@ -531,24 +553,33 @@ do not themselves establish correctness or finding truth.
   in `venv_probe_env_keyset` and `venv_probe_cwd`. Because that allowlist
   carries `PYTHONPATH` pointing at the pinned checkout, interpreter startup
   would execute any `sitecustomize.py` or `usercustomize.py` present there as
-  unrecorded code — the preflight checkout scan that computes
-  `checkout_pycache_free` must therefore also verify the absence of both
-  files anywhere inside the pinned checkout (none exist in the pinned
-  checkout — verified at pre-registration time), and their presence voids
-  the measurement exactly as a `__pycache__` artifact does.
+  unrecorded code — this closure is its own provenance key, not a rider on
+  another scan: `checkout_startup_customization_free` (boolean: no
+  `sitecustomize.py` and no `usercustomize.py` exists anywhere inside the
+  pinned checkout — verified absent at pre-registration time), and their
+  presence voids the measurement exactly as a `__pycache__` artifact does.
 
   `venv_probe_runs` is the machine-checkable execution record — argv alone
   proves nothing about what the probe observed, so the measured output is
   recorded, never merely the invocation: an array of exactly three rows in
   the fixed phase order above, where each row has exactly the keys `phase`
   (one of the three exact phase strings), `exit_code` (integer; any nonzero
-  value voids the measurement), `stderr` (string; any non-empty value voids
+  value voids the measurement), `stdout` (the raw probe stdout as a UTF-8
+  string), `stderr` (string; any non-empty value voids
   the measurement — interpreter startup noise is contamination), and
   `stdout_json` (the parsed probe stdout object with exactly the keys
   `base_executable`, `base_prefix`, `executable`, `prefix`,
   `real_executable`, and `version` — no missing or extra key, matching the
-  `sort_keys` compact JSON the frozen code prints). A missing row, an extra
-  row, or wrong phase order is fail-closed void surface. A validator
+  `sort_keys` compact JSON the frozen code prints). The raw `stdout` is not
+  decorative: a validator must verify byte-for-byte that `stdout` equals
+  `json.dumps(stdout_json, sort_keys=True, separators=(",",":"))` plus
+  exactly one trailing newline. This makes the parse strict and total —
+  the whole stdout must be exactly one compact canonical JSON object and
+  one newline; an extra output line, a missing newline, two newlines, or
+  malformed JSON are all void surface. Prefix extraction, lenient parsing,
+  or scanning for the JSON object inside noise output is forbidden — the
+  canonical equality check is the only accepted comparison. A missing row,
+  an extra row, or wrong phase order is fail-closed void surface. A validator
   verifies every probe claim directly from the recorded `stdout_json`
   values of these rows — never from the argv alone. The aggregate booleans
   are derived across all three rows: a `*_matches` boolean is true only
@@ -561,12 +592,30 @@ do not themselves establish correctness or finding truth.
   `<ephemeral-build-root>/.venv/bin/python` invocation path),
   `venv_probe_sys_prefix_matches` (probe `sys.prefix` equals exactly
   `<ephemeral-build-root>/.venv`), `venv_probe_base_executable_matches`
-  (`os.path.realpath` of the probe `sys.executable` equals
-  `os.path.realpath` of the base interpreter AND probe `sys._base_executable`
-  canonicalizes to the same base interpreter), `venv_probe_base_prefix_match`
-  (probe `sys.base_prefix` equals the base interpreter installation root),
+  (the base-interpreter comparison of the probe output, mechanized below),
+  `venv_probe_base_prefix_match`
+  (probe `sys.base_prefix` equals the base interpreter installation root,
+  mechanized below),
   `venv_probe_version_matches` (probe reports exactly the pinned
-  `python_version` `3.12.16`). The sys cross-checks, not the argv string, are
+  `python_version` `3.12.16`).
+
+  `base_interpreter` mechanizes the base-interpreter comparison: a harness
+  provenance object with exactly the keys `path`, `realpath`, and
+  `installation_root`, where `path` is byte-identical to the token following
+  `--python` in the recorded construction argv (the construction input and
+  the audit-time comparison share one recorded value — no parallel truth),
+  `realpath` is `os.path.realpath` of that path recomputed at execution
+  time, and `installation_root` is exactly
+  `os.path.dirname(os.path.dirname(realpath))`. The comparison rules are
+  fixed mechanically: in every probe row
+  `stdout_json["real_executable"]` must equal `base_interpreter["realpath"]`;
+  `os.path.realpath(stdout_json["base_executable"])` — an explicit realpath
+  canonicalization, never raw string equality — must equal
+  `base_interpreter["realpath"]`; and `stdout_json["base_prefix"]` must equal
+  `base_interpreter["installation_root"]`. Because every input to these
+  comparisons is recorded evidence, a validator can re-derive consistency
+  even in an environment where the pinned interpreter no longer exists —
+  the recorded object is the comparison input, never a live recomputation. The sys cross-checks, not the argv string, are
   what prove the venv was actually entered. All boolean false values void the
   measurement. The construction command is no longer merely narrated in the
   execution report: it is a machine-readable provenance field. All boolean
