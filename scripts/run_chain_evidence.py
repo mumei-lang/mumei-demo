@@ -29,7 +29,11 @@ TIMEOUT_SECONDS = 600
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # W5a trusted-child handoff closure: every file hashed here is either
+    # child-created scratch output or a copy derived from it, so the read
+    # passes no-follow/no-nonregular closure first — a pre-planted symlink
+    # or FIFO victim is refused with zero bytes read rather than hashed.
+    return hashlib.sha256(ec.closed_read_bytes(path)).hexdigest()
 
 
 def _write_json(path: Path, value: dict[str, Any]) -> None:
@@ -69,7 +73,16 @@ def _run_stage(
     if result.returncode != 0:
         raise RuntimeError(f"stage '{stage}' exited with status {result.returncode}")
     if stdout_path is not None:
-        stdout_path.write_text(result.stdout, encoding="utf-8")
+        # W5a: the capture path lives in the child's working directory, so a
+        # child can pre-create it as a symlink/nonregular before exiting.
+        # Exclusive no-follow creation refuses anything pre-planted — the
+        # parent never writes through a child-controlled redirection.
+        try:
+            ec.atomic_write_bytes(stdout_path, result.stdout.encode("utf-8"))
+        except (ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+            raise RuntimeError(f"stage '{stage}' capture path is contaminated: {exc}") from exc
+        except OSError as exc:
+            raise RuntimeError(f"stage '{stage}' could not write captured output ({type(exc).__name__})") from exc
     return result.stdout
 
 
@@ -177,11 +190,20 @@ def produce(
             work_path / "verify.json",
         )
         log_source = work_path / ".mumei" / "execution-log.jsonl"
+        # honesty nit: is_file() follows symlinks, so a dangling symlink would
+        # be misclassified as ordinary absence — distinguish contamination
+        # (anything exists but is not a regular file) from true absence.
         if not log_source.is_file():
+            if os.path.lexists(log_source):
+                raise RuntimeError(
+                    "stage 'copy-execution-log' found .mumei/execution-log.jsonl but it is not a regular file — contamination, not absence"
+                )
             raise RuntimeError("stage 'copy-execution-log' could not find .mumei/execution-log.jsonl")
         try:
-            shutil.copyfile(log_source, work_path / "execution-log.jsonl")
-        except OSError as exc:
+            ec.copy_file_closed(log_source, work_path / "execution-log.jsonl")
+        except ec.UntrustedSourceRefused as exc:
+            raise RuntimeError(f"stage 'copy-execution-log' refused a contaminated execution log: {exc}") from exc
+        except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
             raise RuntimeError("stage 'copy-execution-log' could not copy the execution log") from exc
 
         _run_stage(
@@ -190,7 +212,10 @@ def produce(
             "native-bundle build",
             ["native-bundle", "build", "chain.mm", "-o", "bundle"],
         )
-        build_id = _sha256(work_path / "bundle" / "native-bundle.json")
+        try:
+            build_id = _sha256(work_path / "bundle" / "native-bundle.json")
+        except ec.UntrustedSourceRefused as exc:
+            raise RuntimeError(f"stage 'native-bundle build' produced a contaminated bundle record: {exc}") from exc
         _run_stage(
             binary,
             work_path,
@@ -210,7 +235,9 @@ def produce(
         evidence_digest = _sha256(work_path / "evidence.json")
         manifest_path = work_path / "manifest.json"
         try:
-            manifest_path.write_bytes(canonical_verify_manifest(build_id, evidence_digest))
+            ec.atomic_write_bytes(manifest_path, canonical_verify_manifest(build_id, evidence_digest))
+        except (ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
+            raise RuntimeError(f"stage 'write-manifest' manifest path is contaminated: {exc}") from exc
         except OSError as exc:
             raise RuntimeError("stage 'write-manifest' could not create the verify manifest") from exc
         _run_stage(
@@ -243,15 +270,26 @@ def produce(
                     mumei_bin=binary,
                     native_bundle_record=work_path / "bundle" / "native-bundle.json",
                 )
-                shutil.copytree(
+                # W5a: the evidence-pack tree is child/agent-produced output
+                # crossing back into the parent — scan the whole tree
+                # no-follow before any byte is copied.
+                ec.copy_tree_closed(
                     temporary_output / "evidence-pack",
                     work_path / "audit-pack",
-                    symlinks=False,
                 )
-                shutil.copyfile(reference_contract, work_path / "audit-reference.mm")
+                # W5a: although the source is a static repo contract, the
+                # destination lives in the child-working scratch root and
+                # earlier child stages (verify/native-bundle build/...) ran
+                # before this copy — a child can pre-create
+                # audit-reference.mm as a symlink/FIFO. Exclusive no-follow
+                # create refuses anything pre-planted; the copied bytes are
+                # identical to the pre-migration copyfile.
+                ec.copy_file_closed(reference_contract, work_path / "audit-reference.mm")
         except build_ci_evidence_pack.EvidencePackError as exc:
             raise RuntimeError(f"stage 'audit-pack' failed ({exc})") from exc
-        except OSError as exc:
+        except ec.UntrustedSourceRefused as exc:
+            raise RuntimeError(f"stage 'audit-pack' refused a contaminated evidence-pack tree: {exc}") from exc
+        except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
             raise RuntimeError(f"stage 'audit-pack' failed ({type(exc).__name__})") from exc
 
         repository = Path(__file__).resolve().parents[1]
@@ -264,7 +302,9 @@ def produce(
         )
         retained_fixed = retained_root / BENCH_CASE / "fixed"
         try:
-            shutil.copyfile(retained_fixed / "case.mm", work_path / "bench" / "case.mm")
+            # W5a: retained benchmark artifacts are bench-child-created
+            # output — every copy crosses the child→parent handoff closed.
+            ec.copy_file_closed(retained_fixed / "case.mm", work_path / "bench" / "case.mm")
             for name in (
                 "native-bundle.json",
                 "proof-cert.json",
@@ -274,8 +314,10 @@ def produce(
             ):
                 destination = work_path / "bench" / "bundle" / name
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(retained_fixed / "bundle" / name, destination)
-        except OSError as exc:
+                ec.copy_file_closed(retained_fixed / "bundle" / name, destination)
+        except ec.UntrustedSourceRefused as exc:
+            raise RuntimeError(f"stage 'bench' refused a contaminated retained bundle member: {exc}") from exc
+        except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
             raise RuntimeError(f"stage 'bench' could not retain fixed bundle ({type(exc).__name__})") from exc
 
         # W4c packaging tail containment: the persistent output tree is an
@@ -292,18 +334,23 @@ def produce(
         published = False
         try:
             try:
+                # W5a: several work_tree members are child-created output
+                # (chain.proof.json, bundle/*, bench/*) — every copy into the
+                # persistent staging tree crosses the handoff closed. The
+                # copies are byte-identical to the pre-migration copyfile.
                 for relative in REQUIRED_ARTIFACTS:
                     if relative.startswith("audit-pack/"):
                         continue
                     destination = staging / relative
                     destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(work_path / relative, destination)
-                shutil.copytree(
+                    ec.copy_file_closed(work_path / relative, destination)
+                ec.copy_tree_closed(
                     work_path / "audit-pack",
                     staging / "audit-pack",
-                    symlinks=False,
                 )
-            except OSError as exc:
+            except ec.UntrustedSourceRefused as exc:
+                raise RuntimeError(f"stage 'copy-artifacts' refused contaminated child output: {exc}") from exc
+            except (OSError, ec.OverwriteConflict, ec.SymlinkTargetRefused) as exc:
                 raise RuntimeError(f"stage 'copy-artifacts' failed ({type(exc).__name__})") from exc
 
             external_certificate = _read_json(staging / "chain.proof.json", "verify")
