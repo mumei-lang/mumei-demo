@@ -519,6 +519,14 @@ def _load_channel_file(path: Path, pattern: re.Pattern, validator, challenge, no
 
 def scan_channel_artifacts(session_dir: Path, challenge=None, now=None, captures=None):
     out = {"evidence": [], "links": [], "problems": []}
+    session_dir = Path(session_dir)
+    session_problem = hi.session_dir_problem(session_dir)
+    if session_problem is not None:
+        out["problems"].append(session_problem)
+        return out
+    if not session_dir.is_dir():
+        out["problems"].append("session dir is absent or not a directory")
+        return out
     evidence_paths = sorted(session_dir.glob("channel-evidence-*.json"))
     link_paths = sorted(session_dir.glob("channel-capture-link-*.json"))
     for path in evidence_paths:
@@ -1050,7 +1058,9 @@ def run_i1_capture(script_path: Path, session_dir: Path, evidence: dict, content
         payload = hi.strict_json_bytes(proc.stdout)
     except (ValueError, json.JSONDecodeError):
         return None, ["I1 capture stdout was not strict JSON"]
-    if not isinstance(payload, dict) or payload.get("status") != "capture_recorded":
+    if not isinstance(payload, dict) or set(payload) != {"status", "capture_index", "capture_sha256"}:
+        return None, ["I1 capture stdout exact keys mismatch"]
+    if payload.get("status") != "capture_recorded":
         return None, ["I1 capture stdout status mismatch"]
     if not isinstance(payload.get("capture_index"), int) or isinstance(payload.get("capture_index"), bool):
         return None, ["I1 capture stdout shape mismatch"]
