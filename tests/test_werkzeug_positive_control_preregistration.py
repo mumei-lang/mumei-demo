@@ -252,8 +252,9 @@ def test_construction_shape_freezes_cwd_and_env_keyset() -> None:
     assert "`environment_construction_cwd`" in flat
     assert "`environment_construction_env_keyset`" in flat
     # exact frozen argv pattern
-    assert '`[<uv-absolute-path' in flat
-    assert '"sync", "--locked",' in flat
+    assert '`[<uv-absolute-path>, "--no-config",' in flat
+    assert '"sync", "--locked", "--no-install-project", "--no-python-downloads",' in flat
+    assert '"--python", "<python-absolute-path>", "--project",' in flat
     assert '"--project",' in flat
     # frozen env keyset: exactly four names
     assert "`HOME` (fresh ephemeral" in flat
@@ -528,8 +529,15 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "ephemeral build root",
         "byte copies of the pinned `pyproject.toml` and `uv.lock`",
         '`[<uv-absolute-path',
-        '"sync", "--locked", "--project",',
+        '`[<uv-absolute-path>, "--no-config",',
+        '"sync", "--locked", "--no-install-project",',
+        '"--project",',
+        '"--python",',
         "`UV_CACHE_DIR`",
+        "`uv_version`",
+        "`uv_binary_path`",
+        "honest residual limitation",
+        "closes uv configuration",
         "independent of the caller's cwd",
     ]
     flat = squashed(text)

@@ -375,23 +375,53 @@ do not themselves establish correctness or finding truth.
   construction command ran in), `environment_construction_env_keyset` (the
   exact sorted list of environment variable names the construction process
   carried — construction is environment-sensitive and an unrecorded inherited
-  variable makes the argv non-reproducible), and
+  variable makes the argv non-reproducible), `uv_version` (exact `uv
+  --version` output), `uv_binary_path` (absolute path of the uv binary),
+  and
   `environment_construction_exit_code` (integer; must be exactly zero).
   The construction shape itself is frozen so the argv is reproducible rather
   than incidental: an ephemeral build root outside the pinned checkout is
   created fresh; byte copies of the pinned `pyproject.toml` and `uv.lock`
   are placed in it and their SHA-256 recomputed against the toolchain pins
   before any build step (a drifted copy voids the measurement); the
-  construction command is exactly `[<uv-absolute-path>, "sync", "--locked",
-  "--project", "<ephemeral-build-root>"]` run with cwd set to that same
-  ephemeral build root, so the argv is independent of the caller's cwd; and
-  the construction environment keyset is exactly `HOME` (fresh ephemeral
+  construction command is exactly `[<uv-absolute-path>, "--no-config",
+  "sync", "--locked", "--no-install-project", "--no-python-downloads",
+  "--python", "<python-absolute-path>", "--project",
+  "<ephemeral-build-root>"]` run with cwd set to that same ephemeral build
+  root, so the argv is independent of the caller's cwd. `--no-config` leads
+  the argv as a uv global option ahead of the subcommand — the position uv
+  documents for global options and the shape independent dry-run verification
+  confirmed accepted and project-metadata-preserving Each flag is
+  load-bearing for closedness, verified against uv semantics: `--locked`
+  forbids lockfile re-resolution; `--no-install-project` is required because
+  the build root holds only the `pyproject.toml`/`uv.lock` byte copies — the
+  audit code itself arrives exclusively through `PYTHONPATH` from the pinned
+  checkout, so project installation (which would fail without the package
+  tree and its readme, or worse, silently build from a partial copy) is
+  disabled rather than repaired; `--no-config` closes uv configuration
+  discovery — a fresh ephemeral `HOME` alone does not stop uv reading system
+  or project-level `uv.toml`/`[tool.uv]` configuration, and undiscovered
+  configuration is unrecorded execution input; `--no-python-downloads`
+  forbids uv fetching interpreter bytes outside the pin set; and `--python
+  <python-absolute-path>` pins the exact interpreter — the same absolute
+  Python 3.12.16 interpreter whose version the harness verifies — so uv
+  cannot select a different interpreter through `.python-version` files,
+  PATH resolution, or its own managed-python chain. The construction
+  environment keyset is exactly `HOME` (fresh ephemeral
   home), `PATH` (fixed `/usr/bin:/bin`), `TMPDIR` (ephemeral), and
   `UV_CACHE_DIR` (ephemeral cache path outside the checkout) — no other
   variable, so `uv` cannot pick up credential-bearing or behavior-altering
   inherited configuration. The recorded `environment_construction_cwd` must
   equal that build root and `environment_construction_env_keyset` must equal
-  exactly those four names sorted; any deviation is void surface. The
+  exactly those four names sorted; any deviation is void surface.
+  `uv_version` (the exact `uv --version` output string) and
+  `uv_binary_path` (the absolute path of the uv binary used) are recorded in
+  the harness provenance as machine-readable keys, so version drift is at
+  least visible to a validator. The uv binary itself remains version-sensitive
+  tooling outside the current pin set — an honest residual limitation: this
+  amendment does not digest-pin uv because the installer-distributed binary
+  hash is not a stable upstream artifact pin; closing that gap is future
+  work, not silently assumed here. The
   construction command is no longer merely narrated in the execution report:
   it is a machine-readable provenance field. All boolean false values, a
   nonzero construction exit code, or a non-empty
