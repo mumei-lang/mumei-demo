@@ -331,6 +331,10 @@ def _validate_channel_evidence(obj, challenge=None, now=None) -> list[str]:
         if transcript["extraction_rule"] not in EXTRACTION_RULES:
             problems.append("channel_evidence.transport_transcript.extraction_rule: enum violation")
         if transcript["transcript_base64"] is not None:
+            if not isinstance(transcript["transcript_sha256"], str) or not SHA256_RE.match(transcript["transcript_sha256"]):
+                problems.append("channel_evidence.transport_transcript.transcript_sha256: lowercase 64-hex required")
+            if not isinstance(transcript["transcript_byte_count"], int) or isinstance(transcript["transcript_byte_count"], bool):
+                problems.append("channel_evidence.transport_transcript.transcript_byte_count: integer required")
             transcript_bytes = _b64decode_exact(
                 transcript["transcript_base64"],
                 "channel_evidence.transport_transcript.transcript_base64",
@@ -699,6 +703,8 @@ def collect_content_bytes(args) -> tuple[bytes | None, bytes | None, dict, list[
     problems: list[str] = []
     if (args.content_file is None) == (not args.derive_content):
         return None, None, {}, ["exactly one of --content-file or --derive-content is required"]
+    if args.transport_transcript_file == "-":
+        return None, None, {}, ["--transport-transcript-file must be a closed file path, not stdin"]
     if args.derive_content:
         if not args.transport_transcript_file:
             return None, None, {}, ["--derive-content requires --transport-transcript-file"]

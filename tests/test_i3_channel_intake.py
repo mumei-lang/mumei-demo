@@ -848,6 +848,13 @@ def test_validate_channel_evidence_exact_keys_and_mixed_transcript_nullness_reje
     }
     assert any("all null or all non-null" in p for p in hic.validate_channel_evidence(evidence))
     evidence["transport_transcript"] = {
+        "transcript_base64": base64.b64encode(b"x").decode(),
+        "transcript_sha256": hashlib.sha256(b"x").hexdigest(),
+        "transcript_byte_count": True,
+        "extraction_rule": "identity",
+    }
+    assert any("transcript_byte_count: integer required" in p for p in hic.validate_channel_evidence(evidence))
+    evidence["transport_transcript"] = {
         "transcript_base64": None, "transcript_sha256": None,
         "transcript_byte_count": None, "extraction_rule": "operator-verbatim",
     }
