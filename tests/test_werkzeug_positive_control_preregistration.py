@@ -56,6 +56,7 @@ EXPECTED_KEYSET = [
     "MUMEI_BIN",
     "MUMEI_SPEC_CACHE_DIR",
     "PATH",
+    "PYTHONHASHSEED",
     "PYTHONPATH",
     "PYTHON_DOTENV_DISABLED",
     "TMPDIR",
@@ -64,6 +65,7 @@ EXPECTED_FIXED = {
     "LC_ALL": "C.UTF-8",
     "MUMEI_SPEC_CACHE_DIR": "",
     "PATH": "/usr/bin:/bin",
+    "PYTHONHASHSEED": "0",
     "PYTHON_DOTENV_DISABLED": "1",
 }
 EXPECTED_DYNAMIC = ["HOME", "MUMEI_BIN", "PYTHONPATH", "TMPDIR"]
@@ -78,6 +80,42 @@ TOOLCHAIN_KEYS = {
     "uv_binary_sha256",
     "uv_version",
 }
+HARNESS_PROVENANCE_KEYS = [
+    "checkout_pycache_free",
+    "checkout_venv_free",
+    "dotenv_absent_in_checkout",
+    "environment_built_from_pinned_lock",
+    "environment_construction_command",
+    "environment_construction_cwd",
+    "environment_construction_env_keyset",
+    "environment_construction_env_values",
+    "environment_construction_exit_code",
+    "mumei_agent_checkout_clean",
+    "mumei_agent_commit_match",
+    "mumei_agent_ignored_files",
+    "mumei_agent_untracked_files",
+    "pyproject_sha256_match",
+    "python_executable",
+    "python_executable_outside_checkout",
+    "uv_binary_path",
+    "uv_binary_sha256_match",
+    "uv_lock_sha256_match",
+    "uv_version",
+    "venv_probe_argv",
+    "venv_probe_base_executable_matches",
+    "venv_probe_base_prefix_match",
+    "venv_probe_cwd",
+    "venv_probe_env_keyset",
+    "venv_probe_executed_after_construction",
+    "venv_probe_executed_before_each_audit",
+    "venv_probe_sys_executable_matches",
+    "venv_probe_sys_prefix_matches",
+    "venv_probe_version_matches",
+    "venv_python_distinct_from_base",
+    "venv_python_inside_build_root",
+    "venv_python_realpath_matches_base",
+]
+
 TARGET_KEYS = {"run_id", "role", "repo", "url", "tag", "commit_sha", "language", "target_glob", "files"}
 FILE_PIN_KEYS = {"path", "bytes", "sha256", "git_blob_sha1"}
 ARTIFACT_POLICY_KEYS = {
@@ -255,10 +293,9 @@ def test_base_and_venv_interpreters_are_separated() -> None:
     assert "<venv-python-absolute-path -B -m agent audit" in flat
     # the venv interpreter location is exactly frozen
     assert "`<ephemeral-build-root>/.venv/bin/python`" in flat
-    # all four relationship booleans are frozen harness keys
+    # interpreter-relationship booleans are frozen harness keys
     for key in ("venv_python_inside_build_root", "venv_python_realpath_matches_base",
-                "venv_python_version_match", "venv_python_distinct_from_base",
-                "venv_python_sys_executable_matches", "venv_python_sys_prefix_matches"):
+                "venv_python_distinct_from_base"):
         assert f"`{key}`" in flat
     # realpath equality to the BASE interpreter — inside-build-root realpath
     # is impossible for a standard venv symlink and must not be required
@@ -573,13 +610,13 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "`uv_binary_path`",
         "`venv_python_inside_build_root`",
         "`venv_python_realpath_matches_base`",
-        "`venv_python_sys_executable_matches`",
-        "`venv_python_sys_prefix_matches`",
+        "`venv_probe_sys_executable_matches`",
+        "`venv_probe_sys_prefix_matches`",
         "`environment_construction_env_values`",
         "`uv_binary_sha256_match`",
         "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313",
         "lexical",
-        "`venv_python_version_match`",
+        "`venv_probe_version_matches`",
         "`venv_python_distinct_from_base`",
         "Base versus venv interpreter separation",
         "silently bypass the lock-built dependencies",
@@ -706,3 +743,92 @@ def test_manifest_candidate_rule_paths_match_input_layout() -> None:
     flat = squashed(doc_text())
     assert "inputs/vulnerable/werkzeug/sansio/multipart.py" in flat
     assert "inputs/vulnerable/werkzeug/formparser.py" in flat
+
+
+def test_audit_environment_pins_pythonhashseed() -> None:
+    # PYTHONHASHSEED regression guard: hash randomization is a runtime
+    # semantic input; an unpinned seed makes any hash-order-sensitive audit
+    # behavior an unrecorded execution input. The pin must appear in the
+    # machine-readable contract, the frozen command shape, and the prose.
+    env = manifest()["lane"]["closed_environment"]
+    assert "PYTHONHASHSEED" in env["exact_keyset"]
+    assert env["fixed_assignments"]["PYTHONHASHSEED"] == "0"
+    assert "PYTHONHASHSEED" not in env["dynamic_keys"]
+    flat = squashed(doc_text())
+    # frozen command shape carries the exact assignment
+    assert "PYTHONHASHSEED=0 \\" in flat
+    # the justification and the honest limitation are documented
+    assert "Hash randomization is a runtime semantic input" in flat
+    assert "pinned public input rather than per-process unrecorded entropy" in flat
+    # the pin is necessary-not-sufficient: honest residual nondeterminism
+    assert "necessary condition for deterministic execution, not a sufficient one" in flat
+    assert "identity-hash/address-dependent behavior" in flat
+    # the seed value is not dynamic and not absent from the command shape
+    assert "PYTHONHASHSEED=<" not in flat
+
+
+def test_venv_probe_replaces_unobservable_audit_internal_keys() -> None:
+    flat = squashed(doc_text())
+    # the unobservable "inside the audit process" sys keys must be gone;
+    # audit-internal sys values cannot be recorded by the audit process
+    # about itself in a way a validator can trust, so the probe is the
+    # honestly-named machine-checkable substitute
+    assert "venv_python_sys_executable_matches" not in flat
+    assert "venv_python_sys_prefix_matches" not in flat
+    assert "venv_python_version_match" not in flat
+    # all probe keys present and honestly named
+    for key in ("venv_probe_argv", "venv_probe_cwd", "venv_probe_env_keyset",
+                "venv_probe_executed_after_construction",
+                "venv_probe_executed_before_each_audit",
+                "venv_probe_sys_executable_matches", "venv_probe_sys_prefix_matches",
+                "venv_probe_base_executable_matches", "venv_probe_base_prefix_match",
+                "venv_probe_version_matches"):
+        assert f"`{key}`" in flat, f"probe key {key} missing"
+    # never claimed as audit-internal values
+    assert "never claimed to be audit-internal values" in flat
+    # frozen probe invocation shape: lexical venv path, -B, -c, never realpath'd
+    assert '`[<venv-python-absolute-path>, "-B", "-c",' in flat
+    assert "never its" in flat
+    assert "`os.path.realpath` resolution" in flat
+    # probe environment is the same closed allowlist, cwd the build root
+    assert "same closed `env -i` allowlist as the audit process" in flat
+    # probe runs after construction and before each audit
+    assert "once immediately after environment construction" in flat
+    assert "once" in flat and "before each audit process starts" in flat
+    # probe reports sys.executable/sys.prefix/_base_executable/base_prefix/version
+    assert "`sys._base_executable`" in flat
+    assert "`sys.base_prefix`" in flat
+    # exact code string is part of the frozen recorded argv
+    assert "exact code string is part of the frozen probe argv" in flat
+
+
+def test_harness_provenance_is_single_closed_enumeration() -> None:
+    # internal-contradiction guard: the provenance contract must be ONE
+    # closed enumeration, not an initial list silently extended by later
+    # paragraphs. The enumeration phrase is reconstructed verbatim from the
+    # canonical key list and must appear exactly once, so a missing key, an
+    # extra key, or a reordered key fails this test non-vacuously.
+    flat = squashed(doc_text())
+    enum_phrase = ", ".join(f"`{key}`" for key in HARNESS_PROVENANCE_KEYS)
+    assert flat.count(enum_phrase) == 1, "closed enumeration missing or duplicated"
+    # the enumeration must be declared complete — no later additions
+    assert "no key is added by any later paragraph" in flat
+    assert "fail closed on any missing key and on any extra key" in flat
+    # sorted order is part of the contract, catching drift in the canonical list
+    assert HARNESS_PROVENANCE_KEYS == sorted(HARNESS_PROVENANCE_KEYS)
+    # the old self-contradicting keys are present exactly in the enumeration
+    # context (env values + uv hash match + probe keys were the gap)
+    for required in ("environment_construction_env_values", "uv_binary_sha256_match",
+                     "venv_probe_sys_executable_matches"):
+        assert required in HARNESS_PROVENANCE_KEYS
+
+
+def test_uv_digest_pin_mismatch_voids_measurement() -> None:
+    flat = squashed(doc_text())
+    assert "`uv_binary_sha256_match`" in flat
+    assert "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313" in flat
+    assert "digest mismatch" in flat
+    assert "voids the measurement" in flat
+    toolchain = manifest()["toolchain"]
+    assert toolchain["uv_binary_sha256"] == "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313"
+    assert toolchain["uv_version"] == "uv 0.13.13 (x86_64-unknown-linux-gnu)"

@@ -57,7 +57,7 @@ Exactly these top-level keys are required and no others are permitted:
 - `exact_keyset` — array of environment variable names; the audit process may
   carry exactly these names and no others. Sorted lexicographically
 - `fixed_assignments` — object of exact name/value assignments frozen at
-  pre-registration time (for example `PATH`, `LC_ALL`,
+  pre-registration time (for example `PATH`, `LC_ALL`, `PYTHONHASHSEED`,
   `PYTHON_DOTENV_DISABLED`, and the explicitly empty `MUMEI_SPEC_CACHE_DIR`)
 - `dynamic_keys` — array of names whose values are execution-time pins or
   ephemeral paths fixed only at execution (for example `HOME`, `TMPDIR`,

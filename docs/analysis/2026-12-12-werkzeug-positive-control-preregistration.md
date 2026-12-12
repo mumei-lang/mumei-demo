@@ -176,9 +176,10 @@ defect, even in the same file, is not a positive-control detection.
 Lane: `deterministic_static_lane_no_llm` (the environment contract below is
 the prose form of the manifest's machine-readable `closed_environment` object:
 construction `env -i`; exact keyset `HOME`, `LC_ALL`, `MUMEI_BIN`,
-`MUMEI_SPEC_CACHE_DIR`, `PATH`, `PYTHONPATH`, `PYTHON_DOTENV_DISABLED`,
-`TMPDIR`; fixed assignments `PATH=/usr/bin:/bin`, `LC_ALL=C.UTF-8`,
-`MUMEI_SPEC_CACHE_DIR=` empty, `PYTHON_DOTENV_DISABLED=1`; dynamic keys `HOME`,
+`MUMEI_SPEC_CACHE_DIR`, `PATH`, `PYTHONHASHSEED`, `PYTHONPATH`,
+`PYTHON_DOTENV_DISABLED`, `TMPDIR`; fixed assignments `PATH=/usr/bin:/bin`,
+`LC_ALL=C.UTF-8`, `MUMEI_SPEC_CACHE_DIR=` empty, `PYTHON_DOTENV_DISABLED=1`,
+`PYTHONHASHSEED=0`; dynamic keys `HOME`,
 `MUMEI_BIN`, `PYTHONPATH`, `TMPDIR` whose values are execution-time ephemeral
 paths or pinned inputs; `inherited_env_permitted` false; `LLM_API_KEY` and
 `OPENAI_API_KEY` absent by keyset exactness)
@@ -208,6 +209,7 @@ Mandatory environment/process constraints:
 - the audit process environment is constructed closed-world with `env -i` and the exact allowlist in the command shape below; `LLM_API_KEY` and `OPENAI_API_KEY` are absent from it by keyset exactness, and no other inherited variable may appear;
 - `MUMEI_SPEC_CACHE_DIR` is explicitly set to the empty string;
 - `PYTHON_DOTENV_DISABLED` is explicitly set to `1` so `.env` files in any ancestor directory cannot re-inject unset credentials;
+- `PYTHONHASHSEED` is explicitly pinned to `0` for both audit processes. Hash randomization is a runtime semantic input: an unpinned seed makes hash iteration order process-dependent, so any hash-order-sensitive behavior in the audit pipeline would be an unrecorded execution input. The pin is a public fixed input, so the collision-resistance purpose of randomization is irrelevant here — this is a measurement harness, not a hostile-input server. Honest limitation: pinning the seed is a necessary condition for deterministic execution, not a sufficient one — identity-hash/address-dependent behavior, filesystem ordering, wall-clock time, and scheduler nondeterminism remain outside this pin and are not claimed closed;
 - the pinned `mumei-agent` checkout contains no `.env` file and its environment is built from the pinned `uv.lock`/`pyproject.toml` bytes;
 - `MUMEI_BIN` points exactly at the pinned binary whose SHA-256 is above;
 - no LLM provenance sidecar is expected because zero LLM calls are permitted;
@@ -226,6 +228,7 @@ env -i \
   LC_ALL=C.UTF-8 \
   MUMEI_SPEC_CACHE_DIR= \
   PYTHON_DOTENV_DISABLED=1 \
+  PYTHONHASHSEED=0 \
   MUMEI_BIN=<pinned-mumei-binary> \
   PYTHONPATH=<pinned-mumei-agent-checkout> \
   <venv-python-absolute-path> -B -m agent audit \
@@ -246,7 +249,9 @@ the pinned Python and subprocesses resolve; `HOME` a fresh empty ephemeral
 directory because Python/user-site tooling requires a valid home; `TMPDIR` the
 ephemeral temporary directory; `LC_ALL=C.UTF-8` for deterministic byte decoding;
 `MUMEI_SPEC_CACHE_DIR` explicitly empty; `PYTHON_DOTENV_DISABLED=1` so `.env`
-files cannot re-inject anything; `MUMEI_BIN` and `PYTHONPATH` the pinned inputs;
+files cannot re-inject anything; `PYTHONHASHSEED=0` so hash randomization is a
+pinned public input rather than per-process unrecorded entropy; `MUMEI_BIN` and
+`PYTHONPATH` the pinned inputs;
 the Python interpreter is invoked by absolute path. Because the environment
 keyset is exactly this allowlist, the absence of `LLM_API_KEY`,
 `OPENAI_API_KEY`, or any other credential is proven by keyset exactness rather
@@ -340,45 +345,63 @@ do not themselves establish correctness or finding truth.
 - `process_env_keys` — the exact sorted list of environment variable names the
   audit process was started with; a validator must compare it against the
   closed allowlist `HOME`, `LC_ALL`, `MUMEI_BIN`, `MUMEI_SPEC_CACHE_DIR`,
-  `PATH`, `PYTHONPATH`, `PYTHON_DOTENV_DISABLED`, `TMPDIR` exactly. This
+  `PATH`, `PYTHONHASHSEED`, `PYTHONPATH`, `PYTHON_DOTENV_DISABLED`, `TMPDIR`
+  exactly. This
   keyset exactness is the machine-checkable proof that no LLM/API key or other
   inherited variable was present
 - `harness_provenance` — runtime verification results recorded at execution
-  (never a mere echo of the toolchain object), with exactly the keys
-  `mumei_agent_commit_match` (boolean: `git rev-parse HEAD` in the pinned
-  checkout equaled the pinned commit at audit time), `mumei_agent_checkout_clean`
-  (boolean: no modified and no untracked non-ignored files in the checkout),
-  `mumei_agent_untracked_files` (array of relative paths; must be empty for a
-  valid measurement), `mumei_agent_ignored_files` (array of ignored file relative paths,
-  disclosed explicitly; emptiness is not required but every entry must be
-  listed — nothing may be silently hidden by ignore rules. Each element is a
-  relative file path, never a directory path standing in for its contents:
-  the enumeration is exactly the output of `git ls-files --others --ignored
+  (never a mere echo of the toolchain object). The object carries exactly the
+  keys in the following closed enumeration and no others; a validator must fail
+  closed on any missing key and on any extra key:
+  `checkout_pycache_free`, `checkout_venv_free`, `dotenv_absent_in_checkout`,
+  `environment_built_from_pinned_lock`, `environment_construction_command`,
+  `environment_construction_cwd`, `environment_construction_env_keyset`,
+  `environment_construction_env_values`, `environment_construction_exit_code`,
+  `mumei_agent_checkout_clean`, `mumei_agent_commit_match`,
+  `mumei_agent_ignored_files`, `mumei_agent_untracked_files`,
+  `pyproject_sha256_match`, `python_executable`,
+  `python_executable_outside_checkout`, `uv_binary_path`,
+  `uv_binary_sha256_match`, `uv_lock_sha256_match`, `uv_version`,
+  `venv_probe_argv`, `venv_probe_base_executable_matches`,
+  `venv_probe_base_prefix_match`, `venv_probe_cwd`, `venv_probe_env_keyset`,
+  `venv_probe_executed_after_construction`,
+  `venv_probe_executed_before_each_audit`, `venv_probe_sys_executable_matches`,
+  `venv_probe_sys_prefix_matches`, `venv_probe_version_matches`,
+  `venv_python_distinct_from_base`, `venv_python_inside_build_root`,
+  `venv_python_realpath_matches_base`. This single enumeration is the complete
+  contract: no key is added by any later paragraph, and the paragraphs below
+  only explain the meanings of keys already enumerated here
+
+  Checkout binding keys: `mumei_agent_commit_match` (boolean: `git rev-parse
+  HEAD` in the pinned checkout equaled the pinned commit at audit time),
+  `mumei_agent_checkout_clean` (boolean: no modified and no untracked
+  non-ignored files in the checkout), `mumei_agent_untracked_files` (array of
+  relative paths; must be empty for a valid measurement),
+  `mumei_agent_ignored_files` (array of ignored file relative paths, disclosed
+  explicitly; emptiness is not required but every entry must be listed —
+  nothing may be silently hidden by ignore rules. Each element is a relative
+  file path, never a directory path standing in for its contents: the
+  enumeration is exactly the output of `git ls-files --others --ignored
   --exclude-standard` run inside the pinned checkout, which lists every
-  ignored file individually and never collapses ignored directories), `dotenv_absent_in_checkout` (boolean), `uv_lock_sha256_match`
-  (boolean, recomputed at runtime), `pyproject_sha256_match` (boolean,
-  recomputed at runtime), `environment_built_from_pinned_lock` (boolean: the
-  Python environment was constructed from the pinned `uv.lock` bytes),
-  `python_executable` (the absolute interpreter path used — exactly
-  `<venv-python-absolute-path>`, never the base interpreter),
-  `python_executable_outside_checkout` (boolean: the interpreter and the
-  virtual environment live in an ephemeral path outside the pinned source
-  checkout, so no checkout mutation can affect execution bytes),
-  `checkout_venv_free` (boolean: no `.venv` exists anywhere inside the pinned
-  checkout), `checkout_pycache_free` (boolean: no `__pycache__` directory or
-  `.pyc` file exists anywhere inside the pinned checkout),
-  `environment_construction_command` (a JSON array of exact argv tokens —
-  never a shell string, so no quoting, escaping, or word-splitting ambiguity
-  exists for a validator; the first token is the absolute path of the tool
-  invoked, such as the pinned `uv` or Python executable, and every subsequent
-  token is one exact argv element with no shell expansion),
-  `environment_construction_cwd` (the absolute working directory the
-  construction command ran in), `environment_construction_env_keyset` (the
-  exact sorted list of environment variable names the construction process
-  carried — construction is environment-sensitive and an unrecorded inherited
-  variable makes the argv non-reproducible), `uv_version` (exact `uv
-  --version` output), `uv_binary_path` (absolute path of the uv binary),
-  and
+  ignored file individually and never collapses ignored directories),
+  `dotenv_absent_in_checkout` (boolean), `uv_lock_sha256_match` (boolean,
+  recomputed at runtime), `pyproject_sha256_match` (boolean, recomputed at
+  runtime), `environment_built_from_pinned_lock` (boolean: the Python
+  environment was constructed from the pinned `uv.lock` bytes)
+
+  Construction shape keys: `environment_construction_command` (a JSON array of
+  exact argv tokens — never a shell string, so no quoting, escaping, or
+  word-splitting ambiguity exists for a validator; the first token is the
+  absolute path of the tool invoked, such as the pinned `uv` or Python
+  executable, and every subsequent token is one exact argv element with no
+  shell expansion), `environment_construction_cwd` (the absolute working
+  directory the construction command ran in),
+  `environment_construction_env_keyset` (the exact sorted list of environment
+  variable names the construction process carried — construction is
+  environment-sensitive and an unrecorded inherited variable makes the argv
+  non-reproducible), `environment_construction_env_values` (an object with
+  exactly the keys `HOME`, `PATH`, and `TMPDIR` carrying the exact values the
+  construction process ran with; see below), and
   `environment_construction_exit_code` (integer; must be exactly zero).
   The construction shape itself is frozen so the argv is reproducible rather
   than incidental: an ephemeral build root outside the pinned checkout is
@@ -405,7 +428,7 @@ do not themselves establish correctness or finding truth.
   missing wheel is operational failure surface, never a reason to silently
   compile un-pinned build inputs. Network and package-index availability
   remain operational inputs — an honest limitation: the measurement is not
-  claimed fully offline, only fully pinned for what it consumes Each flag is
+  claimed fully offline, only fully pinned for what it consumes. Each flag is
   load-bearing for closedness, verified against uv semantics: `--locked`
   forbids lockfile re-resolution; `--no-install-project` is required because
   the build root holds only the `pyproject.toml`/`uv.lock` byte copies — the
@@ -434,12 +457,12 @@ do not themselves establish correctness or finding truth.
   and fails when it does not exist. The recorded `environment_construction_cwd` must
   equal that build root and `environment_construction_env_keyset` must equal
   exactly those three names sorted; any deviation is void surface.
-  `uv_version` (the exact `uv --version` output string),
+
+  uv tooling keys: `uv_version` (the exact `uv --version` output string),
   `uv_binary_path` (the absolute path of the uv binary used), and
   `uv_binary_sha256_match` (boolean: the SHA-256 of the uv binary recomputed
   at construction time equals the pinned `uv_binary_sha256` in the target
-  manifest toolchain object) are recorded in
-  the harness provenance as machine-readable keys. The uv binary is local
+  manifest toolchain object). The uv binary is local
   measurement tooling whose bytes are exactly reproducible, so it is
   digest-pinned like every other toolchain component: the pinned values are
   sha256 `fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313`
@@ -447,48 +470,75 @@ do not themselves establish correctness or finding truth.
   voids the measurement — construction with unpinned tooling is not a
   reproducible measurement.
 
-  Base versus venv interpreter separation: the two interpreter roles are
-  distinct placeholders and must never be conflated.
-  `<base-python-absolute-path>` is the pre-existing pinned Python 3.12.16
-  interpreter uv consumes as construction input; it exists before any build
-  step. `<venv-python-absolute-path>` is exactly
+  Interpreter binding keys: `python_executable` is exactly
+  `<venv-python-absolute-path>`, never the base interpreter;
+  `python_executable_outside_checkout` (boolean: the interpreter and the
+  virtual environment live in an ephemeral path outside the pinned source
+  checkout, so no checkout mutation can affect execution bytes);
+  `checkout_venv_free` (boolean: no `.venv` exists anywhere inside the pinned
+  checkout); `checkout_pycache_free` (boolean: no `__pycache__` directory or
+  `.pyc` file exists anywhere inside the pinned checkout);
+  `venv_python_inside_build_root` (boolean: the venv interpreter path is
+  inside the ephemeral build root); `venv_python_realpath_matches_base`
+  (boolean: `os.path.realpath` of the venv interpreter equals
+  `os.path.realpath` of the base interpreter — a standard venv links its
+  `bin/python` to the base interpreter, so requiring the realpath to stay
+  inside the build root would be impossible by construction; what must hold
+  instead is that the venv was built from exactly the pinned base
+  interpreter); `venv_python_distinct_from_base` (boolean: the audit
+  interpreter path is not the base interpreter path — the audit never runs
+  the lock-bypassing base interpreter directly). Base versus venv interpreter
+  separation: the two interpreter roles are distinct placeholders and must
+  never be conflated. `<base-python-absolute-path>` is the pre-existing
+  pinned Python 3.12.16 interpreter uv consumes as construction input; it
+  exists before any build step. `<venv-python-absolute-path>` is exactly
   `<ephemeral-build-root>/.venv/bin/python` — the interpreter of the virtual
   environment the construction creates — and it is the interpreter every
   audit process runs. Running the audit with the base interpreter instead
   would silently bypass the lock-built dependencies, because the venv
   site-packages never enters `sys.path`; running construction with the venv
-  placeholder would be circular, because it does not exist yet. Harness
-  provenance records the relationship machine-checkably:
-  `python_executable` is exactly `<venv-python-absolute-path>`,
-  `python_executable_outside_checkout` requires it to resolve outside the
-  pinned source checkout, `venv_python_inside_build_root` (boolean: the venv
-  interpreter path is inside the ephemeral build root),
-  `venv_python_realpath_matches_base` (boolean: `os.path.realpath` of the
-  venv interpreter equals `os.path.realpath` of the base interpreter — a
-  standard venv links its `bin/python` to the base interpreter, so requiring
-  the realpath to stay inside the build root would be impossible by
-  construction; what must hold instead is that the venv was built from
-  exactly the pinned base interpreter),
-  `venv_python_version_match` (boolean: the venv interpreter reports exactly
-  the pinned `python_version` `3.12.16`), and
-  `venv_python_distinct_from_base` (boolean: the audit interpreter path is
-  not the base interpreter path — the audit never runs the lock-bypassing
-  base interpreter directly),
-  `venv_python_sys_executable_matches` (boolean: inside the audit process,
-  `sys.executable` equals exactly the lexical
-  `<ephemeral-build-root>/.venv/bin/python` invocation path), and
-  `venv_python_sys_prefix_matches` (boolean: `sys.prefix` equals exactly
-  `<ephemeral-build-root>/.venv`). The audit invocation uses the lexical
-  venv path deliberately: resolving it through `os.path.realpath` to the
-  base interpreter before invocation would break venv discovery — Python
-  locates `pyvenv.cfg` relative to the invocation path, so a realpath'd
-  invocation silently runs the base interpreter without the venv
-  site-packages. The sys cross-checks, not the argv string, are what prove
-  the venv was actually entered. All boolean false values void the
-  measurement. The
-  construction command is no longer merely narrated in the execution report:
-  it is a machine-readable provenance field. All boolean false values, a
-  nonzero construction exit code, or a non-empty
+  placeholder would be circular, because it does not exist yet.
+
+  Venv probe keys: `venv_probe_argv`, `venv_probe_cwd`,
+  `venv_probe_env_keyset`, `venv_probe_executed_after_construction`,
+  `venv_probe_executed_before_each_audit`, `venv_probe_sys_executable_matches`,
+  `venv_probe_sys_prefix_matches`, `venv_probe_base_executable_matches`,
+  `venv_probe_base_prefix_match`, `venv_probe_version_matches`. The probe is a
+  separate harness-invoked Python process, never a measurement inside the
+  audit process — the audit process cannot observe itself for these values,
+  so the probe is the machine-checkable substitute and its keys are honestly
+  named `venv_probe_*`, never claimed to be audit-internal values. The probe
+  is run twice per measurement: once immediately after environment
+  construction (`venv_probe_executed_after_construction` boolean) and once
+  immediately before each audit process starts
+  (`venv_probe_executed_before_each_audit` boolean). The probe invocation is
+  frozen: argv exactly `[<venv-python-absolute-path>, "-B", "-c",
+  "<frozen-probe-code>"]` — the lexical venv interpreter path, never its
+  `os.path.realpath` resolution, because Python locates `pyvenv.cfg` relative
+  to the invocation path and a realpath'd invocation silently runs the base
+  interpreter without the venv site-packages. The probe environment is the
+  same closed `env -i` allowlist as the audit process (the exact keyset in
+  the lane object) and its cwd is the ephemeral build root; both are recorded
+  in `venv_probe_env_keyset` and `venv_probe_cwd`. The frozen probe code
+  prints `sys.executable`, `sys.prefix`, `sys._base_executable`,
+  `sys.base_prefix`, and the interpreter version as machine-readable lines;
+  the exact code string is part of the frozen probe argv recorded in
+  `venv_probe_argv`, so a validator re-derives every check from the recorded
+  argv alone. The booleans mean exactly: `venv_probe_sys_executable_matches`
+  (probe `sys.executable` equals the lexical
+  `<ephemeral-build-root>/.venv/bin/python` invocation path),
+  `venv_probe_sys_prefix_matches` (probe `sys.prefix` equals exactly
+  `<ephemeral-build-root>/.venv`), `venv_probe_base_executable_matches`
+  (`os.path.realpath` of the probe `sys.executable` equals
+  `os.path.realpath` of the base interpreter AND probe `sys._base_executable`
+  canonicalizes to the same base interpreter), `venv_probe_base_prefix_match`
+  (probe `sys.base_prefix` equals the base interpreter installation root),
+  `venv_probe_version_matches` (probe reports exactly the pinned
+  `python_version` `3.12.16`). The sys cross-checks, not the argv string, are
+  what prove the venv was actually entered. All boolean false values void the
+  measurement. The construction command is no longer merely narrated in the
+  execution report: it is a machine-readable provenance field. All boolean
+  false values, a nonzero construction exit code, or a non-empty
   `mumei_agent_untracked_files` array void the measurement
 
   Ignored execution bytes closure: `mumei_agent_ignored_files` disclosure is
