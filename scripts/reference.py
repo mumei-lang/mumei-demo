@@ -49,6 +49,7 @@ CLI_SCRIPTS = (
     ("scripts/validate_decision_record.py", "validate_decision_record"),
     ("scripts/run_decision_rehearsal.py", "run_decision_rehearsal"),
     ("scripts/ingest_human_decision.py", "ingest_human_decision"),
+    ("scripts/human_intake.py", "human_intake"),
     ("scripts/apply_ingested_decision.py", "apply_ingested_decision"),
     ("scripts/retrieve_decision_event.py", "retrieve_decision_event"),
     ("scripts/build_intent_traceability.py", "build_intent_traceability"),
