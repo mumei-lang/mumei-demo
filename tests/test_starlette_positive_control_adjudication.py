@@ -640,6 +640,60 @@ def test_closeout_partial_adjudication_state(tmp_path):
     assert "`partial`" in text
 
 
+def closeout_status_line(report_text: str) -> str:
+    for line in report_text.splitlines():
+        if line.startswith("- **Status:**"):
+            return line[len("- **Status:** "):].strip()
+    raise AssertionError("status line missing")
+
+
+def test_closeout_header_status_tracks_pending_state():
+    text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, None)
+    assert closeout_status_line(text) == (
+        "machine-surface measurement closed out as pinned; independent human adjudication pending"
+    )
+
+
+def test_closeout_header_status_tracks_complete_state(tmp_path):
+    """Regression: header was hardcoded pending while the table showed complete."""
+    sheet = write_json(tmp_path / "filled.json", decided_template(EVIDENCE))
+    text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, sheet)
+    status = closeout_status_line(text)
+    assert "adjudication complete" in status
+    assert "adjudication pending" not in status
+    assert "`complete`" in text
+
+
+def test_closeout_header_status_tracks_partial_state(tmp_path):
+    partial = decided_template(EVIDENCE, row_ids=["starlette_form_vulnerable/7"])
+    sheet = write_json(tmp_path / "partial.json", partial)
+    text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, sheet)
+    status = closeout_status_line(text)
+    assert "adjudication partial" in status
+    assert "adjudication pending" not in status
+    assert "`partial`" in text
+
+
+def test_closeout_header_and_table_never_contradict(tmp_path):
+    """Non-vacuity: a fixed pending header string fails this test on any decided sheet."""
+    for target, marker in ((None, "complete"), (["starlette_form_vulnerable/7"], "partial")):
+        doc = decided_template(EVIDENCE, row_ids=target)
+        sheet = write_json(tmp_path / "sheet.json", doc)
+        text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, sheet)
+        status = closeout_status_line(text)
+        assert marker in status, (marker, status)
+        assert "pending" not in status
+
+
+def test_status_line_unknown_state_fails_closed():
+    import pytest as _pytest
+
+    from build_starlette_positive_control_closeout_report import status_line
+
+    with _pytest.raises(SystemExit):
+        status_line("adjudicated_by_machine")
+
+
 # ---------------------------------------------------------------------------
 # Review-fix regressions: calendar timestamps, compound automation tokens,
 # pinned source-line range binding, output containment, amendment binding

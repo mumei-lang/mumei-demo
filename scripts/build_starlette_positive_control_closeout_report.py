@@ -35,6 +35,34 @@ def pin_row(rel: str, path: Path) -> str:
     return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
 
 
+STATUS_BY_ADJUDICATION_STATE = {
+    "pending_independent_human": (
+        "machine-surface measurement closed out as pinned; independent human adjudication pending"
+    ),
+    "partial": (
+        "machine-surface measurement closed out as pinned; independent human adjudication partial "
+        "(schema/binding validity is procedural only; no verdict is established truth)"
+    ),
+    "complete": (
+        "machine-surface measurement closed out as pinned; independent human adjudication complete "
+        "(schema/binding validity is procedural only; no verdict is established truth)"
+    ),
+}
+
+
+def status_line(adjudication_state: str) -> str:
+    """Header status derived from the same adjudication state the endpoint table shows.
+
+    The header must never contradict the table: a fixed 'pending' string here
+    misreported partial/complete adjudication states (review blocking). Unknown
+    states fail closed rather than produce a mismatched report.
+    """
+    try:
+        return STATUS_BY_ADJUDICATION_STATE[adjudication_state]
+    except KeyError:
+        raise SystemExit(f"unknown adjudication state for status derivation: {adjudication_state!r}") from None
+
+
 def build_closeout(
     repo_root: Path,
     evidence_root: Path,
@@ -100,9 +128,11 @@ def build_closeout(
     vulnerable_required = sum(1 for row in required if row["run_side"] == "vulnerable")
     patched_required = sum(1 for row in required if row["run_side"] == "patched")
 
+    header_status = status_line(adjudication_state)
+
     text = f"""# Starlette positive-control closeout status (2026-12-12)
 
-- **Status:** machine-surface measurement closed out as pinned; independent human adjudication pending
+- **Status:** {header_status}
 - **Cohort:** `starlette-form-limit-positive-control-2026-12-11`
 - **Pre-registration:** `{PREREGISTRATION}` (adjudication-artifact migration transparently amended before adjudication: `{AMENDMENT}`)
 - **Execution report:** `{EXECUTION_REPORT}`
