@@ -243,3 +243,104 @@ def write_bytes_once_or_identical(path, data, private: bool = False) -> str:
         if path.is_file() and path.read_bytes() == data:
             return "identical"
         raise
+
+
+def strict_relative_path_problem(rel) -> str | None:
+    """Validate a producer/reference-derived relative path for write use.
+
+    Returns None when ``rel`` is a safe, normalized relative path, otherwise
+    a short reason. Rejects — never sanitizes — absolute paths, drive/tilde
+    forms, backslash, NUL, empty segments, dot and dot-dot components, and
+    any non-normalized spelling. Validation is purely lexical.
+    """
+    if not isinstance(rel, str) or not rel:
+        return "empty or non-string path"
+    if "\x00" in rel:
+        return "NUL byte in path"
+    if "\\" in rel:
+        return "backslash in path"
+    if rel.startswith("/"):
+        return "absolute path"
+    if rel.startswith("~"):
+        return "tilde-anchored path"
+    if len(rel) >= 2 and rel[1] == ":" and rel[0].isalpha():
+        return "drive-anchored path"
+    parts = rel.split("/")
+    for part in parts:
+        if part == "":
+            return "empty path segment"
+        if part in (".", ".."):
+            return f"dot component {part!r} in path"
+    if posixpath.normpath(rel) != rel:
+        return "non-normalized path"
+    return None
+
+
+def path_component_problem(key) -> str | None:
+    """Validate a single key used as one output path component (cid/run/defect).
+
+    Same rejection discipline as strict_relative_path_problem but the value
+    must be exactly one segment — no separators at all.
+    """
+    if not isinstance(key, str) or not key:
+        return "empty or non-string component"
+    if "/" in key or "\\" in key:
+        return "path separator in component"
+    return strict_relative_path_problem(key)
+
+
+def output_root_problem(path) -> str | None:
+    """Closure for a user-supplied output root before any write or staging.
+
+    The path must be lexicalized by the caller (os.path.abspath, never
+    .resolve()). Returns None when acceptable: absent, or an existing real
+    directory. Refuses symlink targets, symlinked parent components, and
+    existing non-directory/nonregular targets. An existing non-empty
+    directory is a caller-level contract decision, not a closure problem.
+    """
+    path = Path(path)
+    if path.is_symlink():
+        return f"output root is a symlink: {path}"
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            return f"output root parent component is a symlink: {parent}"
+        if parent.exists() and not parent.is_dir():
+            return f"output root parent component is an existing non-directory: {parent}"
+    if path.exists() and not path.is_dir():
+        return f"output root exists and is not a directory: {path}"
+    return None
+
+
+def publish_staged_tree(staging: Path, output_dir: Path) -> None:
+    """Atomically publish a fully built staging tree to the output path.
+
+    The output must be absent or an existing empty directory (enforced by
+    the caller contract). Rename onto an absent path is atomic on POSIX;
+    for an existing empty directory the rmdir+rename sequence can never
+    destroy evidence because the directory carries no content. Anything
+    else is an OverwriteConflict — never a silent supersession.
+    """
+    staging = Path(staging)
+    output_dir = Path(output_dir)
+    if output_dir.is_symlink():
+        raise SymlinkTargetRefused(f"refusing symlink output root: {output_dir}")
+    if output_dir.exists():
+        if not output_dir.is_dir():
+            raise OverwriteConflict(f"output root exists and is not a directory: {output_dir}")
+        if any(output_dir.iterdir()):
+            raise OverwriteConflict(
+                f"output root is not empty: {output_dir} — immutable one-issuance evidence is never superseded; delete it explicitly as an operator decision"
+            )
+        output_dir.rmdir()
+    os.rename(staging, output_dir)
+
+
+def make_staging_dir(output_dir: Path) -> Path:
+    """Create a fresh unpredictable sibling staging directory for tree emission.
+
+    The staging directory is exclusively created in the output parent with a
+    randomized name, so no pre-planted contamination can exist inside it.
+    """
+    output_dir = Path(output_dir)
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=output_dir.name + ".staging-", dir=output_dir.parent))
