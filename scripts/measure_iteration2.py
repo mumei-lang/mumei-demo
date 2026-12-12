@@ -622,6 +622,7 @@ def measure(
     reports: dict[str, dict] = {}
     cohorts_completed: list[str] = []
     abort_record: dict | None = None
+    cohort_row_artifacts: dict[str, list[str]] = {}
 
     # fresh unpredictable staging sibling: every measurement artifact lands
     # here first; the final output tree sees nothing until terminal publication
@@ -649,6 +650,11 @@ def measure(
                         detected_in_cohort=cohort_name,
                     )
                 access_log.record(entry["artifact_reference"], sha256_bytes(candidate_bytes), cohort_name)
+                cohort_row_artifacts.setdefault(cohort_name, []).extend([
+                    f"vacuity_{item['id']}_run{item['run']}.json",
+                    f"retention_{item['id']}_run{item['run']}.json",
+                    f"row_evidence_{item['id']}_run{item['run']}.json",
+                ])
                 row = measure_row(
                     item, candidate, entry["artifact_reference"], entry["sha256"],
                     plan, ports[item["id"]], witness_root, str(mumei_bin), staging,
@@ -691,7 +697,27 @@ def measure(
         ec.atomic_write_bytes(staging / "invalidation_record.json", json.dumps(abort_record, sort_keys=True).encode())
         for name, report in reports.items():
             ec.atomic_write_bytes(staging / f"report.{name}.json", json.dumps(report, sort_keys=True).encode())
-        # terminal aborted bundle publication — one rename; no manifest seal
+        # terminal aborted composition, exact: completed-cohort reports plus
+        # the row artifacts those reports reference (rows embed
+        # evidence_artifacts digest references), plus the invalidation
+        # trigger evidence and invalidation record. Row artifacts of any
+        # cohort without a completed report — above all the cohort the abort
+        # fired in — are orphan measurement bytes referenced by nothing;
+        # publishing them would leave unreferenced partial measurement in the
+        # evidence root while the invalidation record declares
+        # salvage_performed false. They are measurement intermediates inside
+        # staging, never evidence: removed before publication, never copied
+        # anywhere as evidence.
+        for orphan_cohort, artifact_names in cohort_row_artifacts.items():
+            if orphan_cohort in cohorts_completed:
+                continue
+            for artifact_name in artifact_names:
+                try:
+                    (staging / artifact_name).unlink()
+                except FileNotFoundError:
+                    pass
+        # terminal aborted bundle publication — one rename (rmdir+rename when
+        # a pre-existing empty output dir was accepted); no manifest seal
         # exists for an invalidated measurement: completed-cohort reports and
         # the invalidation evidence are the terminal state
         ec.publish_staged_tree(staging, output_dir)
@@ -729,6 +755,10 @@ def measure(
     # last inside staging, then the terminal completed bundle is published
     # with one rename: the "manifest present, rows partial" state cannot exist
     ec.atomic_write_bytes(staging / "measurement_manifest.json", json.dumps(manifest, sort_keys=True).encode())
+    # publication is one atomic rename onto an absent path; when a
+    # pre-existing empty output dir was accepted, publication is the
+    # rmdir+rename sequence documented in publish_staged_tree — never a
+    # destructive overwrite, since the empty directory carries no content
     ec.publish_staged_tree(staging, output_dir)
     return {
         "status": "completed",

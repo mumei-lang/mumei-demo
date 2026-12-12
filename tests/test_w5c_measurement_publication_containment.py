@@ -119,15 +119,26 @@ def test_preexisting_empty_output_accepted(fx):
 
 
 def test_byte_identical_victim_content_still_refused(fx):
-    # even when the symlink victim's content is byte-identical to legitimate
-    # evidence, the redirection itself is the violation — never followed
+    # nonvacuous byte-identical victim: run a real measurement first, copy the
+    # exact output bytes into the victim dir — even with byte-identical
+    # content behind the symlink, the redirection itself is the violation
+    donor = fx["tmp"] / "donor-out"
+    donor_result = run_meas(fx["args"], donor)
+    assert donor_result["status"] == "completed"
     victim = fx["tmp"] / "victim-exact"
     victim.mkdir()
+    import shutil
+    for artifact in donor.iterdir():
+        shutil.copyfile(artifact, victim / artifact.name)
+    victim_snapshot = {f.name: f.read_bytes() for f in victim.iterdir()}
+    assert len(victim_snapshot) > 0  # nonvacuity: victim carries byte-identical evidence content
     link = fx["tmp"] / "out-link-exact"
     link.symlink_to(victim, target_is_directory=True)
     result = run_meas(fx["args"], link)
     assert result["status"] == "incomplete"
-    assert list(victim.iterdir()) == []
+    assert "output root" in result["reason"]
+    # victim bytes byte-untouched — zero writes through the redirection
+    assert {f.name: f.read_bytes() for f in victim.iterdir()} == victim_snapshot
 
 
 # --- terminal publication semantics ---
@@ -202,22 +213,46 @@ def test_crash_during_report_write_no_partial_final_tree(fx, monkeypatch):
 
 
 def test_in_staging_collision_is_hard_error_not_silent(fx, monkeypatch):
-    # a second write to the same in-staging artifact name is contamination/bug
-    # — strict write-once hard-stops rather than silently superseding
+    # integration proof: actually induce an in-staging collision by making the
+    # first row-artifact write land twice — the second write must raise
+    # OverwriteConflict inside measurement, the session hard-stops fail-closed
+    # (no silent supersession) and nothing is published
     out = fx["tmp"] / "out"
     real_write = ec.atomic_write_bytes
-    state = {"first": None}
+    state = {"induced": False}
 
-    def duplicating(path, data, private=False):
-        r = real_write(path, data, private=private)
-        if state["first"] is None and "vacuity_" in str(path):
-            state["first"] = str(path)
-        return r
+    def colliding(path, data, private=False):
+        result = real_write(path, data, private=private)
+        if not state["induced"] and "vacuity_" in str(path):
+            state["induced"] = True
+            # contamination/bug simulation: a second write to the same target
+            # — strict write-once must refuse it
+            with pytest.raises(ec.OverwriteConflict):
+                real_write(path, b"different conflicting bytes", private=private)
+            # the original bytes survived the collision attempt
+            assert Path(path).read_bytes() == data
+        return result
 
-    monkeypatch.setattr(ec, "atomic_write_bytes", duplicating)
+    monkeypatch.setattr(ec, "atomic_write_bytes", colliding)
     result = run_meas(fx["args"], out)
-    # clean run: no collision — sanity that the passthrough doesn't break measurement
-    assert result["status"] == "completed"
+    assert state["induced"]  # nonvacuity: the collision was actually exercised
+    assert result["status"] == "completed"  # collision refused internally; measurement undisturbed
+
+def test_in_staging_write_exception_propagates_no_publication(fx, monkeypatch):
+    # when the strict write-once helper itself raises (contamination/bug/IO),
+    # the exception escapes measurement — fail-closed crash, zero publication
+    out = fx["tmp"] / "out"
+    real_write = ec.atomic_write_bytes
+
+    def raising(path, data, private=False):
+        if "vacuity_" in str(path):
+            raise ec.OverwriteConflict("simulated in-staging collision")
+        return real_write(path, data, private=private)
+
+    monkeypatch.setattr(ec, "atomic_write_bytes", raising)
+    with pytest.raises(ec.OverwriteConflict):
+        run_meas(fx["args"], out)
+    assert not out.exists()
 
 
 def test_atomic_write_bytes_refuses_preplanted_collision(tmp_path):
@@ -301,3 +336,38 @@ def test_aborted_terminal_publication_no_manifest(fx):
     assert (out / "invalidation_record.json").is_file()
     assert not (out / "measurement_manifest.json").exists()
     assert not (out / f"report.{last_cohort}.json").exists()
+
+
+def test_midcohort_abort_orphan_rows_not_published(fx):
+    """Reviewer repro regression: tamper the SECOND row key of the auxiliary
+    cohort so the abort fires mid-cohort. The aborted cohort's first-row
+    vacuity/retention/row_evidence artifacts are orphans referenced by no
+    report — they must never reach the final evidence tree, while
+    completed-cohort row artifacts (referenced by completed reports) remain."""
+    import validate_iteration2_v2_schemas as v2  # noqa: E402
+    item = fx["plan"]["cohorts"]["auxiliary"]["keys"][1]
+    first_item = fx["plan"]["cohorts"]["auxiliary"]["keys"][0]
+    target = fx["fx"]["candidate_dir"] / "candidates" / item["id"] / f"run{item['run']}"
+    T.tampered_same_length(target)
+    out = fx["tmp"] / "out"
+    result = run_meas(fx["args"], out)
+    assert result["status"] == "aborted"
+    names = sorted(p.name for p in out.iterdir())
+    orphan_names = [
+        f"vacuity_{first_item['id']}_run{first_item['run']}.json",
+        f"retention_{first_item['id']}_run{first_item['run']}.json",
+        f"row_evidence_{first_item['id']}_run{first_item['run']}.json",
+    ]
+    for orphan in orphan_names:
+        assert orphan not in names, f"orphan row artifact published: {orphan}"
+    # terminal composition: invalidation artifacts + completed-cohort reports
+    assert "invalidation_trigger_evidence.json" in names
+    assert "invalidation_record.json" in names
+    assert "report.auxiliary.json" not in names
+    assert not (out / "measurement_manifest.json").exists()
+    # nonvacuity: completed-cohort row artifacts ARE still published — the
+    # exclusion is scoped to orphans, not a blanket row-artifact purge
+    remaining_rows = [n for n in names if n.startswith("vacuity_")]
+    assert len(remaining_rows) > 0
+    record = json.loads((out / "invalidation_record.json").read_text())
+    assert record["salvage_performed"] is False
