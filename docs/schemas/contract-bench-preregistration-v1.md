@@ -124,8 +124,12 @@ must pass full strict validation, the amendment chain digests must match the
 amendment file bytes exactly and in order, the chain must be rooted at the
 frozen digest (unrelated or reordered amendment files fail), every amendment
 timestamp must precede `execution_start_utc`, `evidence_commit` must be a real
-commit ancestor of HEAD, and the protocol artifact paths must exist in the
-evidence commit tree.
+commit ancestor of HEAD, and the protocol artifact bytes in the evidence commit tree must be
+byte-identical to the verified artifacts (`git show <commit>:<path>`
+comparison, not mere path existence). For the binding document itself the
+`evidence_commit` field is excluded from the byte comparison — it is
+self-referential by construction, since a commit cannot contain the hash of
+itself.
 
 Additional chain invariants: amendment timestamps must not predate the freeze
 timestamp; the document state must remain frozen across the chain;
@@ -135,8 +139,12 @@ whenever amendments are verified: without them the amended_fields/diff
 binding cannot be checked and verification would pass vacuously.
 
 Freeze output safety: the freeze command refuses symlink output paths,
-pre-existing files, output paths outside the repository root, and identical
-output/receipt paths. The receipt is validated for consistency with the
+pre-existing files, output paths outside the repository root, identical
+output/receipt paths, and any symlink component in the output parent chain —
+every existing ancestor is walked, not just the nearest. Intervention artifact
+digests are computed only after relpath shape, per-component symlink,
+realpath containment and committedness checks pass (validation-safe read —
+the freeze never reads bytes through a symlink escape). The receipt is validated for consistency with the
 frozen document values (base commit and corpus digest) before it is written.
 
 ## Honest limits — what the validator does NOT establish

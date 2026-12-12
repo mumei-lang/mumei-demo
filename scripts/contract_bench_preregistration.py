@@ -938,6 +938,35 @@ def validate_preregistration(doc, repo_root: Path) -> list[str]:
     return problems
 
 
+def read_intervention_artifact_safe(repo_root: Path, relpath) -> tuple[bytes | None, list[str]]:
+    """Read an intervention artifact only after every containment check passes.
+
+    Digest computation must never read bytes through a symlink escape, so the
+    relpath shape, every path component's symlink status, canonical containment
+    inside the repo root, and committedness are all verified before a single
+    byte is read.
+    """
+    problems = []
+    if not isinstance(relpath, str) or _unsafe_relpath(relpath):
+        return None, [f"intervention artifact: unsafe relpath: {relpath!r}"]
+    artifact = repo_root / relpath
+    probe = repo_root
+    for component in relpath.split("/"):
+        probe = probe / component
+        if probe.is_symlink():
+            return None, [f"intervention artifact: path has a symlink component: {probe}"]
+    if not artifact.is_file():
+        return None, [f"intervention artifact missing: {relpath}"]
+    root_real = Path(os.path.realpath(repo_root))
+    artifact_real = Path(os.path.realpath(artifact))
+    if artifact_real == root_real or root_real not in artifact_real.parents:
+        return None, [f"intervention artifact escapes the repository root: {relpath}"]
+    committed = intervention_committedness_problems(repo_root, relpath, -1)
+    if committed:
+        return None, committed
+    return artifact.read_bytes(), []
+
+
 def freeze_transition(
     template_doc: dict,
     repo_root: Path,
@@ -1013,11 +1042,11 @@ def freeze_transition(
         intervention = arm["intervention"]
         relpath = intervention.get("artifact_relpath")
         if relpath is not None:
-            artifact = repo_root / relpath
-            if not artifact.is_file():
-                problems.append(f"freeze: arms[{index}] intervention artifact missing: {relpath}")
+            raw, read_problems = read_intervention_artifact_safe(repo_root, relpath)
+            if read_problems:
+                problems.extend(f"freeze: arms[{index}] {problem}" for problem in read_problems)
             else:
-                intervention["artifact_sha256"] = sha256_bytes(artifact.read_bytes())
+                intervention["artifact_sha256"] = sha256_bytes(raw)
     if problems:
         return template_doc, problems
 
@@ -1267,9 +1296,8 @@ def main(argv=None) -> int:
             parent = candidate.parent
             probe = parent
             while probe != probe.parent:
-                if probe.exists():
-                    if probe.is_symlink():
-                        path_problems.append(f"freeze: {label} parent path has a symlink component: {probe}")
+                if probe.exists() and probe.is_symlink():
+                    path_problems.append(f"freeze: {label} parent path has a symlink component: {probe}")
                     break
                 probe = probe.parent
             root_real2 = Path(os.path.realpath(args.repo_root))
@@ -1334,14 +1362,41 @@ def main(argv=None) -> int:
                 if candidate_real == root_real or root_real not in candidate_real.parents:
                     continue
                 relpath = candidate_real.relative_to(root_real).as_posix()
+                # bytes equality, not mere path existence: the evidence commit
+                # must bind the exact artifact bytes being verified. For the
+                # binding document itself the evidence_commit field is excluded
+                # from the comparison — it is self-referential by construction
+                # (a commit cannot contain the hash of itself), so the tree copy
+                # matches everything except that one field.
                 probe = sp.run(
-                    ["git", "-C", str(args.repo_root), "cat-file", "-e", f"{evidence_commit}:{relpath}"],
+                    ["git", "-C", str(args.repo_root), "show", f"{evidence_commit}:{relpath}"],
                     capture_output=True, check=False,
                 )
                 if probe.returncode != 0:
                     problems.append(
                         f"execution binding: evidence commit {evidence_commit[:12]} does not contain {relpath}; "
                         "the evidence commit must bind the protocol artifact bytes into its tree"
+                    )
+                    continue
+                local_bytes = candidate_real.read_bytes()
+                tree_bytes = probe.stdout
+                if candidate_real == Path(os.path.realpath(args.binding)):
+                    try:
+                        tree_doc = strict_loads(tree_bytes)
+                        local_doc = strict_loads(local_bytes)
+                        tree_doc.pop("evidence_commit", None)
+                        local_doc.pop("evidence_commit", None)
+                        if tree_doc != local_doc:
+                            problems.append(
+                                f"execution binding: evidence commit tree bytes for {relpath} differ from the "
+                                "verified binding document (evidence_commit field excluded as self-referential)"
+                            )
+                    except (ValueError, UnicodeDecodeError) as exc:
+                        problems.append(f"execution binding: cannot compare binding bytes: {exc}")
+                elif tree_bytes != local_bytes:
+                    problems.append(
+                        f"execution binding: evidence commit tree bytes for {relpath} differ from the "
+                        "verified artifact bytes; the evidence commit must bind the exact bytes under verification"
                     )
         outcome = "valid" if not problems else "invalid"
         print(json.dumps({"schema": EXECUTION_BINDING_SCHEMA, "outcome": outcome, "problems": problems}, indent=2, sort_keys=True))

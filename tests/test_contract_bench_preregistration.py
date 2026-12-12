@@ -1543,3 +1543,159 @@ def test_verify_binding_happy_path_with_committed_artifacts(tmp_path):
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# ---------------------------------------------------------------------------
+# Evidence-commit bytes binding / parent walk / read-before-validate regressions
+# ---------------------------------------------------------------------------
+
+
+def _committed_binding_setup(repo, tmp_path):
+    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    frozen_path = repo / "prereg.json"
+    frozen_path.write_bytes(frozen_bytes)
+    binding_path = repo / "binding.json"
+    write_json(binding_path, binding)
+    amendment_args = []
+    for index, (doc, raw) in enumerate(entries):
+        path = repo / f"amendment-{index}.json"
+        path.write_bytes(raw)
+        amendment_args.extend(["--amendments", str(path)])
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "protocol artifacts")
+    binding["evidence_commit"] = repo_head(repo)
+    write_json(binding_path, binding)
+    return binding, binding_path, frozen_path, amendment_args
+
+
+def test_evidence_commit_bytes_binding_frozen_mutation_detected(tmp_path):
+    """Dirty rewriting frozen bytes after the evidence commit must fail closed."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    doc = json.loads(frozen_path.read_bytes())
+    doc["hypothesis"] = "tampered after commit"
+    frozen_path.write_bytes(cb.canonical_json(doc))
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "tree bytes" in result.stdout
+
+
+def test_evidence_commit_bytes_binding_amendment_mutation_detected(tmp_path):
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    amendment_path = repo / "amendment-0.json"
+    doc = json.loads(amendment_path.read_bytes())
+    doc["rationale"] = "tampered rationale"
+    amendment_path.write_bytes(cb.canonical_json(doc))
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+
+
+def test_evidence_commit_bytes_binding_binding_field_mutation_detected(tmp_path):
+    """Non-self-referential binding fields must match the commit tree bytes."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    mutated = json.loads(binding_path.read_bytes())
+    mutated["execution_start_utc"] = "2099-01-01T04:00:00Z"
+    write_json(binding_path, mutated)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "tree bytes" in result.stdout
+
+
+def test_evidence_commit_bytes_binding_happy_path(tmp_path):
+    """Positive control: byte-identical committed artifacts pass."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode == 0, result.stdout
+
+
+def test_freeze_output_parent_walk_nested_symlink_detected(tmp_path):
+    """A symlink above a real directory ancestor must still be caught."""
+    repo = make_git_repo(tmp_path)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    link = repo / "sneaky-link"
+    link.symlink_to(outside)
+    (outside / "sub").mkdir()
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "committed symlink")
+    # nested real dir inside the symlinked tree — the walk must reach the symlink
+    target = link / "sub" / "frozen.json"
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(target),
+        "--receipt-output", str(repo / "receipt.json"),
+        "--repo-root", str(repo), "--mumei-version", "0.1.0", "--z3-version", "4.12",
+        "--model", "m", "--endpoint", "https://example.com", "--temperature", "0.0",
+        "--verifier-binary", str(verifier),
+    )
+    assert result.returncode != 0
+    assert "symlink" in result.stdout
+    assert not (outside / "sub" / "frozen.json").exists()
+
+def test_freeze_intervention_symlink_not_read(tmp_path):
+    """A symlinked intervention artifact must fail closed before digest pinning."""
+    repo = make_git_repo(tmp_path)
+    outside = tmp_path / "outside-diff"
+    outside.write_text("outside bytes", encoding="utf-8")
+    link = repo / "interventions"
+    link.mkdir(exist_ok=True)
+    artifact_link = link / "treatment.diff"
+    if artifact_link.exists() or artifact_link.is_symlink():
+        artifact_link.unlink()
+    artifact_link.symlink_to(outside)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "symlinked intervention artifact")
+    template = make_freezable_template(repo)
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(repo / "frozen.json"),
+        "--receipt-output", str(repo / "receipt.json"),
+        "--repo-root", str(repo), "--mumei-version", "0.1.0", "--z3-version", "4.12",
+        "--model", "m", "--endpoint", "https://example.com", "--temperature", "0.0",
+        "--verifier-binary", str(verifier),
+    )
+    assert result.returncode != 0
+    assert "symlink" in result.stdout
+
+def test_freeze_intervention_uncommitted_rejected(tmp_path):
+    """Intervention artifact bytes must be committed before the freeze digests them."""
+    repo = make_git_repo(tmp_path)
+    template = make_freezable_template(repo)
+    diff_path = repo / "interventions" / "treatment.diff"
+    if diff_path.exists():
+        diff_path.unlink()
+    diff_path.write_text("uncommitted diff", encoding="utf-8")
+    git(repo, "rm", "-q", "--cached", "interventions/treatment.diff")
+    git(repo, "add", "interventions/treatment.diff")
+    git(repo, "commit", "-q", "-m", "baseline artifact")
+    # dirty-rewrite the artifact bytes without committing — the working tree
+    # bytes differ from the committed bytes and the freeze must refuse
+    diff_path.write_text("dirty uncommitted diff", encoding="utf-8")
+    input_path = write_json(tmp_path / "template.json", template)
+    verifier = make_verifier_binary(tmp_path)
+    result = run_cli(
+        "freeze", "--input", str(input_path), "--output", str(repo / "frozen.json"),
+        "--receipt-output", str(repo / "receipt.json"),
+        "--repo-root", str(repo), "--mumei-version", "0.1.0", "--z3-version", "4.12",
+        "--model", "m", "--endpoint", "https://example.com", "--temperature", "0.0",
+        "--verifier-binary", str(verifier),
+    )
+    assert result.returncode != 0
