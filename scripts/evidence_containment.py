@@ -121,7 +121,18 @@ class SymlinkTargetRefused(Exception):
     """The write target is a symlink and is never followed."""
 
 
-def atomic_write_bytes(path, data) -> str:
+def _refuse_symlink_target_and_parents(path: Path) -> None:
+    if path.is_symlink():
+        raise SymlinkTargetRefused(f"refusing symlink output path: {path}")
+    # Every existing parent component must be a real directory: a symlinked
+    # ancestor silently redirects the write outside the intended root, and a
+    # symlink loop must surface as refusal rather than a deferred crash.
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise SymlinkTargetRefused(f"refusing symlink parent component: {parent}")
+
+
+def atomic_write_bytes(path, data, private: bool = False) -> str:
     """Write ``data`` to ``path`` atomically, never overwriting existing bytes.
 
     Returns ``"written"``. The bytes land in a randomized ``mkstemp``
@@ -131,24 +142,24 @@ def atomic_write_bytes(path, data) -> str:
     concurrently. A crash mid-write leaves only the randomized orphan temp,
     never a partial target.
 
+    ``private=True`` keeps the mkstemp owner-only 0o600 mode for sensitive
+    output (answer keys, ground truth, private templates); the default
+    produces a standard world-readable 0o644 artifact mode. Neither mode is
+    ever looser than owner-only for private material.
+
     Raises :class:`OverwriteConflict` when the target already exists,
     :class:`SymlinkTargetRefused` when it is a symlink, and ``OSError`` for
     underlying filesystem failures.
     """
     path = Path(path)
-    if path.is_symlink():
-        raise SymlinkTargetRefused(f"refusing symlink output path: {path}")
+    _refuse_symlink_target_and_parents(path)
     if path.exists():
         raise OverwriteConflict(f"write target already exists: {path}")
-    # Every existing parent component must be a real directory: a symlinked
-    # ancestor silently redirects the write outside the intended root, and a
-    # symlink loop must surface as refusal rather than a deferred crash.
-    for parent in (path.parent, *path.parent.parents):
-        if parent.is_symlink():
-            raise SymlinkTargetRefused(f"refusing symlink parent component: {parent}")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmpname = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp-containment")
     try:
+        if not private:
+            os.fchmod(fd, 0o644)
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
         try:
@@ -165,12 +176,51 @@ def atomic_write_bytes(path, data) -> str:
     return "written"
 
 
-def write_bytes_once_or_identical(path, data) -> str:
+def atomic_replace_bytes(path, data, private: bool = False) -> str:
+    """Atomically replace ``path`` with ``data`` for regenerable outputs.
+
+    Distinct from :func:`atomic_write_bytes`: this is the canonical helper
+    for outputs whose explicit semantics allow replacement (user-supplied
+    report/score/template paths, distribution zips) — never for immutable
+    evidence, which must use write-once-or-identical. The bytes land in a
+    randomized ``mkstemp`` sibling and are atomically renamed over the target
+    with ``os.replace``, so a crash never leaves a partial target and no
+    pre-existing temp is ever reused. A symlink target or symlinked parent is
+    refused rather than followed (the symlink itself is never replaced
+    either — silent redirection is worse than refusal). ``private=True``
+    keeps owner-only 0o600 mode.
+
+    Scope limitation: an active same-directory racing attacker is out of
+    scope (the output root is assumed to be a private controlled directory);
+    pre-planted symlinks and non-regular files are always closed.
+    """
+    path = Path(path)
+    _refuse_symlink_target_and_parents(path)
+    if path.exists() and not path.is_file():
+        raise OverwriteConflict(f"refusing to replace non-file existing artifact: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmpname = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp-containment")
+    try:
+        if not private:
+            os.fchmod(fd, 0o644)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.replace(tmpname, path)
+    finally:
+        try:
+            os.unlink(tmpname)
+        except OSError:
+            pass
+    return "written"
+
+
+def write_bytes_once_or_identical(path, data, private: bool = False) -> str:
     """Fail-closed write-once: tolerate identical regeneration, refuse drift.
 
     Returns ``"written"`` or ``"identical"``. A differing pre-existing target
     is never overwritten; a symlink target is never followed. New bytes are
-    written atomically via :func:`atomic_write_bytes`.
+    written atomically via :func:`atomic_write_bytes`. ``private=True``
+    keeps owner-only 0o600 mode for sensitive evidence.
     """
     path = Path(path)
     if path.is_symlink():
@@ -185,7 +235,7 @@ def write_bytes_once_or_identical(path, data) -> str:
             return "identical"
         raise OverwriteConflict(f"refusing to overwrite differing existing artifact: {path}")
     try:
-        return atomic_write_bytes(path, data)
+        return atomic_write_bytes(path, data, private=private)
     except OverwriteConflict:
         # lost the creation race: re-evaluate instead of assuming drift
         if path.is_symlink():
