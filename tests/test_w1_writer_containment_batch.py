@@ -160,7 +160,7 @@ def test_edges_stale_pack_is_replaced_atomically(tmp_path: Path, monkeypatch: py
     assert pack.read_bytes() == original
 
 
-def test_edges_refuses_symlinked_pack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_edges_refuses_symlinked_pack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
     monkeypatch.setattr(sys, "argv", ["integrate_decision_packet_edges.py"])
     lanes = mirror_lane_edges(tmp_path, monkeypatch)
     key = sorted(lanes)[0]
@@ -170,11 +170,12 @@ def test_edges_refuses_symlinked_pack(tmp_path: Path, monkeypatch: pytest.Monkey
     victim_bytes = victim.read_bytes()
     pack.unlink()
     pack.symlink_to(victim)
-    # force a rewrite situation: the integration must attempt the write only
-    # when stale; a symlinked pack never reads as byte-equal to the ideal
-    with pytest.raises(ec.SymlinkTargetRefused):
-        ide.main()
+    rc = ide.main()
+    out = capsys.readouterr().out
+    assert rc != 0, "a symlinked pack must fail closed, never write"
+    assert "symlink" in out
     assert victim.read_bytes() == victim_bytes, "symlink victim bytes must never be touched"
+    assert pack.is_symlink(), "refusal never replaces the symlink itself"
 
 
 # ---------------------------------------------------------------------------
@@ -398,3 +399,99 @@ def test_write_once_private_mode_owner_only(tmp_path: Path) -> None:
     target = tmp_path / "private-evidence.json"
     ec.write_bytes_once_or_identical(target, b"private-evidence", private=True)
     assert stat.S_IMODE(os.lstat(target).st_mode) == 0o600
+
+
+# ---------------------------------------------------------------------------
+# integrate_decision_packet_edges — closure-before-comparison regressions
+# ---------------------------------------------------------------------------
+
+
+def test_edges_byte_identical_outside_victim_symlink_never_passes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+    """Non-vacuous repro of the independent-review bypass: victim bytes exactly
+    equal to the regenerated ideal must not turn a symlinked pack into a pass."""
+    monkeypatch.setattr(sys, "argv", ["integrate_decision_packet_edges.py"])
+    lanes = mirror_lane_edges(tmp_path, monkeypatch)
+    key = sorted(lanes)[0]
+    pack = lanes[key] / "evidence" / "pack.json"
+    ideal = pack.read_bytes()
+    victim = tmp_path / "outside-victim.json"
+    victim.write_bytes(ideal)  # byte-identical outside victim
+    pack.unlink()
+    pack.symlink_to(victim)
+
+    rc = ide.main()
+    out = capsys.readouterr().out
+    assert rc != 0, "a byte-identical symlink victim must never produce a passing integration"
+    assert "symlink" in out
+    assert victim.read_bytes() == ideal, "victim bytes are never touched"
+    assert pack.is_symlink(), "the refusal never writes through or replaces the symlink itself"
+
+    # operator remediation path: remove the symlink and restore the committed
+    # pack bytes (e.g. git checkout), then re-running passes and the passing
+    # state contains no symlink anywhere
+    pack.unlink()
+    pack.write_bytes(ideal)
+    rc2 = ide.main()
+    capsys.readouterr()
+    assert rc2 == 0
+    assert not pack.is_symlink(), "the passing state must not retain any symlink"
+    assert pack.is_file() and pack.read_bytes() == ideal
+    for lane_dir in lanes.values():
+        assert not (lane_dir / "evidence" / "pack.json").is_symlink()
+
+
+def test_edges_check_mode_also_fails_on_symlinked_pack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+    monkeypatch.setattr(sys, "argv", ["integrate_decision_packet_edges.py", "--check"])
+    lanes = mirror_lane_edges(tmp_path, monkeypatch)
+    key = sorted(lanes)[0]
+    pack = lanes[key] / "evidence" / "pack.json"
+    victim = tmp_path / "outside-victim.json"
+    victim.write_bytes(pack.read_bytes())
+    pack.unlink()
+    pack.symlink_to(victim)
+    rc = ide.main()
+    capsys.readouterr()
+    assert rc != 0
+
+
+def test_edges_refuses_symlinked_parent_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+    monkeypatch.setattr(sys, "argv", ["integrate_decision_packet_edges.py"])
+    lanes = mirror_lane_edges(tmp_path, monkeypatch)
+    key = sorted(lanes)[0]
+    evidence = lanes[key] / "evidence"
+    outside = tmp_path / "outside-evidence"
+    shutil.move(str(evidence), str(outside))
+    evidence.symlink_to(outside)
+    rc = ide.main()
+    out = capsys.readouterr().out
+    assert rc != 0
+    assert "parent component is a symlink" in out
+
+
+def test_edges_refuses_nonregular_pack_target(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+    monkeypatch.setattr(sys, "argv", ["integrate_decision_packet_edges.py"])
+    lanes = mirror_lane_edges(tmp_path, monkeypatch)
+    key = sorted(lanes)[0]
+    pack = lanes[key] / "evidence" / "pack.json"
+    pack.unlink()
+    os.mkfifo(pack)
+    rc = ide.main()
+    out = capsys.readouterr().out
+    assert rc != 0
+    assert "not a regular file" in out
+    assert stat.S_ISFIFO(os.lstat(pack).st_mode), "the FIFO is never replaced or written"
+
+
+def test_edges_byte_identical_regular_file_is_intentional_noop(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+    """Clean regular byte-identical pack: no write needed, no problem — the
+    documented no-op semantics, and the file stays the same regular inode."""
+    monkeypatch.setattr(sys, "argv", ["integrate_decision_packet_edges.py"])
+    lanes = mirror_lane_edges(tmp_path, monkeypatch)
+    key = sorted(lanes)[0]
+    pack = lanes[key] / "evidence" / "pack.json"
+    before_stat = os.lstat(pack)
+    rc = ide.main()
+    capsys.readouterr()
+    assert rc == 0
+    after_stat = os.lstat(pack)
+    assert before_stat.st_ino == after_stat.st_ino, "byte-identical regular file must be a no-op, not a rewrite"

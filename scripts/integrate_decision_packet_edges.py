@@ -287,12 +287,52 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def pack_target_closure_problems(pack_path: Path) -> tuple[list[str], bool]:
+    """Fail-closed write/read closure for pack.json, evaluated BEFORE any
+    read or byte comparison: a symlinked pack (even one whose victim bytes
+    are identical to the regenerated ideal) or a symlinked parent component
+    is contamination surface, never a pass. Reading or comparing through
+    the symlink first would let a byte-identical outside victim bypass the
+    closure entirely.
+
+    Returns (problems, remediable): remediable is True only for a symlinked
+    target with otherwise clean parents. Remediation is never performed
+    automatically (see main): the flag only classifies the anomaly shape."""
+    problems: list[str] = []
+    remediable = False
+    target_symlink = pack_path.is_symlink()
+    if target_symlink:
+        problems.append("pack.json target is a symlink — never read, compared, or written through")
+    elif pack_path.exists() and not pack_path.is_file():
+        problems.append("pack.json target exists but is not a regular file")
+    parent_symlink = False
+    for parent in (pack_path.parent, *pack_path.parent.parents):
+        if parent.is_symlink():
+            problems.append(f"pack.json parent component is a symlink: {parent}")
+            parent_symlink = True
+            break
+    if target_symlink and not parent_symlink:
+        remediable = True
+    return problems, remediable
+
+
 def main() -> int:
     args = build_parser().parse_args()
 
     problems: list[str] = []
     for lane, lane_dir in sorted(LANES.items()):
         pack_path = lane_dir / "evidence" / "pack.json"
+        closure, _remediable = pack_target_closure_problems(pack_path)
+        if closure:
+            # Refusal, never silent remediation: regenerating without the
+            # original pack bytes would fabricate a degraded pack missing
+            # every non-packet artifact, so the only safe response is a loud
+            # fail-closed problem. The operator remedy is restoring the
+            # committed pack (e.g. git checkout) and re-running — and no
+            # passing state can ever contain a symlink, because this closure
+            # runs before any read, comparison, or write.
+            problems.extend(f"{lane}: {problem}" for problem in closure)
+            continue
         pack = load_json(pack_path)
         entries, coverage_problems = expected_packet_entries(lane, lane_dir)
         problems.extend(coverage_problems)
@@ -307,6 +347,9 @@ def main() -> int:
         else:
             problems.extend(validate_merged_pack(lane, lane_dir, merged, entries))
             text = render(merged)
+            # Clean regular byte-identical file: intentional no-op (nothing
+            # to regenerate). The comparison only ever runs after the closure
+            # above, so it can never silently tolerate a symlink.
             if text != pack_path.read_text(encoding="utf-8"):
                 # Intentional regenerable output: the pack is deterministically
                 # regenerated in place when stale — atomically, never through a
