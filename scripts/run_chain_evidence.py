@@ -190,7 +190,14 @@ def produce(
             work_path / "verify.json",
         )
         log_source = work_path / ".mumei" / "execution-log.jsonl"
+        # honesty nit: is_file() follows symlinks, so a dangling symlink would
+        # be misclassified as ordinary absence — distinguish contamination
+        # (anything exists but is not a regular file) from true absence.
         if not log_source.is_file():
+            if os.path.lexists(log_source):
+                raise RuntimeError(
+                    "stage 'copy-execution-log' found .mumei/execution-log.jsonl but it is not a regular file — contamination, not absence"
+                )
             raise RuntimeError("stage 'copy-execution-log' could not find .mumei/execution-log.jsonl")
         try:
             ec.copy_file_closed(log_source, work_path / "execution-log.jsonl")
@@ -270,7 +277,14 @@ def produce(
                     temporary_output / "evidence-pack",
                     work_path / "audit-pack",
                 )
-                shutil.copyfile(reference_contract, work_path / "audit-reference.mm")
+                # W5a: although the source is a static repo contract, the
+                # destination lives in the child-working scratch root and
+                # earlier child stages (verify/native-bundle build/...) ran
+                # before this copy — a child can pre-create
+                # audit-reference.mm as a symlink/FIFO. Exclusive no-follow
+                # create refuses anything pre-planted; the copied bytes are
+                # identical to the pre-migration copyfile.
+                ec.copy_file_closed(reference_contract, work_path / "audit-reference.mm")
         except build_ci_evidence_pack.EvidencePackError as exc:
             raise RuntimeError(f"stage 'audit-pack' failed ({exc})") from exc
         except ec.UntrustedSourceRefused as exc:

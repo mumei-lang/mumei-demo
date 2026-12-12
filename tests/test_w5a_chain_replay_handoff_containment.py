@@ -460,6 +460,12 @@ def fake_run_stage_factory(contaminations: dict | None = None):
                 log.write_text(chain_jsonl(), encoding="utf-8")
             if "precreated_manifest_symlink" in contaminations:
                 (output / "manifest.json").symlink_to(contaminations["precreated_manifest_symlink"])
+            if "precreated_audit_ref_symlink" in contaminations:
+                (output / "audit-reference.mm").symlink_to(contaminations["precreated_audit_ref_symlink"])
+            if "precreated_audit_ref_fifo" in contaminations:
+                os.mkfifo(output / "audit-reference.mm")
+            if "precreated_audit_ref_regular" in contaminations:
+                (output / "audit-reference.mm").write_bytes(b"child-precreated-regular")
             if stdout_path is not None:
                 stdout_path.write_text(json.dumps({"verdict": "verified"}), encoding="utf-8")
             return json.dumps({"verdict": "verified"})
@@ -683,6 +689,53 @@ def test_produce_audit_pack_member_symlink_zero_read(tmp_path, monkeypatch, read
     with pytest.raises(RuntimeError, match="audit-pack"):
         produce(harness, tmp_path / "out")
     assert str(victim) not in read_spy, "symlinked evidence-pack member never copied/read"
+
+
+def test_produce_execution_log_dangling_symlink_not_misclassified(tmp_path, monkeypatch):
+    """Error honesty: a dangling symlink at .mumei/execution-log.jsonl is
+    contamination, never misreported as ordinary absence ('could not find')."""
+    dangling = tmp_path / "nonexistent-target"
+    harness = make_harness(tmp_path, monkeypatch, {"log_symlink": dangling})
+    with pytest.raises(RuntimeError, match="copy-execution-log") as excinfo:
+        produce(harness, tmp_path / "out")
+    assert "could not find" not in str(excinfo.value), "contamination must not be misclassified as absence"
+
+
+def test_produce_audit_reference_precreated_symlink_no_write_through(tmp_path, monkeypatch):
+    """A child stage pre-creates audit-reference.mm as a victim symlink in the
+    scratch cwd before the parent's static-contract copy; the copy must be
+    refused with zero bytes written through — victim unchanged."""
+    victim = tmp_path / "audit-ref-victim"
+    victim.write_bytes(b"victim-audit-ref-bytes")
+    harness = make_harness(tmp_path, monkeypatch, {"precreated_audit_ref_symlink": victim})
+    with pytest.raises(RuntimeError, match="audit-pack"):
+        produce(harness, tmp_path / "out")
+    assert victim.read_bytes() == b"victim-audit-ref-bytes", "no write through the child-precreated symlink"
+
+
+def test_produce_audit_reference_precreated_fifo_no_hang(tmp_path, monkeypatch):
+    """A child stage pre-creates audit-reference.mm as a FIFO; the copy must
+    refuse immediately — a follow-the-copy write or open would hang."""
+    harness = make_harness(tmp_path, monkeypatch, {"precreated_audit_ref_fifo": True})
+    with pytest.raises(RuntimeError, match="audit-pack"):
+        produce(harness, tmp_path / "out")
+
+
+def test_produce_audit_reference_precreated_regular_file_refused(tmp_path, monkeypatch):
+    """Even a regular pre-created file at the destination is contamination
+    in a fresh scratch tree — exclusive create refuses, never overwrites."""
+    harness = make_harness(tmp_path, monkeypatch, {"precreated_audit_ref_regular": True})
+    with pytest.raises(RuntimeError, match="audit-pack"):
+        produce(harness, tmp_path / "out")
+
+
+def test_produce_audit_reference_clean_copy_byte_exact(tmp_path, monkeypatch):
+    """Nonvacuity: with no child pre-planting, the static contract copy
+    lands byte-exact at audit-reference.mm inside the published tree."""
+    harness = make_harness(tmp_path, monkeypatch)
+    output = produce(harness, tmp_path / "out")
+    reference = Path(__file__).parent.parent / "scenarios" / "ci_evidence_pack" / "reference" / "safe_divide.mm"
+    assert (output / "audit-reference.mm").read_bytes() == reference.read_bytes()
 
 
 def test_produce_contamination_publishes_no_partial_evidence(tmp_path, monkeypatch):
