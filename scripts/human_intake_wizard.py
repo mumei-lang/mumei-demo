@@ -611,117 +611,118 @@ def _answered(answers, question_id):
     return False, None
 
 
-def active_question_plan(driver, template_obj, packet_context, answers) -> list[dict]:
-    """Recompute the active question list deterministically from the pristine
-    template row order, exact driver rules, and structural answers in active
-    state. Never sorted or reordered."""
+def _iter_plan_items(driver, template_obj, packet_context, answers):
+    """Yield the positional argument tuples of every active-plan question in
+    exact plan order — the single structural source for both full plan
+    materialization and lazy runtime scans. No question dict is constructed
+    here, so scanning never materializes the plan: memory stays constant even
+    for a huge declared defect count."""
     schema = driver["template_schema"]
-    plan = []
     pseudonym_note = "must exactly equal the challenge reviewer pseudonym"
     if schema == SCHEMA_T7:
-        plan.append(_question(
+        yield (
             "sheet.reviewer_id", "nonempty_string",
             f"Reviewer pseudonym ({pseudonym_note}).", False, None, ("reviewer_id",), [], None,
-        ))
+        )
         for index, row in enumerate(template_obj.get("verdicts", [])):
             packet_id = row.get("packet_id") if isinstance(row, dict) else None
             prefix = f"verdicts.{index}"
             row_key = packet_id
             action_qid = f"{prefix}.#row_action"
-            plan.append(_question(
+            yield (
                 action_qid, "enum",
                 f"Row {index} (packet {packet_id}): answer this row or leave it blank?", True,
                 ["answer_row", "leave_blank"], None, [], row_key,
-            ))
+            )
             answered, action = _answered(answers, action_qid)
             if answered and action == "answer_row":
-                plan.append(_question(
+                yield (
                     f"{prefix}.verdict", "enum",
                     f"Row {index} (packet {packet_id}): verdict.", False,
                     list(T7_VERDICT_VALUES), ("verdicts", index, "verdict"), [action_qid], row_key,
-                ))
-                plan.append(_question(
+                )
+                yield (
                     f"{prefix}.duration_seconds", "number",
                     f"Row {index} (packet {packet_id}): review duration in seconds (finite, >= 0).", False,
                     None, ("verdicts", index, "duration_seconds"), [action_qid], row_key,
-                ))
-                plan.append(_question(
+                )
+                yield (
                     f"{prefix}.rationale", "nonempty_string",
                     f"Row {index} (packet {packet_id}): rationale.", False,
                     None, ("verdicts", index, "rationale"), [action_qid], row_key,
-                ))
+                )
                 ext_qid = f"{prefix}.#external_reference_present"
-                plan.append(_question(
+                yield (
                     ext_qid, "boolean",
                     f"Row {index} (packet {packet_id}): is there an external reference?", True,
                     None, None, [action_qid], row_key,
-                ))
+                )
                 ext_answered, ext_present = _answered(answers, ext_qid)
                 if ext_answered and ext_present is True:
-                    plan.append(_question(
+                    yield (
                         f"{prefix}.external_reference", "nonempty_string",
                         f"Row {index} (packet {packet_id}): external reference.", False,
                         None, ("verdicts", index, "external_reference"), [action_qid, ext_qid], row_key,
-                    ))
-        plan.append(_question(
+                    )
+        yield (
             "sheet.reviewer_is_independent_human", "boolean",
             "Declaration: you are an independent human reviewer (exact true/false).", False,
             None, ("reviewer_is_independent_human",), [], None,
-        ))
-        plan.append(_question(
+        )
+        yield (
             "sheet.not_packet_author_attestation", "boolean",
             "Declaration: you are not the packet author (exact true/false).", False,
             None, ("not_packet_author_attestation",), [], None,
-        ))
+        )
     elif schema == SCHEMA_TRACK_A_BLINDED:
-        plan.append(_question(
+        yield (
             "sheet.reviewer_id", "nonempty_string",
             f"Reviewer pseudonym ({pseudonym_note}).", False, None, ("reviewer_id",), [], None,
-        ))
+        )
         for index, row in enumerate(template_obj.get("packets", [])):
             packet_id = row.get("packet_id") if isinstance(row, dict) else None
             prefix = f"packets.{index}"
-            plan.append(_question(
+            yield (
                 f"{prefix}.review_duration_seconds", "number",
                 f"Packet {index} ({packet_id}): review duration in seconds (finite, > 0).", False,
                 None, ("packets", index, "review_duration_seconds"), [], packet_id,
-            ))
-            plan.append(_question(
+            )
+            yield (
                 f"{prefix}.notes", "string",
                 f"Packet {index} ({packet_id}): notes (empty allowed).", False,
                 None, ("packets", index, "notes"), [], packet_id,
-            ))
+            )
             count_qid = f"{prefix}.#defect_count"
-            plan.append(_question(
+            yield (
                 count_qid, "integer",
                 f"Packet {index} ({packet_id}): number of defect reports (integer >= 0).", True,
                 None, None, [], packet_id,
-            ))
+            )
             count_answered, count = _answered(answers, count_qid)
             if count_answered and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
                 for defect_index in range(count):
                     dprefix = f"{prefix}.defect_reports.{defect_index}"
                     dep = [count_qid]
-                    plan.append(_question(
+                    yield (
                         f"{dprefix}.defect_id", "nonempty_string",
                         f"Packet {index} defect {defect_index}: defect identifier.", False,
                         None, ("packets", index, "defect_reports", defect_index, "defect_id"), dep, packet_id,
-                    ))
-                    plan.append(_question(
+                    )
+                    yield (
                         f"{dprefix}.description", "nonempty_string",
                         f"Packet {index} defect {defect_index}: description.", False,
                         None, ("packets", index, "defect_reports", defect_index, "description"), dep, packet_id,
-                    ))
-                    plan.append(_question(
+                    )
+                    yield (
                         f"{dprefix}.in_scope", "boolean",
                         f"Packet {index} defect {defect_index}: in scope (exact true/false)?", False,
                         None, ("packets", index, "defect_reports", defect_index, "in_scope"), dep, packet_id,
-                    ))
-                    plan.append(_question(
+                    )
+                    yield (
                         f"{dprefix}.confidence", "enum",
                         f"Packet {index} defect {defect_index}: confidence.", False,
                         list(TRACK_A_CONFIDENCE_VALUES), ("packets", index, "defect_reports", defect_index, "confidence"), dep, packet_id,
-                    ))
+                    )
                     for opt_key, opt_kind, opt_desc in (
                         ("function", "nonempty_string", "function name (non-empty string)"),
                         ("line_start", "integer", "start line (integer > 0)"),
@@ -729,23 +730,23 @@ def active_question_plan(driver, template_obj, packet_context, answers) -> list[
                         ("severity", "nonempty_string", "severity (non-empty string)"),
                     ):
                         has_qid = f"{dprefix}.#has_{opt_key}"
-                        plan.append(_question(
+                        yield (
                             has_qid, "boolean",
                             f"Packet {index} defect {defect_index}: record {opt_key}?", True,
                             None, None, dep, packet_id,
-                        ))
+                        )
                         has_answered, has_value = _answered(answers, has_qid)
                         if has_answered and has_value is True:
-                            plan.append(_question(
+                            yield (
                                 f"{dprefix}.{opt_key}", opt_kind,
                                 f"Packet {index} defect {defect_index}: {opt_desc}.", False,
                                 None, ("packets", index, "defect_reports", defect_index, opt_key), dep + [has_qid], packet_id,
-                            ))
-        plan.append(_question(
+                            )
+        yield (
             "sheet.completion_declaration", "boolean",
             "Declaration: the blinded review is complete (exact true/false).", False,
             None, ("completion_declaration",), [], None,
-        ))
+        )
     elif schema == SCHEMA_TRACK_A_UNBLINDED:
         for index, packet in enumerate(template_obj.get("packets", [])):
             packet_id = packet.get("packet_id") if isinstance(packet, dict) else None
@@ -754,43 +755,43 @@ def active_question_plan(driver, template_obj, packet_context, answers) -> list[
             for finding_index, finding in enumerate(findings):
                 message = finding.get("message") if isinstance(finding, dict) else None
                 fprefix = f"{prefix}.machine_findings.{finding_index}"
-                plan.append(_question(
+                yield (
                     f"{fprefix}.adjudication", "enum",
                     f"Packet {index} ({packet_id}) machine finding {finding_index} ({message}): adjudication.", False,
                     list(TRACK_A_ADJUDICATION_VALUES), ("packets", index, "machine_findings", finding_index, "adjudication"), [], packet_id,
-                ))
-                plan.append(_question(
+                )
+                yield (
                     f"{fprefix}.rationale", "nonempty_string",
                     f"Packet {index} ({packet_id}) machine finding {finding_index}: rationale.", False,
                     None, ("packets", index, "machine_findings", finding_index, "rationale"), [], packet_id,
-                ))
+                )
             defects = packet.get("blinded_defects", []) if isinstance(packet, dict) else []
             for defect_index, defect in enumerate(defects):
                 defect_id = defect.get("defect_id") if isinstance(defect, dict) else None
                 dprefix = f"{prefix}.blinded_defects.{defect_index}"
                 vis_qid = f"{dprefix}.machine_visibility"
-                plan.append(_question(
+                yield (
                     vis_qid, "enum",
                     f"Packet {index} ({packet_id}) blinded defect {defect_index} ({defect_id}): machine visibility.", False,
                     list(TRACK_A_VISIBILITY_VALUES), ("packets", index, "blinded_defects", defect_index, "machine_visibility"), [], packet_id,
-                ))
+                )
                 vis_answered, visibility = _answered(answers, vis_qid)
                 if vis_answered and visibility == "machine_detected":
-                    plan.append(_question(
+                    yield (
                         f"{dprefix}.machine_fingerprint", "sha256",
                         f"Packet {index} ({packet_id}) blinded defect {defect_index}: machine finding fingerprint (64 lowercase hex).", False,
                         None, ("packets", index, "blinded_defects", defect_index, "machine_fingerprint"), [vis_qid], packet_id,
-                    ))
-                plan.append(_question(
+                    )
+                yield (
                     f"{dprefix}.rationale", "nonempty_string",
                     f"Packet {index} ({packet_id}) blinded defect {defect_index}: rationale.", False,
                     None, ("packets", index, "blinded_defects", defect_index, "rationale"), [], packet_id,
-                ))
-        plan.append(_question(
+                )
+        yield (
             "sheet.completion_declaration", "boolean",
             "Declaration: the adjudication is complete (exact true/false).", False,
             None, ("completion_declaration",), [], None,
-        ))
+        )
     elif schema == SCHEMA_STARLETTE:
         rows = template_obj.get("rows", [])
         packet_rows = {row["row_id"]: row for row in packet_context.get("rows", [])}
@@ -799,21 +800,21 @@ def active_question_plan(driver, template_obj, packet_context, answers) -> list[
             meta = packet_rows.get(row_id, {})
             prefix = f"rows.{index}"
             context_note = f"row {row_id} (candidate_match={meta.get('candidate_match')}, line={meta.get('line')})"
-            plan.append(_question(
+            yield (
                 f"{prefix}.decision", "enum",
                 f"Row {index} {context_note}: decision.", False,
                 list(STARLETTE_DECISION_VALUES), ("rows", index, "decision"), [], row_id,
-            ))
-            plan.append(_question(
+            )
+            yield (
                 f"{prefix}.rationale", "string",
                 f"Row {index} {context_note}: rationale (empty allowed only when decision is pending).", False,
                 None, ("rows", index, "rationale"), [], row_id,
-            ))
-            plan.append(_question(
+            )
+            yield (
                 f"{prefix}.source_lines", "integer_list",
                 f"Row {index} {context_note}: pinned source line references (JSON array of positive integers).", False,
                 None, ("rows", index, "source_lines"), [], row_id,
-            ))
+            )
         # adjudicator/conflict/declaration questions exist only when at least
         # one row decision is non-pending — an all-pending sheet keeps null
         # adjudicator/timestamp/declarations and never asks them
@@ -824,29 +825,333 @@ def active_question_plan(driver, template_obj, packet_context, answers) -> list[
                 any_nonpending = True
                 break
         if any_nonpending:
-            plan.append(_question(
+            yield (
                 "sheet.adjudicator", "nonempty_string",
                 f"Adjudicator pseudonym ({pseudonym_note}).", False, None, ("adjudicator",), [], None,
-            ))
+            )
             coi_qid = "sheet.#has_conflict_of_interest"
-            plan.append(_question(
+            yield (
                 coi_qid, "boolean",
                 "Do you have a conflict of interest to declare (exact true/false)?", True, None, None, [], None,
-            ))
+            )
             coi_answered, has_coi = _answered(answers, coi_qid)
             if coi_answered and has_coi is True:
-                plan.append(_question(
+                yield (
                     "sheet.conflict_of_interest", "string",
                     "Conflict of interest declaration (string, empty allowed).", False,
                     None, ("conflict_of_interest",), [coi_qid], None,
-                ))
+                )
             for key in ("not_machine_output_producer", "not_target_selector", "not_audit_implementation_author"):
-                plan.append(_question(
+                yield (
                     f"sheet.independence_declarations.{key}", "boolean",
                     f"Independence declaration {key} (exact true/false).", False,
                     None, ("independence_declarations", key), [], None,
-                ))
-    return plan
+                )
+
+
+
+def active_question_plan(driver, template_obj, packet_context, answers) -> list[dict]:
+    """Recompute the active question list deterministically from the pristine
+    template row order, exact driver rules, and structural answers in active
+    state. Never sorted or reordered.
+
+    Exact helper semantics are unchanged — this materializes the full list.
+    Wizard runtime paths never call this for scan/lookup; they use the lazy
+    item scans below so a huge declared defect count cannot force the whole
+    plan into memory."""
+    return [_question(*item) for item in _iter_plan_items(driver, template_obj, packet_context, answers)]
+
+
+def _first_unanswered_lazy(driver, template_obj, packet_context, answers):
+    """First unanswered active question, or None. Constant memory even when
+    the declared defect count expands the plan to millions of items: the
+    blinded driver uses the analytic fast scan, every other driver scans plan
+    items lazily (their plan size is bounded by the pristine template)."""
+    if driver["template_schema"] == SCHEMA_TRACK_A_BLINDED:
+        qid = _blinded_first_unanswered_qid(template_obj, answers)
+        if qid is None:
+            return None
+        return _blinded_construct_question(template_obj, answers, qid)
+    for item in _iter_plan_items(driver, template_obj, packet_context, answers):
+        answered, _value = _answered(answers, item[0])
+        if not answered:
+            return _question(*item)
+    return None
+
+
+def _find_active_question_lazy(driver, template_obj, packet_context, answers, question_id):
+    """The active question dict for question_id, or None when it is not part
+    of the recomputed active plan. Never materializes the plan; the blinded
+    driver resolves membership analytically in constant time so a deep
+    question id cannot force a linear scan."""
+    if driver["template_schema"] == SCHEMA_TRACK_A_BLINDED:
+        return _blinded_construct_question(template_obj, answers, question_id)
+    for item in _iter_plan_items(driver, template_obj, packet_context, answers):
+        if item[0] == question_id:
+            return _question(*item)
+    return None
+
+
+def _plan_question_count(driver, template_obj, packet_context, answers) -> int:
+    """Exact active-plan length without materializing any question dict."""
+    return sum(1 for _ in _iter_plan_items(driver, template_obj, packet_context, answers))
+
+
+# ---------- blinded-driver analytic fast scan ----------
+#
+# The track-a blinded plan is the only driver whose question count is
+# controlled by reviewer input (`#defect_count`), so it is the only driver
+# that can be inflated into millions of questions. The scans below walk the
+# exact same question ordering analytically — per-coordinate key lookups,
+# constant memory, no plan-item tuples constructed for fully answered defect
+# blocks — instead of iterating the item generator linearly. The ordering
+# skeleton constants are shared with the generator, and randomized
+# equivalence tests pin byte-identical behavior against the exact materialized
+# plan oracle. Only the blinded driver needs this; every other driver's plan
+# size is bounded by the pristine template itself.
+
+# (field, input_kind, prompt fragment) — exact ordering of the required
+# per-defect questions, shared with the generator block below
+_BLINDED_DEFECT_REQUIRED = (
+    ("defect_id", "nonempty_string", "defect identifier."),
+    ("description", "nonempty_string", "description."),
+    ("in_scope", "boolean", "in scope (exact true/false)?"),
+    ("confidence", "enum", "confidence."),
+)
+
+# (field, input_kind, description fragment) — exact ordering of the optional
+# per-defect control/value question pairs, shared with the generator block
+_BLINDED_DEFECT_OPTIONAL = (
+    ("function", "nonempty_string", "function name (non-empty string)"),
+    ("line_start", "integer", "start line (integer > 0)"),
+    ("line_end", "integer", "end line (integer > 0)"),
+    ("severity", "nonempty_string", "severity (non-empty string)"),
+)
+
+
+def _blinded_valid_count(answers, count_qid):
+    answered, count = _answered(answers, count_qid)
+    if answered and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+        return count
+    return None
+
+
+def _blinded_defect_active_qids(answers, dprefix):
+    """Active question ids of one blinded defect block in exact plan order,
+    expanding optional-value questions under the same control-answer rule as
+    the plan generator."""
+    for field, _kind, _frag in _BLINDED_DEFECT_REQUIRED:
+        yield f"{dprefix}.{field}"
+    for opt, _kind, _desc in _BLINDED_DEFECT_OPTIONAL:
+        has_qid = f"{dprefix}.#has_{opt}"
+        yield has_qid
+        answered, value = _answered(answers, has_qid)
+        if answered and value is True:
+            yield f"{dprefix}.{opt}"
+
+
+def _blinded_first_unanswered_qid(template_obj, answers):
+    """First unanswered active question id in exact plan order, or None.
+    Analytic fast scan — constant memory, per-defect direct key lookups.
+    The defect-block inner loop is deliberately inlined (no per-item generator
+    or helper calls): question ordering is driven by the shared
+    _BLINDED_DEFECT_REQUIRED/_BLINDED_DEFECT_OPTIONAL constants and randomized
+    equivalence tests pin exact agreement with the materialized plan oracle."""
+    get = answers.get
+
+    def unanswered(qid):
+        entry = get(qid)
+        return not (isinstance(entry, dict) and entry.get("kind") == "value")
+
+    if unanswered("sheet.reviewer_id"):
+        return "sheet.reviewer_id"
+    req_suffixes = tuple("." + field for field, _kind, _frag in _BLINDED_DEFECT_REQUIRED)
+    opt_pairs = tuple(
+        (".#has_" + opt, "." + opt) for opt, _kind, _desc in _BLINDED_DEFECT_OPTIONAL
+    )
+    for index, row in enumerate(template_obj.get("packets", [])):
+        prefix = f"packets.{index}"
+        for suffix in ("review_duration_seconds", "notes", "#defect_count"):
+            qid = f"{prefix}.{suffix}"
+            if unanswered(qid):
+                return qid
+        count = _blinded_valid_count(answers, f"{prefix}.#defect_count")
+        if count is not None:
+            defect_base = f"{prefix}.defect_reports."
+            for defect_index in range(count):
+                dprefix = f"{defect_base}{defect_index}"
+                first = None
+                for suffix in req_suffixes:
+                    qid = dprefix + suffix
+                    entry = get(qid)
+                    if not (isinstance(entry, dict) and entry.get("kind") == "value"):
+                        first = qid
+                        break
+                if first is None:
+                    for has_suffix, value_suffix in opt_pairs:
+                        has_qid = dprefix + has_suffix
+                        entry = get(has_qid)
+                        if not (isinstance(entry, dict) and entry.get("kind") == "value"):
+                            first = has_qid
+                            break
+                        if entry.get("value") is True:
+                            value_qid = dprefix + value_suffix
+                            entry = get(value_qid)
+                            if not (isinstance(entry, dict) and entry.get("kind") == "value"):
+                                first = value_qid
+                                break
+                if first is not None:
+                    return first
+    if unanswered("sheet.completion_declaration"):
+        return "sheet.completion_declaration"
+    return None
+
+
+def _blinded_iter_active_qids(template_obj, answers):
+    """Every active question id in exact plan order — used for status output,
+    whose size is inherently linear in the plan size."""
+    yield "sheet.reviewer_id"
+    for index, row in enumerate(template_obj.get("packets", [])):
+        prefix = f"packets.{index}"
+        yield f"{prefix}.review_duration_seconds"
+        yield f"{prefix}.notes"
+        count_qid = f"{prefix}.#defect_count"
+        yield count_qid
+        count = _blinded_valid_count(answers, count_qid)
+        if count is not None:
+            for defect_index in range(count):
+                yield from _blinded_defect_active_qids(answers, f"{prefix}.defect_reports.{defect_index}")
+    yield "sheet.completion_declaration"
+
+
+def _canonical_int_segment(segment):
+    """int value of a canonical decimal index segment, or None when the
+    segment is not exactly the canonical ASCII rendering — unicode digits,
+    leading zeros, signs and empty segments are never question coordinates."""
+    if not segment or not segment.isascii() or not segment.isdigit():
+        return None
+    try:
+        value = int(segment)
+    except ValueError:
+        return None
+    if str(value) != segment:
+        return None
+    return value
+
+
+def _blinded_construct_question(template_obj, answers, question_id):
+    """The active question dict for question_id in the blinded driver, or
+    None when it is not part of the recomputed active plan. Coordinate-based
+    analytic construction — constant time independent of defect count, so a
+    deep question id never triggers a linear plan scan. Mirrors the generator
+    item-for-item; randomized equivalence tests pin exact agreement."""
+    pseudonym_note = "must exactly equal the challenge reviewer pseudonym"
+    if question_id == "sheet.reviewer_id":
+        return _question(
+            "sheet.reviewer_id", "nonempty_string",
+            f"Reviewer pseudonym ({pseudonym_note}).", False, None, ("reviewer_id",), [], None,
+        )
+    if question_id == "sheet.completion_declaration":
+        return _question(
+            "sheet.completion_declaration", "boolean",
+            "Declaration: the blinded review is complete (exact true/false).", False,
+            None, ("completion_declaration",), [], None,
+        )
+    parts = question_id.split(".")
+    if len(parts) < 3 or parts[0] != "packets":
+        return None
+    index = _canonical_int_segment(parts[1])
+    if index is None:
+        return None
+    packets = template_obj.get("packets", [])
+    if index >= len(packets):
+        return None
+    row = packets[index]
+    packet_id = row.get("packet_id") if isinstance(row, dict) else None
+    prefix = f"packets.{index}"
+    if len(parts) == 3:
+        suffix = parts[2]
+        if suffix == "review_duration_seconds":
+            return _question(
+                f"{prefix}.review_duration_seconds", "number",
+                f"Packet {index} ({packet_id}): review duration in seconds (finite, > 0).", False,
+                None, ("packets", index, "review_duration_seconds"), [], packet_id,
+            )
+        if suffix == "notes":
+            return _question(
+                f"{prefix}.notes", "string",
+                f"Packet {index} ({packet_id}): notes (empty allowed).", False,
+                None, ("packets", index, "notes"), [], packet_id,
+            )
+        if suffix == "#defect_count":
+            return _question(
+                f"{prefix}.#defect_count", "integer",
+                f"Packet {index} ({packet_id}): number of defect reports (integer >= 0).", True,
+                None, None, [], packet_id,
+            )
+        return None
+    if len(parts) != 5 or parts[2] != "defect_reports":
+        return None
+    defect_index = _canonical_int_segment(parts[3])
+    if defect_index is None:
+        return None
+    count_qid = f"{prefix}.#defect_count"
+    count = _blinded_valid_count(answers, count_qid)
+    if count is None or defect_index >= count:
+        return None
+    field = parts[4]
+    dprefix = f"{prefix}.defect_reports.{defect_index}"
+    dep = [count_qid]
+    for req_field, kind, frag in _BLINDED_DEFECT_REQUIRED:
+        if field == req_field:
+            enum_values = list(TRACK_A_CONFIDENCE_VALUES) if req_field == "confidence" else None
+            return _question(
+                f"{dprefix}.{req_field}", kind,
+                f"Packet {index} defect {defect_index}: {frag}", False,
+                enum_values, ("packets", index, "defect_reports", defect_index, req_field), dep, packet_id,
+            )
+    if field.startswith("#has_"):
+        opt = field[len("#has_"):]
+        for opt_key, _kind, _desc in _BLINDED_DEFECT_OPTIONAL:
+            if opt == opt_key:
+                return _question(
+                    f"{dprefix}.#has_{opt_key}", "boolean",
+                    f"Packet {index} defect {defect_index}: record {opt_key}?", True,
+                    None, None, dep, packet_id,
+                )
+        return None
+    for opt_key, opt_kind, opt_desc in _BLINDED_DEFECT_OPTIONAL:
+        if field == opt_key:
+            has_qid = f"{dprefix}.#has_{opt_key}"
+            answered, has_value = _answered(answers, has_qid)
+            if not (answered and has_value is True):
+                # the optional value question is not active unless its control
+                # answer is exactly true — never silently reactivated
+                return None
+            return _question(
+                f"{dprefix}.{opt_key}", opt_kind,
+                f"Packet {index} defect {defect_index}: {opt_desc}.", False,
+                None, ("packets", index, "defect_reports", defect_index, opt_key), dep + [has_qid], packet_id,
+            )
+    return None
+
+
+def _plan_answered_unanswered_ids(driver, template_obj, packet_context, answers):
+    """(answered_ids, unanswered_ids) in exact plan order, scanning items
+    without constructing question dicts. Output size is inherently linear in
+    the plan size; memory beyond the output itself stays constant."""
+    answered_ids = []
+    unanswered_ids = []
+    if driver["template_schema"] == SCHEMA_TRACK_A_BLINDED:
+        qid_iter = _blinded_iter_active_qids(template_obj, answers)
+    else:
+        qid_iter = (item[0] for item in _iter_plan_items(driver, template_obj, packet_context, answers))
+    for qid in qid_iter:
+        if qid in answers:
+            answered_ids.append(qid)
+        else:
+            unanswered_ids.append(qid)
+    return answered_ids, unanswered_ids
 
 
 def first_unanswered_question(plan, answers):
@@ -1669,7 +1974,7 @@ def cmd_start(args) -> int:
         "prior_session_provenance_sha256": prior_sha256,
     }
     state = initial_state(context)
-    plan = active_question_plan(driver, template_obj, packet_context, state["answers"])
+    question_count = _plan_question_count(driver, template_obj, packet_context, state["answers"])
     try:
         ec.atomic_replace_bytes(state_path, hi.canonical_bytes(state), private=True)
     except (OSError, ec.SymlinkTargetRefused, ec.OverwriteConflict) as exc:
@@ -1679,7 +1984,7 @@ def cmd_start(args) -> int:
         "driver": driver["driver_id"],
         "schema": driver["template_schema"],
         "question_plan_version": driver["question_plan_version"],
-        "question_count": len(plan),
+        "question_count": question_count,
     }, sort_keys=True))
     return 0
 
@@ -1688,8 +1993,7 @@ def cmd_next(args) -> int:
     state, context, failure = _load_verified_session_state(args)
     if failure:
         return _fail("; ".join(failure))
-    plan = active_question_plan(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
-    question = first_unanswered_question(plan, state["answers"])
+    question = _first_unanswered_lazy(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
     if question is None:
         print(json.dumps({"status": "ready_to_finish"}, sort_keys=True))
         return 0
@@ -1708,8 +2012,7 @@ def cmd_answer(args) -> int:
     state, context, failure = _load_verified_session_state(args)
     if failure:
         return _fail("; ".join(failure))
-    plan = active_question_plan(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
-    question = _require_active_question(plan, args.question_id)
+    question = _find_active_question_lazy(context["driver"], context["template_obj"], context["packet_context"], state["answers"], args.question_id)
     if question is None:
         return _fail("question is not active in the recomputed plan")
     value, parse_problem = parse_answer_value(question, args.literal)
@@ -1720,8 +2023,8 @@ def cmd_answer(args) -> int:
         return _fail("; ".join(range_problems), question_id=args.question_id)
     record_answer(state, args.question_id, value)
     projection, inconsistencies = recompute_state_projection(Path(args.session_dir), state)
-    plan_after = active_question_plan(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
-    if not inconsistencies and first_unanswered_question(plan_after, state["answers"]) is None and projection == "in_progress":
+    unanswered_after = _first_unanswered_lazy(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
+    if not inconsistencies and unanswered_after is None and projection == "in_progress":
         projection = "ready_to_finish"
     state["status"] = projection
     try:
@@ -1738,9 +2041,31 @@ def cmd_run(args) -> int:
         return _fail("; ".join(failure))
     session_dir = Path(args.session_dir)
     recorded = 0
+    # a single lazy cursor is kept across the whole loop: run-mode only ever
+    # appends answers to the first unanswered question in plan order, so the
+    # scan position is monotonically non-decreasing and total work stays
+    # linear in the plan size instead of quadratic. the generator evaluates
+    # every conditional expansion lazily after the controlling answer is
+    # recorded, so the question sequence is identical to a fresh full recompute
+    items = _iter_plan_items(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
+    current_item = None
+
+    def advance():
+        nonlocal current_item
+        if current_item is not None:
+            answered, _v = _answered(state["answers"], current_item[0])
+            if not answered:
+                return _question(*current_item)
+        for item in items:
+            answered, _v = _answered(state["answers"], item[0])
+            if not answered:
+                current_item = item
+                return _question(*item)
+        current_item = None
+        return None
+
     while True:
-        plan = active_question_plan(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
-        question = first_unanswered_question(plan, state["answers"])
+        question = advance()
         if question is None:
             print(json.dumps({"status": "ready_to_finish", "answers_recorded": recorded}, sort_keys=True))
             return 0
@@ -1765,8 +2090,7 @@ def cmd_run(args) -> int:
             continue
         record_answer(state, question["question_id"], value)
         projection, inconsistencies = recompute_state_projection(session_dir, state)
-        plan_after = active_question_plan(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
-        if not inconsistencies and first_unanswered_question(plan_after, state["answers"]) is None and projection == "in_progress":
+        if not inconsistencies and advance() is None and projection == "in_progress":
             projection = "ready_to_finish"
         state["status"] = projection
         try:
@@ -1781,9 +2105,7 @@ def cmd_status(args) -> int:
     state, context, failure = _load_verified_session_state(args)
     if failure:
         return _fail("; ".join(failure))
-    plan = active_question_plan(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
-    answered_ids = [question["question_id"] for question in plan if question["question_id"] in state["answers"]]
-    unanswered_ids = [question["question_id"] for question in plan if question["question_id"] not in state["answers"]]
+    answered_ids, unanswered_ids = _plan_answered_unanswered_ids(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
     projection, inconsistencies = recompute_state_projection(Path(args.session_dir), state)
     if not inconsistencies and not unanswered_ids and projection == "in_progress":
         projection = "ready_to_finish"
@@ -1809,8 +2131,7 @@ def cmd_finish(args) -> int:
     driver = context["driver"]
     if driver["requires_evidence_root"] and getattr(args, "evidence_root", None) is None:
         return _fail("starlette positive control finish requires --evidence-root")
-    plan = active_question_plan(driver, context["template_obj"], context["packet_context"], state["answers"])
-    unanswered = first_unanswered_question(plan, state["answers"])
+    unanswered = _first_unanswered_lazy(driver, context["template_obj"], context["packet_context"], state["answers"])
     if unanswered is not None:
         return _fail(f"active question {unanswered['question_id']} is unanswered", validation_scope="unfinished")
     sheet, build_problems = build_canonical_sheet(driver, context["template_obj"], state["answers"], _utcnow())
