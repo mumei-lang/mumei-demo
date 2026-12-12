@@ -1416,6 +1416,11 @@ def main(argv=None) -> int:
         try:
             binding_real = Path(os.path.realpath(args.binding))
             root_real_b = Path(os.path.realpath(args.repo_root))
+        except OSError as exc:
+            problems.append(f"execution binding: cannot resolve binding/repository paths: {exc}")
+            binding_real = None
+            root_real_b = None
+        if binding_real is not None and root_real_b is not None:
             if root_real_b not in binding_real.parents:
                 problems.append(
                     f"execution binding: binding document is outside the repository root: {args.binding}; "
@@ -1429,13 +1434,17 @@ def main(argv=None) -> int:
                 )
                 if show.returncode != 0:
                     problems.append(f"execution binding: binding document is not committed at HEAD: {brel}")
-                elif show.stdout != binding_real.read_bytes():
-                    problems.append(
-                        f"execution binding: binding document bytes at HEAD differ from the verified bytes: {brel}; "
-                        "the binding must be committed and clean — raw byte equality, no canonicalization exceptions"
-                    )
-        except OSError:
-            pass
+                else:
+                    try:
+                        local_binding_bytes = binding_real.read_bytes()
+                    except OSError as exc:
+                        local_binding_bytes = None
+                        problems.append(f"execution binding: cannot read binding bytes: {exc}")
+                    if local_binding_bytes is not None and show.stdout != local_binding_bytes:
+                        problems.append(
+                            f"execution binding: binding document bytes at HEAD differ from the verified bytes: {brel}; "
+                            "the binding must be committed and clean — raw byte equality, no canonicalization exceptions"
+                        )
         # evidence-commit binding: the pinned evidence commit must actually contain
         # the protocol artifacts it claims to evidence — ancestry alone does not bind
         # the bytes into the commit tree.
@@ -1444,7 +1453,7 @@ def main(argv=None) -> int:
             import subprocess as sp
 
             root_real = Path(os.path.realpath(args.repo_root))
-            candidate_inputs = [args.input, *args.amendments]
+            candidate_inputs = [args.input, args.receipt, *args.amendments, *args.effective_docs]
             for candidate in candidate_inputs:
                 try:
                     candidate_real = Path(os.path.realpath(candidate))
@@ -1457,12 +1466,11 @@ def main(argv=None) -> int:
                     )
                     continue
                 relpath = candidate_real.relative_to(root_real).as_posix()
-                # bytes equality, not mere path existence: the evidence commit
-                # must bind the exact artifact bytes being verified. For the
-                # binding document itself the evidence_commit field is excluded
-                # from the comparison — it is self-referential by construction
-                # (a commit cannot contain the hash of itself), so the tree copy
-                # matches everything except that one field.
+                # raw bytes equality, not mere path existence: the evidence commit
+                # must bind the exact pre-execution artifact bytes being verified
+                # (frozen document, freeze receipt, amendments, effective docs).
+                # The binding document itself is never a tree candidate — it is
+                # verified separately via committed-and-clean HEAD raw bytes.
                 probe = sp.run(
                     ["git", "-C", str(args.repo_root), "show", f"{evidence_commit}:{relpath}"],
                     capture_output=True, check=False,

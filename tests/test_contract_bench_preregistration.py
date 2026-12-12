@@ -1562,7 +1562,7 @@ def _committed_binding_setup(repo, tmp_path):
     binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     frozen_path = repo / "prereg.json"
     frozen_path.write_bytes(frozen_bytes)
-    receipt_path = tmp_path / "receipt.json"
+    receipt_path = repo / "receipt.json"
     receipt_path.write_bytes(receipt_bytes)
     binding_path = repo / "binding.json"
     write_json(binding_path, binding)
@@ -1866,4 +1866,95 @@ def test_verify_binding_nonfixed_point_detected(tmp_path):
     )
     assert result.returncode != 0
     assert "non-fixed-point" in result.stdout or "base commit" in result.stdout, result.stdout
+
+
+
+def test_verify_binding_repo_outside_receipt_fails_closed(tmp_path):
+    """Receipt outside the repo must not skip the evidence commit tree binding."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    outside_receipt = tmp_path / "outside-receipt.json"
+    outside_receipt.write_bytes(receipt_path.read_bytes())
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(outside_receipt),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "outside the repository root" in result.stdout
+
+
+def test_verify_binding_repo_outside_effective_doc_fails_closed(tmp_path):
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    outside_effective = tmp_path / "outside-effective.json"
+    outside_effective.write_bytes((repo / "effective-0.json").read_bytes())
+    filtered = []
+    skip = False
+    for arg in amendment_args:
+        if skip:
+            skip = False
+            continue
+        if arg == "--effective-docs":
+            filtered.extend(["--effective-docs", str(outside_effective)])
+            skip = True
+            continue
+        filtered.append(arg)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        *filtered, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "outside the repository root" in result.stdout
+
+
+def test_verify_binding_receipt_bytes_mismatch_detected(tmp_path):
+    """Receipt bytes differing from the evidence commit tree bytes must fail."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    doc = json.loads(receipt_path.read_bytes())
+    doc["frozen_at_utc"] = "2099-01-01T00:00:00Z"
+    receipt_path.write_bytes(cb.canonical_json(doc))
+    # receipt digest pin in binding must follow the working bytes so the
+    # tree-bytes comparison is what isolates the mismatch
+    binding["freeze_receipt_sha256"] = hashlib.sha256(receipt_path.read_bytes()).hexdigest()
+    write_json(binding_path, binding)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "drifted receipt bytes")
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "tree bytes" in result.stdout
+
+
+def test_verify_binding_effective_doc_bytes_mismatch_detected(tmp_path):
+    """Effective doc working bytes drifting from the evidence commit tree must fail."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    # the effective document is part of the final protocol the executor binds to:
+    # drift its working bytes after the evidence commit without recommitting, so
+    # the raw tree-bytes comparison (not the chain) isolates the mismatch
+    effective_path = repo / "effective-0.json"
+    doc = json.loads(effective_path.read_bytes())
+    doc["harness_pins"]["temperature"] = 0.5
+    effective_path.write_bytes(cb.canonical_json(doc))
+    # keep chain validation neutral by pinning the drifted effective bytes into
+    # the amendment artifact as well, committed so only the tree comparison fires
+    amendment_path = repo / "amendment-0.json"
+    amendment = json.loads(amendment_path.read_bytes())
+    amendment["amended_document_sha256"] = hashlib.sha256(effective_path.read_bytes()).hexdigest()
+    amendment_path.write_bytes(cb.canonical_json(amendment))
+    binding["amendment_chain_digests"] = [hashlib.sha256(amendment_path.read_bytes()).hexdigest()]
+    write_json(binding_path, binding)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "tree bytes" in result.stdout, result.stdout
 
