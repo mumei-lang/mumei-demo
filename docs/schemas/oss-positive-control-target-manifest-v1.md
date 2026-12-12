@@ -81,6 +81,11 @@ The union of `fixed_assignments` keys and `dynamic_keys` must equal
 - `mumei_agent_uv_lock_sha256` — lowercase SHA-256 hex digest of pinned `uv.lock`
 - `mumei_agent_pyproject_sha256` — lowercase SHA-256 hex digest of pinned `pyproject.toml`
 - `python_version` — exact Python version string
+- `uv_binary_sha256` — lowercase SHA-256 hex digest of the uv binary used for
+  environment construction; uv is local measurement tooling whose bytes are
+  exactly reproducible, so unpinned tooling would make construction
+  non-reproducible
+- `uv_version` — exact `uv --version` output string of the pinned binary
 
 `positive_control` has exactly:
 

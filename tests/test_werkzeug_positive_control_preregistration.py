@@ -75,6 +75,8 @@ TOOLCHAIN_KEYS = {
     "mumei_agent_uv_lock_sha256",
     "mumei_agent_pyproject_sha256",
     "python_version",
+    "uv_binary_sha256",
+    "uv_version",
 }
 TARGET_KEYS = {"run_id", "role", "repo", "url", "tag", "commit_sha", "language", "target_glob", "files"}
 FILE_PIN_KEYS = {"path", "bytes", "sha256", "git_blob_sha1"}
@@ -254,9 +256,17 @@ def test_base_and_venv_interpreters_are_separated() -> None:
     # the venv interpreter location is exactly frozen
     assert "`<ephemeral-build-root>/.venv/bin/python`" in flat
     # all four relationship booleans are frozen harness keys
-    for key in ("venv_python_inside_build_root", "venv_python_realpath_matches",
-                "venv_python_version_match", "venv_python_distinct_from_base"):
+    for key in ("venv_python_inside_build_root", "venv_python_realpath_matches_base",
+                "venv_python_version_match", "venv_python_distinct_from_base",
+                "venv_python_sys_executable_matches", "venv_python_sys_prefix_matches"):
         assert f"`{key}`" in flat
+    # realpath equality to the BASE interpreter — inside-build-root realpath
+    # is impossible for a standard venv symlink and must not be required
+    assert "equals `os.path.realpath` of the base interpreter" in flat
+    assert "impossible by" in flat
+    # lexical invocation is deliberate; realpath'd invocation breaks discovery
+    assert "locates `pyvenv.cfg` relative to the invocation path" in flat
+    assert "sys cross-checks, not the argv string" in flat
     # the circularity/bypass failure modes are documented as the reason
     assert "silently bypass" in flat
     assert "circular" in flat
@@ -269,19 +279,24 @@ def test_construction_shape_freezes_cwd_and_env_keyset() -> None:
     assert "`environment_construction_env_keyset`" in flat
     # exact frozen argv pattern
     assert '`[<uv-absolute-path>, "--no-config",' in flat
-    assert '"sync", "--locked", "--no-install-project", "--no-python-downloads",' in flat
+    assert '"sync", "--locked", "--no-install-project", "--no-managed-python",' in flat
+    assert '"--no-python-downloads", "--no-cache", "--no-build", "--python",' in flat
     assert '"--python", "<base-python-absolute-path>", "--project",' in flat
-    assert '"--project",' in flat
-    # frozen env keyset: exactly four names
-    assert "`HOME` (fresh ephemeral" in flat
-    assert "`PATH` (fixed `/usr/bin:/bin`)" in flat
-    assert "`TMPDIR` (ephemeral)" in flat
-    assert "`UV_CACHE_DIR`" in flat
+    # frozen env keyset: exactly three names, no UV_CACHE_DIR under --no-cache
+    assert "exactly `HOME`, `PATH`, and `TMPDIR`" in flat
+    assert "`UV_CACHE_DIR` because `--no-cache`" in flat
+    # exact values recorded, not merely the keyset
+    assert "`environment_construction_env_values`" in flat
+    assert "fixed `/usr/bin:/bin`" in flat
+    assert "outside the pinned checkout, the evidence root, and the input roots" in flat
+    assert "pre-existing empty directory" in flat
     # pinned input copies are digest-verified before construction
     assert "recomputed against the toolchain pins" in flat
     assert "before any build step" in flat
     # deviation is void surface
     assert "any deviation is void surface" in flat
+    # honest limitation, no offline overclaim
+    assert "not claimed fully offline" in flat
 
 
 def test_frozen_command_shape_carries_bytecode_prevention() -> None:
@@ -335,6 +350,8 @@ def test_toolchain_pins_are_exact() -> None:
         "mumei_agent_uv_lock_sha256": "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8",
         "mumei_agent_pyproject_sha256": "ecbd79675763d7688bbee32ff4fc150e978879ab275bb833a841e9fad722a193",
         "python_version": "3.12.16",
+        "uv_binary_sha256": "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313",
+        "uv_version": "uv 0.13.13 (x86_64-unknown-linux-gnu)",
     }
 
 
@@ -555,14 +572,20 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "`uv_version`",
         "`uv_binary_path`",
         "`venv_python_inside_build_root`",
-        "`venv_python_realpath_matches`",
+        "`venv_python_realpath_matches_base`",
+        "`venv_python_sys_executable_matches`",
+        "`venv_python_sys_prefix_matches`",
+        "`environment_construction_env_values`",
+        "`uv_binary_sha256_match`",
+        "fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313",
+        "lexical",
         "`venv_python_version_match`",
         "`venv_python_distinct_from_base`",
         "Base versus venv interpreter separation",
         "silently bypass the lock-built dependencies",
         "circular, because it does not exist yet",
         "`<ephemeral-build-root>/.venv/bin/python`",
-        "honest residual limitation",
+        "an honest limitation",
         "closes uv configuration",
         "independent of the caller's cwd",
     ]

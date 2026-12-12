@@ -386,13 +386,26 @@ do not themselves establish correctness or finding truth.
   are placed in it and their SHA-256 recomputed against the toolchain pins
   before any build step (a drifted copy voids the measurement); the
   construction command is exactly `[<uv-absolute-path>, "--no-config",
-  "sync", "--locked", "--no-install-project", "--no-python-downloads",
-  "--python", "<base-python-absolute-path>", "--project",
-  "<ephemeral-build-root>"]` run with cwd set to that same ephemeral build
-  root, so the argv is independent of the caller's cwd. `--no-config` leads
+  "sync", "--locked", "--no-install-project", "--no-managed-python",
+  "--no-python-downloads", "--no-cache", "--no-build", "--python",
+  "<base-python-absolute-path>", "--project", "<ephemeral-build-root>"]`
+  run with cwd set to that same ephemeral build root, so the argv is
+  independent of the caller's cwd. This exact argv is the independently
+  dry-run-verified acceptance shape: with a pre-existing empty `TMPDIR` it
+  exits zero, resolves exactly the locked dependency packages, and installs
+  no project. `--no-config` leads
   the argv as a uv global option ahead of the subcommand — the position uv
   documents for global options and the shape independent dry-run verification
-  confirmed accepted and project-metadata-preserving Each flag is
+  confirmed accepted and project-metadata-preserving.
+  `--no-managed-python` forbids uv substituting its own managed interpreter
+  chain for the pinned base interpreter; `--no-cache` disables the uv cache
+  entirely, which is why no `UV_CACHE_DIR` appears in the construction
+  environment at all; `--no-build` forbids building from source
+  distributions — the locked runtime dependencies are wheel-available, and a
+  missing wheel is operational failure surface, never a reason to silently
+  compile un-pinned build inputs. Network and package-index availability
+  remain operational inputs — an honest limitation: the measurement is not
+  claimed fully offline, only fully pinned for what it consumes Each flag is
   load-bearing for closedness, verified against uv semantics: `--locked`
   forbids lockfile re-resolution; `--no-install-project` is required because
   the build root holds only the `pyproject.toml`/`uv.lock` byte copies — the
@@ -408,17 +421,31 @@ do not themselves establish correctness or finding truth.
   Python 3.12.16 interpreter whose version the harness verifies — so uv
   cannot select a different interpreter through `.python-version` files,
   PATH resolution, or its own managed-python chain. The construction
-  environment keyset is exactly `HOME` (fresh ephemeral
-  home), `PATH` (fixed `/usr/bin:/bin`), `TMPDIR` (ephemeral), and
-  `UV_CACHE_DIR` (ephemeral cache path outside the checkout) — no other
-  variable, so `uv` cannot pick up credential-bearing or behavior-altering
-  inherited configuration. The recorded `environment_construction_cwd` must
+  environment keyset is exactly `HOME`, `PATH`, and `TMPDIR` — three names,
+  no others, so `uv` cannot pick up credential-bearing or behavior-altering
+  inherited configuration (there is no `UV_CACHE_DIR` because `--no-cache`
+  disables the cache). The keyset alone is not enough: the run manifest
+  records the exact values too — `environment_construction_env_values` is an
+  object with exactly the keys `HOME`, `PATH`, and `TMPDIR`, where `PATH` is
+  fixed `/usr/bin:/bin` and `HOME`/`TMPDIR` are absolute fresh ephemeral
+  paths outside the pinned checkout, the evidence root, and the input roots
+  (a validator must verify all three properties). `TMPDIR` must additionally
+  be a pre-existing empty directory: uv creates temporary artifacts inside it
+  and fails when it does not exist. The recorded `environment_construction_cwd` must
   equal that build root and `environment_construction_env_keyset` must equal
-  exactly those four names sorted; any deviation is void surface.
-  `uv_version` (the exact `uv --version` output string) and
-  `uv_binary_path` (the absolute path of the uv binary used) are recorded in
-  the harness provenance as machine-readable keys, so version drift is at
-  least visible to a validator.
+  exactly those three names sorted; any deviation is void surface.
+  `uv_version` (the exact `uv --version` output string),
+  `uv_binary_path` (the absolute path of the uv binary used), and
+  `uv_binary_sha256_match` (boolean: the SHA-256 of the uv binary recomputed
+  at construction time equals the pinned `uv_binary_sha256` in the target
+  manifest toolchain object) are recorded in
+  the harness provenance as machine-readable keys. The uv binary is local
+  measurement tooling whose bytes are exactly reproducible, so it is
+  digest-pinned like every other toolchain component: the pinned values are
+  sha256 `fda5e412160c585c039bea2c455e43e7d1897f9894a2a76e5f6530fd8be7f313`
+  and version `uv 0.13.13 (x86_64-unknown-linux-gnu)`. A digest mismatch
+  voids the measurement — construction with unpinned tooling is not a
+  reproducible measurement.
 
   Base versus venv interpreter separation: the two interpreter roles are
   distinct placeholders and must never be conflated.
@@ -436,18 +463,29 @@ do not themselves establish correctness or finding truth.
   `python_executable_outside_checkout` requires it to resolve outside the
   pinned source checkout, `venv_python_inside_build_root` (boolean: the venv
   interpreter path is inside the ephemeral build root),
-  `venv_python_realpath_matches` (boolean: `os.path.realpath` of the venv
-  interpreter resolves within the build root and does not escape through a
-  symlink chain into the checkout or a system path),
+  `venv_python_realpath_matches_base` (boolean: `os.path.realpath` of the
+  venv interpreter equals `os.path.realpath` of the base interpreter — a
+  standard venv links its `bin/python` to the base interpreter, so requiring
+  the realpath to stay inside the build root would be impossible by
+  construction; what must hold instead is that the venv was built from
+  exactly the pinned base interpreter),
   `venv_python_version_match` (boolean: the venv interpreter reports exactly
   the pinned `python_version` `3.12.16`), and
   `venv_python_distinct_from_base` (boolean: the audit interpreter path is
   not the base interpreter path — the audit never runs the lock-bypassing
-  base interpreter directly). All boolean false values void the measurement The uv binary itself remains version-sensitive
-  tooling outside the current pin set — an honest residual limitation: this
-  amendment does not digest-pin uv because the installer-distributed binary
-  hash is not a stable upstream artifact pin; closing that gap is future
-  work, not silently assumed here. The
+  base interpreter directly),
+  `venv_python_sys_executable_matches` (boolean: inside the audit process,
+  `sys.executable` equals exactly the lexical
+  `<ephemeral-build-root>/.venv/bin/python` invocation path), and
+  `venv_python_sys_prefix_matches` (boolean: `sys.prefix` equals exactly
+  `<ephemeral-build-root>/.venv`). The audit invocation uses the lexical
+  venv path deliberately: resolving it through `os.path.realpath` to the
+  base interpreter before invocation would break venv discovery — Python
+  locates `pyvenv.cfg` relative to the invocation path, so a realpath'd
+  invocation silently runs the base interpreter without the venv
+  site-packages. The sys cross-checks, not the argv string, are what prove
+  the venv was actually entered. All boolean false values void the
+  measurement. The
   construction command is no longer merely narrated in the execution report:
   it is a machine-readable provenance field. All boolean false values, a
   nonzero construction exit code, or a non-empty
