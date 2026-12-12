@@ -253,13 +253,20 @@ probe invocations use their own directories rather than the construction's or
 any audit's. Each value must be an absolute path outside the evidence
 artifact root, the pinned checkout, and the input roots, and each directory
 must be created fresh and empty for its process and never reused. A validator
-verifies all of this mechanically from the recorded `runs[].command`
-environment-assignment values and the construction/probe env records alone:
-for every pair of distinct processes the `HOME` values differ and the
-`TMPDIR` values differ (distinctness); every value is an absolute path
-(absoluteness); no value lies inside the artifact root, the pinned checkout,
-or the input roots (outsideness). Any sharing, reuse, relative path, or
-inside-root value is fail-closed void surface.
+mechanically verifies exactly three properties from the recorded
+`runs[].command` environment-assignment values and the construction/probe env
+records alone: for every pair of distinct processes the `HOME` values differ
+and the `TMPDIR` values differ (distinctness); every value is an absolute
+path (absoluteness); no value lies inside the artifact root, the pinned
+checkout, or the input roots (outsideness). Any sharing, reuse, relative
+path, or inside-root value is fail-closed void surface. Fresh-empty creation
+and never-reuse are NOT in that mechanically verifiable set: recorded path
+values alone cannot prove post-hoc that a directory was created empty or
+never reused — a path value carries no history. Those two properties are
+runner construction procedure attestations — procedural guarantees of the
+pinned harness execution procedure, verified by reviewing the runner, not
+independently re-derivable from the recorded evidence. This narrowing is
+deliberate: claiming machine verification for them would be an overclaim.
 
 The audit process environment is closed by construction: `env -i` starts from
 an empty environment, not from the invoker's inherited one, and exactly the
@@ -578,7 +585,8 @@ do not themselves establish correctness or finding truth.
   carrying the exact values the probe process ran with; no missing or
   extra key). Each row has exactly these six keys — `phase`, `exit_code`,
   `stdout`, `stderr`, `stdout_json`, `env` — and no others. The recorded
-  `env` values are what make the freshness semantics machine-checkable
+  `env` values are what make the three mechanically verifiable freshness
+  properties (distinctness, absoluteness, outsideness) checkable
   for probe processes: a validator verifies the static assignments
   (`PATH` exactly `/usr/bin:/bin`, `LC_ALL` exactly `C.UTF-8`,
   `MUMEI_SPEC_CACHE_DIR` exactly empty, `PYTHON_DOTENV_DISABLED` exactly

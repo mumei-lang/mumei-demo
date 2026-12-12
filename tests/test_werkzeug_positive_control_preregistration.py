@@ -974,7 +974,8 @@ def test_home_tmpdir_freshness_semantics_are_machine_verifiable() -> None:
     assert "unrecorded input to the second audit" in flat
     # at minimum the two audits never share either directory
     assert "vulnerable and patched audits never share a `HOME` or a `TMPDIR`" in flat
-    # validator mechanically checks the three properties from recorded values
+    # validator mechanically checks exactly three properties from recorded values
+    assert "mechanically verifies exactly three properties" in flat
     assert "distinctness" in flat
     assert "absoluteness" in flat
     assert "outsideness" in flat
@@ -986,6 +987,29 @@ def test_home_tmpdir_freshness_semantics_are_machine_verifiable() -> None:
     # any violation is void, not advisory
     assert "Any sharing, reuse, relative path, or" in flat
     assert "inside-root value is fail-closed void surface" in flat
+
+
+def test_freshness_verification_claim_is_narrowed_not_overclaimed() -> None:
+    # c91a narrowing regression: fresh-empty creation and never-reuse cannot
+    # be post-hoc verified from recorded path values — they are runner
+    # procedural guarantees. The overclaim phrases must never reappear;
+    # mutating the narrowing text back to the overclaim fails this test.
+    flat = squashed(doc_text())
+    # narrowing text present
+    assert "NOT in that mechanically verifiable set" in flat
+    assert "recorded path" in flat
+    assert "values alone cannot prove post-hoc" in flat
+    assert "a path value carries no history" in flat
+    assert "runner construction procedure attestations" in flat
+    assert "procedural guarantees of the" in flat
+    assert "not independently re-derivable from the recorded evidence" in flat
+    assert "overclaim" in flat
+    # overclaim phrases absent — exact regressions of the pre-narrowing text
+    assert "verifies all of this mechanically" not in flat
+    assert "freshness semantics machine-checkable" not in flat
+    # the probe env section uses the narrowed phrasing too
+    assert "three mechanically verifiable freshness" in flat
+    assert "make the freshness semantics machine-checkable" not in flat
 
 
 def test_probe_row_env_records_make_freshness_machine_checkable() -> None:
