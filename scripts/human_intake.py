@@ -1067,6 +1067,16 @@ def cmd_seal(args) -> int:
         return fail("attestation capture predates the validation artifact")
     if captured_at < issued_at:
         return fail("attestation capture predates challenge issuance")
+    # terminal path pre-occupation check: a write-once provenance artifact —
+    # even schema-invalid debris — already occupies the terminal slot, and the
+    # write-once posture never rewrites it. Failing here, before the write-once
+    # sealed sheet is created, avoids stranding an orphan write-once sheet in a
+    # session whose seal can never complete.
+    if os.path.lexists(session_dir / "provenance.json"):
+        return fail(
+            "terminal provenance path already occupied — write-once terminal artifacts are never rewritten; "
+            "the occupying artifact is tamper evidence requiring operator recovery outside the intake state machine"
+        )
     # write-once sealed sheet + provenance
     sealed_path = session_dir / "sealed-sheet.json"
     try:
@@ -1405,6 +1415,23 @@ def cmd_status(args) -> int:
                     ]
                     if not sheet_validations:
                         consistency.append("no referenced validation artifact with outcome=valid for the canonical sheet digest — terminal validation rule unmet")
+                    # terminal timestamp ordering: the terminal record cannot
+                    # predate the evidence it closes over. Second precision —
+                    # equality is allowed; a terminal_at before any referenced
+                    # valid validation or the attestation capture means the
+                    # timestamps were tampered after sealing.
+                    validation_times = [
+                        parse_strict_timestamp(entry["obj"]["validated_at_utc"])
+                        for entry in sheet_validations
+                    ]
+                    att_capture_times = [
+                        parse_strict_timestamp(entry["obj"]["captured_at_utc"])
+                        for entry in bound_entries2
+                        if entry["obj"]["purpose"] == "attestation" and entry["sha256"] == prov["attestation_capture_artifact_sha256"]
+                    ]
+                    reference_times = [t for t in [*validation_times, *att_capture_times] if t is not None]
+                    if terminal_at is not None and reference_times and terminal_at < max(reference_times):
+                        consistency.append("provenance terminal timestamp predates referenced validation/attestation capture timestamps — terminal ordering broken")
                     att_entries = [
                         entry for entry in bound_entries2
                         if entry["obj"]["purpose"] == "attestation" and entry["sha256"] == prov["attestation_capture_artifact_sha256"]

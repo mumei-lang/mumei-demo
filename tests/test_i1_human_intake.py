@@ -10,6 +10,7 @@ import os
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -1252,3 +1253,79 @@ def test_quarantine_schema_invalid_provenance_debris_honest_error(session, sheet
     r = cli("quarantine", "--session-dir", session["dir"], "--reason", "x")
     assert r.returncode == 1
     assert "debris" in r.stdout.decode() or "write-once" in r.stdout.decode()
+
+
+# ---------- #867 blocking I regressions ----------
+
+def test_i_terminal_timestamp_ordering_tamper_detected(session, tmp_path):
+    """Blocking I: moving referenced validation/attestation capture timestamps
+    after terminal_at_utc (with digest references consistently updated) is
+    tampered terminal ordering — never derivable as SEALED."""
+    _seal_two_capture_session(session, tmp_path)
+    control = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert control["state"] == "SEALED" and control["inconsistencies"] == []
+
+    prov_path = session["dir"] / "provenance.json"
+    prov = json.loads(prov_path.read_text())
+    terminal_at = prov["terminal_at_utc"]
+    import datetime as _dt
+    parsed = _dt.datetime.fromisoformat(terminal_at.replace("Z", "+00:00"))
+    # small increments mirroring the reviewer repro: ahead of terminal_at but
+    # still in the past relative to the status run, so the artifacts stay
+    # schema-valid and only terminal ordering exposes the tamper
+    future_validation = (parsed + _dt.timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    future_attestation = (parsed + _dt.timedelta(seconds=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    # tamper validation artifact: rewrite with later validated_at, update digest ref
+    val_path = session["dir"] / "validation-000001.json"
+    val = json.loads(val_path.read_text())
+    val["validated_at_utc"] = future_validation
+    val_bytes = (json.dumps(val, indent=2) + "\n").encode()
+    val_path.write_bytes(val_bytes)
+    # tamper attestation capture artifact likewise
+    att_entry_digest = prov["attestation_capture_artifact_sha256"]
+    att_capture_file = None
+    for cap in sorted(session["dir"].glob("capture-*.json")):
+        obj = json.loads(cap.read_text())
+        if obj.get("purpose") == "attestation":
+            att_capture_file = cap
+            att_obj = obj
+            break
+    assert att_capture_file is not None
+    assert hashlib.sha256(att_capture_file.read_bytes()).hexdigest() == att_entry_digest
+    att_obj["captured_at_utc"] = future_attestation
+    att_capture_file.write_bytes((json.dumps(att_obj, indent=2) + "\n").encode())
+    # consistently update provenance digest references, keeping terminal_at
+    prov["validation_artifact_sha256s"] = [hashlib.sha256(val_bytes).hexdigest()]
+    prov["attestation_capture_artifact_sha256"] = hashlib.sha256(att_capture_file.read_bytes()).hexdigest()
+    prov_path.write_text(json.dumps(prov, indent=2) + "\n")
+
+    # the rewritten artifact timestamps must be strictly in the past when
+    # status runs, or they are schema-invalid as future timestamps before
+    # terminal ordering is even evaluated (mirrors the reviewer repro sleep)
+    time.sleep(3.5)
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] != "SEALED", "terminal-ordering-tampered provenance must not derive SEALED"
+    assert any("terminal timestamp predates" in i for i in out["inconsistencies"]), out["inconsistencies"]
+
+
+def test_seal_fails_before_sheet_write_when_provenance_debris_occupied(session, sheet):
+    """Secondary fix: schema-invalid provenance debris occupying the terminal
+    path fails the seal BEFORE the write-once sealed sheet is created — no
+    orphan write-once sheet artifact in a session that can never seal."""
+    drive_to_pre_seal(session, sheet)
+    (session["dir"] / "provenance.json").write_bytes(b"garbage-not-json")
+    r = seal(session)
+    assert r.returncode == 1
+    assert "already occupied" in r.stdout.decode() and "tamper evidence" in r.stdout.decode()
+    assert not (session["dir"] / "sealed-sheet.json").exists(), "no orphan write-once sheet may be left behind"
+    assert (session["dir"] / "provenance.json").read_bytes() == b"garbage-not-json", "debris bytes untouched"
+
+
+def test_clean_seal_still_succeeds_with_unoccupied_terminal_path(session, sheet):
+    """Nonvacuity control: without pre-occupation the seal still completes and
+    status derives SEALED with empty inconsistencies."""
+    drive_to_pre_seal(session, sheet)
+    assert seal(session).returncode == 0
+    out = json.loads(cli("status", "--session-dir", session["dir"]).stdout)
+    assert out["state"] == "SEALED" and out["inconsistencies"] == []
