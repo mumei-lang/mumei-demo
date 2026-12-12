@@ -21,6 +21,10 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_containment as ec  # noqa: E402
+
 SCHEMA = "mumei-demo.execution-log-chain/v0"
 
 
@@ -166,8 +170,7 @@ def main(argv=None) -> int:
     round_dir = Path(args.round)
     result = assemble_round(round_dir, args.verify_bytes)
     out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2))
+    ec.write_bytes_once_or_identical(out, json.dumps(result, indent=2).encode("utf-8"))
     s = result["summary"]
     print(json.dumps({"round": result["round"], **s, "closure": {k: v for k, v in result["generation_to_measurement_closure"].items() if k != "rows"}}))
     return 1 if s["byte_reverification_mismatches"] else 0

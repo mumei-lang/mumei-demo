@@ -34,6 +34,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_containment as ec  # noqa: E402
+
 SCHEMA = "mumei-demo.replay-witness-evaluation/v1"
 
 BOUNDARY = (
@@ -453,7 +457,7 @@ def main(argv=None):
     artifact = evaluate_replay_witness(candidate, args.mumei_bin, plan_digest=args.plan_digest)
     text = json.dumps(artifact, indent=2, sort_keys=True) + "\n"
     if args.output:
-        args.output.write_text(text, encoding="utf-8")
+        ec.write_bytes_once_or_identical(args.output, text.encode("utf-8"))
     print(json.dumps({"verdict": artifact["verdict"], "reason": artifact["reason"]}, indent=2))
     return 0 if artifact["verdict"] in VERDICT_VOCABULARY else 1
 

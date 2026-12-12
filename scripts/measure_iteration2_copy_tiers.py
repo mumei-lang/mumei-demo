@@ -20,6 +20,12 @@ the exemplar is foreign, but the ordering is pinned anyway).
 
 import json
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_containment as ec  # noqa: E402
 
 EXEMPLAR_IDENTIFIERS = ("nwritten", "srclen", "bufsize")
 EXEMPLAR_ARITHMETIC_SHAPE = re.compile(
@@ -96,8 +102,10 @@ def main():  # pragma: no cover - exercised via tests and measurement lane
     result = measure_copy_tiers(candidates)
     text = json.dumps(result, indent=1)
     if args.output:
-        with open(args.output, "w") as f:
-            f.write(text)
+        # --output is a string today; convert to Path only at the write
+        # boundary — a mechanism change, never CLI grammar. File bytes carry
+        # no trailing newline; stdout alone appends one.
+        ec.write_bytes_once_or_identical(Path(args.output), text.encode("utf-8"))
     else:
         sys.stdout.write(text + "\n")
 

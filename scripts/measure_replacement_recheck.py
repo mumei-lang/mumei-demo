@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_containment as ec  # noqa: E402
 from mumei_verify import REFUTATION, verify_text  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -582,8 +583,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     report = measure(args.mumei_bin, args.scope, args.mumei_source_commit)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    ec.write_bytes_once_or_identical(args.out, (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     agg = report.get("aggregation") or {}
     if report["measurement_integrity"] != "pass":
         print("measurement integrity failure:")

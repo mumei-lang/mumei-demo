@@ -25,6 +25,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_containment as ec  # noqa: E402
+
 Z3_LIB_SHA256 = "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
 Z3_RELEASE_ASSET = "z3-4.14.1-x64-glibc-2.35.zip"
 EXECUTOR_PIN_SHA256 = "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
@@ -116,13 +120,20 @@ def verdict_from_replay(replay: dict) -> str:
     return "not_established"
 
 
+def _write_report(report_out: Path, report: dict) -> None:
+    """Shared report write for the early-error and final paths — the two
+    sites can never diverge. Exact bytes: UTF-8 json.dumps(report, indent=2),
+    no trailing newline."""
+    ec.write_bytes_once_or_identical(report_out, json.dumps(report, indent=2).encode("utf-8"))
+
+
 def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, rows_only: list, timeout: int) -> int:
     manifest_path = round_dir / "replay_sidecar_manifest.json"
     report = {"round": round_dir.name, "schema": "mumei-demo.replay-sidecar-reconstruction/v0", "boundary": "replay exactness evidence only"}
     if not manifest_path.exists():
         report["status"] = "not_established"
         report["reason"] = "replay_sidecar_manifest.json absent"
-        report_out.write_text(json.dumps(report, indent=2))
+        _write_report(report_out, report)
         return 1
     manifest = json.loads(manifest_path.read_text())
     report["frozen_plan_digest"] = manifest.get("binding", {}).get("frozen_plan_digest")
@@ -213,8 +224,7 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
         "replay_divergences": diverged,
         "note": "closure compares re-execution verdicts against recorded rows; it does not validate measurement correctness",
     }
-    report_out.parent.mkdir(parents=True, exist_ok=True)
-    report_out.write_text(json.dumps(report, indent=2))
+    _write_report(report_out, report)
     print(json.dumps({"round": round_dir.name, "closure_status": report["closure_status"], "replay_summary": report["replay_summary"], "ports": ports["summary"]}, indent=1))
     return 0 if report["closure_status"] == "compared" else 1
 

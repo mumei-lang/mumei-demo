@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_containment as ec  # noqa: E402
 import hashlib
 import subprocess
 
@@ -304,7 +305,7 @@ def main() -> int:
     report = build_report(args.results, cases, args.mumei_bin, args.timeout, args.max_mutants)
     text = json.dumps(report, indent=2) + "\n"
     if args.output:
-        args.output.write_text(text, encoding="utf-8")
+        ec.write_bytes_once_or_identical(args.output, text.encode("utf-8"))
     print(text, end="")
     return 0
 

@@ -105,8 +105,27 @@ def test_manifest_binds_every_input_output_and_execution_record() -> None:
     assert manifest["llm_invocations"] == 0
     assert manifest["mumei_demo_execution_commit"] == "14ab9237e957c95cabdf7c1fa2f2cb7a1fdb2272"
     assert manifest["mumei_demo_tracked_dirty_at_start"] is False
-    assert re.fullmatch(r"[0-9a-f]{64}", manifest["measurement_script"]["sha256"])
-    assert manifest["measurement_script"]["bytes"] == (REPO_ROOT / manifest["measurement_script"]["path"]).stat().st_size
+    # two distinct exact pins, never conflated:
+    #
+    # (i) the historical measurement pin — the script bytes as they were when
+    # the recorded measurement executed at commit 14ab9237. These bytes are
+    # immutable historical evidence; the manifest records them exactly and the
+    # test pins them exactly (never regex-format-only):
+    assert manifest["measurement_script"]["sha256"] == "abe686e76780524907275f500ec89aa2199153645d929eb26300e99254774296"
+    assert manifest["measurement_script"]["bytes"] == 24705
+    # (ii) the sanctioned current containment-migration pin — the live script
+    # revision after the W5d1 containment migration, a reviewed containment-only
+    # revision whose measurement output byte-equivalence is pinned in
+    # tests/test_w5d_regenerable_output_containment.py. The live file is never
+    # compared against the historical manifest bytes; it is bound exactly
+    # (sha256, not size-only) so that any future script byte drift — even one
+    # byte — fails this test again:
+    current_script = (REPO_ROOT / manifest["measurement_script"]["path"]).read_bytes()
+    assert hashlib.sha256(current_script).hexdigest() == "df25fae637097f5f1abcf2952c8985bd96142341b2804388d2d0a096fad0709c"
+    assert len(current_script) == 24774
+    # (iii) the two pins must never collapse into one: the migration revision
+    # is distinct from the measured historical bytes
+    assert manifest["measurement_script"]["sha256"] != hashlib.sha256(current_script).hexdigest()
 
     verifier = manifest["verifier"]
     assert verifier["version_output"] == "mumei 0.7.4"
