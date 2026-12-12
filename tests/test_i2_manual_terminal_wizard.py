@@ -1199,6 +1199,23 @@ class TestCorrectionInvalidation:
         assert "verdicts.0.verdict" not in state["answers"]
         assert "verdicts.0.verdict" in state["inactive_answers"]
 
+
+    def test_external_reference_inactivated_when_present_flips_false(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_T7)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#row_action", "answer_row")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.#external_reference_present", "true")[0] == 0
+        assert answer(fixture, capsys, "verdicts.0.external_reference", "https://example.invalid/ref")[0] == 0
+        # correction to false inactivates the reference answer — never silently reused
+        assert answer(fixture, capsys, "verdicts.0.#external_reference_present", "false")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "verdicts.0.external_reference" not in state["answers"]
+        assert "verdicts.0.external_reference" in state["inactive_answers"]
+        # flipping back to true does not silently reactivate it
+        assert answer(fixture, capsys, "verdicts.0.#external_reference_present", "true")[0] == 0
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "verdicts.0.external_reference" not in state["answers"]
+
     def test_defect_count_shrink_inactivates_higher_indexes(self, tmp_path, capsys):
         fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
         assert start_session(fixture, capsys)[0] == 0

@@ -1036,6 +1036,10 @@ def _structural_dependents(state, question_id, new_value) -> list[str]:
         base = question_id.replace(".#has_", ".")
         if new_value is not True and base in state["answers"]:
             dependents.append(base)
+    elif question_id.endswith(".#external_reference_present"):
+        base = question_id[: -len(".#external_reference_present")] + ".external_reference"
+        if new_value is not True and base in state["answers"]:
+            dependents.append(base)
     elif ".machine_visibility" in question_id:
         fp_id = question_id[: -len(".machine_visibility")] + ".machine_fingerprint"
         if new_value != "machine_detected" and fp_id in state["answers"]:
