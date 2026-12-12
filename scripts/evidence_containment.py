@@ -14,6 +14,12 @@ created temporary siblings. Design invariants:
 - the final link step is ``os.link``, an atomic exclusive create: a target
   that appears concurrently fails rather than overwriting;
 - anything ambiguous is rejected, never sanitized into acceptance.
+
+Scope limitation: the atomicity and no-overwrite guarantees assume the output
+root is a private, controlled directory. An active attacker with write access
+to the same directory can always race validation-versus-use on any filesystem
+API; close that by constraining directory ownership/permissions, not by
+adding more checks here.
 """
 
 from __future__ import annotations
@@ -131,6 +137,12 @@ def atomic_write_bytes(path, data) -> str:
         raise SymlinkTargetRefused(f"refusing symlink output path: {path}")
     if path.exists():
         raise OverwriteConflict(f"write target already exists: {path}")
+    # Every existing parent component must be a real directory: a symlinked
+    # ancestor silently redirects the write outside the intended root, and a
+    # symlink loop must surface as refusal rather than a deferred crash.
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise SymlinkTargetRefused(f"refusing symlink parent component: {parent}")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmpname = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp-containment")
     try:
@@ -158,9 +170,14 @@ def write_bytes_once_or_identical(path, data) -> str:
     written atomically via :func:`atomic_write_bytes`.
     """
     path = Path(path)
+    if path.is_symlink():
+        raise SymlinkTargetRefused(f"refusing symlink output path: {path}")
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise SymlinkTargetRefused(f"refusing symlink parent component: {parent}")
     if path.exists():
-        if path.is_symlink():
-            raise SymlinkTargetRefused(f"refusing symlink output path: {path}")
+        if not path.is_file():
+            raise OverwriteConflict(f"refusing to overwrite non-file existing artifact: {path}")
         if path.read_bytes() == data:
             return "identical"
         raise OverwriteConflict(f"refusing to overwrite differing existing artifact: {path}")
@@ -170,6 +187,6 @@ def write_bytes_once_or_identical(path, data) -> str:
         # lost the creation race: re-evaluate instead of assuming drift
         if path.is_symlink():
             raise SymlinkTargetRefused(f"refusing symlink output path: {path}") from None
-        if path.read_bytes() == data:
+        if path.is_file() and path.read_bytes() == data:
             return "identical"
         raise

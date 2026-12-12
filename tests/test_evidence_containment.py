@@ -333,3 +333,118 @@ def test_closeout_writer_delegates_to_canonical_helper():
     assert "ec.write_bytes_once_or_identical" in source
     # direct write_bytes on the output path must be gone
     assert "output.write_bytes" not in source
+
+
+# ---------------------------------------------------------------------------
+# parent symlink containment regressions (#854 review repro)
+# ---------------------------------------------------------------------------
+
+
+def test_parent_symlink_write_never_lands_outside(tmp_path):
+    """Blocking repro from independent review: linkdir -> outside must not
+    receive the write, and the write must fail closed rather than return
+    'written' for bytes that escaped the intended root."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(outside, target_is_directory=True)
+    target = linkdir / "out.json"
+    with pytest.raises(ec.SymlinkTargetRefused):
+        ec.atomic_write_bytes(target, b"payload")
+    assert not (outside / "out.json").exists()
+    assert not target.exists()
+
+
+def test_parent_symlink_write_once_or_identical_refused(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ec.SymlinkTargetRefused):
+        ec.write_bytes_once_or_identical(linkdir / "out.json", b"payload")
+    assert not (outside / "out.json").exists()
+
+
+def test_deep_parent_symlink_refused(tmp_path):
+    """A symlink two components up is still a containment violation."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(outside, target_is_directory=True)
+    real_sub = outside / "sub"
+    real_sub.mkdir()
+    with pytest.raises(ec.SymlinkTargetRefused):
+        ec.atomic_write_bytes(linkdir / "sub" / "out.json", b"payload")
+    assert not (real_sub / "out.json").exists()
+
+
+def test_mutation_regression_naive_write_would_follow_parent_symlink(tmp_path):
+    """Non-vacuity proof: the naive Path.write_bytes really does follow the
+    parent symlink and land outside — if the canonical guard weakens, this
+    pair of assertions drifts apart."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(outside, target_is_directory=True)
+    naive = linkdir / "naive.json"
+    naive.write_bytes(b"payload")  # naive write: follows, lands outside
+    assert (outside / "naive.json").exists()
+    (outside / "naive.json").unlink()
+    with pytest.raises(ec.SymlinkTargetRefused):
+        ec.atomic_write_bytes(linkdir / "canonical.json", b"payload")
+    assert not (outside / "canonical.json").exists()
+
+
+# ---------------------------------------------------------------------------
+# failure semantics: loops, directory targets, unwritable parents
+# ---------------------------------------------------------------------------
+
+
+def test_symlink_loop_parent_failclosed_no_traceback(tmp_path):
+    """A looped symlink parent is refused as a symlink component, never
+    crashing with an unhandled RuntimeError/OSError escape."""
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    target = loop / "out.json"
+    with pytest.raises(ec.SymlinkTargetRefused):
+        ec.atomic_write_bytes(target, b"payload")
+
+
+def test_directory_target_is_overwrite_conflict_not_crash(tmp_path):
+    target = tmp_path / "adir"
+    target.mkdir()
+    with pytest.raises(ec.OverwriteConflict):
+        ec.atomic_write_bytes(target, b"payload")
+    assert target.is_dir()
+
+
+def test_directory_target_write_once_or_identical_conflict(tmp_path):
+    target = tmp_path / "adir"
+    target.mkdir()
+    with pytest.raises(ec.OverwriteConflict):
+        ec.write_bytes_once_or_identical(target, b"payload")
+
+
+def test_unwritable_parent_raises_oserror_no_partial(tmp_path):
+    ro = tmp_path / "readonly"
+    ro.mkdir()
+    os.chmod(ro, 0o500)
+    try:
+        target = ro / "sub" / "out.json"
+        with pytest.raises(OSError):
+            ec.atomic_write_bytes(target, b"payload")
+        assert not target.exists()
+    finally:
+        os.chmod(ro, 0o700)
+
+
+def test_parent_symlink_check_precedes_identical_compare(tmp_path):
+    """Even when bytes would compare identical through the symlink, the
+    symlinked parent is refused first — containment before convenience."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "out.json").write_bytes(b"payload")
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ec.SymlinkTargetRefused):
+        ec.write_bytes_once_or_identical(linkdir / "out.json", b"payload")
