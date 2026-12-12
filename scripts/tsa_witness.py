@@ -17,6 +17,13 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
+try:
+    from scripts.evidence_containment import write_bytes_once_or_identical
+except ImportError:  # direct script execution
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from evidence_containment import write_bytes_once_or_identical
+
 TSA_WITNESS_SCHEMA = "mumei-demo.tsa-witness/v1"
 TSA_METADATA_FILE = "tsa-witness.json"
 TSA_TOKEN_FILE = "tsa-witness.tsr"
@@ -50,8 +57,22 @@ def build_query(chain_head: str, directory: Path) -> Path:
     return query_path
 
 
+def url_has_credential_parts(url: str) -> bool:
+    """True when the URL carries userinfo, query or fragment components —
+    rejected before network use or verbatim metadata writes because those
+    parts can carry credentials."""
+    from urllib.parse import urlsplit
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return True
+    return bool(parts.username or parts.password or parts.query or parts.fragment)
+
+
 def request_token(chain_head: str, tsa_url: str) -> bytes:
     """Request a timestamp token for the chain head digest from the TSA."""
+    if url_has_credential_parts(tsa_url):
+        raise ValueError("TSA URL carries userinfo/query/fragment — rejected before any network use or write")
     with tempfile.TemporaryDirectory() as tmp:
         query_path = build_query(chain_head, Path(tmp))
         request = urllib.request.Request(
@@ -108,7 +129,7 @@ def attempt_witness(chain_head: str, output_path: Path) -> bool:
     try:
         token = request_token(chain_head, tsa_url)
         token_path = output_path / TSA_TOKEN_FILE
-        token_path.write_bytes(token)
+        write_bytes_once_or_identical(token_path, token)
         import json
         import time
 
@@ -121,8 +142,9 @@ def attempt_witness(chain_head: str, output_path: Path) -> bool:
             "gentime": extract_gentime(token),
             "token_sha256": __import__("hashlib").sha256(token).hexdigest(),
         }
-        (output_path / TSA_METADATA_FILE).write_text(
-            json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+        write_bytes_once_or_identical(
+            output_path / TSA_METADATA_FILE,
+            (json.dumps(metadata, indent=2) + "\n").encode("utf-8"),
         )
         return True
     except Exception as exc:  # noqa: BLE001 — acquisition must never fail the pipeline

@@ -43,6 +43,11 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from scripts.evidence_containment import (
+    OverwriteConflict,
+    SymlinkTargetRefused,
+    write_bytes_once_or_identical,
+)
 from scripts.sigsum_verify import leaf_signed_data, sha256
 from scripts.sigsum_token import (
     HEADER_NAME as SIGSUM_TOKEN_HEADER,
@@ -82,6 +87,22 @@ def build_add_leaf_body(message: bytes, signature: bytes, public_key: bytes) -> 
     return (
         f"message={message.hex()}\nsignature={signature.hex()}\npublic_key={public_key.hex()}\n"
     ).encode()
+
+
+def url_has_credential_parts(url: str) -> bool:
+    """True when the URL carries userinfo, query or fragment components.
+
+    Those components can carry credentials, and the URL is written verbatim
+    into witness metadata — repository secret rules forbid that output
+    surface. Such URLs are rejected/degraded before any network use or write
+    (never redacted into a partial value).
+    """
+    from urllib.parse import urlsplit
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return True
+    return bool(parts.username or parts.password or parts.query or parts.fragment)
 
 
 def _post(url: str, body: bytes, timeout: float = 15.0, extra_headers: dict | None = None) -> tuple[int, str]:
@@ -164,6 +185,8 @@ def submit_and_collect(
     noncanonical, wrong-key and wrong-log-key tokens all fail closed with zero
     requests emitted. Create tokens offline with ``scripts/sigsum_token.py``.
     """
+    if url_has_credential_parts(log_url):
+        raise SigsumWitnessError("log URL carries userinfo/query/fragment — rejected before any network use or write")
     if len(chain_head_digest) != 32:
         raise SigsumWitnessError("chain head digest must be 32 bytes")
     if len(log_public_key) != 32:
@@ -254,7 +277,9 @@ def write_metadata(
         "collection_status": collection_status,
         "submitted_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    (output_path / SIGSUM_METADATA_FILE).write_text(json.dumps(metadata, indent=2) + "\n")
+    write_bytes_once_or_identical(
+        output_path / SIGSUM_METADATA_FILE, (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
+    )
 
 
 SIGSUM_KEY_ENV = "MUMEI_DEMO_SIGSUM_KEY"
@@ -347,7 +372,7 @@ def attempt_witness(chain_head: str, output_path: Path) -> None:
             submit_token=submit_token,
             rate_limit_public_key=rate_limit_public_key,
         )
-        (output_path / SIGSUM_PROOF_FILE).write_text(proof_text)
+        write_bytes_once_or_identical(output_path / SIGSUM_PROOF_FILE, proof_text.encode("utf-8"))
         public_key = private_key.public_key().public_bytes_raw()
         write_metadata(
             output_path,
@@ -358,5 +383,8 @@ def attempt_witness(chain_head: str, output_path: Path) -> None:
             submitter_public_key=public_key.hex(),
             collection_status=status,
         )
-    except (ValueError, SigsumWitnessError, OSError) as exc:
+    except (ValueError, SigsumWitnessError, OSError, OverwriteConflict, SymlinkTargetRefused) as exc:
+        # containment refusals (pre-planted symlink/nonregular output
+        # contamination) are acquisition degradations like any other: the
+        # never-fails API is preserved, and no bytes are written or followed.
         print(f"sigsum witness note: acquisition degraded ({type(exc).__name__}); grade degrades, never fails")
