@@ -124,12 +124,19 @@ must pass full strict validation, the amendment chain digests must match the
 amendment file bytes exactly and in order, the chain must be rooted at the
 frozen digest (unrelated or reordered amendment files fail), every amendment
 timestamp must precede `execution_start_utc`, `evidence_commit` must be a real
-commit ancestor of HEAD, and the protocol artifact bytes in the evidence commit tree must be
-byte-identical to the verified artifacts (`git show <commit>:<path>`
-comparison, not mere path existence). For the binding document itself the
-`evidence_commit` field is excluded from the byte comparison — it is
-self-referential by construction, since a commit cannot contain the hash of
-itself.
+commit ancestor of HEAD, pre-execution protocol artifacts (frozen document, amendments, effective
+documents) must be raw-byte-identical in the evidence commit tree to the
+verified bytes (`git show <commit>:<path>` raw comparison — no
+canonicalization or field exceptions). Protocol artifacts outside the
+repository root fail closed rather than skipping the tree comparison. The
+binding document itself is never tree-compared — it cannot contain the hash
+of the commit that contains it — and is instead verified committed and clean
+at HEAD with raw byte equality (`git show HEAD:<path>`). The binding pins the
+freeze receipt digest (`freeze_receipt_sha256`), and `--effective-docs` are
+mandatory whenever amendments are verified on the binding path: without them
+the executor's final protocol binding is unknown. Frozen
+`created_at_utc` must precede `execution_start_utc` whether or not the chain
+has amendments.
 
 Additional chain invariants: amendment timestamps must not predate the freeze
 timestamp; the document state must remain frozen across the chain;

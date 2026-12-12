@@ -920,38 +920,51 @@ def test_chain_rejects_non_frozen_input(tmp_path):
 # ---------- execution binding machinery ----------
 
 
+def make_receipt_bytes(repo: Path, frozen_bytes: bytes) -> bytes:
+    """Receipt bytes consistent with the frozen document, as the freeze CLI would issue."""
+    frozen = json.loads(frozen_bytes)
+    receipt = cb.build_freeze_receipt(
+        frozen_bytes, frozen["cohort"]["corpus_digest"], Path(cb.__file__).resolve()
+    )
+    receipt["mumei_demo_base_commit"] = frozen["harness_pins"]["mumei_demo_commit"]
+    return cb.canonical_json(receipt)
+
+
 def make_binding(repo: Path, tmp_path: Path):
     frozen_bytes, entries = make_chain(repo, tmp_path)
+    receipt_bytes = make_receipt_bytes(repo, frozen_bytes)
     binding = {
         "schema": cb.EXECUTION_BINDING_SCHEMA,
         "frozen_doc_sha256": cb.frozen_document_digest(frozen_bytes),
         "amendment_chain_digests": [hashlib.sha256(a_bytes).hexdigest() for _, a_bytes, _ in entries],
         "execution_start_utc": "2099-01-01T03:00:00Z",
         "evidence_commit": repo_head(repo),
+        "freeze_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
     }
     pair_entries = [(doc, raw) for doc, raw, _ in entries]
-    return binding, frozen_bytes, pair_entries
+    effective_bytes_list = [cb.canonical_json(effective) for _, _, effective in entries]
+    return binding, frozen_bytes, pair_entries, receipt_bytes, effective_bytes_list
 
 
 def test_valid_execution_binding_accepted(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
-    assert cb.execution_binding_problems(binding, frozen_bytes, entries, repo) == []
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
+    assert cb.execution_binding_problems(binding, frozen_bytes, entries, repo, receipt_bytes=receipt_bytes) == []
 
 
 def test_binding_frozen_digest_rehash_mismatch_detected(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     binding["frozen_doc_sha256"] = "0" * 64
-    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo)
+    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo, receipt_bytes=receipt_bytes)
     assert any("frozen_doc_sha256" in p for p in problems)
 
 
 def test_binding_chain_digest_dropped_detected(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     binding["amendment_chain_digests"] = []
-    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo)
+    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo, receipt_bytes=receipt_bytes)
     assert any("length" in p for p in problems)
 
 
@@ -971,6 +984,7 @@ def test_binding_chain_digest_reordered_detected(tmp_path):
         "amendment_chain_digests": [hashlib.sha256(a2_bytes).hexdigest(), hashlib.sha256(a1_bytes).hexdigest()],
         "execution_start_utc": "2099-01-01T03:00:00Z",
         "evidence_commit": repo_head(repo),
+        "freeze_receipt_sha256": hashlib.sha256(make_receipt_bytes(repo, frozen_bytes)).hexdigest(),
     }
     problems = cb.execution_binding_problems(binding, frozen_bytes, [(a1, a1_bytes), (a2, a2_bytes)], repo)
     assert any("does not match the amendment file bytes" in p for p in problems)
@@ -978,17 +992,17 @@ def test_binding_chain_digest_reordered_detected(tmp_path):
 
 def test_binding_execution_before_amendment_rejected(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     binding["execution_start_utc"] = "2099-01-01T00:30:00Z"  # before amendment at 01:00
-    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo)
+    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo, receipt_bytes=receipt_bytes)
     assert any("not before execution_start" in p for p in problems)
 
 
 def test_binding_fake_evidence_commit_rejected(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     binding["evidence_commit"] = "a" * 40
-    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo)
+    problems = cb.execution_binding_problems(binding, frozen_bytes, entries, repo, receipt_bytes=receipt_bytes)
     assert any("not a commit" in p for p in problems)
 
 
@@ -1003,9 +1017,9 @@ def test_binding_fake_evidence_commit_rejected(tmp_path):
 )
 def test_binding_shape_mutations_detected(tmp_path, mutate):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     mutate(binding)
-    assert cb.execution_binding_problems(binding, frozen_bytes, entries, repo) != []
+    assert cb.execution_binding_problems(binding, frozen_bytes, entries, repo, receipt_bytes=receipt_bytes) != []
 
 
 # ---------- json diff machinery ----------
@@ -1180,18 +1194,17 @@ def test_cli_verify_chain_broken_exit_1(tmp_path):
 
 
 def test_cli_verify_binding_end_to_end(tmp_path):
+    """CLI smoke: the full verify-binding flow over committed in-repo artifacts.
+
+    Protocol artifacts outside the repository root fail closed by design (the
+    evidence commit tree cannot bind them), so the happy path uses committed
+    in-repo artifacts.
+    """
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
-    binding_path = write_json(tmp_path / "binding.json", binding)
-    frozen_path = tmp_path / "frozen.json"
-    frozen_path.write_bytes(frozen_bytes)
-    amendment_args = []
-    for index, (doc, raw) in enumerate(entries):
-        path = tmp_path / f"amendment-{index}.json"
-        path.write_bytes(raw)
-        amendment_args.extend(["--amendments", str(path)])
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode == 0, result.stderr + result.stdout
@@ -1199,13 +1212,16 @@ def test_cli_verify_binding_end_to_end(tmp_path):
 
 def test_cli_verify_binding_mismatch_exit_1(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     binding["frozen_doc_sha256"] = "0" * 64
     binding_path = write_json(tmp_path / "binding.json", binding)
     frozen_path = tmp_path / "frozen.json"
     frozen_path.write_bytes(frozen_bytes)
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_bytes(receipt_bytes)
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         "--repo-root", str(repo),
     )
     assert result.returncode == 1
@@ -1286,7 +1302,7 @@ def test_verify_chain_requires_effective_docs_when_amendments_present(tmp_path):
 def test_verify_binding_rejects_wrong_schema_frozen_document(tmp_path):
     """Blocking repro: binding digest match must not rescue an invalid frozen doc."""
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     frozen_doc = cb.strict_loads(frozen_bytes)
     frozen_doc["schema"] = "wrong-schema"
     corrupted = cb.canonical_json(frozen_doc)
@@ -1300,7 +1316,7 @@ def test_verify_binding_rejects_wrong_schema_frozen_document(tmp_path):
 def test_verify_binding_rejects_unrelated_amendment_chain(tmp_path):
     """Blocking repro: unrelated amendment files must not pass binding verification."""
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     amendment_doc, amendment_bytes = entries[0]
     unrelated = dict(amendment_doc, parent_chain_sha256="0" * 64)
     unrelated_bytes = cb.canonical_json(unrelated)
@@ -1503,14 +1519,17 @@ def test_receipt_consistency_with_frozen_document(tmp_path):
 def test_verify_binding_evidence_commit_must_contain_artifacts(tmp_path):
     """Blocking repro: evidence commit ancestry alone does not bind artifact bytes."""
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     # write artifacts into repo but do NOT commit them; evidence commit is HEAD without them
     frozen_path = repo / "prereg.json"
     frozen_path.write_bytes(frozen_bytes)
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_bytes(receipt_bytes)
     binding_path = repo / "binding.json"
     write_json(binding_path, binding)
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         "--repo-root", str(repo),
     )
     assert result.returncode == 1
@@ -1518,28 +1537,17 @@ def test_verify_binding_evidence_commit_must_contain_artifacts(tmp_path):
 
 
 def test_verify_binding_happy_path_with_committed_artifacts(tmp_path):
-    """Positive control: committed artifacts pass the evidence-commit binding."""
+    """Positive control: committed artifacts pass the evidence-commit binding.
+
+    Non-vacuous: the evidence commit (ancestor of HEAD) contains frozen +
+    amendment bytes byte-identical to the verified artifacts, and the binding
+    document is committed and clean at HEAD.
+    """
     repo = make_git_repo(tmp_path)
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
-    frozen_path = repo / "prereg.json"
-    frozen_path.write_bytes(frozen_bytes)
-    binding_path = repo / "binding.json"
-    write_json(binding_path, binding)
-    amendment_args = []
-    for index, (doc, raw) in enumerate(entries):
-        path = repo / f"amendment-{index}.json"
-        path.write_bytes(raw)
-        amendment_args.extend(["--amendments", str(path)])
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "protocol artifacts")
-    binding["evidence_commit"] = repo_head(repo)
-    write_json(binding_path, binding)
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "binding update")
-    binding["evidence_commit"] = repo_head(repo)
-    write_json(binding_path, binding)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode == 0, result.stdout + result.stderr
@@ -1551,32 +1559,40 @@ def test_verify_binding_happy_path_with_committed_artifacts(tmp_path):
 
 
 def _committed_binding_setup(repo, tmp_path):
-    binding, frozen_bytes, entries = make_binding(repo, tmp_path)
+    binding, frozen_bytes, entries, receipt_bytes, effectives = make_binding(repo, tmp_path)
     frozen_path = repo / "prereg.json"
     frozen_path.write_bytes(frozen_bytes)
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_bytes(receipt_bytes)
     binding_path = repo / "binding.json"
     write_json(binding_path, binding)
     amendment_args = []
-    for index, (doc, raw) in enumerate(entries):
+    for index, ((doc, raw), effective_raw) in enumerate(zip(entries, effectives)):
         path = repo / f"amendment-{index}.json"
         path.write_bytes(raw)
         amendment_args.extend(["--amendments", str(path)])
+        effective_path = repo / f"effective-{index}.json"
+        effective_path.write_bytes(effective_raw)
+        amendment_args.extend(["--effective-docs", str(effective_path)])
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "protocol artifacts")
     binding["evidence_commit"] = repo_head(repo)
     write_json(binding_path, binding)
-    return binding, binding_path, frozen_path, amendment_args
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "binding document")
+    return binding, binding_path, frozen_path, amendment_args, receipt_path
 
 
 def test_evidence_commit_bytes_binding_frozen_mutation_detected(tmp_path):
     """Dirty rewriting frozen bytes after the evidence commit must fail closed."""
     repo = make_git_repo(tmp_path)
-    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
     doc = json.loads(frozen_path.read_bytes())
     doc["hypothesis"] = "tampered after commit"
     frozen_path.write_bytes(cb.canonical_json(doc))
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode != 0
@@ -1585,13 +1601,14 @@ def test_evidence_commit_bytes_binding_frozen_mutation_detected(tmp_path):
 
 def test_evidence_commit_bytes_binding_amendment_mutation_detected(tmp_path):
     repo = make_git_repo(tmp_path)
-    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
     amendment_path = repo / "amendment-0.json"
     doc = json.loads(amendment_path.read_bytes())
     doc["rationale"] = "tampered rationale"
     amendment_path.write_bytes(cb.canonical_json(doc))
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode != 0
@@ -1600,24 +1617,26 @@ def test_evidence_commit_bytes_binding_amendment_mutation_detected(tmp_path):
 def test_evidence_commit_bytes_binding_binding_field_mutation_detected(tmp_path):
     """Non-self-referential binding fields must match the commit tree bytes."""
     repo = make_git_repo(tmp_path)
-    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
     mutated = json.loads(binding_path.read_bytes())
     mutated["execution_start_utc"] = "2099-01-01T04:00:00Z"
     write_json(binding_path, mutated)
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode != 0
-    assert "tree bytes" in result.stdout
+    assert "bytes at HEAD differ" in result.stdout
 
 
 def test_evidence_commit_bytes_binding_happy_path(tmp_path):
     """Positive control: byte-identical committed artifacts pass."""
     repo = make_git_repo(tmp_path)
-    binding, binding_path, frozen_path, amendment_args = _committed_binding_setup(repo, tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
     result = run_cli(
         "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
         *amendment_args, "--repo-root", str(repo),
     )
     assert result.returncode == 0, result.stdout
@@ -1699,3 +1718,152 @@ def test_freeze_intervention_uncommitted_rejected(tmp_path):
         "--verifier-binary", str(verifier),
     )
     assert result.returncode != 0
+
+
+# ---------------------------------------------------------------------------
+# Binding redesign regressions: ordering, effective-docs, repo-outside closure
+# ---------------------------------------------------------------------------
+
+
+def test_binding_zero_amendment_execution_before_freeze_rejected(tmp_path):
+    """Ordering hole repro: freeze -> execution ordering holds even with zero amendments."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    receipt_bytes = make_receipt_bytes(repo, frozen_bytes)
+    binding = {
+        "schema": cb.EXECUTION_BINDING_SCHEMA,
+        "frozen_doc_sha256": cb.frozen_document_digest(frozen_bytes),
+        "amendment_chain_digests": [],
+        "execution_start_utc": "2020-01-01T00:00:00Z",  # long before the freeze
+        "evidence_commit": repo_head(repo),
+        "freeze_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+    }
+    problems = cb.execution_binding_problems(binding, frozen_bytes, [], repo, receipt_bytes=receipt_bytes)
+    assert any("created_at_utc" in p and "not before execution_start_utc" in p for p in problems), problems
+
+
+def test_binding_zero_amendment_valid_ordering_accepted(tmp_path):
+    """Positive control: post-freeze execution start with zero amendments passes ordering."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    receipt_bytes = make_receipt_bytes(repo, frozen_bytes)
+    binding = {
+        "schema": cb.EXECUTION_BINDING_SCHEMA,
+        "frozen_doc_sha256": cb.frozen_document_digest(frozen_bytes),
+        "amendment_chain_digests": [],
+        "execution_start_utc": "2099-01-01T03:00:00Z",
+        "evidence_commit": repo_head(repo),
+        "freeze_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+    }
+    problems = cb.execution_binding_problems(binding, frozen_bytes, [], repo, receipt_bytes=receipt_bytes)
+    assert not any("created_at_utc" in p for p in problems), problems
+
+
+def test_verify_binding_requires_effective_docs_with_amendments(tmp_path):
+    """Effective docs are mandatory on the binding path whenever amendments exist."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    stripped = [arg for pair in zip(amendment_args[::2], amendment_args[1::2]) for arg in pair if arg != "--effective-docs"]
+    # simpler: drop every effective-docs flag and its value
+    filtered = []
+    skip = False
+    for index, arg in enumerate(amendment_args):
+        if arg == "--effective-docs":
+            skip = True
+            continue
+        if skip:
+            skip = False
+            continue
+        filtered.append(arg)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        *filtered, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "effective-docs are mandatory" in result.stdout
+
+
+def test_verify_binding_substituted_effective_doc_detected(tmp_path):
+    """A substituted effective document must break the chain validation on the binding path."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    effective_path = repo / "effective-0.json"
+    doc = json.loads(effective_path.read_bytes())
+    doc["hypothesis"] = "substituted effective document"
+    effective_path.write_bytes(cb.canonical_json(doc))
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "chain" in result.stdout
+
+
+def test_verify_binding_repo_outside_frozen_fails_closed(tmp_path):
+    """Fail-open repro: a frozen document outside the repo must not skip the tree binding."""
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    outside_frozen = tmp_path / "outside-frozen.json"
+    outside_frozen.write_bytes(frozen_path.read_bytes())
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(outside_frozen),
+        "--receipt", str(receipt_path),
+        *amendment_args, "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "outside the repository root" in result.stdout
+
+
+def test_verify_binding_repo_outside_amendment_fails_closed(tmp_path):
+    repo = make_git_repo(tmp_path)
+    binding, binding_path, frozen_path, amendment_args, receipt_path = _committed_binding_setup(repo, tmp_path)
+    outside_amendment = tmp_path / "outside-amendment.json"
+    outside_amendment.write_bytes((repo / "amendment-0.json").read_bytes())
+    outside_effective = tmp_path / "outside-effective.json"
+    outside_effective.write_bytes((repo / "effective-0.json").read_bytes())
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        "--amendments", str(outside_amendment), "--effective-docs", str(outside_effective),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "outside the repository root" in result.stdout
+
+
+def test_verify_binding_nonfixed_point_detected(tmp_path):
+    """A frozen document path already present in the base commit tree is void."""
+    repo = make_git_repo(tmp_path)
+    frozen = freeze_doc(repo, tmp_path)
+    frozen_bytes = cb.canonical_json(frozen)
+    receipt_bytes = make_receipt_bytes(repo, frozen_bytes)
+    binding = {
+        "schema": cb.EXECUTION_BINDING_SCHEMA,
+        "frozen_doc_sha256": cb.frozen_document_digest(frozen_bytes),
+        "amendment_chain_digests": [],
+        "execution_start_utc": "2099-01-01T03:00:00Z",
+        "evidence_commit": repo_head(repo),
+        "freeze_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+    }
+    # place the frozen document at a path that already exists in the base commit
+    # tree — the non-fixed-point violation this check exists to catch
+    frozen_path = repo / "interventions" / "treatment.diff"
+    frozen_path.write_bytes(frozen_bytes)
+    binding_path = repo / "binding.json"
+    write_json(binding_path, binding)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "binding commit")
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_bytes(receipt_bytes)
+    result = run_cli(
+        "verify-binding", "--binding", str(binding_path), "--input", str(frozen_path),
+        "--receipt", str(receipt_path),
+        "--repo-root", str(repo),
+    )
+    assert result.returncode != 0
+    assert "non-fixed-point" in result.stdout or "base commit" in result.stdout, result.stdout
+

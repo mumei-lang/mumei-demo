@@ -123,7 +123,7 @@ EXECUTION_BINDING_SCHEMA = "mumei-demo.contract-bench-execution-binding/v1"
 
 EXECUTION_BINDING_KEYS = {
     "schema", "frozen_doc_sha256", "amendment_chain_digests", "execution_start_utc",
-    "evidence_commit",
+    "evidence_commit", "freeze_receipt_sha256",
 }
 
 API_KEY_PRESENCE_RULE = (
@@ -516,7 +516,12 @@ def verify_amendment_chain(
             effective_problems = validate_preregistration(effective_doc, repo_root)
             problems.extend(f"{label} effective document: {problem}" for problem in effective_problems)
             previous_effective = effective_doc
-        elif effective_doc is not None:
+        elif effective_doc is None:
+            problems.append(
+                f"{label}: effective document is required — without it the amended_fields/diff "
+                "binding cannot be verified and the chain check would pass vacuously"
+            )
+        else:
             problems.append(f"{label}: effective document must be a JSON object")
         timestamp = amendment["amended_at_utc"]
         if previous_timestamp is not None and timestamp < previous_timestamp:
@@ -616,6 +621,7 @@ def execution_binding_problems(
     frozen_bytes: bytes,
     amendment_entries: list[tuple[dict, bytes]],
     repo_root: Path,
+    receipt_bytes: bytes | None = None,
 ) -> list[str]:
     """Validate an execution-binding manifest against the frozen document bytes
     and amendment chain it claims to execute.
@@ -633,6 +639,12 @@ def execution_binding_problems(
     actual_frozen = frozen_document_digest(frozen_bytes)
     if binding.get("frozen_doc_sha256") != actual_frozen:
         problems.append("execution binding.frozen_doc_sha256: does not match the rehashed frozen document bytes")
+    if not isinstance(binding.get("freeze_receipt_sha256"), str) or not HEX64_RE.fullmatch(binding.get("freeze_receipt_sha256") or ""):
+        problems.append("execution binding.freeze_receipt_sha256: must be lowercase hex64")
+    elif receipt_bytes is None:
+        problems.append("execution binding: freeze receipt bytes are required to verify freeze_receipt_sha256")
+    elif sha256_bytes(receipt_bytes) != binding["freeze_receipt_sha256"]:
+        problems.append("execution binding.freeze_receipt_sha256: does not match the receipt bytes")
 
     # the binding is only as strong as the frozen document it pins: validate the
     # frozen bytes themselves instead of trusting the digest match declaratively
@@ -679,6 +691,15 @@ def execution_binding_problems(
         problems.append("execution binding.execution_start_utc: must be a real ISO-UTC timestamp")
     else:
         start = binding["execution_start_utc"]
+        # freeze → execution ordering is necessary regardless of whether the
+        # chain has amendments — a pre-freeze execution start is never valid.
+        if frozen_doc is not None:
+            frozen_created = frozen_doc.get("created_at_utc")
+            if isinstance(frozen_created, str) and valid_iso_utc(frozen_created) and not frozen_created < start:
+                problems.append(
+                    f"execution binding: frozen document created_at_utc {frozen_created} is not before execution_start_utc "
+                    "(timestamps are self-declared; this ordering is necessary but not sufficient pre-execution evidence)"
+                )
         for index, (amendment_doc, _) in enumerate(amendment_entries):
             amended = amendment_doc.get("amended_at_utc") if isinstance(amendment_doc, dict) else None
             if isinstance(amended, str) and valid_iso_utc(amended) and not amended < start:
@@ -1173,6 +1194,9 @@ def build_parser() -> argparse.ArgumentParser:
     binding.add_argument("--binding", type=Path, required=True)
     binding.add_argument("--input", type=Path, required=True, help="frozen document")
     binding.add_argument("--amendments", type=Path, nargs="*", default=[])
+    binding.add_argument("--receipt", type=Path, required=True, help="freeze receipt bytes pinned by the binding")
+    binding.add_argument("--effective-docs", type=Path, nargs="*", default=[],
+                         help="effective post-amendment documents, parallel to --amendments")
     binding.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
     return parser
 
@@ -1329,22 +1353,89 @@ def main(argv=None) -> int:
         try:
             binding = strict_load(args.binding)
             frozen_raw = args.input.read_bytes()
-            strict_loads(frozen_raw)
+            frozen_doc_for_receipt = strict_loads(frozen_raw)
+            receipt_raw = args.receipt.read_bytes()
+            receipt_doc = strict_loads(receipt_raw)
         except (ValueError, UnicodeDecodeError, OSError) as exc:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [f"strict json: {exc}"]}, indent=2, sort_keys=True))
             return 1
+        if len(args.effective_docs) not in (0, len(args.amendments)):
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
+                "--effective-docs must be empty or exactly parallel to --amendments"
+            ]}, indent=2, sort_keys=True))
+            return 1
+        if args.amendments and not args.effective_docs:
+            print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": [
+                "--effective-docs are mandatory whenever amendments are supplied: without the "
+                "effective documents the amended_fields/diff binding cannot be verified and the "
+                "executor's final protocol binding is unknown"
+            ]}, indent=2, sort_keys=True))
+            return 1
         amendment_entries = []
+        chain_entries = []
         load_problems = []
-        for path in args.amendments:
+        for position, path in enumerate(args.amendments):
             try:
                 amendment_bytes = path.read_bytes()
-                amendment_entries.append((strict_loads(amendment_bytes), amendment_bytes))
+                amendment_doc = strict_loads(amendment_bytes)
             except (ValueError, UnicodeDecodeError, OSError) as exc:
                 load_problems.append(f"{path}: strict json: {exc}")
+                continue
+            effective_doc = None
+            if args.effective_docs:
+                try:
+                    effective_doc = strict_loads(args.effective_docs[position].read_bytes())
+                except (ValueError, UnicodeDecodeError, OSError) as exc:
+                    load_problems.append(f"{args.effective_docs[position]}: strict json: {exc}")
+                    continue
+            amendment_entries.append((amendment_doc, amendment_bytes))
+            chain_entries.append((amendment_doc, amendment_bytes, effective_doc))
         if load_problems:
             print(json.dumps({"schema": SCHEMA, "outcome": "invalid", "problems": load_problems}, indent=2, sort_keys=True))
             return 1
-        problems = execution_binding_problems(binding, frozen_raw, amendment_entries, args.repo_root)
+        problems = execution_binding_problems(binding, frozen_raw, amendment_entries, args.repo_root, receipt_bytes=receipt_raw)
+        if isinstance(frozen_doc_for_receipt, dict):
+            problems.extend(_document_base_commit_problems(frozen_doc_for_receipt, args.input, args.repo_root))
+        # the executor must bind to a known final protocol: run the same effective-document
+        # digest/exact-diff/state/immutable validation as verify-chain over the chain
+        problems.extend(
+            f"execution binding chain: {problem}"
+            for problem in verify_amendment_chain(frozen_raw, chain_entries, args.repo_root)
+        )
+        problems.extend(
+            f"execution binding freeze receipt: {problem}"
+            for problem in validate_freeze_receipt(
+                receipt_doc, frozen_raw, Path(__file__).resolve(), frozen_doc=frozen_doc_for_receipt
+            )
+        )
+        # binding committedness: the binding document cannot contain the hash of the
+        # commit that contains itself, so instead of tree byte-binding it is verified
+        # as committed-and-clean at HEAD — tracked in git with no working-tree drift.
+        import subprocess as sp_mod
+
+        try:
+            binding_real = Path(os.path.realpath(args.binding))
+            root_real_b = Path(os.path.realpath(args.repo_root))
+            if root_real_b not in binding_real.parents:
+                problems.append(
+                    f"execution binding: binding document is outside the repository root: {args.binding}; "
+                    "committedness cannot be verified and verification fails closed"
+                )
+            else:
+                brel = binding_real.relative_to(root_real_b).as_posix()
+                show = sp_mod.run(
+                    ["git", "-C", str(args.repo_root), "show", f"HEAD:{brel}"],
+                    capture_output=True, check=False,
+                )
+                if show.returncode != 0:
+                    problems.append(f"execution binding: binding document is not committed at HEAD: {brel}")
+                elif show.stdout != binding_real.read_bytes():
+                    problems.append(
+                        f"execution binding: binding document bytes at HEAD differ from the verified bytes: {brel}; "
+                        "the binding must be committed and clean — raw byte equality, no canonicalization exceptions"
+                    )
+        except OSError:
+            pass
         # evidence-commit binding: the pinned evidence commit must actually contain
         # the protocol artifacts it claims to evidence — ancestry alone does not bind
         # the bytes into the commit tree.
@@ -1353,13 +1444,17 @@ def main(argv=None) -> int:
             import subprocess as sp
 
             root_real = Path(os.path.realpath(args.repo_root))
-            candidate_inputs = [args.input, args.binding, *args.amendments]
+            candidate_inputs = [args.input, *args.amendments]
             for candidate in candidate_inputs:
                 try:
                     candidate_real = Path(os.path.realpath(candidate))
                 except OSError:
                     continue
                 if candidate_real == root_real or root_real not in candidate_real.parents:
+                    problems.append(
+                        f"execution binding: protocol artifact is outside the repository root: {candidate}; "
+                        "the evidence commit tree binding cannot cover it and verification fails closed"
+                    )
                     continue
                 relpath = candidate_real.relative_to(root_real).as_posix()
                 # bytes equality, not mere path existence: the evidence commit
@@ -1380,20 +1475,7 @@ def main(argv=None) -> int:
                     continue
                 local_bytes = candidate_real.read_bytes()
                 tree_bytes = probe.stdout
-                if candidate_real == Path(os.path.realpath(args.binding)):
-                    try:
-                        tree_doc = strict_loads(tree_bytes)
-                        local_doc = strict_loads(local_bytes)
-                        tree_doc.pop("evidence_commit", None)
-                        local_doc.pop("evidence_commit", None)
-                        if tree_doc != local_doc:
-                            problems.append(
-                                f"execution binding: evidence commit tree bytes for {relpath} differ from the "
-                                "verified binding document (evidence_commit field excluded as self-referential)"
-                            )
-                    except (ValueError, UnicodeDecodeError) as exc:
-                        problems.append(f"execution binding: cannot compare binding bytes: {exc}")
-                elif tree_bytes != local_bytes:
+                if tree_bytes != local_bytes:
                     problems.append(
                         f"execution binding: evidence commit tree bytes for {relpath} differ from the "
                         "verified artifact bytes; the evidence commit must bind the exact bytes under verification"
