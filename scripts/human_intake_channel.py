@@ -487,7 +487,11 @@ def extract_transcript_content(rule: str, transcript: bytes) -> tuple[bytes | No
     html_url = obj.get("html_url")
     if isinstance(html_url, str):
         metadata["channel_locator"] = html_url
-    return obj["body"].encode("utf-8"), metadata, []
+    try:
+        content = obj["body"].encode("utf-8")
+    except UnicodeEncodeError:
+        return None, {}, ["github transcript body has no exact UTF-8 encoding"]
+    return content, metadata, []
 
 
 def extract_github_comment_body(transcript: bytes) -> tuple[bytes, dict]:

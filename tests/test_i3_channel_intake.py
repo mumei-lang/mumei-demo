@@ -294,6 +294,109 @@ def test_github_json_string_extraction_unicode_crlf_and_object_id(tmp_path):
     assert base64.b64decode(evidence["transport_transcript"]["transcript_base64"], validate=True) == transcript
 
 
+@pytest.mark.parametrize("escape", [
+    "\\ud800",
+    "\\udc00",
+    "\\ud800\\ud800",
+    "a\\ud800b",
+])
+def test_github_lone_surrogate_extraction_fail_closed(escape):
+    transcript = ('{"body":"' + escape + '","id":5}').encode("ascii")
+    content, metadata, problems = hic.extract_transcript_content("github-comment-body-json-string-v0", transcript)
+    assert content is None
+    assert metadata == {}
+    assert any("no exact UTF-8 encoding" in problem for problem in problems)
+
+
+def test_github_escaped_unicode_pairs_and_astral_roundtrip_exact():
+    transcript = b'{"body":"ascii caf\\u00e9 \\ud83d\\ude00 end","id":5}'
+    content, metadata, problems = hic.extract_transcript_content("github-comment-body-json-string-v0", transcript)
+    assert problems == []
+    assert content == "ascii café 😀 end".encode("utf-8")
+    assert metadata["platform_object_id"] == "5"
+
+
+def lone_surrogate_evidence_bytes():
+    content = b"x"
+    transcript = b'{"body":"\\ud800","id":5}'
+    evidence = {
+        "schema": hic.CHANNEL_EVIDENCE_SCHEMA,
+        "intake_session_id": SESSION_ID,
+        "channel_evidence_index": 1,
+        "purpose": "judgment-answer",
+        "channel": "github-issue-comment",
+        "capture_method": "platform-export",
+        "challenge_nonce": NONCE,
+        "content_base64": base64.b64encode(content).decode(),
+        "content_sha256": hashlib.sha256(content).hexdigest(),
+        "content_byte_count": len(content),
+        "acquired_at_utc": ACQUIRED,
+        "source": {"retrieval_method": "manual-export", "channel_locator": "", "platform_object_id": "5"},
+        "channel_actor": {
+            "claimed_reviewer_pseudonym": "reviewer-one", "platform_actor": None,
+            "evidence_strength": "unknown", "notes": "",
+        },
+        "mediation": {"mediated": False, "mediator_type": "none", "mediator_identity": "", "mediation_description": ""},
+        "transport_transcript": {
+            "transcript_base64": base64.b64encode(transcript).decode(),
+            "transcript_sha256": hashlib.sha256(transcript).hexdigest(),
+            "transcript_byte_count": len(transcript),
+            "extraction_rule": "github-comment-body-json-string-v0",
+        },
+        "privacy_class": "private",
+        "boundary": hic.CHANNEL_BOUNDARY,
+    }
+    return hi.canonical_bytes(evidence)
+
+
+def test_validate_artifact_lone_surrogate_invalid_exact_stdout_no_traceback(tmp_path):
+    artifact = tmp_path / "artifact.json"
+    artifact.write_bytes(lone_surrogate_evidence_bytes())
+    proc = run_cli(["validate-artifact", str(artifact)])
+    assert proc.returncode == 0
+    assert b"Traceback" not in proc.stderr
+    out = payload(proc)
+    assert set(out) == {"status", "problems"}
+    assert out["status"] == "invalid"
+    assert any("github extraction transcript invalid" in problem for problem in out["problems"])
+
+
+def test_scan_status_and_mutation_lone_surrogate_artifact_controlled_refusal(tmp_path):
+    session = fixed_session(tmp_path)
+    target = session / "channel-evidence-000001.json"
+    target.write_bytes(lone_surrogate_evidence_bytes())
+    target.chmod(0o600)
+    proc = run_cli(["status", "--session-dir", str(session)])
+    assert proc.returncode == 0
+    assert b"Traceback" not in proc.stderr
+    status = payload(proc)
+    assert status["session_state"] == "conflict"
+    assert any("github extraction transcript invalid" in problem for problem in status["inconsistencies"])
+
+    proc = run_cli(["link", "--session-dir", str(session), "--evidence-index", "1"])
+    assert proc.returncode != 0
+    assert b"Traceback" not in proc.stderr
+    assert payload(proc)["status"] == "error"
+    assert b"channel artifact contamination" in proc.stdout
+
+
+def test_ingest_derive_lone_surrogate_transcript_controlled_refusal(tmp_path):
+    session = init_session(tmp_path)
+    transcript = tmp_path / "github-lone-surrogate.json"
+    transcript.write_bytes(b'{"body":"before \\udc00 after","id":5}')
+    proc = run_cli([
+        "ingest-file", "--session-dir", str(session), "--purpose", "judgment-answer",
+        "--channel", "github-issue-comment", "--capture-method", "platform-export",
+        "--retrieval-method", "manual-export", "--derive-content",
+        "--transport-transcript-file", str(transcript),
+        "--extraction-rule", "github-comment-body-json-string-v0",
+    ])
+    assert proc.returncode != 0
+    assert b"Traceback" not in proc.stderr
+    assert payload(proc)["status"] == "error"
+    assert not (session / "channel-evidence-000001.json").exists()
+
+
 def test_github_extra_transport_metadata_preserved_but_verdict_never_interpreted(tmp_path):
     session = init_session(tmp_path)
     transcript_path = tmp_path / "github.json"
