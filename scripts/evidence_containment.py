@@ -344,3 +344,61 @@ def make_staging_dir(output_dir: Path) -> Path:
     output_dir = Path(output_dir)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(prefix=output_dir.name + ".staging-", dir=output_dir.parent))
+
+
+def append_line_dedup(path, line: str, *, header_lines: list[str] | None = None) -> str:
+    """Contained append-only line registration with exact dedup semantics.
+
+    Designed for mutable registry state that write-once helpers reject by
+    construction: a second legitimate distinct line must be accepted, while
+    a whole-file atomic rewrite would risk losing a concurrent legitimate
+    append. Returns ``"appended"``, ``"duplicate"`` or ``"created"``.
+
+    Closure discipline:
+    - symlink target/parent components refused before any open
+    - pre-open lstat closure: an existing non-regular target (FIFO, socket,
+      device, directory) is never opened — no hang, no write
+    - the file is opened once with O_RDWR|O_CREAT|O_APPEND|O_NOFOLLOW; the
+      existing bytes are read only through that already-closed fd, so the
+      dedup scan never follows a re-pointed symlink
+    - comparison semantics are exact: stripped lowercase non-comment lines
+
+    Race scope — honestly bounded: an fcntl.flock exclusive advisory lock
+    serializes read+append against cooperating writers on POSIX (this helper
+    is POSIX-only; fcntl does not exist on Windows). O_APPEND plus small
+    single-write appends means even a non-cooperating concurrent writer can
+    cause at most a benign duplicate line — never a lost legitimate entry,
+    never truncated or interleaved bytes. An attacker who can write in the
+    same directory is out of scope.
+    """
+    import fcntl
+
+    path = Path(path)
+    _refuse_symlink_target_and_parents(path)
+    if path.exists() and not path.is_file():
+        raise SymlinkTargetRefused(f"refusing non-regular append target: {path}")
+    if os.path.lexists(path) and not path.is_file():
+        raise SymlinkTargetRefused(f"refusing non-regular append target: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        existing = set()
+        os.lseek(fd, 0, os.SEEK_SET)
+        with os.fdopen(os.dup(fd), "rb") as reader:
+            content = reader.read()
+        is_new_file = len(content) == 0
+        for raw in content.decode("utf-8").splitlines():
+            stripped = raw.strip()
+            if stripped and not stripped.startswith("#"):
+                existing.add(stripped.lower())
+        if line.lower() in existing:
+            return "duplicate"
+        payload = b""
+        if is_new_file and header_lines:
+            payload += "".join(h + "\n" for h in header_lines).encode("utf-8")
+        payload += (line.lower() + "\n").encode("utf-8")
+        os.write(fd, payload)
+        return "created" if is_new_file else "appended"
+    finally:
+        os.close(fd)
