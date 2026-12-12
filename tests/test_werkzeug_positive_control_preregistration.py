@@ -226,6 +226,47 @@ def test_no_subtraction_contract_keys_remain() -> None:
         assert legacy not in lane
 
 
+def test_run_rows_freeze_per_process_started_at_utc() -> None:
+    # The exact run-row key enumeration is pinned verbatim: dropping
+    # started_at_utc (the pre-amendment shape) or any sibling key fails.
+    flat = squashed(doc_text())
+    row_keys = (
+        "has exactly `run_id`, `order`, `command`, `workdir`, `input_dir`, "
+        "`audit_json`, `sarif_json`, `stdout`, `stderr`, `exit_code`, "
+        "`started_at_utc`, `duration_seconds`, and `external_timeout_seconds`"
+    )
+    assert row_keys in flat
+    # the pre-merge verification must bind per-row process starts
+    assert "each row's `started_at_utc` is strictly after the" in flat
+    assert "`preregistration_merge_commit` timestamp" in flat
+    # malformed/tz-less timestamps are void, not silently parseable
+    assert "malformed, missing, timezone-less, or" in flat
+    assert "non-UTC value is fail-closed" in flat
+    # execution order machine-checkable
+    assert "vulnerable row's start precedes the patched row's start" in flat
+
+
+def test_construction_shape_freezes_cwd_and_env_keyset() -> None:
+    flat = squashed(doc_text())
+    # harness provenance carries cwd and env keyset as exact keys
+    assert "`environment_construction_cwd`" in flat
+    assert "`environment_construction_env_keyset`" in flat
+    # exact frozen argv pattern
+    assert '`[<uv-absolute-path' in flat
+    assert '"sync", "--locked",' in flat
+    assert '"--project",' in flat
+    # frozen env keyset: exactly four names
+    assert "`HOME` (fresh ephemeral" in flat
+    assert "`PATH` (fixed `/usr/bin:/bin`)" in flat
+    assert "`TMPDIR` (ephemeral)" in flat
+    assert "`UV_CACHE_DIR`" in flat
+    # pinned input copies are digest-verified before construction
+    assert "recomputed against the toolchain pins" in flat
+    assert "before any build step" in flat
+    # deviation is void surface
+    assert "any deviation is void surface" in flat
+
+
 def test_frozen_command_shape_carries_bytecode_prevention() -> None:
     # -B regression: the interpreter invocation in the frozen command shape
     # must carry -B immediately after the interpreter path. Dropping it (the
@@ -465,6 +506,8 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "checkout_venv_free",
         "checkout_pycache_free",
         "environment_construction_command",
+        "environment_construction_cwd",
+        "environment_construction_env_keyset",
         "environment_construction_exit_code",
         "never a substitute for execution-bytes",
         "ephemeral path outside",
@@ -479,6 +522,15 @@ def test_doc_contains_required_frozen_pins_and_boundaries() -> None:
         "Bytecode generation prevention",
         "voiding the measurement under the zero-count requirement",
         "PYTHONDONTWRITEBYTECODE",
+        "never merely the top-level run start",
+        "ISO 8601 UTC",
+        "strictly after the",
+        "ephemeral build root",
+        "byte copies of the pinned `pyproject.toml` and `uv.lock`",
+        '`[<uv-absolute-path',
+        '"sync", "--locked", "--project",',
+        "`UV_CACHE_DIR`",
+        "independent of the caller's cwd",
     ]
     flat = squashed(text)
     for phrase in required:

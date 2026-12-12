@@ -370,8 +370,28 @@ do not themselves establish correctness or finding truth.
   never a shell string, so no quoting, escaping, or word-splitting ambiguity
   exists for a validator; the first token is the absolute path of the tool
   invoked, such as the pinned `uv` or Python executable, and every subsequent
-  token is one exact argv element with no shell expansion), and
-  `environment_construction_exit_code` (integer; must be exactly zero). The
+  token is one exact argv element with no shell expansion),
+  `environment_construction_cwd` (the absolute working directory the
+  construction command ran in), `environment_construction_env_keyset` (the
+  exact sorted list of environment variable names the construction process
+  carried — construction is environment-sensitive and an unrecorded inherited
+  variable makes the argv non-reproducible), and
+  `environment_construction_exit_code` (integer; must be exactly zero).
+  The construction shape itself is frozen so the argv is reproducible rather
+  than incidental: an ephemeral build root outside the pinned checkout is
+  created fresh; byte copies of the pinned `pyproject.toml` and `uv.lock`
+  are placed in it and their SHA-256 recomputed against the toolchain pins
+  before any build step (a drifted copy voids the measurement); the
+  construction command is exactly `[<uv-absolute-path>, "sync", "--locked",
+  "--project", "<ephemeral-build-root>"]` run with cwd set to that same
+  ephemeral build root, so the argv is independent of the caller's cwd; and
+  the construction environment keyset is exactly `HOME` (fresh ephemeral
+  home), `PATH` (fixed `/usr/bin:/bin`), `TMPDIR` (ephemeral), and
+  `UV_CACHE_DIR` (ephemeral cache path outside the checkout) — no other
+  variable, so `uv` cannot pick up credential-bearing or behavior-altering
+  inherited configuration. The recorded `environment_construction_cwd` must
+  equal that build root and `environment_construction_env_keyset` must equal
+  exactly those four names sorted; any deviation is void surface. The
   construction command is no longer merely narrated in the execution report:
   it is a machine-readable provenance field. All boolean false values, a
   nonzero construction exit code, or a non-empty
@@ -400,8 +420,9 @@ do not themselves establish correctness or finding truth.
   before running and a validator must verify (a) it is an ancestor of the
   execution checkout's `main` HEAD, (b) its tree contains both
   `target_manifest.json` and this pre-registration document byte-identical to
-  the pinned inputs, and (c) every audit process start timestamp is after the
-  merge commit timestamp
+  the pinned inputs, and (c) every audit process start timestamp — each run
+  row's own `started_at_utc`, not merely the top-level run start — is after
+  the merge commit timestamp
 - `preregistration_doc_sha256` — SHA-256 of this pre-registration document as
   merged, pinned in the execution PR once the merge commit exists; binds the
   protocol text itself into the evidence so the rules being validated are not
@@ -409,7 +430,15 @@ do not themselves establish correctness or finding truth.
 - `runs` — exactly two rows in fixed vulnerable-then-patched order; each row
   has exactly `run_id`, `order`, `command`, `workdir`, `input_dir`,
   `audit_json`, `sarif_json`, `stdout`, `stderr`, `exit_code`,
-  `duration_seconds`, and `external_timeout_seconds`; `input_dir` is the
+  `started_at_utc`, `duration_seconds`, and `external_timeout_seconds`;
+  `started_at_utc` is the audit process start timestamp of that row's own
+  process — never merely the top-level run start — as an ISO 8601 UTC
+  timestamp with a `Z` designator; a malformed, missing, timezone-less, or
+  non-UTC value is fail-closed evidence/void surface. A validator must verify
+  each row's `started_at_utc` is strictly after the
+  `preregistration_merge_commit` timestamp (audit before merge is void), and
+  the vulnerable row's start precedes the patched row's start (execution
+  order is machine-checkable, not narrative); `input_dir` is the
   artifact-relative pinned input directory (`inputs/vulnerable/werkzeug` or
   `inputs/patched/werkzeug`); `<absolute-artifact-input-dir>` is exactly the
   absolute path to that directory. With `--fail-on never`, zero is the expected
