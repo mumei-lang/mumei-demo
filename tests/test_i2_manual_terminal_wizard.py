@@ -1868,3 +1868,318 @@ class TestNoTimeOverride:
                     for sub_action in sub._actions:
                         for option in sub_action.option_strings:
                             assert "now" not in option and "time" not in option
+
+
+# ---------- 24. defect-count resource containment ----------
+
+import random  # noqa: E402
+import time  # noqa: E402
+import tracemalloc  # noqa: E402
+
+
+def _value_entry(value):
+    return {"kind": "value", "value": value}
+
+
+def _blinded_answers_with_defects(count, answered_defects, packets_prefix="packets.0"):
+    """In-memory answer mapping: scalar packet questions answered, count set,
+    and the first `answered_defects` defects fully answered (all optional
+    controls false)."""
+    answers = {
+        "sheet.reviewer_id": _value_entry("reviewer-hana"),
+        f"{packets_prefix}.review_duration_seconds": _value_entry(300),
+        f"{packets_prefix}.notes": _value_entry(""),
+        f"{packets_prefix}.#defect_count": _value_entry(count),
+    }
+    for defect in range(answered_defects):
+        base = f"{packets_prefix}.defect_reports.{defect}"
+        answers[f"{base}.defect_id"] = _value_entry(f"d{defect}")
+        answers[f"{base}.description"] = _value_entry("synthetic")
+        answers[f"{base}.in_scope"] = _value_entry(True)
+        answers[f"{base}.confidence"] = _value_entry("certain")
+        answers[f"{base}.#has_function"] = _value_entry(False)
+        answers[f"{base}.#has_line_start"] = _value_entry(False)
+        answers[f"{base}.#has_line_end"] = _value_entry(False)
+        answers[f"{base}.#has_severity"] = _value_entry(False)
+    return answers
+
+
+def _blinded_min_template(packet_count=1):
+    return {
+        "schema": wiz.SCHEMA_TRACK_A_BLINDED,
+        "reviewer_id": "",
+        "completion_declaration": False,
+        "packets": [
+            {"packet_id": f"p{i}", "review_duration_seconds": None, "defect_reports": [], "notes": ""}
+            for i in range(packet_count)
+        ],
+        "boundary": "synthetic blinded boundary",
+    }
+
+
+class TestDefectCountResourceContainment:
+    """#defect_count resource-exhaustion/session-bricking regression: the plan
+    is never fully materialized at runtime, scans are constant-memory, and
+    answer lookup is constant-time regardless of the declared count."""
+
+    DRIVER = wiz.DRIVERS[wiz.SCHEMA_TRACK_A_BLINDED]
+
+    def test_huge_count_nothing_answered_next_is_fast(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "300")[0] == 0
+        assert answer(fixture, capsys, "packets.0.notes", "x")[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "200000")[0] == 0
+        start = time.perf_counter()
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        elapsed = time.perf_counter() - start
+        assert rc == 0
+        payload = parse_stdout(out)
+        assert payload["question_id"] == "packets.0.defect_reports.0.defect_id"
+        assert elapsed < 5.0, f"next with count=200000 took {elapsed:.2f}s"
+
+    def test_huge_count_deep_answer_lookup_is_fast(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "200000")[0] == 0
+        start = time.perf_counter()
+        rc, out, _err = answer(fixture, capsys, "packets.0.defect_reports.199999.defect_id", "deep-defect")
+        elapsed = time.perf_counter() - start
+        assert rc == 0, out
+        assert elapsed < 5.0, f"deep answer lookup took {elapsed:.2f}s"
+        # inactive membership still fails closed at depth
+        rc, out, _err = answer(fixture, capsys, "packets.0.defect_reports.200000.defect_id", "nope")
+        assert rc == 1
+        assert "not active" in out
+
+    def test_scan_memory_constant_for_huge_count(self):
+        template = _blinded_min_template()
+        answers = _blinded_answers_with_defects(200000, 0)
+        tracemalloc.start()
+        try:
+            question = wiz._first_unanswered_lazy(self.DRIVER, template, None, answers)
+            _current, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+        assert question["question_id"] == "packets.0.defect_reports.0.defect_id"
+        # 1.6M+ active questions, but the scan never materializes the plan:
+        # peak stays a handful of KB, not hundreds of MB
+        assert peak < 1_000_000, f"scan peak memory {peak} bytes"
+
+    def test_scan_cost_proportional_to_answered_prefix_not_count(self):
+        template = _blinded_min_template()
+        answers = _blinded_answers_with_defects(200000, 3000)
+        start = time.perf_counter()
+        question = wiz._first_unanswered_lazy(self.DRIVER, template, None, answers)
+        elapsed = time.perf_counter() - start
+        assert question["question_id"] == "packets.0.defect_reports.3000.defect_id"
+        assert elapsed < 5.0, f"scan over 3000-answered prefix took {elapsed:.2f}s"
+
+    def test_worst_case_fully_answered_scan_bounded(self):
+        # the absolute worst case — every defect of count=200000 fully answered,
+        # so the scan must walk the whole contiguous prefix to reach the
+        # completion declaration. memory stays constant; time stays well below
+        # the cost of the state file such a session inherently carries.
+        template = _blinded_min_template()
+        answers = _blinded_answers_with_defects(200000, 200000)
+        start = time.perf_counter()
+        question = wiz._first_unanswered_lazy(self.DRIVER, template, None, answers)
+        elapsed = time.perf_counter() - start
+        assert question is not None
+        assert question["question_id"] == "sheet.completion_declaration"
+        assert elapsed < 5.0, f"worst-case full scan took {elapsed:.2f}s"
+
+    def test_count_zero_completes_normally(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        for index in range(len(fixture["template"]["packets"])):
+            assert answer(fixture, capsys, f"packets.{index}.review_duration_seconds", "300")[0] == 0
+            assert answer(fixture, capsys, f"packets.{index}.notes", "x")[0] == 0
+            assert answer(fixture, capsys, f"packets.{index}.#defect_count", "0")[0] == 0
+        assert answer(fixture, capsys, "sheet.completion_declaration", "true")[0] == 0
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        assert rc == 0
+        assert parse_stdout(out)["status"] == "ready_to_finish"
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0, out
+
+    def test_correction_huge_to_small_inactivates_without_bricking(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "300")[0] == 0
+        assert answer(fixture, capsys, "packets.0.notes", "x")[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "200000")[0] == 0
+        assert answer(fixture, capsys, "packets.0.defect_reports.0.defect_id", "d0")[0] == 0
+        assert answer(fixture, capsys, "packets.0.defect_reports.5.defect_id", "d5")[0] == 0
+        start = time.perf_counter()
+        rc, _out, _err = answer(fixture, capsys, "packets.0.#defect_count", "1")
+        elapsed = time.perf_counter() - start
+        assert rc == 0
+        assert elapsed < 5.0, f"huge-to-small correction took {elapsed:.2f}s"
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        # defect 0 survives; defect 5 is inactive scratch, never silently reactivated
+        assert "packets.0.defect_reports.0.defect_id" in state["answers"]
+        assert "packets.0.defect_reports.5.defect_id" in state["inactive_answers"]
+        assert "packets.0.defect_reports.5.defect_id" not in state["answers"]
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        assert parse_stdout(out)["question_id"] == "packets.0.defect_reports.0.description"
+
+    def test_correction_small_to_huge_expands_without_bricking(self, tmp_path, capsys):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "300")[0] == 0
+        assert answer(fixture, capsys, "packets.0.notes", "x")[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "1")[0] == 0
+        start = time.perf_counter()
+        rc, _out, _err = answer(fixture, capsys, "packets.0.#defect_count", "200000")
+        elapsed = time.perf_counter() - start
+        assert rc == 0
+        assert elapsed < 5.0, f"small-to-huge correction took {elapsed:.2f}s"
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        assert parse_stdout(out)["question_id"] == "packets.0.defect_reports.0.defect_id"
+
+    @pytest.mark.parametrize("literal", ["-1", "-200000", "1.5", "1e3", "2.0", "true", "0x10", ""])
+    def test_invalid_count_lexicals_rejected(self, tmp_path, capsys, literal):
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = answer(fixture, capsys, "packets.0.#defect_count", literal)
+        assert rc == 1
+        state = json.loads((fixture["session_dir"] / "wizard-state.json").read_bytes().decode("utf-8"))
+        assert "packets.0.#defect_count" not in state["answers"]
+
+    def test_astronomical_count_does_not_expand_scan(self, tmp_path, capsys):
+        # a huge but lexically valid integer is accepted as input semantics
+        # require, yet nothing is materialized and the scan early-exits
+        fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "packets.0.review_duration_seconds", "300")[0] == 0
+        assert answer(fixture, capsys, "packets.0.notes", "x")[0] == 0
+        assert answer(fixture, capsys, "packets.0.#defect_count", "1000000000000")[0] == 0
+        start = time.perf_counter()
+        rc, out, _err = run_cli(["next"] + cli_base(fixture), capsys)
+        elapsed = time.perf_counter() - start
+        assert rc == 0
+        assert parse_stdout(out)["question_id"] == "packets.0.defect_reports.0.defect_id"
+        assert elapsed < 5.0
+
+    def test_fast_scan_equivalence_oracle_randomized(self):
+        """Randomized equivalence oracle: the analytic fast scan, the analytic
+        membership constructor and the status qid iteration must agree exactly
+        with the materialized exact plan across adversarial answer states."""
+        rng = random.Random(20261213)
+        driver = self.DRIVER
+        confidence_values = ["certain", "uncertain"]
+        for trial in range(40):
+            packet_count = rng.choice([1, 1, 2, 3])
+            count = rng.choice([0, 1, 2, 3, 5, 8])
+            answers = {}
+            # random scalar answers — sometimes missing, sometimes malformed
+            if rng.random() < 0.8:
+                answers["sheet.reviewer_id"] = _value_entry("r")
+            for suffix, value in (("review_duration_seconds", 300), ("notes", ""), ("#defect_count", count)):
+                roll = rng.random()
+                if roll < 0.85:
+                    answers[f"packets.0.{suffix}"] = _value_entry(value)
+                elif roll < 0.95:
+                    answers[f"packets.0.{suffix}"] = {"kind": "malformed", "value": value}
+            # adversarial count values: negative / bool / float / string
+            if rng.random() < 0.3:
+                answers["packets.0.#defect_count"] = _value_entry(
+                    rng.choice([-1, True, 1.5, "2", None])
+                )
+            effective_count = count if rng.random() < 0.9 else count
+            for defect in range(effective_count):
+                base = f"packets.0.defect_reports.{defect}"
+                for field in ("defect_id", "description", "in_scope", "confidence"):
+                    if rng.random() < 0.75:
+                        value = rng.choice(confidence_values) if field == "confidence" else (
+                            True if field == "in_scope" else f"{field}-{defect}"
+                        )
+                        answers[f"{base}.{field}"] = _value_entry(value)
+                for opt in ("function", "line_start", "line_end", "severity"):
+                    has_roll = rng.random()
+                    if has_roll < 0.6:
+                        has_value = rng.random() < 0.5
+                        answers[f"{base}.#has_{opt}"] = _value_entry(has_value)
+                        if has_value and rng.random() < 0.8:
+                            answers[f"{base}.{opt}"] = _value_entry(7 if "line" in opt else f"{opt}-x")
+                    elif has_roll < 0.7:
+                        # control answered false but stale value present — the
+                        # value question must not be active (never reactivated)
+                        answers[f"{base}.#has_{opt}"] = _value_entry(False)
+                        answers[f"{base}.{opt}"] = _value_entry(7 if "line" in opt else f"{opt}-x")
+            if rng.random() < 0.7:
+                answers["sheet.completion_declaration"] = _value_entry(True)
+
+            template = _blinded_min_template(packet_count)
+            # scatter scalar/defect answers across additional packets too
+            for extra_index in range(1, packet_count):
+                eprefix = f"packets.{extra_index}"
+                if rng.random() < 0.7:
+                    answers[f"{eprefix}.review_duration_seconds"] = _value_entry(300)
+                    answers[f"{eprefix}.notes"] = _value_entry("")
+                    extra_count = rng.choice([0, 1, 2])
+                    answers[f"{eprefix}.#defect_count"] = _value_entry(extra_count)
+                    for defect in range(extra_count):
+                        ebase = f"{eprefix}.defect_reports.{defect}"
+                        for field in ("defect_id", "description", "in_scope", "confidence"):
+                            if rng.random() < 0.7:
+                                answers[f"{ebase}.{field}"] = _value_entry("x" if field != "in_scope" else True)
+                        for opt in ("function", "severity"):
+                            if rng.random() < 0.6:
+                                answers[f"{ebase}.#has_{opt}"] = _value_entry(False)
+            oracle_plan = wiz.active_question_plan(driver, template, None, answers)
+            oracle_first = wiz.first_unanswered_question(oracle_plan, answers)
+            fast_first = wiz._first_unanswered_lazy(driver, template, None, answers)
+            assert fast_first == oracle_first, f"trial {trial}: first-unanswered divergence"
+            oracle_qids = [q["question_id"] for q in oracle_plan]
+            assert list(wiz._blinded_iter_active_qids(template, answers)) == oracle_qids, (
+                f"trial {trial}: status qid iteration divergence"
+            )
+            probes = list(oracle_qids[:: max(1, len(oracle_qids) // 7)]) + [
+                "packets.0.defect_reports.0.defect_id",
+                "packets.0.defect_reports.99.defect_id",
+                "packets.0.defect_reports.-1.defect_id",
+                "packets.0.defect_reports.01.defect_id",
+                "packets.1.defect_reports.0.defect_id",
+                "packets.0.defect_reports.0.#has_function",
+                "packets.0.defect_reports.0.function",
+                "packets.0.#defect_count",
+                "sheet.reviewer_id",
+                "sheet.completion_declaration",
+                "sheet.nonexistent",
+                "packets",
+                "packets.x.defect_reports.0.defect_id",
+                "packets.0.defect_reports.².defect_id",
+                "packets.٠.defect_reports.0.defect_id",
+                "packets.+0.defect_reports.0.defect_id",
+                "packets.00.defect_reports.0.defect_id",
+                "",
+            ]
+            for probe in probes:
+                oracle_question = wiz._require_active_question(oracle_plan, probe)
+                fast_question = wiz._find_active_question_lazy(driver, template, None, answers, probe)
+                assert fast_question == oracle_question, f"trial {trial}: membership divergence for {probe!r}"
+
+    def test_fast_scan_optional_expansion_exact(self):
+        # optional value questions active exactly when the control is true —
+        # pinned against the materialized oracle for every combination
+        driver = self.DRIVER
+        template = _blinded_min_template()
+        for has_function, has_line_start in ((True, True), (True, False), (False, True), (False, False)):
+            answers = _blinded_answers_with_defects(1, 0)
+            base = "packets.0.defect_reports.0"
+            answers[f"{base}.#has_function"] = _value_entry(has_function)
+            answers[f"{base}.#has_line_start"] = _value_entry(has_line_start)
+            oracle_plan = wiz.active_question_plan(driver, template, None, answers)
+            assert list(wiz._blinded_iter_active_qids(template, answers)) == [
+                q["question_id"] for q in oracle_plan
+            ]
+            for q in oracle_plan:
+                fast = wiz._find_active_question_lazy(driver, template, None, answers, q["question_id"])
+                assert fast == q
