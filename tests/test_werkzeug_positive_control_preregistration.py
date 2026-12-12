@@ -702,6 +702,7 @@ def test_layout_spec_and_registry_registration_are_digest_bound() -> None:
     assert entry["owner"] == [
         "proofs/oss_positive_control_werkzeug_multipart_limit/target_manifest.json",
         "scripts/build_schema_registry.py",
+        "scripts/werkzeug_positive_control_common.py",
     ]
     assert entry["status"] == "active"
     # the shared v0 schema still exists and keeps the Starlette manifest only
