@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+
 import io
 import json
 import math
@@ -43,6 +44,12 @@ import tarfile
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import evidence_containment  # noqa: E402
 from typing import Any
 
 SCHEMA_PACKET = "mumei-demo.t7c2-blinded-packet/v0"
@@ -458,17 +465,28 @@ def _loads_json_strict(text: str) -> Any:
 
 
 def _write_private_bytes(path: Path, payload: bytes) -> None:
-    """Write private ground-truth bytes with owner-only permissions."""
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-    fd = os.open(path, flags, 0o600)
-    try:
-        os.fchmod(fd, 0o600)
-        with os.fdopen(fd, "wb") as fh:
-            fd = -1
-            fh.write(payload)
-    finally:
-        if fd >= 0:
-            os.close(fd)
+    """User-supplied regenerable private output (built cohort): canonical
+    atomic replace with owner-only 0o600 mode — symlink target/parents
+    refused, no partial target, existing overwrite CLI semantics preserved."""
+    evidence_containment.atomic_replace_bytes(path, payload, private=True)
+
+
+def _write_private_evidence_bytes(path: Path, payload: bytes) -> None:
+    """Private ground-truth evidence output (answer key). The bundle
+    generation workflow is intentionally regenerable into the same directory
+    (stale-packet cleanup exists precisely for rerun), so this is canonical
+    atomic replace — never a silent partial write, symlink target/parents
+    refused, owner-only 0o600 mode preserved. Once distributed, immutability
+    is enforced by the packaging layer's digest binding, not by write-once."""
+    evidence_containment.atomic_replace_bytes(path, payload, private=True)
+
+
+def _write_evidence_bytes(path: Path, payload: bytes) -> None:
+    """Blinded-bundle evidence output (packets, manifest, verdict template):
+    canonical atomic replace — intentional same-dir regeneration is a
+    supported workflow, but every write is atomic with symlink/parent
+    refusal and never leaves a partial target."""
+    evidence_containment.atomic_replace_bytes(path, payload)
 
 
 def _blinded_packet_id(case_key: str, salt: str) -> str:
@@ -1400,10 +1418,10 @@ def write_blinded_bundle(
             stale_packet.unlink()
 
     for pkt in blinded_packets:
-        (packets_dir / f"{pkt['packet_id']}.json").write_bytes(_canonical_json_bytes(pkt))
+        _write_evidence_bytes(packets_dir / f"{pkt['packet_id']}.json", _canonical_json_bytes(pkt))
 
-    (out_dir / "packets_manifest.json").write_bytes(_canonical_json_bytes(manifest))
-    (out_dir / "verdict_sheet_template.json").write_bytes(_canonical_json_bytes(verdict_template))
+    _write_evidence_bytes(out_dir / "packets_manifest.json", _canonical_json_bytes(manifest))
+    _write_evidence_bytes(out_dir / "verdict_sheet_template.json", _canonical_json_bytes(verdict_template))
 
     key_dest.parent.mkdir(parents=True, exist_ok=True)
     _write_private_bytes(key_dest, _canonical_json_bytes(answer_key))
@@ -2023,7 +2041,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("Error: --output must not overwrite an input JSON file", file=sys.stderr)
                 return 1
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(rendered, encoding="utf-8")
+            evidence_containment.atomic_replace_bytes(out_path, rendered.encode("utf-8"))
         else:
             print(rendered, end="")
         return 0

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+
 import json
 import math
 import os
@@ -22,6 +23,12 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import evidence_containment  # noqa: E402
 from typing import Any
 
 SCHEMA_MANIFEST = "mumei-demo.track-a-oss-adjudication-manifest/v0"
@@ -69,21 +76,34 @@ def canonical_bytes(doc: Any) -> bytes:
 
 
 def write_json(path: Path, doc: Any) -> None:
+    """General-purpose regenerable JSON output: canonical atomic replace —
+    existing overwrite semantics preserved, symlink target/parents refused,
+    no partial target. Immutable evidence must use write_evidence_json."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(canonical_bytes(doc))
+    evidence_containment.atomic_replace_bytes(path, canonical_bytes(doc))
+
+
+def write_evidence_json(path: Path, doc: Any) -> None:
+    """Immutable evidence artifact (reviewer packets, verdict templates):
+    write-once-or-identical fail-closed — identical regeneration is tolerated,
+    silent overwrite of differing bytes is never possible."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    evidence_containment.write_bytes_once_or_identical(path, canonical_bytes(doc))
+
+
+def write_private_evidence_json(path: Path, doc: Any) -> None:
+    """Private immutable evidence (coordinator answer key, manifest):
+    write-once-or-identical with owner-only 0o600 mode preserved."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    evidence_containment.write_bytes_once_or_identical(path, canonical_bytes(doc), private=True)
 
 
 def write_private_json(path: Path, doc: Any) -> None:
+    """User-supplied regenerable private output (adjudication/score templates):
+    atomic replace with owner-only 0o600 mode — symlink target/parents refused,
+    no partial target, existing overwrite CLI semantics preserved."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    try:
-        os.fchmod(fd, 0o600)
-        with os.fdopen(fd, "wb") as handle:
-            fd = -1
-            handle.write(canonical_bytes(doc))
-    finally:
-        if fd >= 0:
-            os.close(fd)
+    evidence_containment.atomic_replace_bytes(path, canonical_bytes(doc), private=True)
 
 
 def load_json(path: Path) -> Any:
@@ -566,7 +586,7 @@ def generate_packets(args: argparse.Namespace) -> int:
                 ),
             }
             packet_path = out_dir / "reviewer" / "packets" / f"{packet_id}.json"
-            write_json(packet_path, packet)
+            write_evidence_json(packet_path, packet)
             entry = {
                 "packet_id": packet_id,
                 "packet_sha256": sha256_file(packet_path),
@@ -606,7 +626,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         "units": answer_units,
     }
     answer_path = out_dir / "coordinator" / "answer-key.json"
-    write_private_json(answer_path, answer_key)
+    write_private_evidence_json(answer_path, answer_key)
     manifest = {
         "schema": SCHEMA_MANIFEST,
         "generator_script_sha256": script_sha256(),
@@ -626,7 +646,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         },
     }
     manifest_path = out_dir / "coordinator" / "manifest.json"
-    write_private_json(manifest_path, manifest)
+    write_private_evidence_json(manifest_path, manifest)
     verdict_template = {
         "schema": SCHEMA_BLINDED_VERDICTS,
         "reviewer_id": "",
@@ -646,7 +666,7 @@ def generate_packets(args: argparse.Namespace) -> int:
             "producer triage, another reviewer's verdicts, or public discussion of the pinned findings before completing this sheet."
         ),
     }
-    write_json(out_dir / "reviewer" / "blinded-verdicts-template.json", verdict_template)
+    write_evidence_json(out_dir / "reviewer" / "blinded-verdicts-template.json", verdict_template)
     validation_problems = validate_cross_manifest_answer(manifest, answer_key, answer_path.read_bytes())
     if validation_problems:
         print("track-a adjudication: internal validation failed", file=sys.stderr)

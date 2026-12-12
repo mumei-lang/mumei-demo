@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -18,6 +19,12 @@ import sys
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import evidence_containment  # noqa: E402
 from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -237,17 +244,11 @@ def require_regular_file(path: Path, label: str, max_file_bytes: int) -> bytes:
 
 
 def write_owner_only_bytes(path: Path, payload: bytes) -> None:
+    """Private regenerable output (digest-only private inventory): canonical
+    atomic replace with owner-only 0o600 mode — symlink target/parents
+    refused, no partial target, existing --overwrite CLI semantics preserved."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-    fd = os.open(path, flags, 0o600)
-    try:
-        os.fchmod(fd, 0o600)
-        with os.fdopen(fd, "wb") as handle:
-            fd = -1
-            handle.write(payload)
-    finally:
-        if fd >= 0:
-            os.close(fd)
+    evidence_containment.atomic_replace_bytes(path, payload, private=True)
 
 
 def check_output_path(path: Path, label: str, overwrite: bool) -> None:
@@ -841,7 +842,8 @@ def write_deterministic_zip(artifacts: tuple[ArtifactBytes, ...], output_zip: Pa
     for arcname in arcnames:
         validate_arcname(arcname)
     output_zip.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_zip, "w", compression=zipfile.ZIP_STORED) as archive:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED) as archive:
         archive.comment = b""
         for artifact in ordered:
             info = zipfile.ZipInfo(artifact.arcname, date_time=FIXED_ZIP_DATETIME)
@@ -851,6 +853,10 @@ def write_deterministic_zip(artifacts: tuple[ArtifactBytes, ...], output_zip: Pa
             info.extra = b""
             info.comment = b""
             archive.writestr(info, artifact.data)
+    # canonical atomic replace: the deterministic bytes land atomically —
+    # never a partial zip target, symlink target/parents refused, existing
+    # --overwrite semantics preserved
+    evidence_containment.atomic_replace_bytes(output_zip, buffer.getvalue())
 
 
 def script_sha256() -> str:
@@ -948,7 +954,7 @@ def package_distribution(args: argparse.Namespace) -> int:
     }
     report_bytes = canonical_json_bytes(report)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_bytes(report_bytes)
+    evidence_containment.atomic_replace_bytes(report_path, report_bytes)
     print(
         json.dumps(
             {
