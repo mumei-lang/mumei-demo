@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,35 +24,56 @@ import starlette_positive_control_adjudication as adj  # noqa: E402
 VALIDATION_SCHEMA = "mumei-demo.starlette-positive-control-adjudication-validation/v0"
 
 
-def validate(path: Path, evidence_root: Path) -> dict:
+def validate(path: Path, evidence_root: Path, sheet_bytes: bytes | None = None) -> dict:
+    """Validate an adjudication artifact under the zero-read input closure.
+
+    Symlink components anywhere in the path — final or parent, alive or
+    broken — and non-regular targets are rejected before the file is ever
+    opened, so contaminated bytes are never read; a genuinely absent artifact
+    is distinct from contamination. When ``sheet_bytes`` is supplied those
+    exact bytes — never a re-read of the mutable path — are parsed and
+    scored, so a caller can close the byte-identity invariant across
+    validation and completeness scoring (read-once closure)."""
     problems: list[str] = []
-    if path.is_symlink():
-        problems.append(f"adjudication artifact is a symlink: {path}")
+    if adj.path_has_symlink_component(path):
+        problems.append(f"adjudication artifact path has a symlink component: {path}")
         return report(path, problems, "invalid")
-    if not path.is_file():
+    if not os.path.lexists(os.fspath(path)):
         problems.append(f"adjudication artifact absent: {path}")
         return report(path, problems, "invalid")
+    if not path.is_file():
+        problems.append(f"adjudication artifact is not a regular file: {path}")
+        return report(path, problems, "invalid")
     try:
-        doc = adj.strict_loads(path.read_bytes())
+        raw = sheet_bytes if sheet_bytes is not None else path.read_bytes()
+        doc = adj.strict_loads(raw)
     except (ValueError, UnicodeDecodeError) as exc:
         problems.append(f"strict JSON parse failure: {exc}")
         return report(path, problems, "invalid")
 
-    problems.extend(adj.validate_adjudication_document(doc, evidence_root))
+    try:
+        problems.extend(adj.validate_adjudication_document(doc, evidence_root))
 
-    evidence_paths = adj.evidence_paths(evidence_root)
-    resolved = path.resolve()
-    for machine_path in evidence_paths.values():
-        if resolved == machine_path.resolve():
-            problems.append("adjudication artifact must not overwrite or alias a pinned machine artifact")
-    for input_row in adj.input_file_rows(evidence_root):
-        if resolved == (evidence_root / input_row["artifact_path"]).resolve():
-            problems.append("adjudication artifact must not overwrite or alias a pinned input artifact")
+        evidence_paths = adj.evidence_paths(evidence_root)
+        resolved = path.resolve()
+        for machine_path in evidence_paths.values():
+            if resolved == machine_path.resolve():
+                problems.append("adjudication artifact must not overwrite or alias a pinned machine artifact")
+        for input_row in adj.input_file_rows(evidence_root):
+            if resolved == (evidence_root / input_row["artifact_path"]).resolve():
+                problems.append("adjudication artifact must not overwrite or alias a pinned input artifact")
 
-    outcome = "valid" if not problems else "invalid"
-    completeness = None
-    if outcome == "valid":
-        completeness = adj.adjudication_completeness(doc, adj.derive_packet_rows(evidence_root))
+        outcome = "valid" if not problems else "invalid"
+        completeness = None
+        if outcome == "valid":
+            completeness = adj.adjudication_completeness(doc, adj.derive_packet_rows(evidence_root))
+    except ValueError as exc:
+        # Closed pinned-evidence reads are containment-closed: a symlinked,
+        # non-regular, or pin-diverging machine artifact is a controlled
+        # validation failure, never an uncaught traceback and never a pass.
+        problems.append(f"pinned evidence read failure: {exc}")
+        outcome = "invalid"
+        completeness = None
     return report(path, problems, outcome, completeness)
 
 

@@ -1238,6 +1238,25 @@ def test_starlette_adjudication_spec_honestly_disclaims_provenance_and_packet_va
     assert "not constrained in this branch" in text
 
 
+def test_starlette_report_builder_closure_disclosure_is_enumerated_not_universal():
+    """Registry-bound spec must not overclaim the execution report builder's
+    wrong-shape closure: it is an enumerated member set, and canonical-invalid
+    evidence outside it can still yield rc0 builder output (rejected instead by
+    the canonical evidence validator). Pin overclaim absence + residual boundary
+    presence."""
+    text = _starlette_spec_text()
+    # overclaim phrases withdrawn — must not reappear
+    assert "wrong-shape valid JSON never produces an rc0 measurement-complete" not in text
+    assert "not a closure of every" in text.replace("  ", " ") or "enumerated member set" in text
+    # residual boundary honestly disclosed
+    assert "Residual boundary" in text
+    assert "verification_status" in text
+    assert "candidate_match" in text
+    assert "exit_code" in text
+    assert "validate_starlette_positive_control_evidence.py" in text
+    assert "an rc0 report is not evidence of canonical evidence" in text
+
+
 def test_starlette_spec_top_level_key_enumeration_matches_validator_constant():
     import starlette_positive_control_adjudication as adj_mod
 

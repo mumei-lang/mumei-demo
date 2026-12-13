@@ -69,8 +69,14 @@ def main(argv=None) -> int:
         if (evidence_root / required).is_symlink():
             raise SystemExit(f"refusing symlink evidence artifact: {evidence_root / required}")
 
-    packet = adj.build_packet(evidence_root)
-    template = adj.build_empty_template(evidence_root)
+    try:
+        packet = adj.build_packet(evidence_root)
+        template = adj.build_empty_template(evidence_root)
+    except ValueError as exc:
+        # Pinned-evidence reads are containment-closed: a parent-component
+        # symlink, non-regular target, or pin-diverging artifact is a
+        # controlled failure — never an uncaught traceback.
+        raise SystemExit(f"pinned evidence read failure: {exc}") from None
 
     packet_bytes = adj.canonical_bytes(packet)
     template_bytes = adj.canonical_bytes(template)
