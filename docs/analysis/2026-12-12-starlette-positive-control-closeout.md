@@ -70,7 +70,13 @@ sheet is not scored, matching the pre-registration as transparently amended
 before adjudication (the adjudication record lives in a separate
 post-adjudication artifact; the closed execution root is never modified).
 
-## 3. Digest pins
+## 3. Provenance binding state
+
+No provenance binding check was performed. Whether the supplied adjudication
+artifact, if any, is the terminal artifact of a sealed I1 human-intake session
+is `not_established`. Opt in with `--sheet-provenance DIR` and `--adjudication`.
+
+## 4. Digest pins
 
 Every generated artifact and every pinned input this report derives from:
 
@@ -88,7 +94,7 @@ Every generated artifact and every pinned input this report derives from:
 | `proofs/starlette_positive_control_adjudication/adjudication-packet.v0.json` | 112252 | `b8d0f747c52569a64fabab9cc7acb363f32e11fcc791e3424324f00b386e0cae` |
 | `proofs/starlette_positive_control_adjudication/adjudication-template.v0.json` | 12039 | `02e8b71fba3dc72a55e3964f3f4e98eb2ba78bc2c87944d378dd548e0280784b` |
 
-## 4. Non-establishment boundaries
+## 5. Non-establishment boundaries
 
 This closeout does not establish or claim:
 
