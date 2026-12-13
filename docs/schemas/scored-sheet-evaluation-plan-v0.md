@@ -84,3 +84,45 @@ The boundary is the verifier's exact boundary: channel attribution and
 process evidence only. The check does not validate sheet judgments, score
 them, claim independence, change `human_approved`, or promote
 `auto_provisional` to approval or production acceptance.
+
+## Score execution
+
+The `score` subcommands of `scripts/t7c2_blinded_packets.py` and
+`scripts/track_a_adjudication.py`, and the
+`scripts/build_starlette_positive_control_closeout_report.py` and
+`scripts/build_werkzeug_positive_control_closeout_report.py` commands accept
+`--evaluation-plan PLAN --plan-sha256 HEX --output REPORT` alongside their
+usual score inputs. This mode requires
+`provenance_binding_required: true` and cannot be combined with
+`--sheet-provenance`. Supply the plan's sheet paths relative to the current
+working directory or as absolute paths, in exactly the plan's order; the plan
+itself locates them relative to its own directory. Aliases through symlinks
+are not accepted. In Track A the inventory is finding-adjudication sheets,
+not the upstream blinded sheets; the latter still have to pass the existing
+carryover checks.
+
+The scorer consumes the exact verified input bytes, reruns its ordinary
+validation, and writes only after successful scoring. In this mode reports
+are write-once (identical regeneration is permitted). The JSON score object
+adds `execution_binding`; the two Markdown closeouts render the same object
+in a JSON block under “Evaluation-plan execution binding”. Its keys are
+`plan_sha256`, `sheet_order` (the ordered plan-relative paths), `sheets`
+(a map from each such path to `sheet_sha256`, `provenance_sha256`,
+`verdict_sha256`, and `intake_session_id`), and `boundary`.
+Reports without this mode are unchanged.
+
+For independent verification, run the same scorer with the same scoring
+arguments and evidence and add `--verify-report-sha256 HEX`, supplying the
+report digest obtained independently of the candidate report. Use the same
+path spellings where a closeout renders input paths as text. The verifier
+rechecks the pinned plan and sealed sessions, regenerates the complete
+report in memory, and requires both the independent report digest and exact
+byte equality. It writes nothing. A verified replay exits zero with
+`outcome: verified`; a rejected binding, digest, or replay is
+`not_established` and exits nonzero. The report never supplies replay inputs
+and adding either binding field after the fact is insufficient.
+Verification establishes reproducibility against the checked bytes, not
+when or by whom a historical process ran. A party requiring historical
+execution evidence must obtain the original report digest from a trusted
+run observation rather than hashing the candidate and treating that as
+an independent pin.

@@ -13,6 +13,7 @@ import json
 import re
 import stat
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -86,7 +87,22 @@ def validate_plan(plan: object) -> list[str]:
     return problems
 
 
-def verify_plan_sheet(root: Path, workflow: str, row: dict) -> tuple[dict | None, str | None]:
+@dataclass(frozen=True)
+class CheckedSheet:
+    relative_path: str
+    session_dir: Path
+    raw: bytes
+    verdict: dict
+
+    def proof(self) -> dict:
+        return {
+            "sheet_sha256": self.verdict["sheet_sha256"],
+            "provenance_sha256": self.verdict["session_dir_sha256_closure"]["provenance_artifact_sha256"],
+            "verdict_sha256": hashlib.sha256(provenance.verdict_canonical_bytes(self.verdict)).hexdigest(),
+        }
+
+
+def verify_plan_sheet(root: Path, workflow: str, row: dict) -> tuple[CheckedSheet | None, str | None]:
     try:
         sheet_bytes = read_regular_bytes(root / row["sheet"])
     except (OSError, UnicodeError):
@@ -110,14 +126,16 @@ def verify_plan_sheet(root: Path, workflow: str, row: dict) -> tuple[dict | None
         return None, "session does not match the scorer workflow, sheet kind and review stage"
     if verdict["session_dir_sha256_closure"]["provenance_artifact_sha256"] != row["provenance_sha256"]:
         return None, "sealed provenance SHA-256 does not match plan"
-    return {
-        "sheet_sha256": row["sheet_sha256"],
-        "provenance_sha256": row["provenance_sha256"],
-        "verdict_sha256": hashlib.sha256(provenance.verdict_canonical_bytes(verdict)).hexdigest(),
-    }, None
+    return CheckedSheet(row["sheet"], session_dir, sheet_bytes, verdict), None
 
 
-def check_plan(plan_path: Path, expected_sha256: str) -> dict:
+def load_checked_plan(
+    plan_path: Path,
+    expected_sha256: str,
+    *,
+    scorer_workflow: str | None = None,
+    scorer_paths: list[Path] | None = None,
+) -> tuple[dict, tuple[CheckedSheet, ...]]:
     result = {
         "outcome": "not_established",
         "plan_sha256": None,
@@ -128,41 +146,54 @@ def check_plan(plan_path: Path, expected_sha256: str) -> dict:
     }
     if not is_sha256(expected_sha256):
         result["problems"] = ["expected plan pin must be lowercase SHA-256"]
-        return result
+        return result, ()
     try:
         raw = read_regular_bytes(plan_path)
     except (OSError, UnicodeError):
         result["problems"] = ["plan unreadable or unsafe"]
-        return result
+        return result, ()
     result["plan_sha256"] = hashlib.sha256(raw).hexdigest()
     if result["plan_sha256"] != expected_sha256:
         result["problems"] = ["plan SHA-256 does not match expected pin"]
-        return result
+        return result, ()
     try:
         plan = strict_json_bytes(raw)
     except (ValueError, RecursionError):
         result["problems"] = ["plan is not strict UTF-8 JSON"]
-        return result
+        return result, ()
     problems = validate_plan(plan)
     if problems:
         result["problems"] = problems
-        return result
+        return result, ()
     result[REQUIREMENT] = plan.get(REQUIREMENT, False)
     if not result[REQUIREMENT]:
-        return result
+        return result, ()
+    if scorer_workflow is not None and plan["workflow"] != scorer_workflow:
+        result["problems"] = ["plan workflow does not match scorer workflow"]
+        return result, ()
+    if scorer_paths is not None:
+        expected_paths = [(plan_path.parent / row["sheet"]).absolute() for row in plan["sheets"]]
+        if [path.absolute() for path in scorer_paths] != expected_paths:
+            result["problems"] = ["scorer sheet paths must match the complete plan inventory in plan order"]
+            return result, ()
     # The pinned plan owns the entire input set; a report cannot choose the
     # sheets to check, waive the requirement or vouch for their provenance.
-    proofs = []
+    checked_sheets = []
     for index, row in enumerate(plan["sheets"]):
-        proof, problem = verify_plan_sheet(plan_path.parent, plan["workflow"], row)
+        checked, problem = verify_plan_sheet(plan_path.parent, plan["workflow"], row)
         if problem is not None:
             problems.append(f"plan.sheets[{index}]: {problem}")
         else:
-            proofs.append(proof)
+            checked_sheets.append(checked)
     if problems:
         result["problems"] = problems
-        return result
-    result.update(outcome="verified", sheets=proofs)
+        return result, ()
+    result.update(outcome="verified", sheets=[checked.proof() for checked in checked_sheets])
+    return result, tuple(checked_sheets)
+
+
+def check_plan(plan_path: Path, expected_sha256: str) -> dict:
+    result, _ = load_checked_plan(plan_path, expected_sha256)
     return result
 
 

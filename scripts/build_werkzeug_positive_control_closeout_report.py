@@ -29,6 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment as ec  # noqa: E402
+import scored_sheet_execution as execution  # noqa: E402
 import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 import werkzeug_positive_control_adjudication as adj  # noqa: E402
 from positive_control_adjudication_common import InputPermissionError  # noqa: E402
@@ -122,7 +123,13 @@ def build_closeout(
     provenance_verdict: dict | None = None,
     strict_mode: bool = False,
     adjudication_bytes: bytes | None = None,
+    *,
+    bound: execution.BoundExecution | None = None,
 ) -> str:
+    if bound is not None:
+        adjudication_bytes = bound.sheets[0].raw
+        provenance_verdict = bound.sheets[0].verdict
+        strict_mode = True
     triage_path = evidence_root / "triage_verdicts.json"
     try:
         triage = adj.strict_load_pinned(triage_path)
@@ -166,6 +173,8 @@ def build_closeout(
         except (PermissionError, InputPermissionError) as exc:
             raise SystemExit(f"input read failure; no report written: {exc}") from None
         if result["outcome"] != "valid":
+            if bound is not None:
+                raise execution.ExecutionBindingError("plan sheet is invalid for Werkzeug scoring")
             adjudication_note = (
                 f"Supplied adjudication artifact `{adjudication_path}` is invalid and is not scored: "
                 + "; ".join(result["problems"][:5])
@@ -225,6 +234,9 @@ sealed I1 human-intake session is `not_established` in this mode. Strict mode
 (`--sheet-provenance`) binds the exact sheet bytes against a sealed session
 verify-first and writes no report when unbound.
 """
+
+    if bound is not None:
+        binding_section += bound.markdown()
 
     pins = []
     pin_inputs = [
@@ -378,6 +390,7 @@ def build_parser() -> argparse.ArgumentParser:
         "sheet exits nonzero with no report written or modified. Requires --adjudication.",
     )
     parser.add_argument("--output", type=Path, default=None)
+    execution.add_arguments(parser)
     parser.add_argument("--check", action="store_true", help="verify the committed report matches regeneration without writing")
     return parser
 
@@ -386,16 +399,24 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
     packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
-    output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
+    try:
+        bound = execution.prepare(
+            args, "werkzeug-positive-control", [args.adjudication] if args.adjudication is not None else [],
+        )
+    except execution.ExecutionBindingError as exc:
+        return execution.refuse(str(exc))
+    output = bound.output if bound is not None else (args.output or (REPO_ROOT / DEFAULT_OUTPUT))
     containment = adj.output_containment_problems(output, evidence_root)
     if containment:
+        if bound is not None:
+            return execution.refuse("; ".join(containment))
         raise SystemExit("output containment violation: " + "; ".join(containment))
 
     strict_mode = args.sheet_provenance is not None
     provenance_verdict = None
     sheet_bytes: bytes | None = None
     sheet_containment: list[str] = []
-    if args.adjudication is not None:
+    if args.adjudication is not None and bound is None:
         sheet_containment = sheet_read_problems(args.adjudication)
         if not sheet_containment:
             # The single read of the sheet for this invocation: provenance
@@ -426,16 +447,26 @@ def main(argv=None) -> int:
             )
             return 1
 
-    text = build_closeout(
-        REPO_ROOT,
-        evidence_root,
-        packet_dir,
-        args.adjudication,
-        provenance_verdict,
-        strict_mode,
-        adjudication_bytes=sheet_bytes,
-    )
+    try:
+        text = build_closeout(
+            REPO_ROOT,
+            evidence_root,
+            packet_dir,
+            args.adjudication,
+            provenance_verdict,
+            strict_mode,
+            adjudication_bytes=sheet_bytes,
+            bound=bound,
+        )
+    except execution.ExecutionBindingError as exc:
+        return execution.refuse(str(exc))
+    except (SystemExit, OSError, RecursionError):
+        if bound is not None:
+            return execution.refuse("Werkzeug scoring evidence invalid or unreadable")
+        raise
     payload = text.encode("utf-8")
+    if bound is not None:
+        return bound.finish(payload)
 
     if args.check:
         if not output.is_file():
