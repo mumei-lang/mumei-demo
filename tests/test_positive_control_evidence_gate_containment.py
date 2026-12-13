@@ -13,7 +13,7 @@ import pytest
 import scripts.validate_starlette_positive_control_evidence as starlette
 import scripts.validate_werkzeug_positive_control_evidence as werkzeug
 from tests.test_starlette_positive_control_evidence_validator import EXACT_FILES
-from tests.test_werkzeug_positive_control_machinery import build_valid_bundle
+from tests.test_werkzeug_positive_control_machinery import build_candidate_bundle, build_valid_bundle
 
 import positive_control_evidence_inputs as inputs
 
@@ -341,3 +341,60 @@ def test_werkzeug_manifest_paths_cannot_open_files_outside_inventory(tmp_path, t
     assert_refused(invoke("werkzeug", bundle), "not the exact artifact filename")
     assert len(track_open) == len(FILES["werkzeug"])
     assert all(path.is_relative_to(bundle) for path in track_open)
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("keys", [
+    ("total_files",),
+    ("extraction_summary", "total_files"),
+    ("extraction_summary", "full_count"),
+    ("extraction_summary", "partial_count"),
+    ("extraction_summary", "failed_count"),
+    ("rows", 0, "finding_index"),
+], ids=["audit-total", "extraction-total", "full-count", "partial-count", "failed-count", "finding-index"])
+@pytest.mark.parametrize("kind", ["integral-float", "bool", "negative", "null", "string", "wrong-int"])
+def test_audit_counts_and_finding_index_require_exact_integers(name, keys, kind, tmp_path):
+    bundle = build_candidate_bundle(tmp_path) if name == "werkzeug" else make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    if keys[0] == "rows":
+        path = bundle / "triage_verdicts.json"
+        diagnostic = "triage row ordering mismatch" if name == "starlette" else "recomputation: finding_index"
+    else:
+        run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
+        path = bundle / f"{run_ids[0]}.audit.json"
+        diagnostic = (
+            f"extraction summary {keys[-1]} mismatch" if keys[0] == "extraction_summary"
+            else "cover exactly two files"
+        )
+    data = json.loads(path.read_bytes())
+    container = data
+    for key in keys[:-1]:
+        container = container[key]
+    expected = container[keys[-1]]
+    assert type(expected) is int and expected >= 0
+    container[keys[-1]] = {
+        "integral-float": float(expected),
+        "bool": bool(expected),
+        "negative": -1,
+        "null": None,
+        "string": str(expected),
+        "wrong-int": expected + 1,
+    }[kind]
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    assert not any("validator internal error" in problem for problem in result["problems"])
+
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
