@@ -443,6 +443,85 @@ def test_strict_multi_sheet_both_bound(score_setup):
     assert len(report["provenance_binding"]["verdict_artifact_sha256s"]) == 2
 
 
+# ---------- strict write-once output semantics ----------
+
+
+def _bound_invocation(score_setup, out):
+    session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
+    return (
+        [*base_args(score_setup), "--output", out, "--sheet-provenance", f"{score_setup['sheet']}={session}"],
+        session,
+    )
+
+
+def test_strict_differing_preexisting_output_rejected(score_setup):
+    out = score_setup["tmp"] / "out-report.json"
+    out.write_bytes(b"prior differing evidence")
+    args, _session = _bound_invocation(score_setup, out)
+    result = scorer(*args)
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert "traceback" not in result.stderr.lower()
+    assert out.read_bytes() == b"prior differing evidence"
+
+
+def test_strict_byte_identical_preexisting_output_tolerated(score_setup):
+    out = score_setup["tmp"] / "out-report.json"
+    args, _session = _bound_invocation(score_setup, out)
+    first = scorer(*args)
+    assert first.returncode == 0, first.stderr
+    identical_bytes = out.read_bytes()
+    second = scorer(*args)
+    assert second.returncode == 0, second.stderr
+    assert out.read_bytes() == identical_bytes
+
+
+def test_strict_output_symlink_victim_untouched(score_setup):
+    victim = score_setup["tmp"] / "victim.json"
+    victim.write_bytes(b"victim bytes")
+    out = score_setup["tmp"] / "out-report.json"
+    out.symlink_to(victim)
+    args, _session = _bound_invocation(score_setup, out)
+    result = scorer(*args)
+    assert result.returncode != 0
+    assert victim.read_bytes() == b"victim bytes"
+    assert out.is_symlink()
+
+
+def test_strict_no_partial_output_on_write_conflict(score_setup):
+    out = score_setup["tmp"] / "out-report.json"
+    out.write_bytes(b"prior differing evidence")
+    sibling = score_setup["tmp"] / "sibling-keep.json"
+    sibling.write_bytes(b"sibling")
+    args, _session = _bound_invocation(score_setup, out)
+    result = scorer(*args)
+    assert result.returncode != 0
+    assert out.read_bytes() == b"prior differing evidence"
+    leftovers = [p for p in score_setup["tmp"].iterdir() if p.name.startswith("out-report") and p != out]
+    assert leftovers == []
+    assert sibling.read_bytes() == b"sibling"
+
+
+def test_strict_unbound_never_writes_even_write_once_path(score_setup):
+    """Unbound strict invocation must not create the output at all (verify-first)."""
+    out = score_setup["tmp"] / "out-report.json"
+    missing = score_setup["tmp"] / "no-session"
+    result = scorer(*base_args(score_setup), "--output", out, "--sheet-provenance", f"{score_setup['sheet']}={missing}")
+    assert result.returncode != 0
+    assert not out.exists()
+
+
+def test_default_mode_output_replace_semantics_unchanged(score_setup):
+    """Default mode keeps atomic-replace semantics: differing pre-existing output is replaced."""
+    out = score_setup["tmp"] / "out-report.json"
+    out.write_bytes(b"prior differing evidence")
+    result = scorer(*base_args(score_setup), "--output", out)
+    assert result.returncode == 0, result.stderr
+    assert out.read_bytes() != b"prior differing evidence"
+    report = json.loads(out.read_bytes())
+    assert report["provenance_binding"]["mode"] == "unbound"
+
+
 # ---------- strict invocation grammar ----------
 
 def test_malformed_pair_rejected(score_setup):

@@ -2107,7 +2107,21 @@ def main(argv: list[str] | None = None) -> int:
                 print("Error: --output must not overwrite an input JSON file", file=sys.stderr)
                 return 1
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            evidence_containment.atomic_replace_bytes(out_path, rendered.encode("utf-8"))
+            if strict_pairs:
+                # Strict provenance-binding mode is write-once evidence: a differing
+                # pre-existing report is never overwritten; only a byte-identical
+                # collision is tolerated. No write-then-delete.
+                try:
+                    evidence_containment.write_bytes_once_or_identical(out_path, rendered.encode("utf-8"))
+                except (
+                    evidence_containment.OverwriteConflict,
+                    evidence_containment.SymlinkTargetRefused,
+                    OSError,
+                ) as exc:
+                    print(f"Error: cannot write score report: {exc}", file=sys.stderr)
+                    return 1
+            else:
+                evidence_containment.atomic_replace_bytes(out_path, rendered.encode("utf-8"))
         else:
             print(rendered, end="")
         return 0
