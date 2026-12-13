@@ -402,6 +402,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/human_intake_wizard.py": [],
         "scripts/human_intake_channel.py": [],
         "scripts/human_intake_github_adapter.py": [],
+        "scripts/human_intake_completion.py": [],
         "scripts/verify_scored_sheet_provenance.py": [],
         "scripts/track_a_adjudication.py": [],
         "scripts/package_blinded_reviewer_distribution.py": [],

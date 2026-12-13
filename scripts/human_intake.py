@@ -29,6 +29,7 @@ CAPTURE_SCHEMA = "mumei-demo.human-intake-capture/v0"
 VALIDATION_SCHEMA = "mumei-demo.human-intake-validation/v0"
 PROVENANCE_SCHEMA = "mumei-demo.human-intake-provenance/v0"
 ATTESTATION_SCHEMA = "mumei-demo.human-intake-attestation/v0"
+BOUND_ATTESTATION_SCHEMA = "mumei-demo.human-intake-attestation/v1"
 
 ATTESTATION_DECLARATION = (
     "I am the human reviewer named here; I independently made the judgments in the identified sheet; "
@@ -51,6 +52,7 @@ TERMINAL_STATES = ("sealed", "validation_failed", "rejected_ineligible", "quaran
 SYNTHETIC_TOKENS = {"ai", "auto", "bot", "claude", "devin", "gpt", "llm", "model", "synthetic"}
 
 MAX_RAW_BYTES = 1048576  # 1 MiB decoded cap
+COMPLETION_SHEET_FILENAME = "completion-sheet.json"
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -442,6 +444,8 @@ def validate_provenance(obj, now=None):
 
 def validate_attestation_object(obj):
     """§7.2 exact attestation raw object validation."""
+    if isinstance(obj, dict) and obj.get("schema") == BOUND_ATTESTATION_SCHEMA:
+        return validate_bound_attestation_object(obj)
     problems = _exact_keys(obj, (
         "schema", "reviewer_pseudonym", "challenge_nonce", "canonical_sheet_sha256",
         "declaration", "completion_declaration",
@@ -462,11 +466,59 @@ def validate_attestation_object(obj):
     return problems
 
 
+def attestation_statement(sheet_sha256, nonce, validation_sha256, role, independence):
+    return f"Attest {sheet_sha256} {nonce} {validation_sha256} as {role}; independence={independence}"
+
+
+def validate_bound_attestation_object(obj, now=None):
+    problems = _exact_keys(obj, (
+        "schema", "reviewer_pseudonym", "challenge_nonce", "canonical_sheet_sha256",
+        "validation_sha256", "validation_outcome", "self_declared_role",
+        "self_declared_independence", "statement",
+    ), "bound attestation")
+    if problems:
+        return problems
+    if obj["schema"] != BOUND_ATTESTATION_SCHEMA:
+        problems.append("attestation.schema: exact schema mismatch")
+    if pseudonym_problem(obj["reviewer_pseudonym"]):
+        problems.append("attestation reviewer pseudonym is invalid")
+    if not isinstance(obj["challenge_nonce"], str) or not HEX32_RE.fullmatch(obj["challenge_nonce"]):
+        problems.append("attestation.challenge_nonce: lowercase 32-hex required")
+    for field in ("canonical_sheet_sha256", "validation_sha256"):
+        if not isinstance(obj[field], str) or not SHA256_RE.fullmatch(obj[field]):
+            problems.append(f"attestation.{field}: lowercase 64-hex required")
+    if obj["validation_outcome"] != "valid":
+        problems.append("attestation must bind a valid validation outcome")
+    if obj["self_declared_role"] not in ("reviewer", "adjudicator"):
+        problems.append("attestation role must be self-declared as reviewer or adjudicator")
+    if obj["self_declared_independence"] not in ("declared", "not-declared"):
+        problems.append("attestation independence must be declared or not-declared")
+    if not problems and obj["statement"] != attestation_statement(
+        obj["canonical_sheet_sha256"], obj["challenge_nonce"], obj["validation_sha256"],
+        obj["self_declared_role"], obj["self_declared_independence"],
+    ):
+        problems.append("attestation statement does not exactly match its binding fields")
+    return problems
+
+
+def attestation_validation_matches(attestation, validation_entries):
+    if attestation["schema"] == ATTESTATION_SCHEMA:
+        return True
+    return any(
+        entry["sha256"] == attestation["validation_sha256"]
+        and entry["obj"]["outcome"] == attestation["validation_outcome"]
+        and entry["obj"]["problems"] == []
+        and entry["obj"]["subject_sha256"] == attestation["canonical_sheet_sha256"]
+        for entry in validation_entries
+    )
+
+
 ARTIFACT_VALIDATORS = {
     CHALLENGE_SCHEMA: validate_challenge,
     CAPTURE_SCHEMA: validate_capture,
     VALIDATION_SCHEMA: validate_validation,
     PROVENANCE_SCHEMA: validate_provenance,
+    BOUND_ATTESTATION_SCHEMA: validate_bound_attestation_object,
 }
 
 
@@ -479,6 +531,8 @@ def validate_artifact_bytes(raw: bytes, now=None):
     if not isinstance(obj, dict):
         return None, ["artifact must be a JSON object"]
     schema = obj.get("schema")
+    if not isinstance(schema, str):
+        return obj, ["intake artifact schema must be a string"]
     validator = ARTIFACT_VALIDATORS.get(schema)
     if validator is None:
         return obj, [f"unknown intake artifact schema: {schema!r}"]
@@ -945,6 +999,33 @@ def cmd_present(args) -> int:
         sheet_bytes = sheet_path.read_bytes()
     except OSError:
         return fail("sheet bytes unreadable")
+    validation_index = getattr(args, "validation_index", None)
+    if validation_index is not None:
+        if args.out_attestation:
+            return fail("bound presentation does not generate a respondent attestation")
+        validations, problems = session_bound_validations(session, challenge)
+        digest = sha256_hex(sheet_bytes)
+        selected = next((entry for entry in validations if entry["obj"]["validation_index"] == validation_index), None)
+        if (
+            problems or session_integrity_problems(session, challenge) or selected is None
+            or selected["obj"]["outcome"] != "valid" or selected["obj"]["problems"] != []
+            or selected["obj"]["subject_sha256"] != digest
+        ):
+            return fail("bound presentation requires a clean validation over the exact sheet")
+        print(json.dumps({
+            "status": "digest_presented",
+            "sheet_sha256": digest,
+            "byte_count": len(sheet_bytes),
+            "challenge_nonce": challenge["challenge_nonce"],
+            "validation_sha256": selected["sha256"],
+            "validation_outcome": "valid",
+            "statement_format": attestation_statement(
+                digest, challenge["challenge_nonce"], selected["sha256"],
+                "<reviewer|adjudicator>", "<declared|not-declared>",
+            ),
+            "boundary": BOUNDARY,
+        }, sort_keys=True))
+        return 0
     attestation = {
         "schema": ATTESTATION_SCHEMA,
         "reviewer_pseudonym": challenge["reviewer_pseudonym"],
@@ -1050,6 +1131,8 @@ def cmd_seal(args) -> int:
         return fail("attestation nonce mismatch with challenge")
     if attestation["canonical_sheet_sha256"] != sheet_digest:
         return fail("attestation sheet digest mismatch — the attestation binds different bytes")
+    if not attestation_validation_matches(attestation, [validation_entry]):
+        return fail("attestation does not bind the selected validation artifact and outcome")
     # one attestation only per session
     attestation_count = sum(
         1 for entry in bound_captures if entry["obj"].get("purpose") == "attestation"
@@ -1282,8 +1365,12 @@ def cmd_status(args) -> int:
             inconsistencies.append("multiple attestation captures — quarantine-required inconsistency")
         if answers:
             state = "ANSWER_CAPTURED"
-        draft = session_dir / "draft-sheet.json"
-        if draft.is_file() and answers:
+        draft = session_dir / COMPLETION_SHEET_FILENAME
+        if not os.path.lexists(draft):
+            draft = session_dir / "draft-sheet.json"
+        if answers and os.path.lexists(draft) and ec.read_source_problem(draft) is not None:
+            inconsistencies.append("draft sheet is not a contained regular file")
+        elif answers and draft.is_file():
             state = "SHEET_MATERIALIZED"
             sheet_digest = sha256_hex(draft.read_bytes())
             good_validations = [
@@ -1313,6 +1400,8 @@ def cmd_status(args) -> int:
                                 att_problems.append("attestation nonce mismatch with challenge")
                             if att_obj["canonical_sheet_sha256"] != sheet_digest:
                                 att_problems.append("attestation sheet digest does not match the materialized sheet")
+                            if not attestation_validation_matches(att_obj, bound_ventries):
+                                att_problems.append("attestation does not bind a clean validation over the sheet")
                     except (ValueError, json.JSONDecodeError) as exc:
                         att_problems.append(f"attestation raw bytes are not strict JSON: {exc}")
                     captured = parse_strict_timestamp(att.get("captured_at_utc"))
@@ -1452,6 +1541,8 @@ def cmd_status(args) -> int:
                                     consistency.append("referenced attestation reviewer does not match the challenge")
                                 if att_obj["canonical_sheet_sha256"] != prov["canonical_sheet_sha256"]:
                                     consistency.append("referenced attestation binds a different sheet digest than the canonical sheet")
+                                if not attestation_validation_matches(att_obj, sheet_validations):
+                                    consistency.append("referenced attestation does not bind a clean validation over the sheet")
                         except (ValueError, json.JSONDecodeError) as exc:
                             consistency.append(f"referenced attestation raw bytes are not strict JSON: {exc}")
         if consistency:
@@ -1520,6 +1611,7 @@ def build_parser():
     p.add_argument("--session-dir", required=True)
     p.add_argument("--sheet", required=True)
     p.add_argument("--out-attestation")
+    p.add_argument("--validation-index", type=int)
     p.set_defaults(func=cmd_present)
 
     p = sub.add_parser("seal")

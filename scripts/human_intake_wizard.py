@@ -1873,6 +1873,7 @@ def _load_verified_session_state(args):
         "packet_context": packet_context,
         "challenge": challenge_obj,
         "input_objects": inputs["input_objects"],
+        "input_sha256s": inputs["input_sha256s"],
     }
     return state, context, None
 
@@ -2162,7 +2163,8 @@ def cmd_finish(args) -> int:
     unanswered = _first_unanswered_lazy(driver, context["template_obj"], context["packet_context"], state["answers"])
     if unanswered is not None:
         return _fail(f"active question {unanswered['question_id']} is unanswered", validation_scope="unfinished")
-    sheet, build_problems = build_canonical_sheet(driver, context["template_obj"], state["answers"], _utcnow())
+    generated_at = _utcnow()
+    sheet, build_problems = build_canonical_sheet(driver, context["template_obj"], state["answers"], generated_at)
     if build_problems:
         return _fail("; ".join(build_problems), validation_scope="build")
     validation, scope = validate_generated_sheet(driver, sheet, context["packet_context"], evidence_root=getattr(args, "evidence_root", None))
@@ -2187,7 +2189,7 @@ def cmd_finish(args) -> int:
         return _fail(f"draft write failed — no success digest printed: {exc}", validation_scope=scope)
     state["draft_sha256"] = digest
     state["draft_byte_count"] = len(encoded)
-    state["draft_generated_at_utc"] = _utcnow()
+    state["draft_generated_at_utc"] = generated_at
     state["final_confirmation"] = None
     state["status"] = "draft_generated"
     try:

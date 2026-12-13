@@ -224,6 +224,8 @@ def verify_sheet_provenance(
         return _unbound("attestation-invalid", sheet_digest, sheet_byte_count, closure, prov_identity)
     if attestation["canonical_sheet_sha256"] != sheet_digest:
         return _unbound("attestation-sheet-mismatch", sheet_digest, sheet_byte_count, closure, prov_identity)
+    if not hi.attestation_validation_matches(attestation, sheet_validations):
+        return _unbound("chain-digest-mismatch:validation", sheet_digest, sheet_byte_count, closure, prov_identity)
     if (
         attestation["challenge_nonce"] != challenge["challenge_nonce"]
         or attestation["reviewer_pseudonym"] != challenge["reviewer_pseudonym"]

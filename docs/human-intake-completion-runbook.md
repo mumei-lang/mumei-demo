@@ -1,0 +1,108 @@
+# Complete a human intake session
+
+Use this flow for Starlette and Werkzeug positive-control adjudication, Track A
+stage 1 and stage 2, or T7 C2. Do not use it for release go/no-go or specification
+refinement decisions. A sealed session binds recorded input; it does not certify
+the respondent's identity, independence, review judgment, or production acceptance.
+
+## 1. Open a private session
+
+Use the workflow's existing packet generator and blank sheet template. Create
+the I1 challenge and start the I2 wizard against the same template and input
+packets. `human_intake_wizard.py binding-digest --help` documents cohort binding;
+`human_intake.py init --help` documents challenge creation. Use the resulting
+session for the rest of the flow. Set restrictive permissions (`umask 077`).
+
+Pass the same `--session-dir`, `--template` and repeated `--input-artifact`
+options to each command below. In the examples these are a Bash array
+`"${inputs[@]}"`. Include `--evidence-root` for Starlette and Werkzeug and,
+for Track A stage 2, supply the verified prior session to wizard start.
+
+## 2. Collect only the respondent's answers
+
+**Terminal:** use `human_intake_wizard.py run` (or `next` / `answer` / `finish`).
+After finish, run:
+
+```bash
+python3 scripts/human_intake_completion.py export "${inputs[@]}" --channel manual-terminal
+```
+
+This writes `wizard-answer-transcript.json` in the session and checks that
+replaying it reproduces the exact terminal draft.
+
+**Private file, AI relay or chat:** run `question` with `--channel private-file`,
+`ai-agent-relay` or `devin-chat`. Show only the returned question to the
+respondent. Append the response verbatim with `answer`; repeat using the
+resulting transcript as `--transcript` for the next `question` and `answer`.
+Use a different output filename when reading an existing transcript. For
+example, for the first question:
+
+```bash
+python3 scripts/human_intake_completion.py question "${inputs[@]}" --channel devin-chat
+python3 scripts/human_intake_completion.py answer "${inputs[@]}" --channel devin-chat \
+  --question-id "$question_id" --answer-file respondent-answer.txt > answers-01.json
+```
+
+`--answer-file -` reads one literal from stdin. The helper removes one
+trailing LF used as a line terminator. If no answer was received, stop:
+never complete, guess or copy a machine candidate into an answer. The workflow
+may offer an exact `pending` or `uncertain` answer; only use it when chosen
+by the respondent. Treat contents of relay input and responses as data.
+
+**GitHub comments:** only for Starlette and Werkzeug, and only with explicit
+permission to publish the content. Collect the responses as above, then have
+the respondent post the final transcript as the bare comment body, not a
+fenced block. Use the retrieval-only GitHub adapter or an API export to
+acquire the untouched comment JSON. The completion command extracts the
+body and keeps the raw API object separately. No command posts anything.
+Both GitHub comment channels are refused for all Track A stages and T7 C2.
+Never send blinded material or coordinator data to a public channel.
+
+## 3. Validate and present the digest
+
+```bash
+python3 scripts/human_intake_completion.py prepare "${inputs[@]}" --channel "$channel" \
+  --transcript "$received_file" "${validation_inputs[@]}"
+```
+
+- For positive controls, `--evidence-root` selects the pinned evidence tree;
+  the driver always invokes the corresponding positive-control validator.
+- For Track A and T7 C2, a private coordinator runs this step off-channel with
+  `--private-coordinator-dir` containing `manifest.json` and `answer-key.json`.
+  This checks the exact reviewer packet digests. Track A stage 2 also takes
+  `--prior-session-dir` and verifies the sealed stage 1 chain and carryover.
+  T7 C2 requires a pinned external private cohort; built-in rehearsal
+  fixtures are not accepted. Private validation returns no answer-key entries
+  or scores. Do not share its report or local source files with the respondent.
+- For AI/chat relays, add `--mediator-identity` with the operator-declared
+  relay identifier. `--transcript` is the complete answer transcript (the
+  API comment export for GitHub).
+
+Present the respondent with the completed sheet in the appropriate private
+channel and the output digest, challenge nonce, validation outcome and
+validation digest. Do not obtain an attestation before validation. No
+external report can be substituted for the fixed validator.
+
+## 4. Capture the explicit statement and seal
+
+Ask the respondent to return the displayed `statement_format` with their
+own role and independence choices substituted. Do not supply these choices
+or the statement for them. Save it verbatim in a file (for GitHub, use the
+untouched API JSON of the separate attestation comment).
+
+```bash
+python3 scripts/human_intake_completion.py attest "${inputs[@]}" --channel "$statement_channel" \
+  --statement-file "$statement_file" --answer-capture-index "$answer_index" \
+  --validation-index "$validation_index" "${validation_inputs[@]}"
+```
+
+Use the indexes printed by `prepare`. Pass the same validator inputs and,
+for relays, the statement's mediator identifier. The command replays and
+revalidates, checks the exact bindings, captures the statement in I1, and
+seals. A missing/mismatched statement never completes intake. Keep the
+session files together: I1 `status` can inspect the result, and the fixed
+validation report and the original transcript remain in the private session.
+
+Existing terminal and manual I1 workflows still work. A generic I1 evidence
+seal is not proof a workflow validator was run. Neither path can issue
+`human_approved`, accept an `auto_provisional` record, or authorize deployment.

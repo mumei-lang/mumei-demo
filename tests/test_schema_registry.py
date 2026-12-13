@@ -121,6 +121,8 @@ def test_lane_c_cache_policy_committed_artifacts_match_documented_shapes():
 # ---------- human-intake family layout spec (phase-2 tail slice 1) ----------
 
 HUMAN_INTAKE_SCHEMAS = (
+    "mumei-demo.human-intake-answer-transcript/v0",
+    "mumei-demo.human-intake-attestation/v1",
     "mumei-demo.human-intake-challenge/v0",
     "mumei-demo.human-intake-capture/v0",
     "mumei-demo.human-intake-validation/v0",

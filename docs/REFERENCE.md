@@ -163,6 +163,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/human_intake_wizard.py` | 0 | I2 manual terminal wizard — handoff-only convenience layer over I1 human intake. Wizard state/draft are private regenerable scratch, never evidence, never attestation, never proof of humanity, independence, verdict truth, approval, correctness, adequacy, or production acceptance. |
 | `scripts/human_intake_channel.py` | 0 | I3a offline channel-evidence intake core |
 | `scripts/human_intake_github_adapter.py` | 0 | I3b GitHub issue-comment retrieval adapter |
+| `scripts/human_intake_completion.py` | 0 | Replay human answers and record a digest-bound intake attestation. |
 | `scripts/verify_scored_sheet_provenance.py` | 0 | scored-sheet provenance verifier (PR-1 core) |
 | `scripts/apply_ingested_decision.py` | 5 | Apply a validated human decision end-to-end on a copied lane (mumei-demo#560). The full ingestion-to-refinement pipeline: offline event ingestion validation -> decision application to a COPY of the lane -> re-validation of the copied spec with the real verifier -> regenerated readiness diff -> versioned refinement evidence. The REAL lane is never written: the runner digest-pins the real lane before and after and fails closed if any byte changes. In this slice no qualifying external decision event exists for any real row, so the pipeline runs against fixture-recorded events on copied lanes only. The machinery is identical to what a real qualifying event would use — the only difference is the provenance of the pinned event record, which the artifacts carry honestly (test-fixture vs retrieval-recorded). |
 | `scripts/retrieve_decision_event.py` | 3 | Live retrieval of external decision events into pinned records (mumei-demo#563 slice). Read-only retrieval machinery: given a canonical GitHub issue-comment or PR-review URL, fetch the event through the GitHub API and emit a pinned ``mumei-demo.external-decision-event/v0`` record that the offline ingestion machinery (#560) can consume. Hard boundaries, machine-enforced: - RETRIEVAL ONLY. This script never judges decision validity, actor authority, or target selection — that is the offline ingestion validator's job. It fetches bytes and binds them honestly. - A retrieval record is NOT proof of external truth: it records that at retrieval time the API returned these bytes for this endpoint. Downstream consumers must keep classifying the chain as retrieval-recorded, producer-declared evidence — never independent verification. - No secrets in any output: authentication is delegated to the `gh` CLI or the caller's environment; token values never enter arguments, stdout, or artifacts. - Deterministic normalization: the emitted record is byte-stable for the same API bytes except for the operational `retrieval` section (retrieved_at), which is separated from the decision-bearing content. - Writes are atomic (temp file + rename) and never overwrite without an explicit --overwrite flag. - CI and tests never touch the network: transports are injectable and the test suite uses recorded/fake responses only. |
@@ -692,6 +693,14 @@ I3b GitHub issue-comment retrieval adapter
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `command` | `{fetch-issue-comment}` | yes | — | — |
+
+### `scripts/human_intake_completion.py`
+
+Replay human answers and record a digest-bound intake attestation.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `command` | `{question, answer, export, prepare, attest}` | yes | — | — |
 
 ### `scripts/verify_scored_sheet_provenance.py`
 
