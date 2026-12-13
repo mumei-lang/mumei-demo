@@ -236,6 +236,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/build_starlette_positive_control_adjudication_packet.py` | 2 | Build the deterministic human-review packet and empty adjudication template. Reads only the pinned merged evidence under ``proofs/oss_positive_control_starlette_form_limit``; never re-runs the audit, never executes target code, and never manufactures human judgment. Output is written outside the closed pre-registered artifact root, which is never modified. |
 | `scripts/build_werkzeug_positive_control_adjudication_packet.py` | 2 | Build the deterministic Werkzeug human-review packet and empty adjudication template. Reads only the pinned merged evidence under ``proofs/oss_positive_control_werkzeug_multipart_limit``; never re-runs the audit, never executes target code, and never manufactures human judgment. Output is written outside the closed pre-registered artifact root, which is never modified. |
 | `scripts/validate_starlette_positive_control_adjudication.py` | 1 | Strict fail-closed validator for Starlette positive-control adjudication artifacts. Validation covers schema shape, exact key sets, decision vocabulary, row binding against the pinned machine evidence, adjudicator independence requirements, and machine/human artifact separation. Validity is never a claim that any verdict is true, and this script never modifies the pinned evidence. |
+| `scripts/validate_werkzeug_positive_control_adjudication.py` | 2 | Strict fail-closed validator for Werkzeug positive-control adjudication artifacts. Validation covers schema shape, exact key sets, decision vocabulary, row binding against the pinned machine evidence, adjudicator independence requirements, and machine/human artifact separation. Validity is never a claim that any verdict is true, and this script never modifies the pinned evidence. |
 | `scripts/build_starlette_positive_control_closeout_report.py` | 5 | Build the deterministic closeout status report for the Starlette positive-control cohort. The report is a recomputation over pinned bytes only. The detection endpoint is re-read from the pinned machine evidence and can never advance without valid independent human adjudication; with no valid adjudication artifact the adjudication state is reported as ``pending_independent_human``. This builder never modifies the pinned evidence and never manufactures human judgment. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
@@ -1469,6 +1470,16 @@ Strict fail-closed validator for Starlette positive-control adjudication artifac
 |---|---|---|---|---|
 | `artifact` | `<ARTIFACT>` | yes | — | — |
 | `--evidence-root` | `<EVIDENCE_ROOT>` | no | — | — |
+
+### `scripts/validate_werkzeug_positive_control_adjudication.py`
+
+Strict fail-closed validator for Werkzeug positive-control adjudication artifacts. Validation covers schema shape, exact key sets, decision vocabulary, row binding against the pinned machine evidence, adjudicator independence requirements, and machine/human artifact separation. Validity is never a claim that any verdict is true, and this script never modifies the pinned evidence.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `artifact` | `<ARTIFACT>` | yes | — | — |
+| `--evidence-root` | `<EVIDENCE_ROOT>` | no | — | — |
+| `--out` | `<OUT>` | no | — | optional validation-report output path: the report is written only after validation completes (verify-first), byte-identical to stdout, through write-once-or-identical containment that never follows symlinks and never overwrites differing bytes |
 
 ### `scripts/build_starlette_positive_control_closeout_report.py`
 
