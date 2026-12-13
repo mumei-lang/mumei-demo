@@ -362,8 +362,11 @@ checks.
 
 The CLI pins the exact input bytes of every verdict sheet in the score report.
 Library callers can pass explicit digests; if they omit them, the scorer falls
-back to the digest of the canonical re-encoding of the sheet object. No
-external provenance binding is checked for a sheet digest.
+back to the digest of the canonical re-encoding of the sheet object. In default
+mode no external provenance binding is checked for a sheet digest. The opt-in
+strict mode (`--sheet-provenance`) verifies the byte-exact binding of each
+sheet's exact input bytes against a sealed I1 session before scoring, as
+specified at the end of section 6.
 
 ## 6. Score report layout — `mumei-demo.t7c2-score-report/v0`
 
@@ -393,6 +396,15 @@ Producer-generated score report top level has exactly these keys:
 - `inter_rater_agreement` — list of pairwise reviewer comparison objects with
   `reviewer_a`, `reviewer_b`, `shared_packets`, `raw_agreement` rounded to 4
   places, and `cohens_kappa` rounded to 4 places or `null` when undefined
+- `provenance_binding` — object with exactly the keys `mode`,
+  `verdict_artifact_sha256s`, and `boundary`. `mode` is `unbound` in default
+  mode and `strict` when strict provenance binding is in effect.
+  `verdict_artifact_sha256s` is the list of sha256 digests of the canonical
+  byte encoding of each sheet's provenance verdict object, in `--verdicts`
+  order; it is empty in unbound mode. `boundary` is the exact boundary string
+  shared with the provenance verifier: the verdict is channel attribution and
+  process evidence only, never proof of humanity, independence, verdict truth,
+  approval, correctness, adequacy, or production acceptance
 
 `digest_pins` contains:
 
@@ -411,11 +423,23 @@ is never treated as approval, rejection, or machine corroboration.
 `measured` means only that the scorer found no validation or coverage problem
 under the rules above. It is not proof that the reviewer was human,
 independent, or not the packet author. Those are sheet self-attestation bits;
-the scorer does not verify I1 provenance, channel evidence, identity, or
-independence. The scorer does not require I1 provenance at all. This is
+in default mode the scorer does not verify I1 provenance, channel evidence,
+identity, or independence, and does not require I1 provenance at all. This is
 current behavior and must not be hidden: the schema boundary prevents machine
 outputs and `auto_provisional` labels from being scored as judgment rows, but
 it does not by itself establish human origin or production acceptance.
+
+The opt-in strict mode (`--sheet-provenance SHEET=DIR`, repeated once per
+verdict sheet) changes admission, not judgment meaning. Each sheet path must
+pair by exact string equality with one sealed I1 session directory, and every
+sheet's exact input bytes must verify as byte-identical to the session's sealed
+terminal sheet with an intact provenance chain. Verification happens before any
+scoring or output write: when any sheet is unbound the scorer exits nonzero
+with an operator error and writes no report at all (no write-then-delete).
+Even a fully bound strict report is channel attribution and process evidence
+only — it never establishes humanity, independence, verdict truth, approval,
+correctness, adequacy, or production acceptance, and it never promotes any
+output to `auto_provisional` or production acceptance.
 
 ## 7. Scored-artifact boundary
 
@@ -441,9 +465,12 @@ Completed verdict sheets likewise may use noncanonical strict JSON formatting;
 the CLI pins their exact input bytes rather than reformatting them.
 
 The T7 scorer and packager strict JSON loaders reject duplicate object keys
-and the nonstandard constants `NaN`, `Infinity`, and `-Infinity`. Neither
-installs a `parse_float` overflow rejection hook: numeric literals such as
-`1e999` are valid JSON tokens and currently parse to non-finite Python floats.
+and the nonstandard constants `NaN`, `Infinity`, and `-Infinity`. The scorer
+loader additionally installs a `parse_float` overflow rejection hook: numeric
+literals such as `1e999` are valid JSON tokens but are rejected as parser
+errors rather than parsing to non-finite Python floats. The packager loader
+does not install the hook, and such literals currently parse to non-finite
+Python floats there.
 Downstream typed numeric validation rejects non-finite `duration_seconds`, and
 exact integer fields reject non-integers, but those transport parsers are not
 numeric-range schemas. Integer literals parse as arbitrary-precision Python
@@ -497,8 +524,13 @@ owner-only `0600` mode. Production answer-key output must be an
 explicit path outside the reviewer bundle. The `generate` CLI additionally
 requires that path to be distinct from the external cohort input file; the
 core writer does not know the cohort input path and therefore enforces only
-the explicit outside-bundle separation itself. Score report output uses
-atomic replace and refuses to overwrite any input JSON path. Once artifacts
+the explicit outside-bundle separation itself. In default mode score report output uses
+atomic replace and refuses to overwrite any input JSON path. In strict
+provenance-binding mode the score report is instead write-once-or-identical
+evidence: a differing pre-existing output is never overwritten (the scorer
+exits nonzero with an operator error and no bytes are written), only a
+byte-identical pre-existing output is tolerated, and symlink output paths or
+symlinked parent components are refused rather than followed. Once artifacts
 are distributed or pinned, immutability is enforced by digest binding, not by
 write-once generation.
 
@@ -527,3 +559,7 @@ answer-key bytes in the reviewer archive.
 
 - 2026-12-13: initial binding for the blinded review packet, manifest, answer
   key, verdict sheet, and score report family.
+- 2026-12-13: document the opt-in strict provenance-binding mode — the
+  additive `provenance_binding` report key in both modes, the strict-mode
+  admission closure and write-once-or-identical output semantics, and the
+  scorer loader's overflow rejection hook (the packager loader unchanged).
