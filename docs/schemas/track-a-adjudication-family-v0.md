@@ -174,9 +174,11 @@ same packet. Other dispositions must keep it null.
 `digest_pins`, `provenance_binding`, `boundary`, and optionally
 `not_measurable_reason` when fail-closed defense-in-depth prevents measured
 status after validation.
+Plan-bound execution also adds `execution_binding` as specified in
+[Scored-sheet evaluation plan](scored-sheet-evaluation-plan-v0.md#score-execution).
 
 `provenance_binding` is always present and contains exactly `mode`, `sheets`,
-and `boundary`. In default mode (`--sheet-provenance` not supplied) `mode` is
+and `boundary`. Without either opt-in binding mode, `mode` is
 `unbound`, `sheets` is the empty object, and no provenance binding check was
 performed: the score does not require I1 provenance at all in this mode, and
 the binding state of every sheet is `not_established`. In strict mode (one

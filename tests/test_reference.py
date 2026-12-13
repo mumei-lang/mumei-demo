@@ -312,6 +312,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/measure_replacement_recheck.py": ["--mumei-bin", "--mumei-source-commit", "--out", "--scope"],
         "scripts/validate_iteration2_evaluation_plan.py": ["--report", "--candidate", "--witness-status", "--witness-basis"],
         "scripts/check_test_lane_registration.py": ["--repo-root", "--json"],
+        "scripts/build_layout_spec_manifest.py": ["--check"],
         "scripts/verify_ymd2ord_evidence.py": ["--json"],
         "scripts/agent_spec_quality_ymd2ord.py": ["--output"],
         "scripts/publish_execution_chain_head.py": ["--lane"],
@@ -437,6 +438,9 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--adjudication",
             "--sheet-provenance",
             "--output",
+            "--evaluation-plan",
+            "--plan-sha256",
+            "--verify-report-sha256",
             "--check",
         ],
         "scripts/build_werkzeug_positive_control_closeout_report.py": [
@@ -445,6 +449,9 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--adjudication",
             "--sheet-provenance",
             "--output",
+            "--evaluation-plan",
+            "--plan-sha256",
+            "--verify-report-sha256",
             "--check",
         ],
     }

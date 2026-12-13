@@ -91,6 +91,7 @@ CLI_SCRIPTS = (
     ("scripts/evaluate_antecedent_exclusion_lint.py", "evaluate_antecedent_exclusion_lint"),
     ("scripts/evaluate_baseline_witness_retention.py", "evaluate_baseline_witness_retention"),
     ("scripts/check_test_lane_registration.py", "check_test_lane_registration"),
+    ("scripts/build_layout_spec_manifest.py", "build_layout_spec_manifest"),
     ("scripts/generate_decision_packets.py", "generate_decision_packets"),
     ("scripts/generate_migration_readiness_report.py", "generate_migration_readiness_report"),
     ("scripts/integrate_decision_packet_edges.py", "integrate_decision_packet_edges"),

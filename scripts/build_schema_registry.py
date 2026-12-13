@@ -8,8 +8,8 @@ byte-deterministic (sorted output, stable formatting) so CI can fail closed on
 drift in phase 2.
 
 Known layout specs are bound by path+digest where a canonical spec document
-exists (the semantic-copy canonical spec pattern). Most entries have no layout
-spec yet — that gap is the phase-2 work item, recorded honestly as null.
+exists; missing specs are recorded as null. Write mode also refreshes
+schemas/layout-spec-manifest.json from the new registry bytes.
 """
 import hashlib
 import json
@@ -18,13 +18,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+from evidence_containment import (
+    OverwriteConflict,
+    SymlinkTargetRefused,
+    UntrustedSourceRefused,
+    atomic_replace_pair_best_effort,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
+REGISTRY_SCHEMA = "mumei-demo.schema-registry/v0"
 SCHEMA_RE = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
 
 # canonical layout specs that exist today — phase 2 authors the rest
 KNOWN_LAYOUT_SPECS = {
     "mumei-demo.human-intake-answer-transcript/v0": "docs/schemas/human-intake-family-v0.md",
     "mumei-demo.human-intake-attestation/v1": "docs/schemas/human-intake-family-v0.md",
+    "mumei-demo.layout-spec-manifest/v0": "docs/schemas/layout-spec-manifest-v0.md",
     "mumei-demo.release-decision-packet/v0": "docs/schemas/release-decision-family-v0.md",
     "mumei-demo.release-decision-sheet/v0": "docs/schemas/release-decision-family-v0.md",
     "mumei-demo.execution-chain-head/v1": "docs/schemas/execution-chain-head-v1.md",
@@ -217,7 +226,7 @@ def build_registry():
             entry["layout_spec_sha256"] = hashlib.sha256(spec_bytes).hexdigest()
         entries.append(entry)
     return {
-        "schema": "mumei-demo.schema-registry/v0",
+        "schema": REGISTRY_SCHEMA,
         "phase": "1 — inventory only, no enforcement; versioning rules verbatim in docs/analysis/2026-12-06-schema-registry-design.md",
         "entries": entries,
     }
@@ -226,17 +235,25 @@ def build_registry():
 def main():
     registry = build_registry()
     out = ROOT / "schemas" / "registry.json"
-    out.parent.mkdir(exist_ok=True)
     payload = json.dumps(registry, indent=1, sort_keys=True) + "\n"
     if "--check" in sys.argv:
         existing = out.read_text() if out.is_file() else None
         if existing != payload:
-            print("schema registry drift — regenerate with scripts/build_schema_registry.py", file=sys.stderr)
+            print("schema registry drift — run scripts/build_schema_registry.py", file=sys.stderr)
             return 1
         print(f"schema registry current: {len(registry['entries'])} entries")
         return 0
-    out.write_text(payload)
-    print(f"registry written: {len(registry['entries'])} schema entries, sha256 {hashlib.sha256(payload.encode()).hexdigest()}")
+    from build_layout_spec_manifest import MANIFEST_PATH, build_manifest
+
+    registry_bytes = payload.encode("utf-8")
+    try:
+        manifest = build_manifest(ROOT, registry_bytes=registry_bytes)
+        atomic_replace_pair_best_effort(out, registry_bytes, ROOT / MANIFEST_PATH, manifest)
+    except (OSError, ValueError, UntrustedSourceRefused, SymlinkTargetRefused, OverwriteConflict) as exc:
+        print(f"registry/manifest regeneration rejected: {exc}", file=sys.stderr)
+        return 1
+    print(f"registry written: {len(registry['entries'])} schema entries, sha256 {hashlib.sha256(registry_bytes).hexdigest()}")
+    print(f"layout spec manifest written: {MANIFEST_PATH}")
     return 0
 
 
