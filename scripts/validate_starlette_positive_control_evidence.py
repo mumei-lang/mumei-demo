@@ -235,7 +235,7 @@ def non_empty_conclusive_directory_projection(value: object) -> bool:
 
 def verification_conclusive_for_miss(audit: dict) -> bool:
     directory_status = audit.get("verification_status")
-    if not isinstance(directory_status, str) or directory_status not in CONCLUSIVE_VERIFICATION_STATUSES:
+    if directory_status not in CONCLUSIVE_VERIFICATION_STATUSES:
         return False
     directory_mapping = audit.get("function_verification")
     if directory_status == "refuted" and not non_empty_conclusive_directory_projection(directory_mapping):
@@ -244,10 +244,9 @@ def verification_conclusive_for_miss(audit: dict) -> bool:
     if not isinstance(file_results, list):
         return False
     for row in file_results:
-        status = row.get("verification_status") if isinstance(row, dict) else None
-        if not isinstance(status, str) or status not in CONCLUSIVE_VERIFICATION_STATUSES:
+        if not isinstance(row, dict) or row.get("verification_status") not in CONCLUSIVE_VERIFICATION_STATUSES:
             return False
-        if status == "refuted" and not non_empty_conclusive_function_projection(row.get("function_verification")):
+        if row.get("verification_status") == "refuted" and not non_empty_conclusive_function_projection(row.get("function_verification")):
             return False
         if any(status not in CONCLUSIVE_VERIFICATION_STATUSES for status in function_statuses(row.get("function_verification"))):
             return False
@@ -734,7 +733,10 @@ def _validate(
             isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("exit_code") != 0
             for row in run_rows
         )
-        vulnerable_verification_incomplete = not verification_conclusive_for_miss(vulnerable_audit)
+        vulnerable_verification_incomplete = (
+            not verification_surface_valid(vulnerable_audit)
+            or not verification_conclusive_for_miss(vulnerable_audit)
+        )
         if candidate_count:
             expected_state = "candidate_unadjudicated"
         elif vulnerable_failure_rows or vulnerable_incomplete_surface or vulnerable_process_failure or vulnerable_verification_incomplete:
@@ -754,6 +756,7 @@ def _validate(
             isinstance(row, dict) and row.get("run_id") == "starlette_form_patched" and row.get("exit_code") != 0
             for row in run_rows
         )
+        or not verification_surface_valid(patched_audit)
         or not verification_conclusive_for_miss(patched_audit)
     )
 

@@ -258,6 +258,7 @@ def test_run_manifest_numeric_fields_fail_closed(name, field, value, tmp_path):
     ("run", ("mumei_demo_commit",), "mumei_demo_commit is not a full lowercase commit sha"),
     ("audit", ("file_results", 0, "extraction_status"), "file extraction status is not recognized"),
     ("audit", ("verification_status",), "verification status"),
+    ("patched_audit", ("verification_status",), "verification status"),
     ("audit", ("file_results", 0, "verification_status"), "verification status"),
     ("audit", ("file_results", 0, "function_verification"), "verification status"),
     ("audit", ("function_verification",), "verification status"),
@@ -274,8 +275,13 @@ def test_run_manifest_numeric_fields_fail_closed(name, field, value, tmp_path):
 def test_identifier_and_enum_types_fail_closed(name, value, artifact, keys, diagnostic, tmp_path):
     bundle = make_bundle(name, tmp_path) if name == "starlette" else build_candidate_bundle(tmp_path)
     assert invoke(name, bundle)["outcome"] == ("verified" if name == "starlette" else "valid")
-    run_id = (starlette if name == "starlette" else werkzeug).RUN_IDS[0]
-    path = bundle / {"run": "run_manifest.json", "audit": f"{run_id}.audit.json", "triage": "triage_verdicts.json"}[artifact]
+    run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
+    path = bundle / {
+        "run": "run_manifest.json",
+        "audit": f"{run_ids[0]}.audit.json",
+        "patched_audit": f"{run_ids[1]}.audit.json",
+        "triage": "triage_verdicts.json",
+    }[artifact]
     data = json.loads(path.read_bytes())
     row = data
     for key in keys[:-1]:
