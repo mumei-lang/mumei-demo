@@ -106,8 +106,81 @@ def write_private_json(path: Path, doc: Any) -> None:
     evidence_containment.atomic_replace_bytes(path, canonical_bytes(doc), private=True)
 
 
+def _strict_object_pairs(pairs: list) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate object key {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_constant(value: str):
+    raise ValueError(f"non-finite JSON constant rejected: {value}")
+
+
+def _strict_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"numeric literal overflows to non-finite: {value!r}")
+    return result
+
+
+def strict_json_loads_bytes(raw: bytes, label: str) -> Any:
+    """Strict JSON input: UTF-8, no duplicate keys, no NaN/Infinity literals,
+    no float overflow to non-finite. Raises ValueError on any violation."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{label}: invalid UTF-8") from exc
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_object_pairs,
+            parse_constant=_reject_nonfinite_constant,
+            parse_float=_strict_float,
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{label}: malformed JSON: {exc}") from exc
+
+
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    """Strict fail-closed JSON input for every adjudication-family artifact.
+    Duplicate keys, NaN/Infinity literals and non-finite float overflow are
+    rejected with ValueError; generated artifacts always round-trip through
+    this parser."""
+    return strict_json_loads_bytes(path.read_bytes(), str(path))
+
+
+def validate_corpus_structure(corpus: Any) -> list[str]:
+    """Fail-closed structural validation of the corpus manifest before any
+    field is consumed: type confusion and missing keys become controlled
+    validation problems, never uncaught KeyError/AttributeError tracebacks."""
+    problems: list[str] = []
+    if not isinstance(corpus, dict):
+        return ["corpus manifest root is not an object"]
+    if "runs" not in corpus:
+        problems.append("corpus manifest runs key is missing")
+        return problems
+    runs = corpus["runs"]
+    if not isinstance(runs, list):
+        problems.append("corpus manifest runs is not a list")
+        return problems
+    for index, run in enumerate(runs):
+        label = f"corpus run {index}"
+        if not isinstance(run, dict):
+            problems.append(f"{label} is not an object")
+            continue
+        for key in ("run_id", "repo", "commit_sha", "language", "audit_json", "sarif_json"):
+            if not isinstance(run.get(key), str) or not run.get(key):
+                problems.append(f"{label}.{key} is missing or not a non-empty string")
+        for key in ("audit_json_sha256", "sarif_json_sha256"):
+            if not valid_sha(run.get(key)):
+                problems.append(f"{label}.{key} is not lowercase hex sha256 text")
+        files = run.get("files")
+        if not isinstance(files, list) or any(not isinstance(item, str) for item in files):
+            problems.append(f"{label}.files is not a list of strings")
+    return problems
 
 
 def script_sha256() -> str:
@@ -440,7 +513,7 @@ def load_coordinator(coordinator_dir: Path) -> tuple[dict[str, Any], dict[str, A
     try:
         manifest = load_json(manifest_path)
         answer_key = load_json(answer_path)
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         return {}, {}, [f"coordinator input error: {exc}"]
     return manifest, answer_key, validate_cross_manifest_answer(manifest, answer_key, answer_path.read_bytes())
 
@@ -459,15 +532,23 @@ def generate_packets(args: argparse.Namespace) -> int:
     try:
         corpus = load_json(corpus_path)
         repo_sources = parse_repo_sources(args.repo_source)
-    except (OSError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"track-a adjudication: input error: {exc}", file=sys.stderr)
         return 2
-    if corpus.get("schema") != "mumei-demo.track-a-oss-corpus-manifest/v0":
+    if not isinstance(corpus, dict) or corpus.get("schema") != "mumei-demo.track-a-oss-corpus-manifest/v0":
         print("track-a adjudication: unsupported corpus manifest schema", file=sys.stderr)
+        return 2
+    structure_problems = validate_corpus_structure(corpus)
+    if structure_problems:
+        for problem in structure_problems[:20]:
+            print(f"track-a adjudication: {problem}", file=sys.stderr)
+        if len(structure_problems) > 20:
+            print(f"track-a adjudication: {len(structure_problems) - 20} additional problem(s) omitted", file=sys.stderr)
         return 2
 
     problems: list[str] = []
     packet_entries: list[dict[str, Any]] = []
+    pending_packets: list[tuple[Path, dict[str, Any], bytes]] = []
     answer_units: list[dict[str, Any]] = []
     positive_total = 0
     verified_repos: dict[str, str] = {}
@@ -499,11 +580,17 @@ def generate_packets(args: argparse.Namespace) -> int:
             continue
         try:
             audit = load_json(audit_path)
-        except (OSError, json.JSONDecodeError):
+        except (OSError, ValueError):
             problems.append(f"{run.get('run_id')}: audit artifact is not valid json")
+            continue
+        if not isinstance(audit, dict) or not isinstance(audit.get("findings", []), list):
+            problems.append(f"{run.get('run_id')}: audit artifact root is not an object with a findings list")
             continue
         rows_by_file: dict[str, list[dict[str, Any]]] = {path: [] for path in run.get("files", [])}
         for row in audit.get("findings", []):
+            if not isinstance(row, dict):
+                problems.append(f"{run.get('run_id')}: audit finding row is not an object")
+                continue
             if row.get("evidence_tier") not in POSITIVE_EVIDENCE_TIERS:
                 continue
             source_file = str(row.get("source_file", ""))
@@ -586,10 +673,10 @@ def generate_packets(args: argparse.Namespace) -> int:
                 ),
             }
             packet_path = out_dir / "reviewer" / "packets" / f"{packet_id}.json"
-            write_evidence_json(packet_path, packet)
+            packet_bytes = canonical_bytes(packet)
             entry = {
                 "packet_id": packet_id,
-                "packet_sha256": sha256_file(packet_path),
+                "packet_sha256": sha256_bytes(packet_bytes),
                 "repo": repo,
                 "commit_sha": run["commit_sha"],
                 "path": rel_path,
@@ -597,6 +684,7 @@ def generate_packets(args: argparse.Namespace) -> int:
                 "source_sha256": source_sha,
                 "source_bytes": len(data),
             }
+            pending_packets.append((packet_path, packet, packet_bytes))
             packet_entries.append(entry)
             positive_rows = rows_by_file[rel_path]
             positive_total += len(positive_rows)
@@ -626,7 +714,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         "units": answer_units,
     }
     answer_path = out_dir / "coordinator" / "answer-key.json"
-    write_private_evidence_json(answer_path, answer_key)
+    answer_key_bytes = canonical_bytes(answer_key)
     manifest = {
         "schema": SCHEMA_MANIFEST,
         "generator_script_sha256": script_sha256(),
@@ -635,7 +723,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         "corpus_manifest_sha256": sha256_file(corpus_path),
         "triage_verdicts_sha256": sha256_file(triage_path),
         "salt_sha256": salt_sha,
-        "answer_key_sha256": sha256_file(answer_path),
+        "answer_key_sha256": sha256_bytes(answer_key_bytes),
         "review_unit_count": len(packet_entries),
         "machine_positive_row_count": positive_total,
         "packets": packet_entries,
@@ -646,7 +734,6 @@ def generate_packets(args: argparse.Namespace) -> int:
         },
     }
     manifest_path = out_dir / "coordinator" / "manifest.json"
-    write_private_evidence_json(manifest_path, manifest)
     verdict_template = {
         "schema": SCHEMA_BLINDED_VERDICTS,
         "reviewer_id": "",
@@ -666,13 +753,27 @@ def generate_packets(args: argparse.Namespace) -> int:
             "producer triage, another reviewer's verdicts, or public discussion of the pinned findings before completing this sheet."
         ),
     }
-    write_evidence_json(out_dir / "reviewer" / "blinded-verdicts-template.json", verdict_template)
-    validation_problems = validate_cross_manifest_answer(manifest, answer_key, answer_path.read_bytes())
+    validation_problems = validate_cross_manifest_answer(manifest, answer_key, answer_key_bytes)
     if validation_problems:
         print("track-a adjudication: internal validation failed", file=sys.stderr)
         for problem in validation_problems:
             print(f"track-a adjudication: {problem}", file=sys.stderr)
         return 2
+    # validate-before-write: every validation gate has passed at this point.
+    # Only now are artifacts written, so a failed generation never leaves
+    # partial cohort output. Each emitted artifact round-trips through the
+    # strict JSON input parser before write.
+    artifacts: list[tuple[Path, bytes, bool]] = []
+    for packet_path, packet, packet_bytes in pending_packets:
+        artifacts.append((packet_path, packet_bytes, False))
+    artifacts.append((answer_path, answer_key_bytes, True))
+    artifacts.append((manifest_path, canonical_bytes(manifest), True))
+    artifacts.append((out_dir / "reviewer" / "blinded-verdicts-template.json", canonical_bytes(verdict_template), False))
+    for artifact_path, artifact_bytes, _private in artifacts:
+        strict_json_loads_bytes(artifact_bytes, f"generated artifact {artifact_path.name}")
+    for artifact_path, artifact_bytes, private in artifacts:
+        artifact_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence_containment.write_bytes_once_or_identical(artifact_path, artifact_bytes, private=private)
     print(json.dumps({"status": "generated", "review_units": len(packet_entries), "machine_positive_rows": positive_total}, sort_keys=True))
     return 0
 
@@ -779,7 +880,7 @@ def validate_blinded_sheet(sheet: Any, manifest: dict[str, Any], path_label: str
 def load_valid_blinded_sheet(path: Path, manifest: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     try:
         sheet = load_json(path)
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         return {}, [f"{path}: input error {exc}"]
     return sheet, validate_blinded_sheet(sheet, manifest, str(path))
 
@@ -1017,7 +1118,7 @@ def score(args: argparse.Namespace) -> int:
         path = Path(raw)
         try:
             sheet = load_json(path)
-        except (OSError, json.JSONDecodeError) as exc:
+        except (OSError, ValueError) as exc:
             problems.append(f"{path}: input error {exc}")
             continue
         sheet_problems = validate_adjudication_sheet(sheet, manifest, answer_key, str(path))
