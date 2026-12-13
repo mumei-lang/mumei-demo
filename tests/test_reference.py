@@ -427,6 +427,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/build_starlette_positive_control_adjudication_packet.py": ["--evidence-root", "--output-dir"],
         "scripts/build_werkzeug_positive_control_adjudication_packet.py": ["--evidence-root", "--output-dir"],
         "scripts/validate_starlette_positive_control_adjudication.py": ["--evidence-root"],
+        "scripts/validate_werkzeug_positive_control_adjudication.py": ["--evidence-root", "--out"],
         "scripts/build_starlette_positive_control_closeout_report.py": [
             "--evidence-root",
             "--packet-dir",
