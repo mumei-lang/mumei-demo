@@ -22,6 +22,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ BOUNDARY = "replay exactness evidence only"
 Z3_LIB_SHA256 = "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
 Z3_RELEASE_ASSET = "z3-4.14.1-x64-glibc-2.35.zip"
 EXECUTOR_PIN_SHA256 = "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
+ARTIFACT_ROW_REFERENCE_RE = re.compile(r"^rows\[id=([^,\]]+),run=([0-9]+)\]$")
 
 
 def read_input_bytes(path: Path, label: str) -> tuple[bytes | None, str | None]:
@@ -347,6 +349,41 @@ def _write_report(report_out: Path, report: dict) -> None:
     ec.write_bytes_once_or_identical(report_out, payload)
 
 
+def parse_artifact_row_reference(reference) -> str | None:
+    """Parse the canonical `rows[id=ID,run=N]` reference into sidecar `ID/runN` form."""
+    if not isinstance(reference, str):
+        return None
+    match = ARTIFACT_ROW_REFERENCE_RE.fullmatch(reference)
+    if match is None:
+        return None
+    return f"{match.group(1)}/run{match.group(2)}"
+
+
+def validate_recorded_row_coverage(recorded_rows: list[dict], ports: dict) -> list[str]:
+    """Fail closed on recorded rows that cannot exactly enter replay comparison.
+
+    Missing port-side coverage remains a not-established closure condition rather
+    than an input-validation problem; this validator closes the other direction:
+    every recorded row must parse exactly once and have a sidecar port.
+    """
+    problems: list[str] = []
+    seen: dict[str, int] = {}
+    for index, row in enumerate(recorded_rows):
+        label = f"recorded measurement row {index}"
+        reference = row.get("baseline_label_reference", {}).get("artifact_row_reference")
+        row_id = parse_artifact_row_reference(reference)
+        if row_id is None:
+            problems.append(f"{label} artifact_row_reference is malformed or unparseable")
+            continue
+        if row_id in seen:
+            problems.append(f"{label} duplicates recorded row id {row_id} first seen at row {seen[row_id]}")
+            continue
+        seen[row_id] = index
+        if row_id not in ports:
+            problems.append(f"{label} recorded row id {row_id} has no sidecar port")
+    return problems
+
+
 def _load_recorded_rows(round_dir: Path) -> tuple[list[dict], list[str]]:
     problems: list[str] = []
     recorded_rows: list[dict] = []
@@ -456,14 +493,17 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
     recorded_rows, recorded_problems = _load_recorded_rows(round_dir)
     if recorded_problems:
         return _write_invalid_report(report_out, report, recorded_problems)
+    coverage_problems = validate_recorded_row_coverage(recorded_rows, manifest["ports"])
+    if coverage_problems:
+        return _write_invalid_report(report_out, report, coverage_problems)
 
     row_results = {}
     reproduced = diverged = not_established = 0
     if recorded_rows and executor_status == "ok":
         for row in recorded_rows:
             ref = row.get("baseline_label_reference", {}).get("artifact_row_reference", "")
-            row_id = ref.replace("rows[id=", "").replace(",run=", "/run").rstrip("]") if ref else None
-            if not row_id or row_id not in manifest["ports"]:
+            row_id = parse_artifact_row_reference(ref)
+            if row_id is None or row_id not in manifest["ports"]:
                 continue
             if rows_only and row_id not in rows_only:
                 continue

@@ -137,7 +137,7 @@ def test_row_expected_outcome_extraction_shape(variant, expected):
         }
     }
     ref = row["baseline_label_reference"]["artifact_row_reference"]
-    row_id = ref.replace("rows[id=", "").replace(",run=", "/run").rstrip("]")
+    row_id = rrs.parse_artifact_row_reference(ref)
     assert row_id == "TS01-D01/run1"
     assert row["baseline_label_reference"][f"{variant}_outcome"] == expected
 
@@ -231,7 +231,7 @@ def test_valid_replay_baseline_output_bytes_unchanged(tmp_path, capsys):
     parsed = strict_report(out)
     assert parsed["closure_status"] == "compared"
     assert parsed["replay_summary"] == {"reproduced": 1, "diverged": 0, "not_established": 0}
-    assert parsed["replay_coverage"]["rows_replayed"] == 1
+    assert sum(parsed["replay_summary"].values()) == parsed["replay_coverage"]["rows_replayed"] == len(parsed["replay_rows"]) == 1
 
 
 def test_executor_missing_is_not_vacuously_compared(tmp_path, capsys):
@@ -705,3 +705,141 @@ def test_unreadable_round_enumeration_controlled_invalid_not_write_refused(tmp_p
     assert report["status"] == "invalid"
     assert any("round directory unreadable" in problem for problem in report["problems"])
     assert "write_refused" not in captured.out
+
+
+# ---------- recorded-row coverage closure hardening ----------
+
+
+def recorded_reference_row(row_id="X", run="1", buggy="refuted", fixed="proven", reference=None):
+    return {
+        "baseline_label_reference": {
+            "artifact_row_reference": reference if reference is not None else f"rows[id={row_id},run={run}]",
+            "buggy_outcome": buggy,
+            "fixed_outcome": fixed,
+        }
+    }
+
+
+def rewrite_recorded_rows(round_dir: Path, rows: list[dict]):
+    (round_dir / "report.training.json").write_text(json.dumps({"rows": rows}))
+
+
+def test_artifact_row_reference_parser_single_source_exact_matrix():
+    assert rrs.parse_artifact_row_reference("rows[id=TS01-D01,run=12]") == "TS01-D01/run12"
+    for malformed in (
+        "",
+        "rows[id=X,run=1",
+        "rows[id=X, run=1]",
+        "rows[id=,run=1]",
+        "rows[id=X,run=]",
+        "rows[id=X,run=1x]",
+        "rows[id=X,run=1 ]",
+        "prefix rows[id=X,run=1]",
+        "rows[id=X,run=1] suffix",
+        "rows[id=X,Y,run=1]",
+    ):
+        assert rrs.parse_artifact_row_reference(malformed) is None
+
+
+@pytest.mark.parametrize(
+    "rows,expected",
+    [
+        ([recorded_reference_row(), recorded_reference_row("GHOST")], "has no sidecar port"),
+        ([recorded_reference_row(), recorded_reference_row(reference="malformed-reference")], "malformed or unparseable"),
+        ([recorded_reference_row(), recorded_reference_row()], "duplicates recorded row id"),
+        ([recorded_reference_row(), recorded_reference_row(buggy="proven", fixed="refuted")], "duplicates recorded row id"),
+    ],
+    ids=["ghost-row", "malformed-reference", "identical-duplicate", "conflicting-duplicate"],
+)
+def test_recorded_row_coverage_fail_closed_before_replay(tmp_path, capsys, monkeypatch, rows, expected):
+    executor = write_executable(tmp_path / "executor", EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rewrite_recorded_rows(round_dir, rows)
+    replay_calls = []
+    original_replay_row = rrs.replay_row
+
+    def counted_replay_row(*args):
+        replay_calls.append(args)
+        return original_replay_row(*args)
+
+    monkeypatch.setattr(rrs, "replay_row", counted_replay_row)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert report["closure_status"] == "fail_closed"
+    assert any(expected in problem for problem in report["problems"])
+    assert "replay_rows" not in report
+    assert replay_calls == []
+
+
+def test_extra_recorded_row_in_second_report_file_rejected(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    (round_dir / "report.extra.json").write_text(json.dumps({"rows": [recorded_reference_row("GHOST")]}))
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert any("has no sidecar port" in problem for problem in report["problems"])
+
+
+def test_missing_recorded_row_remains_not_established_not_success(tmp_path, capsys):
+    executor = write_executable(tmp_path / "executor", EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path, write_recorded=False)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["closure_status"] == "not_established"
+    assert report["closure_status"] == "not_established"
+    assert report["replay_coverage"]["rows_replayed"] == 0
+    assert report["replay_coverage"]["port_rows_without_recorded_report_row"] == ["X/run1"]
+
+
+def test_replay_counter_consistency_valid_and_partial(tmp_path, capsys):
+    executor = write_executable(tmp_path / "executor", PARTIAL_EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path, rows=("X", "Y"), sleep_rows=("Y",))
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    summary = report["replay_summary"]
+    assert summary == {"reproduced": 1, "diverged": 0, "not_established": 1}
+    assert sum(summary.values()) == report["replay_coverage"]["rows_replayed"] == len(report["replay_rows"])
+
+
+def test_coverage_validation_mutation_control_ghost_reopens_byte_identical_success(tmp_path, monkeypatch):
+    executor = write_executable(FIXED_VALID_EXECUTOR, EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rows = json.loads((round_dir / "report.training.json").read_text())["rows"]
+    rows.append(recorded_reference_row("GHOST"))
+    rewrite_recorded_rows(round_dir, rows)
+    monkeypatch.setattr(rrs, "validate_recorded_row_coverage", lambda recorded_rows, ports: [])
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    report = strict_report(out)
+    assert rc == 0
+    assert report["closure_status"] == "compared"
+    assert (len(out.read_bytes()), hashlib.sha256(out.read_bytes()).hexdigest()) == VALID_BASELINE_PIN
+
+
+def test_cli_ghost_recorded_row_controlled_invalid_no_traceback(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rows = json.loads((round_dir / "report.training.json").read_text())["rows"]
+    rows.append(recorded_reference_row("GHOST"))
+    rewrite_recorded_rows(round_dir, rows)
+    rc = rrs.main([
+        "--repo", str(root),
+        "--round", "evidence/iteration2/roundX",
+        "--executor", str(tmp_path / "missing-executor"),
+        "--report", str(out),
+    ])
+    captured = capsys.readouterr()
+    stdout = rrs.strict_json_loads_bytes(captured.out.encode(), "stdout")
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert "Traceback" not in captured.out + captured.err
+    assert strict_report(out)["status"] == "invalid"
