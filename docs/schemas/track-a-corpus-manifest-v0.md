@@ -96,9 +96,16 @@ Every `runs` entry in a canonical manifest has exactly these keys:
 5. **Path and mapping closure.** Corpus file paths that are absolute or
    escape the pristine source checkout via `..` are rejected; every positive
    audit finding must map to exactly one corpus file.
-6. **Validate-before-write.** Packets, answer key, adjudication manifest and
-   verdict template are buffered in memory and written only after every
-   validation gate passes; a failed generation writes nothing.
+6. **Validate-before-write, without cross-file atomicity.** Packets, answer
+   key, adjudication manifest and verdict template are buffered in memory
+   and written only after every validation gate passes: a **validation**
+   failure writes nothing. This is **not** a transactional guarantee — the
+   closure does not extend to write failures or cross-file atomicity. If a
+   write itself fails or the process is interrupted partway through output
+   emission, partial output may remain on disk. Output writes use
+   write-once-or-identical semantics: a pre-existing file with differing
+   bytes is a fail-closed conflict, but resolving one file's conflict does
+   not roll back outputs already written for other files.
 
 The consumer's structural validation is **consumption-driven, not
 closed-world**: keys beyond the consumed subset (for example undocumented

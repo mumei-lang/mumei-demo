@@ -1732,4 +1732,11 @@ def test_corpus_manifest_spec_boundary_and_write_semantics_phrases():
     assert "never writes, rewrites, or normalizes" in text
     assert "immutable" in text
     assert "validate-before-write" in text or "Validate-before-write" in text
+    assert "a validation failure writes nothing" in text.replace("**", "")
+    assert "not" in text and "transactional guarantee" in text
+    assert "partial output may remain" in text
+    assert "write-once-or-identical" in text
+    assert "fail-closed conflict" in text
+    assert "does not roll back" in text
+    assert "a failed generation writes nothing" not in text
 
