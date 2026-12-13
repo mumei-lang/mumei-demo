@@ -910,3 +910,157 @@ def test_closeout_missing_detection_state_controlled(tmp_path):
     assert result2.returncode != 0
     assert not out2.exists()
     assert "Traceback" not in result2.stderr
+
+
+# ---------- exact pin-set closure: partial omission never vacuous (B1-latest) ----------
+
+def _omit_formparser_pin(ev: Path) -> None:
+    manifest = json.loads((ev / "target_manifest.json").read_text())
+    for target in manifest["targets"]:
+        if target["run_id"] == "werkzeug_multipart_vulnerable":
+            target["files"] = [f for f in target["files"] if f["path"] != "werkzeug/formparser.py"]
+    (ev / "target_manifest.json").write_text(json.dumps(manifest))
+
+
+def _mutate_formparser(ev: Path) -> None:
+    victim = ev / "inputs/vulnerable/werkzeug/formparser.py"
+    data = victim.read_bytes()
+    victim.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+
+
+def test_partial_pin_omission_closeout_fail_closed(tmp_path):
+    """Partial pin-set omission closure: dropping one pin entry plus mutating
+    the omitted input is still controlled failure — never rc0 with a report."""
+    ev = evidence_copy(tmp_path, "ev-partial")
+    _omit_formparser_pin(ev)
+    _mutate_formparser(ev)
+    out = tmp_path / "report-partial.md"
+    result = closeout_cli("--evidence-root", ev, "--out", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_partial_pin_omission_without_mutation_still_fail_closed(tmp_path):
+    """The omission itself is a missing pin obligation — controlled problem
+    even when no input byte was mutated."""
+    ev = evidence_copy(tmp_path, "ev-partialonly")
+    _omit_formparser_pin(ev)
+    out = tmp_path / "report-partialonly.md"
+    result = closeout_cli("--evidence-root", ev, "--out", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_partial_pin_omission_problem_names_missing_entry(tmp_path):
+    """Nonvacuity: the controlled problem identifies the omitted pin entry."""
+    ev = evidence_copy(tmp_path, "ev-named")
+    _omit_formparser_pin(ev)
+    problems = adj.verify_input_pins(ev)
+    assert problems
+    assert any("omits pre-registered pin entries" in problem and "formparser.py" in problem for problem in problems)
+
+
+def test_extra_pin_entry_rejected(tmp_path):
+    """Exact-set closure is bidirectional: unexpected pin entries beyond the
+    pre-registered input surface are controlled problems."""
+    ev = evidence_copy(tmp_path, "ev-extra")
+    manifest = json.loads((ev / "target_manifest.json").read_text())
+    for target in manifest["targets"]:
+        if target["run_id"] == "werkzeug_multipart_vulnerable":
+            target["files"].append({"path": "werkzeug/evil_extra.py", "sha256": "0" * 64, "bytes": 1})
+    (ev / "target_manifest.json").write_text(json.dumps(manifest))
+    problems = adj.verify_input_pins(ev)
+    assert any("unexpected pin entries" in problem for problem in problems)
+
+
+def test_missing_run_target_rejected(tmp_path):
+    """Run-level partial omission: dropping the whole patched target erases its
+    pin obligations and is a controlled problem."""
+    ev = evidence_copy(tmp_path, "ev-norun")
+    manifest = json.loads((ev / "target_manifest.json").read_text())
+    manifest["targets"] = [t for t in manifest["targets"] if t["run_id"] == "werkzeug_multipart_vulnerable"]
+    (ev / "target_manifest.json").write_text(json.dumps(manifest))
+    problems = adj.verify_input_pins(ev)
+    assert any("run set differs" in problem for problem in problems)
+
+
+def test_valid_evidence_exact_pinset_regression():
+    """Nonvacuity regression: the committed evidence passes exact pin-set
+    closure with zero problems for both targets."""
+    assert adj.verify_input_pins(EVIDENCE) == []
+    import starlette_positive_control_adjudication as starlette_adj
+
+    assert starlette_adj.verify_input_pins(ROOT / "proofs/oss_positive_control_starlette_form_limit") == []
+
+
+# ---------- packet builder CLI controlled closure (B2-latest) ----------
+
+PACKET_SCRIPT = ROOT / "scripts/build_werkzeug_positive_control_adjudication_packet.py"
+
+
+def packet_cli(*args) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(PACKET_SCRIPT)] + [str(a) for a in args],
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.mark.parametrize("content,label,target", [
+    (b"null", "manifest-null", "target_manifest.json"),
+    (b"[]", "manifest-list", "target_manifest.json"),
+    (b"{}", "manifest-empty", "target_manifest.json"),
+    (b"null", "audit-null", "werkzeug_multipart_vulnerable.audit.json"),
+    (b"[]", "audit-list", "werkzeug_multipart_patched.audit.json"),
+    (b"{}", "triage-empty", "triage_verdicts.json"),
+    (b"null", "triage-null", "triage_verdicts.json"),
+])
+def test_packet_builder_wrong_shape_controlled_no_traceback(tmp_path, content, label, target):
+    """Packet builder CLI matches closeout/validator controlledness: wrong-shape
+    or pin-failing evidence exits nonzero with no traceback and nothing written."""
+    ev = evidence_copy(tmp_path, f"ev-pb-{label}")
+    (ev / target).write_bytes(content)
+    outdir = tmp_path / f"out-pb-{label}"
+    result = packet_cli("--evidence-root", ev, "--output-dir", outdir)
+    assert result.returncode != 0, label
+    assert "Traceback" not in result.stderr, label
+    written = list(outdir.iterdir()) if outdir.exists() else []
+    assert written == [], label
+
+
+def test_packet_builder_partial_omission_controlled(tmp_path):
+    ev = evidence_copy(tmp_path, "ev-pb-partial")
+    _omit_formparser_pin(ev)
+    _mutate_formparser(ev)
+    outdir = tmp_path / "out-pb-partial"
+    result = packet_cli("--evidence-root", ev, "--output-dir", outdir)
+    assert result.returncode != 0
+    assert "Traceback" not in result.stderr
+    written = list(outdir.iterdir()) if outdir.exists() else []
+    assert written == []
+
+
+def test_packet_builder_pin_mutation_controlled(tmp_path):
+    """Even with a valid manifest shape, a mutated pinned input is controlled
+    nonzero with no traceback in the packet builder CLI."""
+    ev = evidence_copy(tmp_path, "ev-pb-mutation")
+    victim = ev / "inputs/vulnerable/werkzeug/sansio/multipart.py"
+    data = victim.read_bytes()
+    victim.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    outdir = tmp_path / "out-pb-mutation"
+    result = packet_cli("--evidence-root", ev, "--output-dir", outdir)
+    assert result.returncode != 0
+    assert "Traceback" not in result.stderr
+    written = list(outdir.iterdir()) if outdir.exists() else []
+    assert written == []
+
+
+def test_packet_builder_valid_baseline_byte_identical(tmp_path):
+    """Regression: valid evidence still produces byte-identical committed bytes."""
+    outdir = tmp_path / "out-pb-valid"
+    result = packet_cli("--output-dir", outdir)
+    assert result.returncode == 0
+    for name in ("adjudication-packet.v0.json", "adjudication-template.v0.json"):
+        assert (outdir / name).read_bytes() == (PACKET_DIR / name).read_bytes()

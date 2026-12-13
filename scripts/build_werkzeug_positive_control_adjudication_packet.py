@@ -69,8 +69,15 @@ def main(argv=None) -> int:
         if (evidence_root / required).is_symlink():
             raise SystemExit(f"refusing symlink evidence artifact: {evidence_root / required}")
 
-    packet = adj.build_packet(evidence_root)
-    template = adj.build_empty_template(evidence_root)
+    try:
+        packet = adj.build_packet(evidence_root)
+        template = adj.build_empty_template(evidence_root)
+    except (ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:
+        # Pinned-evidence shape/pin failures are controlled operator-visible
+        # problems with nothing written — never an uncaught traceback,
+        # matching the closeout/validator surfaces.
+        print(f"pinned evidence read/validation failure; no packet written: {exc}", file=sys.stderr)
+        return 1
 
     packet_bytes = adj.canonical_bytes(packet)
     template_bytes = adj.canonical_bytes(template)

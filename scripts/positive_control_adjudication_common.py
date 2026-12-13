@@ -331,11 +331,38 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     shape_problems = target_manifest_shape_problems(manifest)
     if shape_problems:
         return shape_problems
-    for target in manifest.get("targets", []):
-        run_id = target.get("run_id")
+    # Exact pin-set closure: the manifest must pin exactly the pre-registered
+    # input surface — neither totally empty nor partially omitting any pin
+    # obligation. A dropped pin entry is a controlled problem, so a mutation
+    # of the omitted input can never pass vacuously.
+    targets = manifest["targets"]
+    manifest_run_ids = {target["run_id"] for target in targets}
+    if manifest_run_ids != set(config.run_ids):
+        problems.append(
+            "pinned target manifest run set differs from the pre-registered runs: "
+            f"missing {sorted(set(config.run_ids) - manifest_run_ids)} unexpected {sorted(manifest_run_ids - set(config.run_ids))}"
+        )
+        return problems
+    expected_by_side: dict[str, set[str]] = {}
+    for side, rel in config.input_rel_paths:
+        prefix = f"inputs/{side}/"
+        if rel.startswith(prefix):
+            expected_by_side.setdefault(side, set()).add(rel[len(prefix):])
+    for target in targets:
+        run_id = target["run_id"]
         run_side = config.run_side(run_id)
-        for entry in target.get("files", []):
-            rel = f"inputs/{run_side}/" + str(entry.get("path", ""))
+        expected_files = expected_by_side.get(run_side, set())
+        pinned_files = {entry["path"] for entry in target["files"]}
+        missing = sorted(expected_files - pinned_files)
+        extra = sorted(pinned_files - expected_files)
+        if missing:
+            problems.append(f"pinned target manifest target {run_id} omits pre-registered pin entries: {missing}")
+        if extra:
+            problems.append(f"pinned target manifest target {run_id} carries unexpected pin entries: {extra}")
+        if missing or extra:
+            continue
+        for entry in target["files"]:
+            rel = f"inputs/{run_side}/" + str(entry["path"])
             path = evidence_root / rel
             if not path.is_file():
                 problems.append(f"pinned input missing: {rel}")
