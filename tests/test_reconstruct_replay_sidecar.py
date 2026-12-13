@@ -159,6 +159,20 @@ PARTIAL_EXECUTOR_SOURCE = (
     "if 'sleep' in content: time.sleep(3)\n"
     "print(json.dumps({\"status\":\"failed\" if \"buggy\" in content else \"success\"}))\n"
 )
+BUGGY_TIMEOUT_EXECUTOR_SOURCE = (
+    "#!/usr/bin/env python3\n"
+    "import json,sys,time,pathlib\n"
+    "content=pathlib.Path(sys.argv[-1]).read_text()\n"
+    "if 'buggy' in content: time.sleep(3)\n"
+    "print(json.dumps({\"status\":\"success\"}))\n"
+)
+BUGGY_TIMEOUT_FIXED_MISMATCH_EXECUTOR_SOURCE = (
+    "#!/usr/bin/env python3\n"
+    "import json,sys,time,pathlib\n"
+    "content=pathlib.Path(sys.argv[-1]).read_text()\n"
+    "if 'buggy' in content: time.sleep(3)\n"
+    "print(json.dumps({\"status\":\"failed\"}))\n"
+)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -270,6 +284,44 @@ def test_partial_replay_distinguishes_compared_and_not_established_rows(tmp_path
     assert report["replay_rows"]["X/run1"]["status"] == "reproduced"
     assert report["replay_rows"]["Y/run1"]["status"] == "not_established"
     assert report["replay_coverage"]["rows_replayed"] == 2
+
+
+def test_mixed_timeout_and_executed_match_is_not_established_not_diverged(tmp_path, capsys):
+    executor = write_executable(tmp_path / "buggy-timeout-executor", BUGGY_TIMEOUT_EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    row = report["replay_rows"]["X/run1"]
+    assert row["variants"]["buggy"]["replay"] == "not_established"
+    assert row["variants"]["buggy"]["verdict"] == "not_established"
+    assert row["variants"]["fixed"]["replay"] == "executed"
+    assert row["variants"]["fixed"]["verdict"] == "proven"
+    assert row["variants"]["fixed"]["match"] is True
+    assert row["status"] == "not_established"
+    assert report["replay_summary"] == {"reproduced": 0, "diverged": 0, "not_established": 1}
+    assert report["closure_status"] == "not_established"
+    assert sum(report["replay_summary"].values()) == report["replay_coverage"]["rows_replayed"] == len(report["replay_rows"]) == 1
+
+
+def test_mixed_timeout_and_executed_mismatch_remains_diverged(tmp_path, capsys):
+    executor = write_executable(tmp_path / "buggy-timeout-fixed-mismatch-executor", BUGGY_TIMEOUT_FIXED_MISMATCH_EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    row = report["replay_rows"]["X/run1"]
+    assert row["variants"]["buggy"]["replay"] == "not_established"
+    assert row["variants"]["fixed"]["replay"] == "executed"
+    assert row["variants"]["fixed"]["verdict"] == "refuted"
+    assert row["variants"]["fixed"]["expected"] == "proven"
+    assert row["variants"]["fixed"]["match"] is False
+    assert row["status"] == "diverged"
+    assert report["replay_summary"] == {"reproduced": 0, "diverged": 1, "not_established": 0}
+    assert report["closure_status"] == "fail_closed"
+    assert sum(report["replay_summary"].values()) == report["replay_coverage"]["rows_replayed"] == len(report["replay_rows"]) == 1
 
 
 def test_verdict_divergence_remains_fail_closed_nonvacuity_control(tmp_path, capsys):
