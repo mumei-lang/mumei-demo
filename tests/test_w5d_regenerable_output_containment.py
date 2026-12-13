@@ -35,7 +35,10 @@ import replay_requires_witness as rw  # noqa: E402
 import run_contract_bench as cb  # noqa: E402
 
 # sha256+size pins measured pre/post migration — byte-identical across both
-# variants for all eleven surfaces (see module docstring harness description)
+# variants for all eleven surfaces (see module docstring harness description).
+# recon-final was intentionally re-pinned by the replay-sidecar hardening:
+# its empty-ports fixture is a vacuous closure hazard, now a controlled invalid
+# report rather than the pre-hardening compared/rc0 layout.
 PINS = {
     "copytiers": (354, "00756c0dcd073cf053d6c5b34908996680514d073bb5ea4a5a94378bb7747d54"),
     "semcopy": (333, "2c06bf694261a4bbde80cb44acf318df85ddda1e3108802092d54a292df25678"),
@@ -46,7 +49,7 @@ PINS = {
     "replaywitness": (342, "f0c5ea8d14102b0a872514db2fe79f4108ca516e665fa108e7e0577e0e7facff"),
     "asmchain": (1810, "5761f50d78416bbd60be9998ee7a0732fc7008419f9a87051acf62c14a17a69f"),
     "recon-early": (217, "2e2fa736d6273557365f7312fc6facfd7f511c8adfeeea5c4f4c1408344ce43c"),
-    "recon-final": (1699, "5083271d95fb335b9736eac1ebde8069e2889f3109daaffb6b0acbbd683204af"),
+    "recon-final": (286, "8614a48273fae5d2acd331f78abfc0827744abe5b66729f9d42b79a673e3fdee"),
     "replcheck": (358, "0dfa68b49be4f593f389343d9142aaea57e92c4f0907123e1f2cff3293bb64ee"),
 }
 

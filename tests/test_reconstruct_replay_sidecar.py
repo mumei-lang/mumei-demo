@@ -6,6 +6,7 @@ Evidence scope: machinery behavior only.
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -121,8 +122,9 @@ def test_close_round_port_verification_without_executor(tmp_path):
     assert report["ports"]["summary"]["verified_rows"] == 1
     assert report["replay_rows"] == {}
     assert report["executor"]["byte_identity"] == "rebuilt_non_identical"
-    # closure is compared when ports pass and no divergences exist (no rows replayed)
-    assert rc in (0, 1)
+    # hardening: no replayed rows is incomplete evidence, never vacuous success
+    assert rc == 1
+    assert report["closure_status"] == "not_established"
 
 
 @pytest.mark.parametrize("variant,expected", [("buggy", "refuted"), ("fixed", "proven")])
@@ -138,3 +140,380 @@ def test_row_expected_outcome_extraction_shape(variant, expected):
     row_id = ref.replace("rows[id=", "").replace(",run=", "/run").rstrip("]")
     assert row_id == "TS01-D01/run1"
     assert row["baseline_label_reference"][f"{variant}_outcome"] == expected
+
+
+# ---------- fail-closed hardening regression tests ----------
+
+FIXED_VALID_EXECUTOR = Path("/tmp/mumei-demo-replay-sidecar-test-executor")
+VALID_BASELINE_PIN = (2852, "93b52341ed332701241e635f9703ee1ca7a70d56866e81d861f106a636ad2717")
+EXECUTOR_SOURCE = (
+    "#!/usr/bin/env python3\n"
+    "import json,sys,pathlib\n"
+    "content=pathlib.Path(sys.argv[-1]).read_text()\n"
+    "print(json.dumps({\"status\":\"failed\" if \"buggy\" in content else \"success\"}))\n"
+)
+PARTIAL_EXECUTOR_SOURCE = (
+    "#!/usr/bin/env python3\n"
+    "import json,sys,time,pathlib\n"
+    "content=pathlib.Path(sys.argv[-1]).read_text()\n"
+    "if 'sleep' in content: time.sleep(3)\n"
+    "print(json.dumps({\"status\":\"failed\" if \"buggy\" in content else \"success\"}))\n"
+)
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_executable(path: Path, source: str) -> Path:
+    path.write_text(source)
+    path.chmod(0o755)
+    return path
+
+
+def make_hardening_case(tmp_path: Path, *, rows=("X",), sleep_rows=(), diverge_fixed=False, write_recorded=True):
+    root = tmp_path
+    round_dir = root / "evidence/iteration2/roundX"
+    round_dir.mkdir(parents=True)
+    ports = {}
+    recorded_rows = []
+    for row in rows:
+        port_dir = root / "ports" / row
+        port_dir.mkdir(parents=True)
+        suffix = b"-sleep" if row in sleep_rows else b""
+        buggy = b"buggy" + suffix
+        fixed = b"fixed" + suffix
+        write(port_dir / "buggy.mm", buggy)
+        write(port_dir / "fixed.mm", fixed)
+        ports[f"{row}/run1"] = {
+            "port_path_in_producer_repo": f"ports/{row}",
+            "buggy_mm_sha256": sha256_bytes(buggy),
+            "fixed_mm_sha256": sha256_bytes(fixed),
+        }
+        recorded_rows.append({
+            "baseline_label_reference": {
+                "artifact_row_reference": f"rows[id={row},run=1]",
+                "buggy_outcome": "refuted",
+                "fixed_outcome": "refuted" if diverge_fixed else "proven",
+            }
+        })
+    manifest = {
+        "binding": {"frozen_plan_digest": "0" * 64},
+        "executor": {"sha256": "1" * 64},
+        "ports": ports,
+    }
+    (round_dir / "replay_sidecar_manifest.json").write_text(json.dumps(manifest))
+    if write_recorded:
+        (round_dir / "report.training.json").write_text(json.dumps({"rows": recorded_rows}))
+    return root, round_dir, root / "report.json"
+
+
+def strict_report(path: Path):
+    return rrs.strict_json_loads_bytes(path.read_bytes(), "test report")
+
+
+def strict_stdout(capsys):
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert captured.out
+    return rrs.strict_json_loads_bytes(captured.out.encode("utf-8"), "stdout")
+
+
+def test_valid_replay_baseline_output_bytes_unchanged(tmp_path, capsys):
+    write_executable(FIXED_VALID_EXECUTOR, EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, FIXED_VALID_EXECUTOR, out, [], 5)
+    stdout = strict_stdout(capsys)
+    data = out.read_bytes()
+    assert rc == 0
+    assert stdout["closure_status"] == "compared"
+    assert (len(data), hashlib.sha256(data).hexdigest()) == VALID_BASELINE_PIN
+    parsed = strict_report(out)
+    assert parsed["closure_status"] == "compared"
+    assert parsed["replay_summary"] == {"reproduced": 1, "diverged": 0, "not_established": 0}
+    assert parsed["replay_coverage"]["rows_replayed"] == 1
+
+
+def test_executor_missing_is_not_vacuously_compared(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 5)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["closure_status"] == "not_established"
+    assert report["closure_status"] == "not_established"
+    assert report["replay_coverage"]["rows_replayed"] == 0
+    assert report["replay_coverage"]["port_rows_without_recorded_report_row"] == ["X/run1"]
+
+
+def test_executor_timeout_is_not_established_not_compared(tmp_path, capsys):
+    sleeper = write_executable(tmp_path / "sleep-executor", "#!/usr/bin/env python3\nimport time\ntime.sleep(3)\n")
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, sleeper, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["closure_status"] == "not_established"
+    assert report["replay_summary"] == {"reproduced": 0, "diverged": 0, "not_established": 1}
+    assert report["replay_rows"]["X/run1"]["status"] == "not_established"
+
+
+def test_partial_replay_distinguishes_compared_and_not_established_rows(tmp_path, capsys):
+    executor = write_executable(tmp_path / "partial-executor", PARTIAL_EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path, rows=("X", "Y"), sleep_rows=("Y",))
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["closure_status"] == "not_established"
+    assert report["replay_summary"] == {"reproduced": 1, "diverged": 0, "not_established": 1}
+    assert report["replay_rows"]["X/run1"]["status"] == "reproduced"
+    assert report["replay_rows"]["Y/run1"]["status"] == "not_established"
+    assert report["replay_coverage"]["rows_replayed"] == 2
+
+
+def test_verdict_divergence_remains_fail_closed_nonvacuity_control(tmp_path, capsys):
+    write_executable(FIXED_VALID_EXECUTOR, EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path, diverge_fixed=True)
+    rc = rrs.close_round(root, round_dir, FIXED_VALID_EXECUTOR, out, [], 5)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["closure_status"] == "fail_closed"
+    assert report["replay_summary"]["diverged"] == 1
+    assert report["replay_rows"]["X/run1"]["status"] == "diverged"
+
+
+@pytest.mark.parametrize("target_kind", ["inside-round", "inside-evidence"])
+def test_report_inside_round_or_evidence_tree_rejected_before_write(tmp_path, capsys, target_kind):
+    root, round_dir, _out = make_hardening_case(tmp_path)
+    target = round_dir / "embedded.json" if target_kind == "inside-round" else root / "evidence" / "other.json"
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", target, [], 1)
+    stdout = strict_stdout(capsys)
+    assert rc == 2
+    assert stdout["status"] == "write_refused"
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("raw,expected", [
+    (b"{", "malformed JSON"),
+    (b'{"binding":{},"binding":{},"executor":{},"ports":{}}', "duplicate object key"),
+    (b'{"binding":{"frozen_plan_digest":NaN},"executor":{},"ports":{}}', "non-finite JSON constant"),
+    (b'{"binding":{"frozen_plan_digest":Infinity},"executor":{},"ports":{}}', "non-finite JSON constant"),
+    (b'{"binding":{"frozen_plan_digest":1e999},"executor":{},"ports":{}}', "overflows to non-finite"),
+    (b'{"binding":{"frozen_plan_digest":-1e999},"executor":{},"ports":{}}', "overflows to non-finite"),
+    (b'\xff', "invalid UTF-8"),
+])
+def test_manifest_strict_json_fail_closed_controlled_report(tmp_path, capsys, raw, expected):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    (round_dir / "replay_sidecar_manifest.json").write_bytes(raw)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert any(expected in problem for problem in report["problems"])
+
+
+def test_strict_json_finite_float_still_accepted():
+    assert rrs.strict_json_loads_bytes(b'{"x":1e308}', "finite")["x"] == 1e308
+
+
+@pytest.mark.parametrize("mutation,expected", [
+    (lambda m: m.pop("ports"), "manifest.ports is missing"),
+    (lambda m: m.__setitem__("ports", []), "manifest.ports is not an object"),
+    (lambda m: m.__setitem__("ports", {}), "vacuous replay closure"),
+    (lambda m: m["binding"].__setitem__("frozen_plan_digest", 42), "frozen_plan_digest is not a string"),
+    (lambda m: m["executor"].__setitem__("sha256", []), "executor.sha256 is not a string"),
+    (lambda m: m["ports"]["X/run1"].__setitem__("port_path_in_producer_repo", "../ports/X"), "strict contained relative path"),
+    (lambda m: m["ports"]["X/run1"].__setitem__("port_path_in_producer_repo", "/tmp/ports/X"), "strict contained relative path"),
+    (lambda m: m["ports"]["X/run1"].__setitem__("buggy_mm_sha256", True), "lowercase hex sha256"),
+])
+def test_manifest_shape_type_and_traversal_controlled_invalid(tmp_path, capsys, mutation, expected):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    manifest = json.loads((round_dir / "replay_sidecar_manifest.json").read_text())
+    mutation(manifest)
+    (round_dir / "replay_sidecar_manifest.json").write_text(json.dumps(manifest))
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["status"] == "invalid"
+    assert any(expected in problem for problem in report["problems"])
+
+
+def test_manifest_symlink_rejected_before_any_input_byte_read(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    manifest = round_dir / "replay_sidecar_manifest.json"
+    victim = tmp_path / "byte-identical-manifest-victim.json"
+    victim.write_bytes(manifest.read_bytes())
+    before = victim.stat()
+    manifest.unlink()
+    manifest.symlink_to(victim)
+    read_calls = []
+    original_read_bytes = Path.read_bytes
+
+    def traced_read_bytes(self):
+        read_calls.append(str(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(Path, "read_bytes", traced_read_bytes)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    monkeypatch.undo()
+    strict_stdout(capsys)
+    report = strict_report(out)
+    after = victim.stat()
+    assert rc == 1
+    assert report["status"] == "invalid"
+    assert any("symlink" in problem for problem in report["problems"])
+    assert read_calls == []
+    assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
+
+
+def test_port_parent_symlink_rejected_before_port_byte_read(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    real_ports = tmp_path / "ports-real"
+    (tmp_path / "ports").rename(real_ports)
+    (tmp_path / "ports").symlink_to(real_ports, target_is_directory=True)
+    read_calls = []
+    original_read_bytes = Path.read_bytes
+
+    def traced_read_bytes(self):
+        read_calls.append(str(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(Path, "read_bytes", traced_read_bytes)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    monkeypatch.undo()
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["closure_status"] == "fail_closed"
+    check = report["ports"]["rows"]["X/run1"]["checks"]["buggy.mm"]
+    assert check["status"] == "invalid"
+    assert "symlink" in check["problem"]
+    assert not any(path.endswith(("buggy.mm", "fixed.mm")) for path in read_calls)
+
+
+def test_port_nonregular_fifo_rejected_without_read_or_hang(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    fifo = tmp_path / "ports/X/buggy.mm"
+    fifo.unlink()
+    os.mkfifo(fifo)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["ports"]["rows"]["X/run1"]["checks"]["buggy.mm"]["status"] == "invalid"
+    assert report["closure_status"] == "fail_closed"
+
+
+def test_executor_symlink_byte_identical_victim_rejected_before_hash_or_execute(tmp_path, capsys, monkeypatch):
+    write_executable(FIXED_VALID_EXECUTOR, EXECUTOR_SOURCE)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    victim = tmp_path / "executor-victim"
+    victim.write_bytes(FIXED_VALID_EXECUTOR.read_bytes())
+    victim.chmod(0o755)
+    link = tmp_path / "executor-link"
+    link.symlink_to(victim)
+    read_calls = []
+    original_read_bytes = Path.read_bytes
+
+    def traced_read_bytes(self):
+        read_calls.append(str(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(Path, "read_bytes", traced_read_bytes)
+    rc = rrs.close_round(root, round_dir, link, out, [], 1)
+    monkeypatch.undo()
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["status"] == "invalid"
+    assert not any(str(victim) == path or str(link) == path for path in read_calls)
+
+
+def test_z3_symlink_rejected_before_digest_read(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    z3 = tmp_path / "z3-runtime/lib"
+    z3.mkdir(parents=True)
+    victim = tmp_path / "z3-victim"
+    victim.write_bytes(b"not official z3")
+    (z3 / "libz3.so").symlink_to(victim)
+    read_calls = []
+    original_read_bytes = Path.read_bytes
+
+    def traced_read_bytes(self):
+        read_calls.append(str(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(Path, "read_bytes", traced_read_bytes)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    monkeypatch.undo()
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["z3_runtime"]["status"] == "invalid"
+    assert str(z3 / "libz3.so") not in read_calls
+    assert str(victim) not in read_calls
+
+
+def test_recorded_report_malformed_or_type_mismatch_controlled_invalid(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    (round_dir / "report.training.json").write_text("{")
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["status"] == "invalid"
+    assert any("recorded report" in problem for problem in report["problems"])
+
+
+def test_cli_output_symlink_write_refusal_is_strict_json_without_traceback(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    victim = tmp_path / "victim.json"
+    victim.write_bytes(b"victim-original")
+    out.symlink_to(victim)
+    argv = [
+        "--repo", str(root),
+        "--round", "evidence/iteration2/roundX",
+        "--executor", str(tmp_path / "missing-executor"),
+        "--report", str(out),
+    ]
+    rc = rrs.main(argv)
+    stdout = strict_stdout(capsys)
+    assert rc == 2
+    assert stdout["status"] == "write_refused"
+    assert victim.read_bytes() == b"victim-original"
+
+
+def test_port_nonregular_parent_component_rejected(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    blocker = tmp_path / "ports/X-as-file"
+    blocker.write_bytes(b"not a directory")
+    manifest = json.loads((round_dir / "replay_sidecar_manifest.json").read_text())
+    manifest["ports"]["X/run1"]["port_path_in_producer_repo"] = "ports/X-as-file/child"
+    (round_dir / "replay_sidecar_manifest.json").write_text(json.dumps(manifest))
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert report["ports"]["rows"]["X/run1"]["checks"]["buggy.mm"]["status"] == "invalid"
+    assert "non-directory parent" in report["ports"]["rows"]["X/run1"]["checks"]["buggy.mm"]["problem"]
+
+
+def test_cli_malformed_manifest_controlled_invalid_no_traceback(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    (round_dir / "replay_sidecar_manifest.json").write_text("{")
+    rc = rrs.main([
+        "--repo", str(root),
+        "--round", "evidence/iteration2/roundX",
+        "--executor", str(tmp_path / "missing-executor"),
+        "--report", str(out),
+    ])
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
