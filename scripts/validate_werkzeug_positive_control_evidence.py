@@ -867,6 +867,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 for key in ("artifact_path", "source_path"):
                     if not isinstance(row[key], str):
                         problems.append(f"input snapshot {key} is not a path string for {artifact_path}")
+                if type(row["bytes"]) is not int:
+                    problems.append(f"input snapshot bytes is not an integer for {artifact_path}")
                 if row != expected_row:
                     problems.append(f"input snapshot row mismatch for {artifact_path}")
                 data = files.get(artifact_path)
@@ -1065,10 +1067,12 @@ def _validate(root: Path, repo_root: Path) -> dict:
                     )
             if len(triage_rows) != len(expected_rows):
                 problems.append("triage row count does not match machine finding count")
-            for row in triage_rows:
+            for index, row in enumerate(triage_rows):
                 if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                     problems.append("triage row keys mismatch")
                     continue
+                if type(row["candidate_match"]) is not bool:
+                    problems.append(f"triage candidate_match is not a boolean at row {index}")
                 if not isinstance(row["file"], str):
                     problems.append("triage file is not a path string")
                 if not isinstance(row["run_id"], str):

@@ -431,6 +431,8 @@ def _validate(
             for key in ("artifact_path", "source_path"):
                 if not isinstance(row[key], str):
                     problems.append(f"input snapshot {key} is not a path string for {artifact_path}")
+            if type(row["bytes"]) is not int:
+                problems.append(f"input snapshot bytes is not an integer for {artifact_path}")
             if row != expected_row:
                 problems.append(f"input snapshot row mismatch for {artifact_path}")
             if data is None or len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
