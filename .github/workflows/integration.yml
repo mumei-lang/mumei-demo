@@ -65,7 +65,7 @@ jobs:
       - name: Check ymd2ord public evidence bundle
         run: python -m pytest -q tests/test_ymd2ord_public_evidence.py
       - name: Check release acceptance contract
-        run: python -m pytest -q tests/test_release_acceptance_contract.py
+        run: python -m pytest -q tests/test_release_acceptance_contract.py tests/test_release_decision_sheet.py
       - name: Recheck hosted consumer adoption attempt evidence
         run: python -m pytest -q tests/test_fresh_consumer_github_hosted_timing.py
       - name: Check pull-request adoption timing preregistration
