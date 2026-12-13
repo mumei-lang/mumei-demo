@@ -121,6 +121,8 @@ def build_closeout(
         triage_shape = adj.triage_shape_problems(triage)
         if triage_shape:
             raise ValueError("pinned triage verdicts shape invalid: " + "; ".join(triage_shape[:5]))
+        if not isinstance(triage.get("positive_control_detection_state"), str):
+            raise ValueError("pinned triage verdicts positive_control_detection_state is not a string")
         detection_state = triage["positive_control_detection_state"]
         packet_rows = adj.derive_packet_rows(evidence_root)
     except (ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:

@@ -886,3 +886,27 @@ def test_validate_valid_template_regression(tmp_path):
     result = validator.validate(sheet, EVIDENCE)
     assert result["outcome"] == "valid"
     assert result["completeness"] == "pending_independent_human"
+
+
+def test_closeout_missing_detection_state_controlled(tmp_path):
+    """A triage artifact with valid rows but missing/non-string detection state
+    is a controlled failure at the consumption point — never a traceback."""
+    ev = evidence_copy(tmp_path, "ev-nostate")
+    triage = json.loads((ev / "triage_verdicts.json").read_text())
+    del triage["positive_control_detection_state"]
+    (ev / "triage_verdicts.json").write_text(json.dumps(triage))
+    out = tmp_path / "report-nostate.md"
+    result = closeout_cli("--evidence-root", ev, "--out", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+    # non-string variant
+    ev2 = evidence_copy(tmp_path, "ev-nullstate")
+    triage2 = json.loads((ev2 / "triage_verdicts.json").read_text())
+    triage2["positive_control_detection_state"] = None
+    (ev2 / "triage_verdicts.json").write_text(json.dumps(triage2))
+    out2 = tmp_path / "report-nullstate.md"
+    result2 = closeout_cli("--evidence-root", ev2, "--out", out2)
+    assert result2.returncode != 0
+    assert not out2.exists()
+    assert "Traceback" not in result2.stderr

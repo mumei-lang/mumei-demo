@@ -298,8 +298,6 @@ def triage_shape_problems(triage: Any) -> list[str]:
     if not isinstance(triage, dict):
         return ["pinned triage verdicts is not a JSON object"]
     problems: list[str] = []
-    if not isinstance(triage.get("positive_control_detection_state"), str):
-        problems.append("pinned triage verdicts positive_control_detection_state is not a string")
     rows = triage.get("rows")
     if not isinstance(rows, list):
         problems.append("pinned triage verdicts rows is not an array")
