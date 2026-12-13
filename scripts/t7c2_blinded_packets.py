@@ -1475,11 +1475,7 @@ def _is_untouched_template_row(row: dict[str, Any]) -> bool:
     )
 
 
-PROVENANCE_BINDING_BOUNDARY = (
-    "provenance binding verdict — channel attribution and process evidence only, "
-    "never proof of humanity, independence, verdict truth, approval, correctness, "
-    "adequacy, or production acceptance"
-)
+PROVENANCE_BINDING_BOUNDARY = sheet_provenance.VERDICT_BOUNDARY
 
 
 def score_reviewer_verdicts(
