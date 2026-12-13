@@ -17,7 +17,7 @@ def check_input(path: Path) -> None:
     try:
         problems = common.pinned_input_read_problems(path)
     except OSError as exc:
-        raise EvidenceReadError(f"evidence input unreadable: {path}: {exc.strerror}") from None
+        raise EvidenceReadError(f"evidence input unreadable: {path}: {exc.strerror or exc}") from None
     if problems:
         raise EvidenceReadError("evidence input containment violation: " + "; ".join(problems))
 
@@ -27,7 +27,7 @@ def read_input(path: Path) -> bytes:
     try:
         return path.read_bytes()
     except OSError as exc:
-        raise EvidenceReadError(f"evidence input unreadable: {path}: {exc.strerror}") from None
+        raise EvidenceReadError(f"evidence input unreadable: {path}: {exc.strerror or exc}") from None
 
 
 def scan_execution_tree(root: Path, allowed_dirs: set[str]) -> list[str]:
@@ -38,7 +38,7 @@ def scan_execution_tree(root: Path, allowed_dirs: set[str]) -> list[str]:
         except FileNotFoundError:
             raise EvidenceReadError("artifact root missing") from None
         except OSError as exc:
-            raise EvidenceReadError(f"artifact scan error: {path}: {exc.strerror}") from None
+            raise EvidenceReadError(f"artifact scan error: {path}: {exc.strerror or exc}") from None
         if stat.S_ISLNK(mode):
             if path == root:
                 raise EvidenceReadError("artifact root is a symlink")
@@ -67,7 +67,7 @@ def scan_execution_tree(root: Path, allowed_dirs: set[str]) -> list[str]:
                     else:
                         raise EvidenceReadError(f"non-regular artifact entry (FIFO/socket/device): {rel}")
         except OSError as exc:
-            raise EvidenceReadError(f"artifact scan error: {current}: {exc.strerror}") from None
+            raise EvidenceReadError(f"artifact scan error: {current}: {exc.strerror or exc}") from None
     return sorted(files)
 
 

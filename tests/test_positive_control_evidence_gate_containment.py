@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import errno
 import json
 import os
 import shutil
@@ -184,13 +183,14 @@ def test_evidence_open_refusal_is_controlled(name, rel, tmp_path, monkeypatch, c
 
     def deny(path, *args, **kwargs):
         if path == victim:
-            raise PermissionError(errno.EACCES, "Permission denied")
+            raise PermissionError("Permission denied")
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", deny)
     result = invoke(name, bundle, cli=True, capsys=capsys)
     assert_refused(result, "evidence input unreadable")
     assert str(victim) in result["problems"][0]
+    assert result["problems"][0].endswith("Permission denied")
 
 
 def test_starlette_optional_report_open_refusal_is_controlled(tmp_path, monkeypatch, capsys):
@@ -199,7 +199,7 @@ def test_starlette_optional_report_open_refusal_is_controlled(tmp_path, monkeypa
 
     def deny(path, *args, **kwargs):
         if path == REPORT:
-            raise PermissionError(errno.EACCES, "Permission denied")
+            raise PermissionError("Permission denied")
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", deny)
@@ -216,18 +216,29 @@ def test_clean_tree_reads_each_artifact_exactly_once(name, tmp_path, track_open)
     assert sorted(track_open) == sorted([*(bundle / rel for rel in FILES[name]), *([report] if report else [])])
 
 
-def test_tree_preflight_mutant_reads_evidence_before_refusing_link(tmp_path, monkeypatch, track_open):
-    bundle = make_bundle("starlette", tmp_path)
-    license_path = bundle / "starlette-LICENSE.md"
+@pytest.mark.parametrize("name", FILES)
+def test_tree_preflight_mutant_reads_evidence_before_refusing_link(name, tmp_path, monkeypatch, track_open):
+    bundle = make_bundle(name, tmp_path)
+    license_path = next(bundle.glob(f"{name}-LICENSE.*"))
     contaminate(license_path, "link", tmp_path / "license-victim")
     track_open.clear()
-    assert_refused(invoke("starlette", bundle), "symlink")
+    assert_refused(invoke(name, bundle), "symlink")
     assert not track_open
 
-    monkeypatch.setattr(starlette, "scan_execution_tree", lambda *_: FILES["starlette"])
-    assert_refused(invoke("starlette", bundle), "symlink")
+    monkeypatch.setattr(starlette if name == "starlette" else werkzeug, "scan_execution_tree", lambda *_: FILES[name])
+    assert_refused(invoke(name, bundle), "symlink")
     assert bundle / "target_manifest.json" in track_open
     assert license_path not in track_open
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_unpinned_manifest_stops_before_opening_other_artifacts(name, tmp_path, track_open):
+    bundle = make_bundle(name, tmp_path)
+    manifest = bundle / "target_manifest.json"
+    manifest.write_bytes(manifest.read_bytes() + b"\n")
+    track_open.clear()
+    assert_refused(invoke(name, bundle), "does not match the merged pre-registration digest")
+    assert track_open == [manifest]
 
 
 @pytest.mark.parametrize("name", FILES)

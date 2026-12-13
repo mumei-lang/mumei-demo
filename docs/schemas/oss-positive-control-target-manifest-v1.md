@@ -138,7 +138,9 @@ pre-registered input directories and the exact regular-file set are allowed;
 symlinks (including dangling links) and non-regular entries are rejected.
 Manifest and run-row paths select only from that inventory. Execution JSON is
 strict UTF-8 and rejects duplicate object keys and non-finite numbers.
-Containment, read, and parse failures do not establish evidence.
+Containment, read, and parse failures do not establish evidence. The
+preflight checks a stable tree; it does not guarantee containment if another
+process modifies the tree concurrently.
 
 ## Measurement boundary
 

@@ -107,7 +107,8 @@ pre-registered input directories and regular files are allowed; symlinks
 execution report must also be a regular file with no symlink component.
 Execution JSON is strict UTF-8 and rejects duplicate object keys and
 non-finite numbers. Containment, read, and parse failures do not establish
-evidence.
+evidence. The preflight checks a stable tree; it does not guarantee
+containment if another process modifies the tree concurrently.
 
 ## Measurement boundary
 

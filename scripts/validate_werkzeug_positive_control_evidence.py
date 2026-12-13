@@ -717,11 +717,10 @@ def _validate(root: Path, repo_root: Path) -> dict:
             missing = sorted(expected_files - present)
             extra = sorted(present - expected_files)
             return {"outcome": "not_established", "problems": [f"closed artifact set mismatch: missing={missing} extra={extra}"]}
-        files = {rel: read_input(root / rel) for rel in paths}
+        target_bytes = read_input(root / "target_manifest.json")
     except EvidenceReadError as exc:
         return {"outcome": "not_established", "problems": [str(exc)]}
 
-    target_bytes = files["target_manifest.json"]
     if sha256_bytes(target_bytes) != TARGET_MANIFEST_SHA256:
         problems.append("target manifest does not match the merged pre-registration digest")
     manifest = json_object(target_bytes, "target_manifest.json", problems)
@@ -735,6 +734,12 @@ def _validate(root: Path, repo_root: Path) -> dict:
         return {"outcome": "not_established", "problems": problems}
     if set(artifact_policy.get("exact_execution_files", [])) != set(EXPECTED_ARTIFACT_FILES):
         problems.append("artifact_policy exact_execution_files does not match the frozen exact artifact file set")
+
+    try:
+        files = {"target_manifest.json": target_bytes}
+        files.update((rel, read_input(root / rel)) for rel in paths if rel != "target_manifest.json")
+    except EvidenceReadError as exc:
+        return {"outcome": "not_established", "problems": [str(exc)]}
 
     # Merge binding: the merge commit must be an ancestor of the execution
     # checkout. The measurement runs on a main checkout in practice; any
