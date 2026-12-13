@@ -171,8 +171,37 @@ same packet. Other dispositions must keep it null.
 `decisive_positive_adjudications`, `human_attested_false_positive_rate`,
 `human_attested_positive_precision`, `blinded_defect_visibility_counts`,
 `machine_detection_rate_of_primary_human_defect_reports`, `inter_rater`,
-`digest_pins`, `boundary`, and optionally `not_measurable_reason` when
-fail-closed defense-in-depth prevents measured status after validation.
+`digest_pins`, `provenance_binding`, `boundary`, and optionally
+`not_measurable_reason` when fail-closed defense-in-depth prevents measured
+status after validation.
+
+`provenance_binding` is always present and contains exactly `mode`, `sheets`,
+and `boundary`. In default mode (`--sheet-provenance` not supplied) `mode` is
+`unbound`, `sheets` is the empty object, and no provenance binding check was
+performed: the score does not require I1 provenance at all in this mode, and
+the binding state of every sheet is `not_established`. In strict mode (one
+`--sheet-provenance SHEET=DIR` pair per `--adjudications` sheet, paired by the
+exact path string) `mode` is `strict` and `sheets` maps each adjudication
+reviewer id to exactly `verdict_artifact_sha256` (SHA-256 of the canonical
+binding-verdict artifact bytes) and `intake_session_id`. Strict mode is
+verify-first: every adjudication sheet's exact bytes must verify as the
+terminal artifact of its paired sealed I1 intake session before any score
+output is written; an unbound sheet exits nonzero and no score output is
+written or modified (never write-then-delete). Byte identity is closed by
+read-once consumption: each adjudication sheet's bytes are read exactly once
+per score invocation, and validation, digest pinning, scoring, and the strict
+provenance verification all consume that single bytes object, so a file
+swapped on disk after the read cannot make the verifier bind bytes other than
+the scored bytes. In strict mode the score output
+itself is write-once evidence: a differing pre-existing output is never
+overwritten and only a byte-identical collision is tolerated. Only finding
+adjudication sheets are bound; blinded-stage sheets are upstream inputs to the
+adjudication sheets — already carryover-pinned by byte digest inside each
+adjudication sheet — and are intentionally not bound themselves. The `boundary`
+string states that a binding verdict is channel attribution and process
+evidence only, never proof of humanity, independence, verdict truth, approval,
+correctness, adequacy, or production acceptance; binding never promotes any
+sheet beyond that boundary.
 
 `review_duration_metrics` contains exactly `median_seconds`,
 `p90_seconds_nearest_rank`, and `total_seconds`. `inter_rater` contains exactly
