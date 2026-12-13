@@ -423,6 +423,8 @@ def _validate(
                 "bytes": pin["bytes"],
                 "sha256": pin["sha256"],
             }
+            if type(row["bytes"]) is not int:
+                problems.append(f"input snapshot bytes is not an integer for {artifact_path}")
             if row != expected_row:
                 problems.append(f"input snapshot row mismatch for {artifact_path}")
             if data is None or len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:

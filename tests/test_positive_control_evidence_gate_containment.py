@@ -13,7 +13,7 @@ import pytest
 import scripts.validate_starlette_positive_control_evidence as starlette
 import scripts.validate_werkzeug_positive_control_evidence as werkzeug
 from tests.test_starlette_positive_control_evidence_validator import EXACT_FILES
-from tests.test_werkzeug_positive_control_machinery import build_valid_bundle
+from tests.test_werkzeug_positive_control_machinery import build_candidate_bundle, build_valid_bundle
 
 import positive_control_evidence_inputs as inputs
 
@@ -341,3 +341,57 @@ def test_werkzeug_manifest_paths_cannot_open_files_outside_inventory(tmp_path, t
     assert_refused(invoke("werkzeug", bundle), "not the exact artifact filename")
     assert len(track_open) == len(FILES["werkzeug"])
     assert all(path.is_relative_to(bundle) for path in track_open)
+
+
+def assert_scalar_rejected(name, bundle, diagnostic):
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("transform", [float, bool, str, lambda _: None, lambda _: [], lambda _: {}],
+                         ids=["equal-float", "bool", "string", "null", "array", "object"])
+def test_snapshot_bytes_requires_exact_integer(name, transform, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    assert invoke(name, bundle)["outcome"] == ("verified" if name == "starlette" else "valid")
+    path = bundle / "input_snapshot_manifest.json"
+    data = json.loads(path.read_bytes())
+    row = data["files"][0]
+    row["bytes"] = transform(row["bytes"])
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    assert_scalar_rejected(name, bundle, "input snapshot bytes is not an integer")
+
+
+@pytest.mark.parametrize(("expected", "value"), [
+    (True, 1), (True, 1.0), (True, "true"), (True, None), (True, []), (True, {}),
+    (False, 0), (False, 0.0),
+])
+def test_werkzeug_candidate_match_requires_exact_boolean(expected, value, tmp_path):
+    bundle = build_candidate_bundle(tmp_path)
+    path = bundle / "triage_verdicts.json"
+    data = json.loads(path.read_bytes())
+    if not expected:
+        audit_path = bundle / f"{werkzeug.RUN_IDS[0]}.audit.json"
+        audit = json.loads(audit_path.read_bytes())
+        audit["findings"][0]["message"] = "Unrelated machine finding"
+        audit_path.write_text(json.dumps(audit), encoding="utf-8")
+        data["positive_control_detection_state"] = "missed_no_machine_candidate"
+        data["rows"][0]["bucket"] = "unadjudicated_machine_finding"
+        data["rows"][0]["candidate_match"] = False
+        path.write_text(json.dumps(data), encoding="utf-8")
+    assert invoke("werkzeug", bundle)["outcome"] == "valid"
+    assert data["rows"][0]["candidate_match"] is expected
+    data["rows"][0]["candidate_match"] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    assert_scalar_rejected("werkzeug", bundle, "triage candidate_match is not a boolean")

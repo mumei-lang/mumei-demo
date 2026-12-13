@@ -837,6 +837,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
                     "bytes": pin["bytes"],
                     "sha256": pin["sha256"],
                 }
+                if type(row["bytes"]) is not int:
+                    problems.append(f"input snapshot bytes is not an integer for {artifact_path}")
                 if row != expected_row:
                     problems.append(f"input snapshot row mismatch for {artifact_path}")
                 data = files.get(artifact_path)
@@ -1042,6 +1044,10 @@ def _validate(root: Path, repo_root: Path) -> dict:
             for row, expected in zip(triage_rows, expected_rows, strict=False):
                 if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                     continue
+                if type(row["candidate_match"]) is not bool:
+                    problems.append(
+                        f"triage candidate_match is not a boolean for finding {expected['finding_index']} of {expected['run_id']}"
+                    )
                 for key in ("run_id", "file", "finding_index", "fingerprint", "bucket", "candidate_match"):
                     if row.get(key) != expected[key]:
                         problems.append(f"triage row does not match deterministic recomputation: {key} for finding {expected['finding_index']} of {expected['run_id']}")
