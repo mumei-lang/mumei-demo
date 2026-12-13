@@ -929,3 +929,375 @@ def test_non_string_optional_defect_metadata_is_rejected(tmp_path):
         ]
     )
     assert code == 2
+
+
+# ---------- strict JSON / structural fail-closed hardening ----------
+
+
+def _generate_raw(tmp_path: Path, mutate_corpus=None, mutate_raw=None):
+    """Run generate-packets with a mutated object or raw-bytes corpus manifest; returns (code, output_dir)."""
+    proof, repo_root = _fixture_inputs(tmp_path)
+    corpus_path = proof / "corpus_manifest.json"
+    if mutate_raw is not None:
+        corpus_path.write_bytes(mutate_raw(corpus_path.read_bytes()))
+    elif mutate_corpus is not None:
+        corpus = json.loads(corpus_path.read_text())
+        mutate_corpus(corpus)
+        corpus_path.write_text(json.dumps(corpus))
+    output = tmp_path / "out"
+    code = ta.main(
+        [
+            "generate-packets",
+            "--proof-dir",
+            str(proof),
+            "--repo-source",
+            f"example/project={repo_root}",
+            "--output-dir",
+            str(output),
+            "--salt",
+            "ab" * 32,
+        ]
+    )
+    return code, output
+
+
+def test_strict_json_duplicate_keys_corpus_rejected_no_artifacts(tmp_path):
+    code, output = _generate_raw(
+        tmp_path,
+        mutate_raw=lambda raw: raw.replace(b'"lane"', b'"lane": "shadow", "lane"', 1),
+    )
+    assert code == 2
+    assert not list(output.rglob("*.json"))
+
+
+@pytest.mark.parametrize("literal", [b"NaN", b"Infinity", b"1e999", b"-1e999"])
+def test_strict_json_nan_and_float_overflow_rejected(tmp_path, literal):
+    code, output = _generate_raw(
+        tmp_path,
+        mutate_raw=lambda raw: raw.replace(b'"total_files": 2', b'"total_files": ' + literal, 1),
+    )
+    assert code == 2, literal
+    assert not list(output.rglob("*.json"))
+
+
+def test_strict_json_finite_float_baseline_accepted(tmp_path):
+    """Finite large floats parse; a corpus carrying 1e308 in an unconsumed field stays valid."""
+    code, output = _generate_raw(
+        tmp_path,
+        mutate_raw=lambda raw: raw.replace(b'"total_files": 2', b'"total_files": 1e308', 1),
+    )
+    assert ta.strict_json_loads_bytes(b'{"x": 1e308}', "t")["x"] == 1e308
+    assert code == 0
+
+
+def test_strict_parser_unit_matrix():
+    for bad in (b'{"a": 1, "a": 2}', b'{"x": NaN}', b'{"x": Infinity}', b'{"x": -Infinity}', b'{"x": 1e999}', b'{"x": -1e999}', b'\xff'):
+        with pytest.raises(ValueError):
+            ta.strict_json_loads_bytes(bad, "unit")
+    assert ta.strict_json_loads_bytes(b'{"x": 1e308, "y": [true, null]}', "unit")["x"] == 1e308
+
+
+def test_corpus_runs_missing_controlled_no_traceback(tmp_path, capsys):
+    code, output = _generate_raw(tmp_path, mutate_corpus=lambda c: c.pop("runs"))
+    assert code == 2
+    assert "runs key is missing" in capsys.readouterr().err
+    assert not list(output.rglob("*.json"))
+
+
+@pytest.mark.parametrize("bad_runs", [{"x": 1}, "string", 7])
+def test_corpus_runs_type_confusion_controlled_no_traceback(tmp_path, capsys, bad_runs):
+    code, output = _generate_raw(tmp_path, mutate_corpus=lambda c: c.__setitem__("runs", bad_runs))
+    assert code == 2, bad_runs
+    err = capsys.readouterr().err
+    assert "runs is not a list" in err
+    assert "Traceback" not in err
+    assert not list(output.rglob("*.json"))
+
+
+def test_corpus_run_entry_non_object_controlled(tmp_path):
+    code, output = _generate_raw(tmp_path, mutate_corpus=lambda c: c.__setitem__("runs", ["string-entry"]))
+    assert code == 2
+    assert not list(output.rglob("*.json"))
+
+
+@pytest.mark.parametrize("key", ["run_id", "repo", "commit_sha", "language", "audit_json", "sarif_json"])
+def test_corpus_run_missing_consumed_key_controlled_no_traceback(tmp_path, capsys, key):
+    def mutate(corpus):
+        del corpus["runs"][0][key]
+    code, output = _generate_raw(tmp_path, mutate_corpus=mutate)
+    assert code == 2, key
+    err = capsys.readouterr().err
+    assert key in err
+    assert "Traceback" not in err
+    assert not list(output.rglob("*.json"))
+
+
+@pytest.mark.parametrize("key", ["audit_json_sha256", "sarif_json_sha256"])
+def test_corpus_run_malformed_digest_controlled(tmp_path, key):
+    def mutate(corpus):
+        corpus["runs"][0][key] = "not-hex"
+    code, output = _generate_raw(tmp_path, mutate_corpus=mutate)
+    assert code == 2
+    assert not list(output.rglob("*.json"))
+
+
+def test_corpus_run_files_type_confusion_controlled(tmp_path):
+    def mutate(corpus):
+        corpus["runs"][0]["files"] = "src/foo.py"
+    code, output = _generate_raw(tmp_path, mutate_corpus=mutate)
+    assert code == 2
+    assert not list(output.rglob("*.json"))
+
+
+def test_empty_runs_validate_before_write_no_partial_artifacts(tmp_path):
+    code, output = _generate_raw(tmp_path, mutate_corpus=lambda c: c.__setitem__("runs", []))
+    assert code == 2
+    # validate-before-write: internal validation failure never leaves partial cohort artifacts
+    assert not list(output.rglob("*.json"))
+
+
+def test_audit_artifact_duplicate_keys_rejected(tmp_path):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    raw = (proof / "fixture.audit.json").read_bytes()
+    raw = raw.replace(b'"findings"', b'"findings": [], "findings"', 1)
+    (proof / "fixture.audit.json").write_bytes(raw)
+    # re-pin digest so the strict-parse failure is what triggers, not the digest check
+    corpus = json.loads((proof / "corpus_manifest.json").read_text())
+    corpus["runs"][0]["audit_json_sha256"] = ta.sha256_file(proof / "fixture.audit.json")
+    (proof / "corpus_manifest.json").write_text(json.dumps(corpus))
+    output = tmp_path / "out"
+    code = ta.main(
+        [
+            "generate-packets",
+            "--proof-dir", str(proof),
+            "--repo-source", f"example/project={repo_root}",
+            "--output-dir", str(output),
+            "--salt", "ab" * 32,
+        ]
+    )
+    assert code == 2
+    assert not list(output.rglob("*.json"))
+
+
+def test_generated_artifacts_strict_roundtrip(tmp_path):
+    output, manifest, answer = _generate(tmp_path)
+    for artifact in output.rglob("*.json"):
+        parsed = ta.strict_json_loads_bytes(artifact.read_bytes(), str(artifact))
+        assert isinstance(parsed, dict)
+
+
+def test_valid_generation_byte_identical_regeneration(tmp_path):
+    """write-once-or-identical: a second generation over the same output dir
+    tolerates identical bytes and produces byte-identical artifacts."""
+    proof, repo_root = _fixture_inputs(tmp_path)
+    output = tmp_path / "out"
+    args = [
+        "generate-packets",
+        "--proof-dir", str(proof),
+        "--repo-source", f"example/project={repo_root}",
+        "--output-dir", str(output),
+        "--salt", "ab" * 32,
+    ]
+    assert ta.main(args) == 0
+    first = {str(p.relative_to(output)): p.read_bytes() for p in sorted(output.rglob("*.json"))}
+    assert first
+    assert ta.main(args) == 0
+    second = {str(p.relative_to(output)): p.read_bytes() for p in sorted(output.rglob("*.json"))}
+    assert first == second
+
+
+def test_mutation_control_strictness_is_load_bearing(tmp_path):
+    """Nonvacuity proof: if strict parsing were neutralized back to plain
+    json.loads, the duplicate-key corpus would pass the input gate."""
+    proof, repo_root = _fixture_inputs(tmp_path)
+    raw = (proof / "corpus_manifest.json").read_bytes()
+    raw = raw.replace(b'"lane"', b'"lane": "shadow", "lane"', 1)
+    plain = json.loads(raw.decode())  # plain parser accepts, last-wins
+    assert plain["lane"] == "deterministic_static_lane_no_llm"
+    with pytest.raises(ValueError):
+        ta.strict_json_loads_bytes(raw, "corpus")
+
+
+def test_audit_artifact_shape_confusion_controlled_no_traceback(tmp_path, capsys):
+    # inline loop keeps fixture tmp_paths distinct per case
+    for index, bad_audit in enumerate((["not-an-object"], {"findings": "not-a-list"}, {"findings": ["non-dict-row"]})):
+        sub = tmp_path / f"case{index}"
+        sub.mkdir()
+        proof, repo_root = _fixture_inputs(sub)
+        (proof / "fixture.audit.json").write_text(json.dumps(bad_audit))
+        corpus = json.loads((proof / "corpus_manifest.json").read_text())
+        corpus["runs"][0]["audit_json_sha256"] = ta.sha256_file(proof / "fixture.audit.json")
+        (proof / "corpus_manifest.json").write_text(json.dumps(corpus))
+        output = sub / "out"
+        code = ta.main(
+            [
+                "generate-packets",
+                "--proof-dir", str(proof),
+                "--repo-source", f"example/project={repo_root}",
+                "--output-dir", str(output),
+                "--salt", "ab" * 32,
+            ]
+        )
+        assert code == 2, bad_audit
+        err = capsys.readouterr().err
+        assert "Traceback" not in err
+        assert not list(output.rglob("*.json"))
+
+
+# ---------- review-blocking fixes: digest-only strict closure / evidence_tier / findings key ----------
+
+
+def _repin_digests(proof: Path, audit=True, sarif=True):
+    corpus = json.loads((proof / "corpus_manifest.json").read_text())
+    if audit:
+        corpus["runs"][0]["audit_json_sha256"] = ta.sha256_file(proof / "fixture.audit.json")
+    if sarif:
+        corpus["runs"][0]["sarif_json_sha256"] = ta.sha256_file(proof / "fixture.sarif.json")
+    (proof / "corpus_manifest.json").write_text(json.dumps(corpus))
+
+
+def _run_generate(proof: Path, repo_root: Path, output: Path) -> int:
+    return ta.main(
+        [
+            "generate-packets",
+            "--proof-dir", str(proof),
+            "--repo-source", f"example/project={repo_root}",
+            "--output-dir", str(output),
+            "--salt", "ab" * 32,
+        ]
+    )
+
+
+@pytest.mark.parametrize("raw,label", [
+    (b'{"verdicts": [], "verdicts": []}', "duplicate keys"),
+    (b'{"verdicts": [', "malformed"),
+    (b'{"verdicts": [NaN]}', "NaN"),
+    (b'{"verdicts": [Infinity]}', "Infinity"),
+    (b'{"verdicts": [1e999]}', "1e999 overflow"),
+    (b'{"verdicts": [-1e999]}', "-1e999 overflow"),
+])
+def test_triage_strict_json_closed_even_digest_only(tmp_path, capsys, raw, label):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    (proof / "triage_verdicts.json").write_bytes(raw)
+    output = tmp_path / "out"
+    code = _run_generate(proof, repo_root, output)
+    assert code == 2, label
+    err = capsys.readouterr().err
+    assert "Traceback" not in err
+    assert not list(output.rglob("*.json")), label
+
+
+@pytest.mark.parametrize("raw,label", [
+    (b'{"runs": [], "runs": []}', "duplicate keys"),
+    (b'{"runs": [', "malformed"),
+    (b'{"runs": [NaN]}', "NaN"),
+    (b'{"runs": [1e999]}', "1e999 overflow"),
+    (b'{"runs": [-1e999]}', "-1e999 overflow"),
+])
+def test_sarif_strict_json_closed_despite_digest_match(tmp_path, capsys, raw, label):
+    """Digest pins recomputed to match the bad bytes: strict closure must still reject."""
+    proof, repo_root = _fixture_inputs(tmp_path)
+    (proof / "fixture.sarif.json").write_bytes(raw)
+    _repin_digests(proof, audit=False)
+    output = tmp_path / "out"
+    code = _run_generate(proof, repo_root, output)
+    assert code == 2, label
+    err = capsys.readouterr().err
+    assert "Traceback" not in err
+    assert "sarif artifact is not valid json" in err
+    assert not list(output.rglob("*.json")), label
+
+
+def test_sarif_valid_baseline_accepted(tmp_path):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    output = tmp_path / "out"
+    assert _run_generate(proof, repo_root, output) == 0
+
+
+@pytest.mark.parametrize("tier,label", [
+    ([], "list"),
+    ({}, "dict"),
+    (True, "bool"),
+    (7, "int"),
+    (1.5, "float"),
+])
+def test_audit_evidence_tier_nonstring_controlled_no_traceback(tmp_path, capsys, tier, label):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    audit = json.loads((proof / "fixture.audit.json").read_text())
+    audit["findings"][0]["evidence_tier"] = tier
+    (proof / "fixture.audit.json").write_text(json.dumps(audit))
+    _repin_digests(proof, sarif=False)
+    output = tmp_path / "out"
+    code = _run_generate(proof, repo_root, output)
+    assert code == 2, label
+    err = capsys.readouterr().err
+    assert "Traceback" not in err
+    assert "unhashable" not in err
+    assert "evidence_tier is not a string or null" in err
+    assert not list(output.rglob("*.json")), label
+
+
+@pytest.mark.parametrize("tier", [None, "unrelated_string"])
+def test_audit_evidence_tier_null_or_nonpositive_string_skipped_nonpositive(tmp_path, tier):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    audit = json.loads((proof / "fixture.audit.json").read_text())
+    audit["findings"][0]["evidence_tier"] = tier
+    (proof / "fixture.audit.json").write_text(json.dumps(audit))
+    _repin_digests(proof, sarif=False)
+    output = tmp_path / "out"
+    code = _run_generate(proof, repo_root, output)
+    assert code == 0
+    answer = json.loads((output / "coordinator" / "answer-key.json").read_text())
+    assert answer["units"][0]["machine_positive_rows"] == []
+
+
+def test_audit_evidence_tier_missing_key_skipped_nonpositive(tmp_path):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    audit = json.loads((proof / "fixture.audit.json").read_text())
+    del audit["findings"][0]["evidence_tier"]
+    (proof / "fixture.audit.json").write_text(json.dumps(audit))
+    _repin_digests(proof, sarif=False)
+    output = tmp_path / "out"
+    assert _run_generate(proof, repo_root, output) == 0
+    answer = json.loads((output / "coordinator" / "answer-key.json").read_text())
+    assert answer["units"][0]["machine_positive_rows"] == []
+
+
+@pytest.mark.parametrize("audit_obj,label", [
+    ({"success": True}, "findings key missing"),
+    ({}, "empty object"),
+    ({"findings": None}, "findings null"),
+    ({"findings": {}}, "findings dict"),
+    ({"findings": "x"}, "findings string"),
+])
+def test_audit_findings_missing_or_nonlist_fail_closed(tmp_path, capsys, audit_obj, label):
+    proof, repo_root = _fixture_inputs(tmp_path)
+    (proof / "fixture.audit.json").write_text(json.dumps(audit_obj))
+    _repin_digests(proof, sarif=False)
+    output = tmp_path / "out"
+    code = _run_generate(proof, repo_root, output)
+    assert code == 2, label
+    err = capsys.readouterr().err
+    assert "Traceback" not in err
+    assert not list(output.rglob("*.json")), label
+
+
+def test_audit_findings_empty_list_valid_zero_positive(tmp_path):
+    """Present empty findings list is a legitimate zero-finding audit, not vacuous malformed input."""
+    proof, repo_root = _fixture_inputs(tmp_path)
+    (proof / "fixture.audit.json").write_text(json.dumps({"success": True, "findings": []}))
+    _repin_digests(proof, sarif=False)
+    output = tmp_path / "out"
+    code = _run_generate(proof, repo_root, output)
+    assert code == 0
+    answer = json.loads((output / "coordinator" / "answer-key.json").read_text())
+    assert answer["units"][0]["machine_positive_rows"] == []
+    assert (output / "coordinator" / "manifest.json").exists()
+
+
+def test_mutation_control_evidence_tier_guard_load_bearing(tmp_path):
+    """Without the type guard, list/dict tiers raise uncaught TypeError against the frozenset."""
+    with pytest.raises(TypeError):
+        [] in ta.POSITIVE_EVIDENCE_TIERS  # noqa: B015
+    with pytest.raises(TypeError):
+        {} in ta.POSITIVE_EVIDENCE_TIERS  # noqa: B015
