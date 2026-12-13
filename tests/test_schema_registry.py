@@ -1315,17 +1315,39 @@ def test_starlette_canonical_encoding_is_producer_write_only(tmp_path):
     assert result["outcome"] == "valid", result["problems"]
 
 
-def test_starlette_strict_json_float_overflow_parses_nonfinite_behavior_pin(tmp_path):
-    """1e999 is valid JSON and parses to inf; no overflow hook exists. Behavior pin, not endorsement."""
+def test_starlette_strict_json_float_overflow_rejected_at_parse(tmp_path):
+    """Hardened exact behavior: non-finite float overflow is a strict parse failure — it never enters validation."""
+    for literal in (b"1e999", b"-1e999"):
+        try:
+            starlette_adj.strict_loads(b'{"x":' + literal + b"}")
+            raise AssertionError(f"{literal} must be a strict parse failure")
+        except ValueError as exc:
+            assert "overflows to non-finite" in str(exc)
+    # finite floats parse normally — no schema carries a float field, so they can only sit unchecked
+    assert starlette_adj.strict_loads(b'{"x":1e308}')["x"] == 1e308
+    # artifact level: 1e999 anywhere in the sheet invalidates via strict parse failure, no crash
     doc = _starlette_decided_sheet()
     raw = starlette_adj.canonical_bytes(doc).replace(b'"conflict_of_interest": null', b'"conflict_of_interest": 1e999', 1)
-    parsed = starlette_adj.strict_loads(raw)
-    assert parsed["conflict_of_interest"] == float("inf")
     path = _write_starlette_sheet(tmp_path, doc, raw=raw)
-    # decided sheet: conflict_of_interest is constrained to null-or-string, so inf is invalid
     result = starlette_validate(path, STARLETTE_EVIDENCE)
     assert result["outcome"] == "invalid"
-    assert any("conflict_of_interest" in p for p in result["problems"])
+    assert any("strict JSON parse failure" in p for p in result["problems"])
+
+
+def test_starlette_pending_row_source_lines_positive_integer_constraint(tmp_path):
+    """Pending rows are still constrained: bool/zero/negative/float source_lines reject; [1] accepts."""
+    for bad_lines in ([True], [0], [-1], [1.0], ["1"]):
+        doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)  # all rows pending
+        doc["rows"][0]["source_lines"] = bad_lines
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid", bad_lines
+        assert any("source_lines is not a list of positive integers" in p for p in result["problems"]), result["problems"]
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    doc["rows"][0]["source_lines"] = [1]
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "valid", result["problems"]
 
 
 def test_starlette_lone_surrogate_in_rationale_does_not_crash_validation(tmp_path):
@@ -1386,7 +1408,7 @@ def test_starlette_whitespace_only_rationale_rejected_for_decided_row(tmp_path):
 
 
 def test_starlette_boolean_and_zero_source_lines_rejected(tmp_path):
-    for bad_lines in ([True], [0], [-1], ["1"]):
+    for bad_lines in ([True], [0], [-1], [1.0], ["1"]):
         doc = _starlette_decided_sheet()
         doc["rows"][0]["source_lines"] = bad_lines
         path = _write_starlette_sheet(tmp_path, doc)
@@ -1501,3 +1523,39 @@ def test_starlette_duplicate_row_id_rejected_and_rowset_closure_nonvacuous(tmp_p
     path = _write_starlette_sheet(tmp_path, doc)
     result = starlette_validate(path, STARLETTE_EVIDENCE)
     assert result["outcome"] == "invalid"
+
+
+def test_starlette_row_type_constraints_exact_hardened(tmp_path):
+    """Type constraints documented in the spec: non-string row_id/decision, bool/float finding_index, non-string rationale."""
+    # bool/float finding_index rejected with type(x) is int exactness
+    for bad_index in (True, 1.0):
+        doc = _starlette_decided_sheet()
+        doc["rows"][0]["finding_index"] = bad_index
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid", bad_index
+        assert any("finding_index is not an integer" in p for p in result["problems"])
+    # non-string row_id is a validation problem, no traceback
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["row_id"] = 42
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("row_id is not a string" in p for p in result["problems"])
+    # non-string rationale rejected even on a pending row
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    doc["rows"][0]["rationale"] = ["not-a-string"]
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("rationale is not a string" in p for p in result["problems"])
+    # non-string decision is a validation problem
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["decision"] = 7
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("decision is not a string" in p for p in result["problems"])
+    # valid baseline nonvacuity: the untouched decided sheet still validates
+    path = _write_starlette_sheet(tmp_path, _starlette_decided_sheet())
+    assert starlette_validate(path, STARLETTE_EVIDENCE)["outcome"] == "valid"

@@ -163,15 +163,25 @@ and validation stops at that point without further checks:
 Each row has exactly these keys — a key-set mismatch on a row is a validation
 problem and the remaining checks for that row are skipped:
 
-- `row_id` — must bind a pinned machine finding row (`<run_id>/<finding_index>`)
-- `run_id`, `finding_index` — must equal the pinned binding exactly
+- `row_id` — must be a string binding a pinned machine finding row
+  (`<run_id>/<finding_index>`); a non-string `row_id` is a validation
+  problem and the remaining checks for that row are skipped
+- `run_id` — must be a string; `finding_index` — must be exactly
+  type `int` (booleans and floats rejected); both must equal the pinned
+  binding exactly
 - `fingerprint` — must equal the pinned audit finding fingerprint exactly
-- `decision` — exactly one of the closed decision vocabulary: `pending`,
-  `positive_control_true_positive`, `positive_control_candidate_refuted`,
-  `unrelated_true_defect`, `false_positive`. A decision outside the vocabulary
-  is a validation problem and the remaining checks for that row are skipped
-- `rationale` — string; may be empty only while the decision is `pending`
-- `source_lines` — list; may be empty only while the decision is `pending`
+- `decision` — a string, exactly one of the closed decision vocabulary:
+  `pending`, `positive_control_true_positive`,
+  `positive_control_candidate_refuted`, `unrelated_true_defect`,
+  `false_positive`. A non-string decision or one outside the vocabulary is
+  a validation problem and the remaining checks for that row are skipped
+- `rationale` — must be a string on every row (pending or decided); may be
+  empty only while the decision is `pending`
+- `source_lines` — must be a list whose items are all positive integers
+  (non-boolean integers each at least 1) on **every** row, pending or
+  decided: `[true]`, `[0]`, `[-1]`, `[1.0]` are validation problems even
+  while the row is `pending`. The list may be empty only while the decision
+  is `pending`
 
 Row-set closure: the row ids in the sheet must exactly equal the set of
 pinned machine finding rows — missing and extra ids are both validation
@@ -183,13 +193,15 @@ Candidate decision binding is exact and bidirectional:
   are valid only on rows whose pinned `candidate_match` is true
 - `unrelated_true_defect` and `false_positive` are invalid on rows whose
   pinned `candidate_match` is true
-- `pending` is always valid and skips every further per-row requirement
+- `pending` is always valid and skips the decided-row requirements listed
+  below — but the unconditional per-row type constraints above (including
+  the `source_lines` positive-integer constraint) are checked for pending
+  rows too
 
 For every non-pending row:
 
 - `rationale` must be a string that is non-empty after whitespace stripping
-- `source_lines` must be a non-empty list whose items are all integers
-  (booleans rejected) and each at least 1; every line must additionally be
+- `source_lines` must additionally be non-empty, and every line must be
   within the pinned source file's line range `1..<line count>` for the file
   the finding binds. A decided row whose finding binds no pinned input file
   is a validation problem regardless of line values
@@ -302,15 +314,17 @@ pins the artifact's input bytes anywhere in this family. This is exact
 current behavior.
 
 The strict JSON loader rejects duplicate object keys (at any depth) and the
-nonstandard constants `NaN`, `Infinity`, `-Infinity`. It installs no
-`parse_float` overflow hook: a numeric literal such as `1e999` is a valid
-JSON token and parses to a non-finite Python float without error. No schema
-in this family carries a float field, so the overflow value cannot reach
-semantic validation through a typed field; it can only sit in an unchecked
-position. Integer literals parse as arbitrary-precision integers up to
-Python's default integer-string digit limit (currently 4300 digits); longer
-literals are parser errors. This is exact current behavior, not a schema
-guarantee.
+nonstandard constants `NaN`, `Infinity`, `-Infinity` (via `parse_constant`).
+It also installs a `parse_float` overflow hook: a numeric literal whose
+value overflows to a non-finite float — `1e999`, `-1e999` — is a strict
+parse failure (`numeric literal overflows to non-finite`), so non-finite
+floats can never enter validation at any position, typed or unchecked.
+Finite float literals such as `1e308` parse normally; no schema in this
+family carries a float field, so a finite float can only sit in an
+unchecked position regardless. Integer literals parse as
+arbitrary-precision integers up to Python's default integer-string digit
+limit (currently 4300 digits); longer literals are parser errors. This is
+exact current behavior, not a schema guarantee.
 
 The loader performs no lone-surrogate rejection. A lone surrogate in a string
 field does not crash validation because the validator never re-encodes the
@@ -347,5 +361,6 @@ by digest recomputation, not by write protection.
 
 ## 8. Changelog
 
+- 2026-12-13: updated to post-hardening exact behavior — strict JSON float-overflow rejection and pending-row `source_lines` positive-integer constraint recorded.
 - 2026-12-13: initial binding for the adjudication packet, adjudication
   sheet, and validation report family.
