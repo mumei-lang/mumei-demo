@@ -117,11 +117,11 @@ python3 scripts/release_decision_sheet.py generate-packet --context "$release_co
 python3 scripts/release_decision_sheet.py draft --packet "$release_packet" --out "$release_template"
 ```
 
-**Completion integration requires [PR #919](https://github.com/mumei-lang/mumei-demo/pull/919), pending at the time of this guide.**
-If your checkout does not offer `release-decision` in `human_intake.py init --help`,
+Release completion is available on `main` ([PR #919](https://github.com/mumei-lang/mumei-demo/pull/919)).
+On an older checkout that does not offer `release-decision` in `human_intake.py init --help`,
 have the maintainer fill the standalone draft (save it as `$answered_sheet`),
 then run `python3 scripts/release_decision_sheet.py validate --packet "$release_packet" --sheet "$answered_sheet"`.
-That is validation, not an intake attestation. With integration available, use:
+That is validation, not an intake attestation. On `main`, use:
 
 ```bash
 workflow=release-decision kind=release-decision stage=single-stage
