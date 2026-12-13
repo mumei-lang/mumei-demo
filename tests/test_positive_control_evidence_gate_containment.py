@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -311,6 +312,33 @@ def test_top_level_timestamps_accept_fractional_seconds(name, tmp_path):
         data = json.loads(path.read_bytes())
         data[field] = data[field].split(".", 1)[0].removesuffix("Z") + ".123456Z"
         path.write_text(json.dumps(data), encoding="utf-8")
+    assert invoke(name, bundle) == baseline
+
+
+@pytest.mark.parametrize("digit", ["７", "٧"], ids=["fullwidth", "arabic-indic"])
+@pytest.mark.parametrize(("name", "artifact", "field", "label", "run_index"), [
+    *((name, artifact, field, label, None) for name in FILES for artifact, field, label in UTC_TIMESTAMP_FIELDS),
+    ("werkzeug", "run_manifest.json", "started_at_utc", "run row", 0),
+    ("werkzeug", "run_manifest.json", "started_at_utc", "run row", 1),
+])
+def test_timestamp_rejects_unicode_digits_past_microsecond_precision(
+    name, artifact, field, label, run_index, digit, tmp_path, monkeypatch,
+):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    path = bundle / artifact
+    data = json.loads(path.read_bytes())
+    row = data if run_index is None else data["runs"][run_index]
+    prefix = row[field].split(".", 1)[0].removesuffix("Z")
+    row[field] = f"{prefix}.123456{digit}Z"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    assert inputs.parse_utc_timestamp(row[field]) is None
+    assert_refused_cli_and_library(name, bundle, f"{label} {field} is malformed or non-UTC")
+
+    monkeypatch.setattr(inputs, "UTC_Z_RE", re.compile(inputs.UTC_Z_RE.pattern))
+    assert inputs.parse_utc_timestamp(row[field]) == inputs.parse_utc_timestamp(f"{prefix}.1234567Z")
     assert invoke(name, bundle) == baseline
 
 

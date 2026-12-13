@@ -11,7 +11,7 @@ from pathlib import Path
 import positive_control_adjudication_common as common
 
 
-UTC_Z_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z")
+UTC_Z_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z", re.ASCII)
 
 
 class EvidenceReadError(ValueError):
