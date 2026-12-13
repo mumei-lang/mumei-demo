@@ -11,13 +11,13 @@ import argparse
 import math
 import os
 import re
-import stat
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from positive_control_evidence_inputs import EvidenceReadError, json_object, read_input, scan_execution_tree
 from werkzeug_positive_control_common import (
     EXPECTED_ARTIFACT_FILES,
     ADJUDICATION_STATES,
@@ -54,8 +54,6 @@ from werkzeug_positive_control_common import (
     canonical_probe_stdout,
     pre_adjudication_bucket,
     sha256_bytes,
-    sha256_path,
-    strict_json_loads,
     zero_llm_usage,
 )
 
@@ -70,22 +68,6 @@ EXPECTED_REL_DIRS = {
     "inputs/patched/werkzeug",
     "inputs/patched/werkzeug/sansio",
 }
-
-
-def load_json_bytes(data: bytes, label: str, problems: list[str]) -> object:
-    try:
-        return strict_json_loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        problems.append(f"{label}: malformed or duplicate-key JSON: {exc}")
-        return None
-
-
-def load_json(path: Path, problems: list[str]) -> dict | None:
-    value = load_json_bytes(path.read_bytes(), path.name, problems)
-    if not isinstance(value, dict):
-        problems.append(f"{path.name}: root must be an object")
-        return None
-    return value
 
 
 def git_bytes(repo: Path, spec: str) -> bytes | None:
@@ -123,72 +105,6 @@ def validate_epoch(iso: str) -> float | None:
     if parsed.tzinfo != UTC:
         return None
     return parsed.timestamp()
-
-
-# ---------------------------------------------------------------------------
-# Artifact closure
-# ---------------------------------------------------------------------------
-
-
-def validate_artifact_closure(root: Path, expected_files: set[str], problems: list[str]) -> bool:
-    """No-follow lstat closure scan. Returns True when contamination-class
-    surface was found (symlink, nonregular entry, scan error, unreadable
-    entry) — callers must hard-stop before reading any artifact bytes."""
-    contaminated = False
-    if root.is_symlink():
-        problems.append("artifact root is a symlink")
-        contaminated = True
-    else:
-        ancestor = root.parent
-        while True:
-            if ancestor.is_symlink():
-                problems.append(f"artifact root ancestor is a symlink: {ancestor}")
-                contaminated = True
-                break
-            if ancestor.parent == ancestor:
-                break
-            ancestor = ancestor.parent
-    present_files: set[str] = set()
-    present_dirs: set[str] = set()
-    stack = [root]
-    while stack:
-        current = stack.pop()
-        try:
-            entries = sorted(os.scandir(current), key=lambda e: e.name)
-        except OSError as exc:
-            problems.append(f"artifact scan error: {exc}")
-            contaminated = True
-            continue
-        for entry in entries:
-            rel = (Path(entry.path).relative_to(root)).as_posix()
-            try:
-                st = entry.stat(follow_symlinks=False)
-            except OSError:
-                problems.append(f"artifact entry unreadable: {rel}")
-                contaminated = True
-                continue
-            mode = st.st_mode
-            if stat.S_ISLNK(mode):
-                problems.append(f"symlink in artifact root: {rel}")
-                contaminated = True
-                continue
-            if stat.S_ISDIR(mode):
-                present_dirs.add(rel)
-                stack.append(Path(entry.path))
-                continue
-            if stat.S_ISREG(mode):
-                present_files.add(rel)
-                continue
-            problems.append(f"non-regular artifact entry (FIFO/socket/device): {rel}")
-            contaminated = True
-    extra_dirs = present_dirs - EXPECTED_REL_DIRS
-    if extra_dirs:
-        problems.append(f"unexpected directories in artifact root: {sorted(extra_dirs)}")
-    if present_files != expected_files:
-        missing = sorted(expected_files - present_files)
-        extra = sorted(present_files - expected_files)
-        problems.append(f"closed artifact set mismatch: missing={missing} extra={extra}")
-    return contaminated
 
 
 # ---------------------------------------------------------------------------
@@ -792,27 +708,23 @@ def validate_audit_output(
 
 def _validate(root: Path, repo_root: Path) -> dict:
     problems: list[str] = []
-    if not root.is_dir():
-        return {"outcome": "not_established", "problems": ["artifact root missing"]}
-    artifact_root_abs = str(root)
+    artifact_root_abs = os.path.abspath(root)
+    try:
+        paths = scan_execution_tree(root, EXPECTED_REL_DIRS)
+        present = set(paths)
+        expected_files = set(EXPECTED_ARTIFACT_FILES)
+        if present != expected_files:
+            missing = sorted(expected_files - present)
+            extra = sorted(present - expected_files)
+            return {"outcome": "not_established", "problems": [f"closed artifact set mismatch: missing={missing} extra={extra}"]}
+        target_bytes = read_input(root / "target_manifest.json")
+    except EvidenceReadError as exc:
+        return {"outcome": "not_established", "problems": [str(exc)]}
 
-    # Closure before any byte read: the frozen exact 17-file contract is
-    # verified with a no-follow lstat scan, and contamination-class surface
-    # (symlink, dangling symlink, nonregular entry, scan error, unreadable
-    # entry) hard-stops validation before a single artifact byte is read.
-    # Only then are manifest/input/audit bytes opened.
-    closure_contamination = validate_artifact_closure(root, set(EXPECTED_ARTIFACT_FILES), problems)
-    if closure_contamination:
-        return {"outcome": "not_established", "problems": problems}
-
-    target_path = root / "target_manifest.json"
-    if not target_path.is_file():
-        return {"outcome": "not_established", "problems": problems + ["missing target_manifest.json"]}
-    target_bytes = target_path.read_bytes()
     if sha256_bytes(target_bytes) != TARGET_MANIFEST_SHA256:
         problems.append("target manifest does not match the merged pre-registration digest")
-    manifest = load_json(target_path, problems)
-    if manifest is None:
+    manifest = json_object(target_bytes, "target_manifest.json", problems)
+    if manifest is None or problems:
         return {"outcome": "not_established", "problems": problems}
     if manifest.get("schema") != SCHEMA:
         problems.append("target manifest schema mismatch")
@@ -822,7 +734,12 @@ def _validate(root: Path, repo_root: Path) -> dict:
         return {"outcome": "not_established", "problems": problems}
     if set(artifact_policy.get("exact_execution_files", [])) != set(EXPECTED_ARTIFACT_FILES):
         problems.append("artifact_policy exact_execution_files does not match the frozen exact artifact file set")
-    expected_files = set(EXPECTED_ARTIFACT_FILES)
+
+    try:
+        files = {"target_manifest.json": target_bytes}
+        files.update((rel, read_input(root / rel)) for rel in paths if rel != "target_manifest.json")
+    except EvidenceReadError as exc:
+        return {"outcome": "not_established", "problems": [str(exc)]}
 
     # Merge binding: the merge commit must be an ancestor of the execution
     # checkout. The measurement runs on a main checkout in practice; any
@@ -851,35 +768,18 @@ def _validate(root: Path, repo_root: Path) -> dict:
         problems.append("merge commit timestamp unreadable")
 
 
-    secret_scan_files: list[Path] = []
-    scan_stack = [root]
-    while scan_stack:
-        current = scan_stack.pop()
-        try:
-            scan_entries = list(os.scandir(current))
-        except OSError:
-            continue
-        for scan_entry in scan_entries:
-            entry_path = Path(scan_entry.path)
-            if scan_entry.is_symlink():
-                continue  # never follow; closure validation reports it
-            if scan_entry.is_dir(follow_symlinks=False):
-                scan_stack.append(entry_path)
-            elif scan_entry.is_file(follow_symlinks=False):
-                secret_scan_files.append(entry_path)
-    for path in sorted(secret_scan_files):
-        text = path.read_bytes().decode("utf-8", errors="ignore")
+    for name, data in files.items():
+        text = data.decode("utf-8", errors="ignore")
         for token in FORBIDDEN_SECRET_PATTERNS:
             if token in text:
-                problems.append(f"secret-shaped token in {path.relative_to(root).as_posix()}")
+                problems.append(f"secret-shaped token in {name}")
 
     license_pin = manifest.get("license_file", {})
-    license_path = root / license_pin.get("path", "werkzeug-LICENSE.txt")
-    if license_path.is_file():
-        license_bytes = license_path.read_bytes()
+    license_bytes = files.get(license_pin.get("path", "werkzeug-LICENSE.txt"))
+    if license_bytes is not None:
         if len(license_bytes) != license_pin.get("bytes") or sha256_bytes(license_bytes) != license_pin.get("sha256"):
             problems.append("license bytes do not match target manifest pin")
-    elif license_path.name in expected_files:
+    else:
         problems.append("missing license artifact")
 
     targets = manifest.get("targets", [])
@@ -893,9 +793,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
     policy_input_dirs = {row.get("run_id"): row.get("input_dir") for row in policy_runs if isinstance(row, dict)}
 
     # Input snapshot manifest
-    input_manifest_path = root / "input_snapshot_manifest.json"
-    if input_manifest_path.is_file():
-        input_manifest = load_json(input_manifest_path, problems)
+    input_manifest_name = "input_snapshot_manifest.json"
+    if input_manifest_name in files:
+        input_manifest = json_object(files[input_manifest_name], input_manifest_name, problems)
         if input_manifest is not None:
             if set(input_manifest) != INPUT_MANIFEST_KEYS:
                 problems.append("input_snapshot_manifest top-level keys mismatch")
@@ -910,10 +810,10 @@ def _validate(root: Path, repo_root: Path) -> dict:
             expected_input_rows = []
             for target in targets:
                 input_dir = policy_input_dirs.get(target.get("run_id"), "")
-                files = target.get("files", [])
-                if not isinstance(files, list):
+                pins = target.get("files", [])
+                if not isinstance(pins, list):
                     continue
-                for pin in files:
+                for pin in pins:
                     if not isinstance(pin, dict):
                         continue
                     if not str(pin.get("path", "")).startswith("werkzeug/"):
@@ -939,21 +839,16 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 }
                 if row != expected_row:
                     problems.append(f"input snapshot row mismatch for {artifact_path}")
-                input_path = root / artifact_path
-                data = input_path.read_bytes() if input_path.is_file() else b""
-                if len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
+                data = files.get(artifact_path)
+                if data is None or len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
                     problems.append(f"vendored input bytes mismatch for {artifact_path}")
 
     # Run manifest
-    run_manifest_path = root / "run_manifest.json"
+    run_manifest_name = "run_manifest.json"
     run_rows: list[dict] = []
     audit_outputs: dict[str, dict] = {}
     freshness: list[tuple[str, str]] = []
-    if run_manifest_path.is_file():
-        run_manifest = load_json(run_manifest_path, problems)
-    else:
-        run_manifest = None
-        problems.append("missing run_manifest.json")
+    run_manifest = json_object(files[run_manifest_name], run_manifest_name, problems)
     if run_manifest is not None:
         if set(run_manifest) != RUN_MANIFEST_KEYS:
             problems.append("run_manifest top-level keys mismatch")
@@ -1067,22 +962,25 @@ def _validate(root: Path, repo_root: Path) -> dict:
 
         # Audit outputs
         for row in run_rows:
-            audit_path = root / row["audit_json"]
-            sarif_path = root / row["sarif_json"]
-            if audit_path.is_file():
-                audit = load_json(audit_path, problems)
+            run_id = row["run_id"]
+            audit_name = row["audit_json"]
+            sarif_name = row["sarif_json"]
+            if run_id not in RUN_IDS:
+                continue
+            if audit_name == f"{run_id}.audit.json":
+                audit = json_object(files[audit_name], audit_name, problems)
                 validated = validate_audit_output(
-                    audit, audit_path.name, row["run_id"], artifact_root_abs, row["input_dir"], problems
+                    audit, audit_name, run_id, artifact_root_abs, row["input_dir"], problems
                 )
                 if validated is not None:
-                    audit_outputs[row["run_id"]] = validated
-            if sarif_path.is_file():
-                load_json(sarif_path, problems)
+                    audit_outputs[run_id] = validated
+            if sarif_name == f"{run_id}.sarif.json":
+                json_object(files[sarif_name], sarif_name, problems)
 
     # Triage
-    triage_path = root / "triage_verdicts.json"
-    if triage_path.is_file() and audit_outputs:
-        triage = load_json(triage_path, problems)
+    triage_name = "triage_verdicts.json"
+    if audit_outputs:
+        triage = json_object(files[triage_name], triage_name, problems)
         if triage is not None:
             if set(triage) != TRIAGE_KEYS:
                 problems.append("triage_verdicts top-level keys mismatch")
@@ -1184,11 +1082,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv or sys.argv[1:])
-    # The artifact root must stay a lexical absolute path: resolving it
-    # would erase symlink contamination that closure validation exists to
-    # detect. The repo root is only a git-object read reference and may be
-    # resolved.
-    result = _validate(Path(os.path.abspath(args.artifact_root)), args.repo_root.resolve())
+    # Preserve the lexical path spelling for the evidence containment check.
+    result = _validate(args.artifact_root, args.repo_root.resolve())
     for problem in result["problems"]:
         print(f"problem: {problem}")
     print(f"outcome: {result['outcome']}")

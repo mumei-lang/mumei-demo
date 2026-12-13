@@ -132,6 +132,16 @@ upstream object from which the redistributed license bytes were copied.
 Each artifact-policy run has exactly `run_id`, `input_dir`, `audit_json`,
 `sarif_json`, `stdout`, and `stderr`.
 
+The Werkzeug producer-side evidence validator checks the lexical artifact
+root, its ancestors, and the complete tree before opening evidence. Only the
+pre-registered input directories and the exact regular-file set are allowed;
+symlinks (including dangling links) and non-regular entries are rejected.
+Manifest and run-row paths select only from that inventory. Execution JSON is
+strict UTF-8 and rejects duplicate object keys and non-finite numbers.
+Containment, read, and parse failures do not establish evidence. The
+preflight checks a stable tree; it does not guarantee containment if another
+process modifies the tree concurrently.
+
 ## Measurement boundary
 
 The manifest may freeze what may be measured and how outputs must be classified.
