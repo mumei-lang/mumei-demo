@@ -110,6 +110,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.prompt-round3-run/v0": "docs/schemas/prompt-round3-run-v0.md",
     "mumei-demo.prompt-round3-analysis/v0": "docs/schemas/prompt-round3-analysis-v0.md",
     "mumei-demo.prompt-round2-antecedent-vacuity-reconstruction-manifest/v0": "docs/schemas/prompt-round2-antecedent-vacuity-reconstruction-v0.md",
+    "mumei-demo.track-a-oss-corpus-manifest/v0": "docs/schemas/track-a-corpus-manifest-v0.md",
     "mumei-demo.track-a-oss-adjudication-manifest/v0": "docs/schemas/track-a-adjudication-family-v0.md",
     "mumei-demo.track-a-oss-blinded-packet/v0": "docs/schemas/track-a-adjudication-family-v0.md",
     "mumei-demo.track-a-oss-answer-key/v0": "docs/schemas/track-a-adjudication-family-v0.md",

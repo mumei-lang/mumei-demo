@@ -1565,3 +1565,171 @@ def test_starlette_row_type_constraints_exact_hardened(tmp_path):
     # valid baseline nonvacuity: the untouched decided sheet still validates
     path = _write_starlette_sheet(tmp_path, _starlette_decided_sheet())
     assert starlette_validate(path, STARLETTE_EVIDENCE)["outcome"] == "valid"
+
+# ---------- Track A corpus manifest layout spec slice ----------
+
+CORPUS_SPEC_PATH = ROOT / "docs/schemas/track-a-corpus-manifest-v0.md"
+CORPUS_BASE = ROOT / "proofs/oss_audit_track_a_v075/corpus_manifest.json"
+CORPUS_POST = ROOT / "proofs/oss_audit_track_a_v075_post1728/corpus_manifest.json"
+
+CORPUS_TOP_KEYS_CORE = {
+    "schema", "lane", "llm_calls_permitted", "preregistration", "toolchain",
+    "total_repositories", "total_files", "runs", "target_code_executed",
+}
+CORPUS_RUN_KEYS = {
+    "run_id", "repo", "url", "commit_sha", "language", "target_glob", "files",
+    "file_count", "audit_json", "audit_json_sha256", "sarif_json", "sarif_json_sha256",
+}
+
+
+def _corpus_spec_text():
+    return CORPUS_SPEC_PATH.read_text(encoding="utf-8")
+
+
+def _corpus_entry():
+    entries = json.loads((ROOT / "schemas" / "registry.json").read_text(encoding="utf-8"))["entries"]
+    return [e for e in entries if e["id"] == "mumei-demo.track-a-oss-corpus-manifest/v0"][0]
+
+
+def test_corpus_manifest_entry_exactly_registered():
+    entry = _corpus_entry()
+    assert entry["layout_spec"] == "docs/schemas/track-a-corpus-manifest-v0.md"
+    digest = hashlib.sha256(CORPUS_SPEC_PATH.read_bytes()).hexdigest()
+    assert entry["layout_spec_sha256"] == digest
+    assert entry["status"] == "active"
+
+
+def test_corpus_manifest_spec_digest_drift_detection_nonvacuous():
+    entry = _corpus_entry()
+    digest = hashlib.sha256(CORPUS_SPEC_PATH.read_bytes()).hexdigest()
+    assert entry["layout_spec_sha256"] == digest
+    mutated = hashlib.sha256(CORPUS_SPEC_PATH.read_bytes() + b"x").hexdigest()
+    assert mutated != entry["layout_spec_sha256"]
+
+
+def test_corpus_manifest_spec_documents_exact_key_sets():
+    text = _corpus_spec_text()
+    for key in sorted(CORPUS_TOP_KEYS_CORE | {"baseline_manifest_sha256"}):
+        assert f"`{key}`" in text, key
+    for key in sorted(CORPUS_RUN_KEYS):
+        assert f"`{key}`" in text, key
+    assert "mumei-demo.track-a-oss-corpus-manifest/v0" in text
+
+
+def test_corpus_manifest_pinned_artifacts_carry_no_undocumented_keys():
+    """Undocumented-key rejection cross-check: the canonical pinned artifacts
+    must not carry any top-level or run-level key this spec does not name."""
+    documented_top = CORPUS_TOP_KEYS_CORE | {"baseline_manifest_sha256"}
+    for path in (CORPUS_BASE, CORPUS_POST):
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        undocumented = set(manifest.keys()) - documented_top
+        assert not undocumented, f"{path}: undocumented top-level keys {undocumented}"
+        assert CORPUS_TOP_KEYS_CORE <= set(manifest.keys()), f"{path}: missing documented core keys"
+        for index, run in enumerate(manifest["runs"]):
+            keys = set(run.keys())
+            assert keys == CORPUS_RUN_KEYS, f"{path} run {index}: key mismatch extra={keys - CORPUS_RUN_KEYS} missing={CORPUS_RUN_KEYS - keys}"
+            assert run["file_count"] == len(run["files"])
+            assert len(run["commit_sha"]) == 40 and run["commit_sha"] == run["commit_sha"].lower()
+            for digest_key in ("audit_json_sha256", "sarif_json_sha256"):
+                assert len(run[digest_key]) == 64 and run[digest_key] == run[digest_key].lower()
+        assert sorted(manifest["toolchain"].keys()) == ["mumei_agent_commit_sha", "mumei_commit_sha"]
+        assert manifest["lane"] == "deterministic_static_lane_no_llm"
+        assert manifest["llm_calls_permitted"] is False
+        assert manifest["target_code_executed"] is False
+        assert manifest["schema"] == "mumei-demo.track-a-oss-corpus-manifest/v0"
+
+
+def test_corpus_manifest_baseline_generation_key_difference_documented():
+    base = json.loads(CORPUS_BASE.read_text(encoding="utf-8"))
+    post = json.loads(CORPUS_POST.read_text(encoding="utf-8"))
+    assert "baseline_manifest_sha256" not in base
+    assert "baseline_manifest_sha256" in post
+    assert len(post["baseline_manifest_sha256"]) == 64
+    text = " ".join(_corpus_spec_text().split())
+    assert "absent in the baseline" in text
+    assert "re-measurement generations" in text
+
+
+def test_corpus_manifest_canonical_encoding_cross_check():
+    for path in (CORPUS_BASE, CORPUS_POST):
+        raw = path.read_bytes()
+        assert raw.endswith(b"\n") and not raw.endswith(b"\n\n")
+        assert b"\r" not in raw
+        assert raw.startswith(b'{\n  "')
+        obj = json.loads(raw)
+        assert list(obj.keys()) == sorted(obj.keys())
+        assert list(obj["runs"][0].keys()) == sorted(obj["runs"][0].keys())
+    assert "sorted keys" in _corpus_spec_text()
+
+
+def test_corpus_manifest_spec_matches_consumer_validation():
+    """validate_corpus_structure accepts the canonical shape and rejects the
+    documented violation classes — spec section 5.3 exactness."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import track_a_adjudication as ta  # noqa: E402
+
+    valid_run = {
+        "run_id": "x", "repo": "owner/repo", "url": "https://example.com", "commit_sha": "ab" * 20,
+        "language": "go", "target_glob": "*.go", "files": ["a.go"], "file_count": 1,
+        "audit_json": "x.audit.json", "audit_json_sha256": "cd" * 32,
+        "sarif_json": "x.sarif.json", "sarif_json_sha256": "ef" * 32,
+    }
+    assert ta.validate_corpus_structure({"schema": "mumei-demo.track-a-oss-corpus-manifest/v0", "runs": [valid_run]}) == []
+    assert ta.validate_corpus_structure("not-an-object") == ["corpus manifest root is not an object"]
+    assert "runs key is missing" in ta.validate_corpus_structure({})[0]
+    assert "runs is not a list" in ta.validate_corpus_structure({"runs": {}})[0]
+    assert "is not an object" in ta.validate_corpus_structure({"runs": ["x"]})[0]
+    bad = dict(valid_run)
+    del bad["commit_sha"]
+    assert any("commit_sha" in p for p in ta.validate_corpus_structure({"runs": [bad]}))
+    bad = dict(valid_run, audit_json_sha256="not-hex")
+    assert any("audit_json_sha256" in p for p in ta.validate_corpus_structure({"runs": [bad]}))
+    bad = dict(valid_run, files="a.go")
+    assert any("files" in p for p in ta.validate_corpus_structure({"runs": [bad]}))
+    bad = dict(valid_run, files=["a.go", 42])
+    assert any("files" in p for p in ta.validate_corpus_structure({"runs": [bad]}))
+
+
+def test_corpus_manifest_consumption_driven_tolerance_documented_honestly():
+    """The spec's closed-world layout is documentation-plus-test enforced; the
+    consumer runtime deliberately tolerates extra keys. Pin that asymmetry so
+    the documentation cannot drift into a false closed-world-runtime claim."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import track_a_adjudication as ta  # noqa: E402
+
+    valid_run = {
+        "run_id": "x", "repo": "owner/repo", "commit_sha": "ab" * 20, "language": "go",
+        "audit_json": "x.audit.json", "audit_json_sha256": "cd" * 32,
+        "sarif_json": "x.sarif.json", "sarif_json_sha256": "ef" * 32, "files": [],
+    }
+    extra = dict(valid_run, undocumented_future_key="tolerated")
+    assert ta.validate_corpus_structure({"runs": [extra], "undocumented_top": 1}) == []
+    text = " ".join(_corpus_spec_text().split())
+    assert "consumption-driven, not" in text
+    assert "tolerated at runtime rather than" in text
+    assert "not by consumer runtime rejection" in text
+
+
+def test_corpus_manifest_strict_json_closure_documented_and_exact():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import track_a_adjudication as ta  # noqa: E402
+    import pytest as _pytest  # noqa: E402
+
+    for raw in (b'{"a": 1, "a": 2}', b'{"a": NaN}', b'{"a": Infinity}', b'{"a": 1e999}'):
+        with _pytest.raises(ValueError):
+            ta.strict_json_loads_bytes(raw, "probe")
+    assert ta.strict_json_loads_bytes(b'{"a": 1e308}', "probe") == {"a": 1e308}
+    text = " ".join(_corpus_spec_text().split())
+    for phrase in ("duplicate object keys rejected", "1e999", "1e308", "UTF-8"):
+        assert phrase in text, phrase
+
+
+def test_corpus_manifest_spec_boundary_and_write_semantics_phrases():
+    text = " ".join(_corpus_spec_text().split())
+    assert "never establishes" in text
+    assert "production acceptance" in text
+    assert "No in-repo script generates this artifact" in text
+    assert "never writes, rewrites, or normalizes" in text
+    assert "immutable" in text
+    assert "validate-before-write" in text or "Validate-before-write" in text
+
