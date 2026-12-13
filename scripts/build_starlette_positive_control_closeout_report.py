@@ -29,6 +29,7 @@ import scored_sheet_execution as execution  # noqa: E402
 import starlette_positive_control_adjudication as adj  # noqa: E402
 import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 from build_starlette_positive_control_adjudication_packet import PACKET_NAME, TEMPLATE_NAME  # noqa: E402
+from positive_control_adjudication_common import InputPermissionError  # noqa: E402
 from validate_starlette_positive_control_adjudication import validate  # noqa: E402
 
 DEFAULT_OUTPUT = Path("docs/analysis/2026-12-12-starlette-positive-control-closeout.md")
@@ -47,13 +48,20 @@ def pin_row_bytes(rel: str, raw: bytes) -> str:
     return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
 
 
+def sheet_read_problems(adjudication_path: Path) -> list[str]:
+    try:
+        return adj.pinned_input_read_problems(adjudication_path)
+    except PermissionError as exc:
+        raise SystemExit(f"adjudication sheet unreadable: {adjudication_path}: {exc}") from None
+
+
 def read_sheet_bytes_once(adjudication_path: Path) -> bytes:
     """The single read of the adjudication sheet bytes for one closeout
     invocation — containment-closed (symlink components and non-regular
     targets rejected before opening) and controlled (no uncaught tracebacks).
     Every consumer — provenance binding, validation, completeness scoring,
     and digest pinning — must use these exact bytes."""
-    problems = adj.pinned_input_read_problems(adjudication_path)
+    problems = sheet_read_problems(adjudication_path)
     if problems:
         raise SystemExit(f"adjudication sheet containment violation: {'; '.join(problems)}") from None
     try:
@@ -179,14 +187,19 @@ def build_closeout(
         "the pre-registered independent human adjudication has not been performed"
     )
     if adjudication_path is not None:
-        if adjudication_bytes is None and not adj.pinned_input_read_problems(adjudication_path):
+        if adjudication_bytes is None and not sheet_read_problems(adjudication_path):
             # Direct library callers get the same read-once closure the CLI
             # enforces: one controlled read whose bytes drive validation,
             # completeness scoring, and digest pinning. Sheets failing the
             # containment closure stay unread here so the validator reports
             # its controlled invalid outcome for symlink/absent inputs.
             adjudication_bytes = read_sheet_bytes_once(adjudication_path)
-        result = validate(adjudication_path, evidence_root, sheet_bytes=adjudication_bytes)
+        try:
+            result = validate(
+                adjudication_path, evidence_root, sheet_bytes=adjudication_bytes, fail_on_permission_error=True
+            )
+        except (PermissionError, InputPermissionError) as exc:
+            raise SystemExit(f"input read failure; no report written: {exc}") from None
         if result["outcome"] != "valid":
             if bound is not None:
                 raise execution.ExecutionBindingError("plan sheet is invalid for Starlette scoring")
@@ -233,7 +246,7 @@ def build_closeout(
             if not path.is_file():
                 raise SystemExit(f"generated artifact missing; run the packet builder first: {path}")
             pins.append(pin_row(f"proofs/starlette_positive_control_adjudication/{name}", path))
-    except ValueError as exc:
+    except (PermissionError, ValueError) as exc:
         raise SystemExit(f"pinned evidence containment violation; no report written: {exc}") from None
     if adjudication_bytes is not None:
         # The raw adjudication sheet bytes this report derives the adjudication
