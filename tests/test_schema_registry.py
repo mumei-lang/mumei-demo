@@ -2759,7 +2759,9 @@ WERKZEUG_SCHEMAS = {
 def _werkzeug_spec_fields(section):
     text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
     body = text.split(f"### {section}\n", 1)[1].split("\n#", 1)[0]
-    return re.findall(r"^\| `([^`]+)` \|", body, flags=re.MULTILINE)
+    fields = re.findall(r"^\| `([^`]+)` \|", body, flags=re.MULTILINE)
+    assert len(fields) == len(set(fields)), f"Duplicate table entry in {section}"
+    return set(fields)
 
 
 def test_werkzeug_adjudication_registry_binding_exact():
@@ -2804,13 +2806,14 @@ def test_werkzeug_adjudication_packet_spec_matches_producer():
     evidence = ROOT / adj.EVIDENCE_ROOT
     packet = adj.build_packet(evidence)
     text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
-    assert {schema_id for schema_id in WERKZEUG_SCHEMAS if f"`{schema_id}`" in text} == WERKZEUG_SCHEMAS.keys()
+    assert packet["schema"] == "mumei-demo.werkzeug-positive-control-adjudication-packet/v0"
+    assert f"## 2. Packet — `{packet['schema']}`" in text
     assert f"`{packet['cohort']}`" in text
     assert f"> {packet['boundary']}" in text
-    assert set(_werkzeug_spec_fields("Packet fields")) == packet.keys()
-    assert set(_werkzeug_spec_fields("Evidence digest fields")) == packet["generated_from"].keys()
-    assert set(_werkzeug_spec_fields("Protocol fields")) == packet["adjudication_protocol"].keys()
-    assert set(_werkzeug_spec_fields("Scope fields")) == packet["scope"].keys()
+    assert _werkzeug_spec_fields("Packet fields") == packet.keys()
+    assert _werkzeug_spec_fields("Evidence digest fields") == packet["generated_from"].keys()
+    assert _werkzeug_spec_fields("Protocol fields") == packet["adjudication_protocol"].keys()
+    assert _werkzeug_spec_fields("Scope fields") == packet["scope"].keys()
     assert f"> {packet['scope']['explanation']}" in text
     protocol = packet["adjudication_protocol"]
     assert "amendment" not in protocol
@@ -2819,15 +2822,17 @@ def test_werkzeug_adjudication_packet_spec_matches_producer():
     assert re.findall(r"^\d+\. (the adjudicator .+)$", text, flags=re.MULTILINE) == protocol["independence_requirements"]
     assert re.findall(r"`(inputs/[^\s`]+)`", text) == [source["artifact_path"] for source in packet["source_files"]]
     for source in packet["source_files"]:
-        assert set(_werkzeug_spec_fields("Source file fields")) == source.keys()
+        assert _werkzeug_spec_fields("Source file fields") == source.keys()
         raw = (evidence / source["artifact_path"]).read_bytes()
         assert source["sha256"] == hashlib.sha256(raw).hexdigest()
         assert source["bytes"] == len(raw)
         assert source["text"] == raw.decode("utf-8")
     rows = packet["rows"]
-    assert rows and all(set(_werkzeug_spec_fields("Packet row fields")) == row.keys() for row in rows)
+    row_fields = _werkzeug_spec_fields("Packet row fields")
+    assert rows and all(row_fields == row.keys() for row in rows)
     snippets = [row["source_snippet"] for row in rows if row["source_snippet"] is not None]
-    assert snippets and all(set(_werkzeug_spec_fields("Snippet fields")) == snippet.keys() for snippet in snippets)
+    snippet_fields = _werkzeug_spec_fields("Snippet fields")
+    assert snippets and all(snippet_fields == snippet.keys() for snippet in snippets)
     assert len(packet["scope"]["required_row_ids"]) == 4
     assert len(packet["scope"]["optional_row_ids"]) == 24
     assert not any(row["candidate_match"] for row in rows)
@@ -2842,14 +2847,18 @@ def test_werkzeug_adjudication_sheet_spec_matches_producer_and_validator():
     evidence = ROOT / adj.EVIDENCE_ROOT
     sheet = adj.build_empty_template(evidence)
     text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
+    assert sheet["schema"] == "mumei-demo.werkzeug-positive-control-adjudication/v0"
+    assert f"## 3. Sheet — `{sheet['schema']}`" in text
     assert f"> {sheet['boundary']}" in text
-    assert set(_werkzeug_spec_fields("Sheet fields")) == sheet.keys() == adj.TEMPLATE_TOP_KEYS
-    assert set(_werkzeug_spec_fields("Declaration fields")) == sheet["independence_declarations"].keys() == adj.INDEPENDENCE_KEYS
+    assert _werkzeug_spec_fields("Sheet fields") == sheet.keys() == adj.TEMPLATE_TOP_KEYS
+    assert _werkzeug_spec_fields("Declaration fields") == sheet["independence_declarations"].keys() == adj.INDEPENDENCE_KEYS
     assert all(value is None for value in sheet["independence_declarations"].values())
-    assert set(_werkzeug_spec_fields("Decision vocabulary")) == adj.DECISION_VOCABULARY
+    assert _werkzeug_spec_fields("Decision vocabulary") == adj.DECISION_VOCABULARY
     assert f"`{adj.ISO_UTC_RE.pattern}`" in text
+    row_fields = _werkzeug_spec_fields("Sheet row fields")
+    assert sheet["rows"]
     for row in sheet["rows"]:
-        assert set(_werkzeug_spec_fields("Sheet row fields")) == row.keys() == adj.TEMPLATE_ROW_KEYS
+        assert row_fields == row.keys() == adj.TEMPLATE_ROW_KEYS
         assert (row["decision"], row["rationale"], row["source_lines"]) == ("pending", "", [])
     assert adj.canonical_bytes(sheet) == (
         ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json"
@@ -2867,7 +2876,9 @@ def test_werkzeug_adjudication_report_spec_matches_validator():
     valid = validator.validate(path, evidence)
     invalid = validator.validate(path, evidence, sheet_bytes=b'{"rows": [], "rows": []}')
     text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
-    assert set(_werkzeug_spec_fields("Report fields")) == valid.keys() == invalid.keys()
+    assert valid["schema"] == invalid["schema"] == "mumei-demo.werkzeug-positive-control-adjudication-validation/v0"
+    assert f"## 4. Report — `{valid['schema']}`" in text
+    assert _werkzeug_spec_fields("Report fields") == valid.keys() == invalid.keys()
     assert f"> {valid['boundary']}" in text
     assert valid["boundary"] == invalid["boundary"]
     assert valid["artifact"] == invalid["artifact"] == str(path)
@@ -2892,4 +2903,4 @@ def test_werkzeug_adjudication_spec_completeness_matches_classifier():
             row["decision"] = "false_positive"
     outcomes.append(adj.adjudication_completeness(sheet, rows))
     assert outcomes == ["pending_independent_human", "partial", "complete"]
-    assert set(outcomes) == set(_werkzeug_spec_fields("Completeness"))
+    assert set(outcomes) == _werkzeug_spec_fields("Completeness")

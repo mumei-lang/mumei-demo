@@ -1,6 +1,6 @@
 # Canonical layout spec — Werkzeug positive-control adjudication family v0
 
-Status: canonical. The three versions below share one layout-spec digest in
+Status: canonical. The three schema IDs below share one layout-spec digest in
 `schemas/registry.json`. This document describes the current implementation;
 it does not add constraints to any validator.
 
@@ -18,13 +18,18 @@ describe producer output for those two artifacts.
 
 Row derivation checks the exact pre-registered run and source-file pin sets,
 the source SHA-256 and byte counts, and the triage-to-audit run, index and
-fingerprint join. Malformed pinned triage/audit shape, unknown runs,
-out-of-range indices, mismatched fingerprints and duplicate row IDs fail
-derivation. The row universe is the pinned **triage rows**, not a second
-enumeration of every finding in the audits. Audit fields copied into the
-packet are not independently type-checked. The packet records hashes of the
-run manifest, triage and audits; recording these hashes does not authenticate
-those files against an external commitment.
+fingerprint join. The target manifest uses set equality, not uniqueness
+checks: repeated run or path entries can pass, but each occurrence must
+satisfy its pin checks. Invalid triage member types, non-object audit
+findings, unknown runs, out-of-range indices, mismatched fingerprints and
+duplicate row IDs fail derivation. The row universe is the pinned **triage
+rows**, not a second enumeration of every finding in the audits. Audit fields
+copied into the packet are not independently type-checked.
+
+The target manifest, triage and audit JSON are read with the strict parser
+described in §3. The run manifest is hashed for the packet but not parsed by
+this family. Recording the run manifest, triage and audit hashes does not
+authenticate those files against an external commitment.
 
 The standalone validator checks syntax, shape and binding, not the truth of
 a verdict or the identity or independence of the person behind a pseudonym.
@@ -243,13 +248,17 @@ it. Controlled containment, parsing and binding failures give `invalid`;
 this does not promise a JSON report for every filesystem exception.
 
 The packet and sheet builder writes sorted, two-space-indented UTF-8 JSON
-with unescaped non-ASCII text and a final LF. It reuses byte-identical
-existing outputs and refuses mismatches. The validator CLI prints a sorted
-JSON report and returns 0 on `valid`, 1 on `invalid`, if reporting completes.
-Its optional output file contains the same sorted JSON line with a final LF
-and uses the same write-once-or-identical policy; the output path may not be
-inside or contain the evidence root. A report is diagnostic only, including
-when `complete`.
+with unescaped non-ASCII text and a final LF. It derives both objects before
+writing and reuses byte-identical existing outputs. Writes are atomic per
+file, not as a pair: a conflict on the sheet does not roll back an already
+written packet. Both CLIs reject output paths with symlink components and
+paths inside or containing the evidence root.
+
+The validator CLI prints a sorted JSON line with non-ASCII text escaped
+and returns 0 on `valid`, 1 on `invalid`, if reporting completes. Its
+optional output file contains that same JSON line with a final LF and uses
+the same write-once-or-identical policy. A report is diagnostic only,
+including when `complete`.
 
 ## 5. Changelog
 
