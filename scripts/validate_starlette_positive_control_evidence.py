@@ -11,6 +11,18 @@ import shlex
 import sys
 from pathlib import Path
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from positive_control_evidence_inputs import (  # noqa: E402
+    EvidenceReadError,
+    check_input,
+    json_object,
+    read_input,
+    scan_execution_tree,
+)
+
 SCHEMA = "mumei-demo.oss-positive-control-target-manifest/v0"
 RUN_IDS = ["starlette_form_vulnerable", "starlette_form_patched"]
 INPUT_ROW_KEYS = {
@@ -87,45 +99,24 @@ SOLVER_INCONCLUSIVE_MARKERS = (
     "input_error",
     "inconclusive",
 )
+EXPECTED_REL_DIRS = {
+    "inputs",
+    "inputs/vulnerable",
+    "inputs/vulnerable/starlette",
+    "inputs/patched",
+    "inputs/patched/starlette",
+}
 
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def sha256_path(path: Path) -> str:
-    return sha256_bytes(path.read_bytes())
-
-
-def reject_non_json_constant(value: str) -> None:
-    raise ValueError(f"non-JSON constant {value}")
-
-
-def strict_json_bytes(data: bytes, label: str, problems: list[str]) -> dict | list | None:
-    def no_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
-        result: dict[str, object] = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError(f"duplicate key {key}")
-            result[key] = value
-        return result
-
-    try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates, parse_constant=reject_non_json_constant)
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-        problems.append(f"{label}: malformed or duplicate-key JSON: {exc}")
+def load_json(files: dict[str, bytes], name: str, problems: list[str]) -> dict | None:
+    if name not in files:
+        problems.append(f"missing JSON artifact: {name}")
         return None
-
-
-def load_json(path: Path, problems: list[str]) -> dict | None:
-    if not path.is_file():
-        problems.append(f"missing JSON artifact: {path.name}")
-        return None
-    value = strict_json_bytes(path.read_bytes(), path.name, problems)
-    if not isinstance(value, dict):
-        problems.append(f"{path.name}: root must be an object")
-        return None
-    return value
+    return json_object(files[name], name, problems)
 
 
 def normalize_candidate_text(text: str) -> str:
@@ -326,13 +317,22 @@ def _validate(
     expected_target_manifest_sha256: str = TARGET_MANIFEST_SHA256,
 ) -> dict:
     problems: list[str] = []
-    target_path = root / "target_manifest.json"
-    manifest = load_json(target_path, problems)
-    if manifest is None:
-        return {"outcome": "not_established", "problems": problems}
+    try:
+        paths = scan_execution_tree(root, EXPECTED_REL_DIRS)
+        if report is not None:
+            check_input(report)
+        if "target_manifest.json" not in paths:
+            return {"outcome": "not_established", "problems": ["missing JSON artifact: target_manifest.json"]}
+        target_bytes = read_input(root / "target_manifest.json")
+    except EvidenceReadError as exc:
+        return {"outcome": "not_established", "problems": [str(exc)]}
 
-    if target_path.is_file() and sha256_path(target_path) != expected_target_manifest_sha256:
+    target_digest = sha256_bytes(target_bytes)
+    if target_digest != expected_target_manifest_sha256:
         problems.append("target manifest does not match the merged pre-registration digest")
+    manifest = json_object(target_bytes, "target_manifest.json", problems)
+    if manifest is None or problems:
+        return {"outcome": "not_established", "problems": problems}
     if manifest.get("schema") != SCHEMA:
         problems.append("target manifest schema mismatch")
     artifact_policy = manifest.get("artifact_policy")
@@ -340,21 +340,29 @@ def _validate(
         problems.append("artifact_policy missing or not object")
         return {"outcome": "not_established", "problems": problems}
     expected_files = set(artifact_policy.get("exact_execution_files", []))
-    present = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    present = set(paths)
     if present != expected_files:
         problems.append(f"closed artifact set mismatch: missing={sorted(expected_files - present)} extra={sorted(present - expected_files)}")
+        return {"outcome": "not_established", "problems": problems}
 
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        data = path.read_bytes()
+    try:
+        files = {"target_manifest.json": target_bytes}
+        files.update((rel, read_input(root / rel)) for rel in paths if rel != "target_manifest.json")
+        report_text = read_input(report).decode("utf-8") if report is not None else None
+    except EvidenceReadError as exc:
+        return {"outcome": "not_established", "problems": [str(exc)]}
+    except UnicodeDecodeError:
+        return {"outcome": "not_established", "problems": ["report is not UTF-8"]}
+
+    for name, data in files.items():
         text = data.decode("utf-8", errors="ignore")
         for token in FORBIDDEN_SECRET_PATTERNS:
             if token in text:
-                problems.append(f"secret-shaped token in {path.relative_to(root).as_posix()}")
+                problems.append(f"secret-shaped token in {name}")
 
     license_pin = manifest.get("license_file", {})
-    license_path = root / license_pin.get("path", "starlette-LICENSE.md")
-    if license_path.is_file():
-        license_bytes = license_path.read_bytes()
+    license_bytes = files.get(license_pin.get("path", "starlette-LICENSE.md"))
+    if license_bytes is not None:
         if len(license_bytes) != license_pin.get("bytes") or sha256_bytes(license_bytes) != license_pin.get("sha256"):
             problems.append("license bytes do not match target manifest pin")
     else:
@@ -374,11 +382,11 @@ def _validate(
         if isinstance(row, dict)
     }
 
-    input_manifest = load_json(root / "input_snapshot_manifest.json", problems)
+    input_manifest = load_json(files, "input_snapshot_manifest.json", problems)
     if input_manifest is not None:
         if set(input_manifest) != {"target_manifest_sha256", "extracted_at_utc", "extraction_method", "files"}:
             problems.append("input_snapshot_manifest top-level keys mismatch")
-        if input_manifest.get("target_manifest_sha256") != sha256_path(target_path):
+        if input_manifest.get("target_manifest_sha256") != target_digest:
             problems.append("input snapshot target manifest sha256 mismatch")
         if input_manifest.get("extraction_method") != "git-show-read-only":
             problems.append("input extraction method mismatch")
@@ -389,11 +397,11 @@ def _validate(
         expected_input_rows = []
         for target in targets:
             input_dir = policy_input_dirs.get(target.get("run_id"), "")
-            files = target.get("files", [])
-            if not isinstance(files, list):
+            pins = target.get("files", [])
+            if not isinstance(pins, list):
                 problems.append(f"target files is not an array for {target.get('run_id', '<unknown>')}")
                 continue
-            for pin in files:
+            for pin in pins:
                 if not isinstance(pin, dict):
                     problems.append(f"target file pin is not an object for {target.get('run_id', '<unknown>')}")
                     continue
@@ -405,8 +413,7 @@ def _validate(
             if not isinstance(row, dict) or set(row) != INPUT_ROW_KEYS:
                 problems.append(f"input snapshot row keys mismatch for {artifact_path}")
                 continue
-            input_path = root / artifact_path
-            data = input_path.read_bytes() if input_path.is_file() else b""
+            data = files.get(artifact_path)
             expected_row = {
                 "run_id": run_id,
                 "artifact_path": artifact_path,
@@ -418,11 +425,11 @@ def _validate(
             }
             if row != expected_row:
                 problems.append(f"input snapshot row mismatch for {artifact_path}")
-            if len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
+            if data is None or len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
                 problems.append(f"vendored input bytes mismatch for {artifact_path}")
 
     run_input_paths: dict[str, str] = {}
-    run_manifest = load_json(root / "run_manifest.json", problems)
+    run_manifest = load_json(files, "run_manifest.json", problems)
     run_rows: list[dict] = []
     if run_manifest is not None:
         if set(run_manifest) != {
@@ -435,7 +442,7 @@ def _validate(
             "runs",
         }:
             problems.append("run_manifest top-level keys mismatch")
-        if run_manifest.get("target_manifest_sha256") != sha256_path(target_path):
+        if run_manifest.get("target_manifest_sha256") != target_digest:
             problems.append("run manifest target manifest sha256 mismatch")
         if run_manifest.get("toolchain") != manifest.get("toolchain"):
             problems.append("run manifest toolchain does not echo target manifest exactly")
@@ -567,10 +574,8 @@ def _validate(
     total_findings = 0
     patched_findings = 0
     for run_id in RUN_IDS:
-        audit = load_json(root / f"{run_id}.audit.json", problems)
-        sarif_value = strict_json_bytes((root / f"{run_id}.sarif.json").read_bytes(), f"{run_id}.sarif.json", problems) if (root / f"{run_id}.sarif.json").is_file() else None
-        if sarif_value is not None and not isinstance(sarif_value, dict):
-            problems.append(f"{run_id}.sarif.json root must be an object")
+        audit = load_json(files, f"{run_id}.audit.json", problems)
+        load_json(files, f"{run_id}.sarif.json", problems)
         if audit is None:
             continue
         audits[run_id] = audit
@@ -636,13 +641,13 @@ def _validate(
         if run_id == "starlette_form_patched":
             patched_findings = len(findings)
 
-    triage = load_json(root / "triage_verdicts.json", problems)
+    triage = load_json(files, "triage_verdicts.json", problems)
     detection_state = None
     candidate_count = 0
     if triage is not None:
         if set(triage) != {"target_manifest_sha256", "adjudication_state", "positive_control_detection_state", "rows"}:
             problems.append("triage top-level keys mismatch")
-        if triage.get("target_manifest_sha256") != sha256_path(target_path):
+        if triage.get("target_manifest_sha256") != target_digest:
             problems.append("triage target manifest sha256 mismatch")
         if triage.get("adjudication_state") != "pending_independent_human":
             problems.append("adjudication_state is not pending_independent_human")
@@ -723,12 +728,10 @@ def _validate(
         or not verification_conclusive_for_miss(patched_audit)
     )
 
-    if report is not None:
-        report_text = report.read_text(encoding="utf-8")
-        for path in sorted(p for p in root.rglob("*") if p.is_file()):
-            rel = path.relative_to(root).as_posix()
-            sha = sha256_path(path)
-            size = len(path.read_bytes())
+    if report_text is not None:
+        for rel, data in files.items():
+            sha = sha256_bytes(data)
+            size = len(data)
             if sha not in report_text or str(size) not in report_text or rel not in report_text:
                 problems.append(f"report missing digest/name/size pin for {rel}")
         if PREREGISTRATION_MERGE_COMMIT not in report_text:
