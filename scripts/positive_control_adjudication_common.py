@@ -231,6 +231,95 @@ def read_pinned_input_bytes(path: Path) -> bytes:
     return path.read_bytes()
 
 
+def strict_load_pinned(path: Path) -> Any:
+    """Strict JSON load of a closed pinned artifact through the zero-read
+    containment closure: symlink components and non-regular targets are
+    rejected before the file is ever opened, so a symlinked artifact is never
+    followed even when its victim bytes would parse cleanly."""
+    return strict_loads(read_pinned_input_bytes(path))
+
+
+def sha256_pinned_file(path: Path) -> str:
+    """SHA-256 of a closed pinned artifact read through the zero-read closure."""
+    return sha256_bytes(read_pinned_input_bytes(path))
+
+
+def target_manifest_shape_problems(manifest: Any) -> list[str]:
+    """Fail-closed shape validation of the pinned target manifest: wrong-shape
+    but valid-JSON evidence (null/list/`{}`) is a controlled validation problem,
+    never an uncaught AttributeError and never a vacuous zero-pin pass."""
+    if not isinstance(manifest, dict):
+        return ["pinned target manifest is not a JSON object"]
+    targets = manifest.get("targets")
+    if not isinstance(targets, list) or not targets:
+        return ["pinned target manifest targets is not a non-empty array"]
+    problems: list[str] = []
+    for index, target in enumerate(targets):
+        if not isinstance(target, dict):
+            problems.append(f"pinned target manifest target {index} is not an object")
+            continue
+        if not isinstance(target.get("run_id"), str):
+            problems.append(f"pinned target manifest target {index} run_id is not a string")
+        files = target.get("files")
+        if not isinstance(files, list) or not files:
+            problems.append(f"pinned target manifest target {index} files is not a non-empty array")
+            continue
+        for file_index, entry in enumerate(files):
+            if not isinstance(entry, dict):
+                problems.append(f"pinned target manifest target {index} file {file_index} is not an object")
+                continue
+            if not isinstance(entry.get("path"), str) or not entry.get("path"):
+                problems.append(f"pinned target manifest target {index} file {file_index} path is not a non-empty string")
+            sha = entry.get("sha256")
+            if not isinstance(sha, str) or not SHA256_RE.match(sha):
+                problems.append(f"pinned target manifest target {index} file {file_index} sha256 is not a 64-hex string")
+            byte_count = entry.get("bytes")
+            if type(byte_count) is not int or byte_count < 0:
+                problems.append(f"pinned target manifest target {index} file {file_index} bytes is not a non-negative integer")
+    return problems
+
+
+def audit_shape_problems(audit: Any, label: str) -> list[str]:
+    """Fail-closed shape validation of a pinned audit artifact."""
+    if not isinstance(audit, dict):
+        return [f"pinned audit {label} is not a JSON object"]
+    findings = audit.get("findings")
+    if not isinstance(findings, list):
+        return [f"pinned audit {label} findings is not an array"]
+    problems: list[str] = []
+    for index, finding in enumerate(findings):
+        if not isinstance(finding, dict):
+            problems.append(f"pinned audit {label} finding {index} is not an object")
+    return problems
+
+
+def triage_shape_problems(triage: Any) -> list[str]:
+    """Fail-closed shape validation of the pinned triage verdicts artifact."""
+    if not isinstance(triage, dict):
+        return ["pinned triage verdicts is not a JSON object"]
+    problems: list[str] = []
+    rows = triage.get("rows")
+    if not isinstance(rows, list):
+        problems.append("pinned triage verdicts rows is not an array")
+        return problems
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            problems.append(f"pinned triage verdicts row {index} is not an object")
+            continue
+        if not isinstance(row.get("run_id"), str):
+            problems.append(f"pinned triage verdicts row {index} run_id is not a string")
+        if type(row.get("finding_index")) is not int:
+            problems.append(f"pinned triage verdicts row {index} finding_index is not an integer")
+        fingerprint = row.get("fingerprint")
+        if not isinstance(fingerprint, str) or not SHA256_RE.match(fingerprint):
+            problems.append(f"pinned triage verdicts row {index} fingerprint is not a 64-hex string")
+        if not isinstance(row.get("bucket"), str):
+            problems.append(f"pinned triage verdicts row {index} bucket is not a string")
+        if type(row.get("candidate_match")) is not bool:
+            problems.append(f"pinned triage verdicts row {index} candidate_match is not a boolean")
+    return problems
+
+
 def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     """Fail-closed check of pinned input bytes against the pre-registered target manifest.
 
@@ -238,12 +327,42 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     from the pre-registered input pins.
     """
     problems: list[str] = []
-    manifest = strict_load(evidence_root / "target_manifest.json")
-    for target in manifest.get("targets", []):
-        run_id = target.get("run_id")
+    manifest = strict_load_pinned(evidence_root / "target_manifest.json")
+    shape_problems = target_manifest_shape_problems(manifest)
+    if shape_problems:
+        return shape_problems
+    # Exact pin-set closure: the manifest must pin exactly the pre-registered
+    # input surface — neither totally empty nor partially omitting any pin
+    # obligation. A dropped pin entry is a controlled problem, so a mutation
+    # of the omitted input can never pass vacuously.
+    targets = manifest["targets"]
+    manifest_run_ids = {target["run_id"] for target in targets}
+    if manifest_run_ids != set(config.run_ids):
+        problems.append(
+            "pinned target manifest run set differs from the pre-registered runs: "
+            f"missing {sorted(set(config.run_ids) - manifest_run_ids)} unexpected {sorted(manifest_run_ids - set(config.run_ids))}"
+        )
+        return problems
+    expected_by_side: dict[str, set[str]] = {}
+    for side, rel in config.input_rel_paths:
+        prefix = f"inputs/{side}/"
+        if rel.startswith(prefix):
+            expected_by_side.setdefault(side, set()).add(rel[len(prefix):])
+    for target in targets:
+        run_id = target["run_id"]
         run_side = config.run_side(run_id)
-        for entry in target.get("files", []):
-            rel = f"inputs/{run_side}/" + str(entry.get("path", ""))
+        expected_files = expected_by_side.get(run_side, set())
+        pinned_files = {entry["path"] for entry in target["files"]}
+        missing = sorted(expected_files - pinned_files)
+        extra = sorted(pinned_files - expected_files)
+        if missing:
+            problems.append(f"pinned target manifest target {run_id} omits pre-registered pin entries: {missing}")
+        if extra:
+            problems.append(f"pinned target manifest target {run_id} carries unexpected pin entries: {extra}")
+        if missing or extra:
+            continue
+        for entry in target["files"]:
+            rel = f"inputs/{run_side}/" + str(entry["path"])
             path = evidence_root / rel
             if not path.is_file():
                 problems.append(f"pinned input missing: {rel}")
@@ -312,11 +431,16 @@ def derive_packet_rows(config: TargetConfig, evidence_root: Path) -> list[dict[s
     if pin_problems:
         raise ValueError("pinned input verification failed: " + "; ".join(pin_problems))
     paths = evidence_paths(config, evidence_root)
-    triage = strict_load(paths["triage_verdicts"])
+    triage = strict_load_pinned(paths["triage_verdicts"])
     audits = {
-        config.run_ids[0]: strict_load(paths["audit_vulnerable"]),
-        config.run_ids[1]: strict_load(paths["audit_patched"]),
+        config.run_ids[0]: strict_load_pinned(paths["audit_vulnerable"]),
+        config.run_ids[1]: strict_load_pinned(paths["audit_patched"]),
     }
+    shape_problems = triage_shape_problems(triage)
+    for run_id, audit in audits.items():
+        shape_problems.extend(audit_shape_problems(audit, run_id))
+    if shape_problems:
+        raise ValueError("pinned evidence shape invalid: " + "; ".join(shape_problems[:10]))
     inputs = {row["artifact_path"]: row for row in input_file_rows(config, evidence_root)}
 
     rows = []
@@ -382,12 +506,12 @@ def build_packet(config: TargetConfig, evidence_root: Path) -> dict[str, Any]:
         "schema": config.schema_packet,
         "cohort": config.cohort,
         "generated_from": {
-            "target_manifest_sha256": sha256_file(paths["target_manifest"]),
-            "run_manifest_sha256": sha256_file(paths["run_manifest"]),
-            "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
+            "target_manifest_sha256": sha256_pinned_file(paths["target_manifest"]),
+            "run_manifest_sha256": sha256_pinned_file(paths["run_manifest"]),
+            "triage_verdicts_sha256": sha256_pinned_file(paths["triage_verdicts"]),
             "audit_json_sha256": {
-                config.run_ids[0]: sha256_file(paths["audit_vulnerable"]),
-                config.run_ids[1]: sha256_file(paths["audit_patched"]),
+                config.run_ids[0]: sha256_pinned_file(paths["audit_vulnerable"]),
+                config.run_ids[1]: sha256_pinned_file(paths["audit_patched"]),
             },
         },
         "boundary": config.packet_boundary,
@@ -430,8 +554,8 @@ def build_empty_template(config: TargetConfig, evidence_root: Path) -> dict[str,
         "schema": config.schema_adjudication,
         "cohort": config.cohort,
         **({"amendment": config.amendment_doc} if config.amendment_doc is not None else {}),
-        "target_manifest_sha256": sha256_file(paths["target_manifest"]),
-        "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
+        "target_manifest_sha256": sha256_pinned_file(paths["target_manifest"]),
+        "triage_verdicts_sha256": sha256_pinned_file(paths["triage_verdicts"]),
         "adjudicator": None,
         "adjudicated_at_utc": None,
         "independence_declarations": {
@@ -498,8 +622,8 @@ def validate_adjudication_document(
         problems.append("amendment reference mismatch")
 
     paths = evidence_paths(config, evidence_root)
-    expected_target = sha256_file(paths["target_manifest"])
-    expected_triage = sha256_file(paths["triage_verdicts"])
+    expected_target = sha256_pinned_file(paths["target_manifest"])
+    expected_triage = sha256_pinned_file(paths["triage_verdicts"])
     if doc["target_manifest_sha256"] != expected_target:
         problems.append("target_manifest_sha256 does not match the pinned evidence bytes")
     if doc["triage_verdicts_sha256"] != expected_triage:
