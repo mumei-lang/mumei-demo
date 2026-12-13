@@ -3,7 +3,10 @@ import hashlib
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import build_schema_registry as bsr  # noqa: E402
@@ -2906,3 +2909,129 @@ def test_werkzeug_adjudication_spec_completeness_matches_classifier():
     outcomes.append(adj.adjudication_completeness(sheet, rows))
     assert outcomes == ["pending_independent_human", "partial", "complete"]
     assert set(outcomes) == _werkzeug_spec_fields("Completeness")
+
+
+YMD2ORD_VACUITY_ID = "mumei-demo.ymd2ord-vacuity-witnesses/v0"
+YMD2ORD_VACUITY_SPEC = "docs/schemas/ymd2ord-vacuity-witnesses-v0.md"
+
+
+def test_ymd2ord_vacuity_witness_registry_pin():
+    entries = _registry_entries()
+    assert {schema for schema, entry in entries.items() if entry["layout_spec"] == YMD2ORD_VACUITY_SPEC} == {
+        YMD2ORD_VACUITY_ID
+    }
+    assert entries[YMD2ORD_VACUITY_ID] == {
+        "id": YMD2ORD_VACUITY_ID,
+        "layout_spec": YMD2ORD_VACUITY_SPEC,
+        "layout_spec_sha256": hashlib.sha256((ROOT / YMD2ORD_VACUITY_SPEC).read_bytes()).hexdigest(),
+        "owner": ["scripts/check_ymd2ord_golden_path.py"],
+        "registered_at_commit": "fe78be7e0c1dbf2c232a0bd0436ed3247bd2ba58",
+        "status": "active",
+    }
+
+
+def test_ymd2ord_vacuity_witness_spec_tamper_fails_registry_check(tmp_path, monkeypatch, capsys):
+    entry = _registry_entries()[YMD2ORD_VACUITY_ID]
+    registry = json.loads((ROOT / "schemas/registry.json").read_bytes())
+    registry["entries"] = [entry]
+    registry_path = tmp_path / "schemas/registry.json"
+    registry_path.parent.mkdir()
+    registry_path.write_text(json.dumps(registry, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    spec = tmp_path / YMD2ORD_VACUITY_SPEC
+    spec.parent.mkdir(parents=True)
+    raw = (ROOT / YMD2ORD_VACUITY_SPEC).read_bytes()
+    spec.write_bytes(raw)
+    monkeypatch.setattr(bsr, "ROOT", tmp_path)
+    monkeypatch.setattr(bsr, "scan_schemas", lambda: {YMD2ORD_VACUITY_ID: entry["owner"]})
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py", "--check"])
+    assert bsr.main() == 0
+    assert "schema registry current: 1 entries" in capsys.readouterr().out
+    spec.write_bytes(raw + b"\n")
+    assert bsr.main() == 1
+    assert "schema registry drift" in capsys.readouterr().err
+
+
+def test_ymd2ord_vacuity_witness_spec_matches_committed_artifact():
+    import check_ymd2ord_golden_path as checker
+    import verify_ymd2ord_evidence as consumer
+
+    path = checker.FIXTURE / "vacuity_witnesses.json"
+    doc = json.loads(path.read_bytes())
+    text = (ROOT / YMD2ORD_VACUITY_SPEC).read_text(encoding="utf-8")
+    layout = text.split("## 2. Layout", 1)[1].split("## 3.", 1)[0]
+    top, per_atom = layout.split("Each atom object has these fields:")
+    top_keys = re.findall(r"^- `([^`]+)`", top, re.MULTILINE)
+    atom_keys = re.findall(r"^- `([^`]+)`", per_atom, re.MULTILINE)
+    assert len(top_keys) == len(doc) and set(top_keys) == doc.keys()
+    assert doc["schema"] == YMD2ORD_VACUITY_ID
+    assert f"`{doc['schema']}`" in top
+    assert f"`{path.relative_to(ROOT).as_posix()}`" in text
+    assert "Never host semantic-equivalence proof" in doc["evidence_boundary"]
+    assert "`Never host semantic-equivalence proof`" in top
+    table = re.findall(r"^\| `([^`]+)` \| ([^|]+) \|", per_atom, re.MULTILINE)
+    rows = {row["name"]: row for row in doc["atoms"]}
+    assert len(table) == len(doc["atoms"]) == 3
+    assert {name for name, _ in table} == rows.keys() == {"is_leap_year", "days_before_month", "ymd2ord_epoch_day"}
+    for name, arguments in table:
+        row = rows[name]
+        assert len(atom_keys) == len(row) and set(atom_keys) == row.keys()
+        witness = row["requires_witness"]
+        assert set(re.findall(r"`([^`]+)`", arguments)) == witness.keys()
+        assert all(type(value) is int for value in witness.values())
+        assert row["requires_satisfied"] is True
+        assert type(row["body_evaluation"]) is int
+        assert isinstance(row["ensures_distinguishing_power"], str) and row["ensures_distinguishing_power"].strip()
+    year = rows["is_leap_year"]["requires_witness"]["year"]
+    assert rows["is_leap_year"]["body_evaluation"] == (date(year, 3, 1) - date(year, 2, 28)).days - 1
+    month = rows["days_before_month"]["requires_witness"]["month"]
+    assert rows["days_before_month"]["body_evaluation"] == (date(2001, month, 1) - date(2001, 1, 1)).days
+    ordinal = rows["ymd2ord_epoch_day"]
+    assert ordinal["body_evaluation"] == (date(**ordinal["requires_witness"]) - date(1970, 1, 1)).days
+
+    pack = json.loads((checker.FIXTURE / "evidence/pack.json").read_bytes())
+    (artifact,) = [entry for entry in pack["artifacts"] if entry["id"] == "vacuity_witnesses"]
+    assert artifact["path"] == path.relative_to(ROOT).as_posix()
+    assert artifact["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert artifact["edge_class"] == "content_identity"
+    assert artifact["producer_classification"] == "finite_observation"
+    assert artifact["adoption_evidence"] is False
+    requirements = json.loads(checker.REQUIREMENTS.read_bytes())
+    assert doc["candidate"] == requirements["candidate"]
+    assert checker.validate(requirements) == []
+    result = consumer.verify_vacuity_witnesses(ROOT)
+    assert (result["name"], result["edge_class"], result["status"]) == (
+        "vacuity_witnesses", "finite_observation", "established"
+    )
+
+
+@pytest.mark.parametrize("atom,key,invalid", [
+    ("is_leap_year", "year", 1969),
+    ("days_before_month", "month", 13),
+    ("ymd2ord_epoch_day", "day", 30),
+])
+def test_ymd2ord_vacuity_witness_mirrors_reject_invalid_arguments_and_body(
+    atom, key, invalid, tmp_path, monkeypatch
+):
+    import check_ymd2ord_golden_path as checker
+    import verify_ymd2ord_evidence as consumer
+
+    source = checker.FIXTURE
+    fixture = tmp_path / source.relative_to(ROOT)
+    (fixture / "mumei").mkdir(parents=True)
+    certificate = Path("mumei/ymd2ord.proof.json")
+    (fixture / certificate).write_bytes((source / certificate).read_bytes())
+    requirements = json.loads(checker.REQUIREMENTS.read_bytes())
+    monkeypatch.setattr(checker, "FIXTURE", fixture)
+    filename = "vacuity_witnesses.json"
+    raw = (source / filename).read_bytes()
+    for diagnostic in ("witness violates requires mirror", "body evaluation mismatch"):
+        doc = json.loads(raw)
+        row = next(row for row in doc["atoms"] if row["name"] == atom)
+        if diagnostic == "witness violates requires mirror":
+            row["requires_witness"][key] = invalid
+        else:
+            row["body_evaluation"] += 1
+        (fixture / filename).write_text(json.dumps(doc), encoding="utf-8")
+        assert checker.validate(requirements) == [f"vacuity {atom}: {diagnostic}"]
+        result = consumer.verify_vacuity_witnesses(tmp_path)
+        assert (result["status"], result["detail"]) == ("failed", f"{atom}: {diagnostic}")

@@ -17,9 +17,10 @@ The same object construction is used by the library function
 standalone runtime validator that accepts an emitted
 `mumei-demo.scored-sheet-provenance-verdict/v0` artifact as input in the
 current implementation, and no consumer-side exact-key enforcement surface for
-this artifact. The T7 C2 strict-binding consumer recomputes a verdict
-in-process with `verify_sheet_provenance`; it does not parse a serialized
-verdict artifact or exact-key validate verdict bytes. The closed-world key-set
+this artifact. The opt-in scorers and the
+[scored-sheet evaluation-plan checker](scored-sheet-evaluation-plan-v0.md)
+recompute verdicts in-process with `verify_sheet_provenance`; they do not
+parse serialized verdict artifacts or exact-key validate verdict bytes. The closed-world key-set
 cross-checks in `tests/test_schema_registry.py` are documentation tests only;
 they are not a claim that consumers reject missing or undocumented keys at
 runtime.

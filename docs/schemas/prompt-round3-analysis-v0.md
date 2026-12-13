@@ -36,6 +36,9 @@ trusted as inputs to the recomputation.
 - `model` — `openai/gpt-6-luna`
 - `endpoint_host` — endpoint hostname only
 - `temperature` — `0`
+- `strict_generation_temperature` — `true` when declared in the manifest and
+  every measured case row has validated numeric `usage.request_temperature: 0`;
+  absent in historical analysis without strict generation evidence
 - `configuration` — copied measurement source configuration, including commit,
   corpus digest, case count, and case ids
 - `verifier` — copied verifier identity and digest evidence

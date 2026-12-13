@@ -277,7 +277,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/capture_openrouter_preflight.py": ["--output-dir", "--base-url", "--model", "--timeout"],
         "scripts/run_prompt_round3.py": ["--output-dir", "--mumei-bin", "--jobs", "--timeout"],
         "scripts/report_prompt_round3.py": ["--evidence-dir", "--output-dir", "--mumei-bin", "--skip-mutation"],
-        "scripts/run_contract_bench.py": ["--arm", "--only", "--runs", "--contract-prompt-round", "--jobs", "--timeout", "--mumei-bin", "--lean-bridge", "--check", "--render-only", "--fidelity-rescore", "--reverify"],
+        "scripts/run_contract_bench.py": ["--arm", "--only", "--runs", "--contract-prompt-round", "--strict-temperature", "--jobs", "--timeout", "--mumei-bin", "--lean-bridge", "--check", "--render-only", "--fidelity-rescore", "--reverify"],
         "scripts/contract_bench_preregistration.py": [],
         "scripts/recheck_lean_dual_checks.py": ["--timeout", "--results"],
         "scripts/run_machine_tv_bench.py": [
@@ -404,6 +404,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/human_intake_github_adapter.py": [],
         "scripts/human_intake_completion.py": [],
         "scripts/verify_scored_sheet_provenance.py": [],
+        "scripts/validate_scored_sheet_evaluation_plan.py": ["--plan-sha256"],
         "scripts/track_a_adjudication.py": [],
         "scripts/package_blinded_reviewer_distribution.py": [],
         "scripts/run_starlette_positive_control.py": [
