@@ -25,6 +25,8 @@ SCHEMA_RE = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
 KNOWN_LAYOUT_SPECS = {
     "mumei-demo.human-intake-answer-transcript/v0": "docs/schemas/human-intake-family-v0.md",
     "mumei-demo.human-intake-attestation/v1": "docs/schemas/human-intake-family-v0.md",
+    "mumei-demo.release-decision-packet/v0": "docs/schemas/release-decision-family-v0.md",
+    "mumei-demo.release-decision-sheet/v0": "docs/schemas/release-decision-family-v0.md",
     "mumei-demo.execution-chain-head/v1": "docs/schemas/execution-chain-head-v1.md",
     "mumei-demo.chain-evidence/v4": "docs/schemas/chain-evidence-v4.md",
     "mumei-demo.chain-evidence-check/v7": "docs/schemas/chain-evidence-check-v7.md",

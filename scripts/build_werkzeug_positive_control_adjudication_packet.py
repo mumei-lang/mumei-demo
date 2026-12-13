@@ -57,22 +57,22 @@ def main(argv=None) -> int:
     containment = adj.output_containment_problems(output_dir, evidence_root)
     if containment:
         raise SystemExit("output containment violation: " + "; ".join(containment))
-    for required in (
-        "target_manifest.json",
-        "run_manifest.json",
-        "triage_verdicts.json",
-        "werkzeug_multipart_vulnerable.audit.json",
-        "werkzeug_multipart_patched.audit.json",
-    ):
-        if not (evidence_root / required).is_file():
-            raise SystemExit(f"pinned evidence artifact missing: {evidence_root / required}")
-        if (evidence_root / required).is_symlink():
-            raise SystemExit(f"refusing symlink evidence artifact: {evidence_root / required}")
-
     try:
+        for required in (
+            "target_manifest.json",
+            "run_manifest.json",
+            "triage_verdicts.json",
+            "werkzeug_multipart_vulnerable.audit.json",
+            "werkzeug_multipart_patched.audit.json",
+        ):
+            if not (evidence_root / required).is_file():
+                raise SystemExit(f"pinned evidence artifact missing: {evidence_root / required}")
+            if (evidence_root / required).is_symlink():
+                raise SystemExit(f"refusing symlink evidence artifact: {evidence_root / required}")
+
         packet = adj.build_packet(evidence_root)
         template = adj.build_empty_template(evidence_root)
-    except (ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:
+    except (PermissionError, ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:
         # Pinned-evidence shape/pin failures are controlled operator-visible
         # problems with nothing written — never an uncaught traceback,
         # matching the closeout/validator surfaces.
