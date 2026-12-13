@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from positive_control_evidence_inputs import EvidenceReadError, json_object, read_input, scan_execution_tree
+from positive_control_evidence_inputs import EvidenceReadError, json_object, parse_utc_timestamp, read_input, scan_execution_tree
 from werkzeug_positive_control_common import (
     EXPECTED_ARTIFACT_FILES,
     ADJUDICATION_STATES,
@@ -57,8 +57,6 @@ from werkzeug_positive_control_common import (
     zero_llm_usage,
 )
 
-UTC_Z_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$")
-
 EXPECTED_REL_DIRS = {
     "inputs",
     "inputs/vulnerable",
@@ -91,20 +89,6 @@ def is_contained(path_str: str, root_str: str) -> bool:
     path_norm = os.path.normpath(path_str)
     root_norm = os.path.normpath(root_str)
     return path_norm == root_norm or path_norm.startswith(root_norm + os.sep)
-
-
-def validate_epoch(iso: str) -> float | None:
-    from datetime import UTC, datetime
-
-    if not isinstance(iso, str) or not UTC_Z_RE.match(iso):
-        return None
-    try:
-        parsed = datetime.fromisoformat(iso.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if parsed.tzinfo != UTC:
-        return None
-    return parsed.timestamp()
 
 
 # ---------------------------------------------------------------------------
@@ -826,6 +810,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
         if input_manifest is not None:
             if set(input_manifest) != INPUT_MANIFEST_KEYS:
                 problems.append("input_snapshot_manifest top-level keys mismatch")
+            if parse_utc_timestamp(input_manifest.get("extracted_at_utc")) is None:
+                problems.append("input snapshot extracted_at_utc is malformed or non-UTC")
             if input_manifest.get("target_manifest_sha256") != sha256_bytes(target_bytes):
                 problems.append("input snapshot target manifest sha256 mismatch")
             if input_manifest.get("extraction_method") != "git-show-read-only":
@@ -884,6 +870,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
     if run_manifest is not None:
         if set(run_manifest) != RUN_MANIFEST_KEYS:
             problems.append("run_manifest top-level keys mismatch")
+        for field in ("started_at_utc", "completed_at_utc"):
+            if parse_utc_timestamp(run_manifest.get(field)) is None:
+                problems.append(f"run manifest {field} is malformed or non-UTC")
         if run_manifest.get("target_manifest_sha256") != sha256_bytes(target_bytes):
             problems.append("run manifest target manifest sha256 mismatch")
         if run_manifest.get("toolchain") != manifest.get("toolchain"):
@@ -949,10 +938,11 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 problems.append(f"run row duration is not a finite number for {run_id}")
             elif duration < 0 or (type(timeout) is int and duration > timeout):
                 problems.append(f"run duration negative or exceeding the external timeout for {run_id}")
-            start_epoch = validate_epoch(row["started_at_utc"])
-            if start_epoch is None:
+            started_at = parse_utc_timestamp(row["started_at_utc"])
+            if started_at is None:
                 problems.append(f"run row started_at_utc is malformed or non-UTC for {run_id}")
             else:
+                start_epoch = started_at.timestamp()
                 starts[run_id] = start_epoch
                 if merge_epoch is not None and start_epoch <= merge_epoch:
                     problems.append(f"audit process did not start strictly after the merge commit timestamp for {run_id}")

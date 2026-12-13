@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -261,6 +262,84 @@ def test_werkzeug_reports_bad_source_path_even_with_wrong_file_count(tmp_path):
     result = invoke("werkzeug", bundle)
     assert_refused(result, "file_results does not cover exactly two files")
     assert_refused(result, "file_results[0].source_file is not a path string")
+
+
+UTC_TIMESTAMP_FIELDS = [
+    ("run_manifest.json", "started_at_utc", "run manifest"),
+    ("run_manifest.json", "completed_at_utc", "run manifest"),
+    ("input_snapshot_manifest.json", "extracted_at_utc", "input snapshot"),
+]
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize(("artifact", "field", "label"), UTC_TIMESTAMP_FIELDS)
+@pytest.mark.parametrize("value", [
+    None, [], {}, False, 1797176482, "", "2026-12-12", "2026-12-12T08:00:00",
+    "2026-12-12T08:00:00+00:00", "2026-12-12T08:00:00+09:00",
+    "2026-12-12 08:00:00Z", "2026-02-29T08:00:00Z", "2026-12-12T08:00:60Z",
+    "2026-12-12T08:00:00Z\n",
+])
+def test_top_level_timestamp_requires_utc_string(name, artifact, field, label, value, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    path = bundle / artifact
+    data = json.loads(path.read_bytes())
+    data[field] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    result = invoke(name, bundle)
+    assert_refused(result, f"{label} {field} is malformed or non-UTC")
+    assert not any("validator internal error" in problem for problem in result["problems"])
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_top_level_timestamps_accept_fractional_seconds(name, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    for artifact, field, _ in UTC_TIMESTAMP_FIELDS:
+        path = bundle / artifact
+        data = json.loads(path.read_bytes())
+        data[field] = data[field].split(".", 1)[0].removesuffix("Z") + ".123456Z"
+        path.write_text(json.dumps(data), encoding="utf-8")
+    assert invoke(name, bundle) == baseline
+
+
+@pytest.mark.parametrize("digit", ["７", "٧"], ids=["fullwidth", "arabic-indic"])
+@pytest.mark.parametrize(("name", "artifact", "field", "label", "run_index"), [
+    *((name, artifact, field, label, None) for name in FILES for artifact, field, label in UTC_TIMESTAMP_FIELDS),
+    ("werkzeug", "run_manifest.json", "started_at_utc", "run row", 0),
+    ("werkzeug", "run_manifest.json", "started_at_utc", "run row", 1),
+])
+def test_timestamp_rejects_unicode_digits_past_microsecond_precision(
+    name, artifact, field, label, run_index, digit, tmp_path, monkeypatch,
+):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    path = bundle / artifact
+    data = json.loads(path.read_bytes())
+    row = data if run_index is None else data["runs"][run_index]
+    prefix = row[field].split(".", 1)[0].removesuffix("Z")
+    row[field] = f"{prefix}.123456{digit}Z"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    assert inputs.parse_utc_timestamp(row[field]) is None
+    assert_refused_cli_and_library(name, bundle, f"{label} {field} is malformed or non-UTC")
+
+    monkeypatch.setattr(inputs, "UTC_Z_RE", re.compile(inputs.UTC_Z_RE.pattern))
+    assert inputs.parse_utc_timestamp(row[field]) == inputs.parse_utc_timestamp(f"{prefix}.1234567Z")
+    assert invoke(name, bundle) == baseline
 
 
 @pytest.mark.parametrize("name", FILES)
