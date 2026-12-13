@@ -18,9 +18,10 @@ describe producer output for those two artifacts.
 
 Row derivation checks the exact pre-registered run and source-file pin sets,
 the source SHA-256 and byte counts, and the triage-to-audit run, index and
-fingerprint join. The target manifest uses set equality, not uniqueness
-checks: repeated run or path entries can pass, but each occurrence must
-satisfy its pin checks. Invalid triage member types, non-object audit
+fingerprint join. The target manifest must include each pre-registered run
+ID exactly once, and within each run, each pre-registered input file path
+exactly once. Missing, unexpected, and duplicate run IDs or file paths fail
+derivation, even if duplicate entries are identical. Invalid triage member types, non-object audit
 findings, unknown runs, out-of-range indices, mismatched fingerprints and
 duplicate row IDs fail derivation. The row universe is the pinned **triage
 rows**, not a second enumeration of every finding in the audits. Audit fields
