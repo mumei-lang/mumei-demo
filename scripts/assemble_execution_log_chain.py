@@ -73,13 +73,26 @@ def strict_json_loads_bytes(raw: bytes, label: str):
 def load_top_object(path: Path, label: str, warnings: list):
     """Strict-parse a top-level evidence file into a dict, or degrade fail-closed.
 
-    Absent, unreadable, malformed/non-strict JSON, or non-object top-level
-    values never raise: each produces an explicit distinguishing warning and
-    returns None so the file's events are omitted. A present-but-malformed
-    file is never misreported as absent.
+    Absent, containment-refused, unreadable, malformed/non-strict JSON,
+    non-object, or empty-object top-level values never raise: each produces
+    an explicit distinguishing warning and returns None so the file's events
+    are omitted. A present-but-malformed file is never misreported as
+    absent, and a broken symlink is contamination — never absence.
+
+    Read closure runs before any byte is read: a symlink final component or
+    symlinked parent, a non-regular file (FIFO/socket/device — which could
+    otherwise block the read indefinitely), or an unstat-able path is
+    refused with zero bytes read. A present-but-empty object ``{}`` carries
+    no usable declarations, so emitting completion/handoff events from it
+    would fabricate provenance semantics the producer never declared; it is
+    degraded with an explicit warning instead.
     """
-    if not path.exists():
-        warnings.append(f"{label} absent")
+    problem = ec.read_source_problem(path)
+    if problem is not None:
+        if problem.startswith("missing:"):
+            warnings.append(f"{label} absent")
+        else:
+            warnings.append(f"{label} read refused — containment closure, zero bytes read — events omitted ({problem})")
         return None
     try:
         raw = path.read_bytes()
@@ -93,6 +106,9 @@ def load_top_object(path: Path, label: str, warnings: list):
         return None
     if not isinstance(parsed, dict):
         warnings.append(f"{label} top-level is not an object — events omitted")
+        return None
+    if not parsed:
+        warnings.append(f"{label} is present but empty — no usable declarations; events omitted")
         return None
     return parsed
 
@@ -162,9 +178,14 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
             row.update(extra)
         events.append(row)
 
-    gen_path = round_dir / "generation_evidence.json"
-    meas_path = round_dir / "measurement_manifest.json"
-    freeze_path = round_dir / "freeze_handoff.json"
+    # The round directory is caller-specified trusted input, so its own path
+    # is canonicalized once (same as resolve()); containment closure then
+    # applies to the evidence files inside it without false positives from a
+    # legitimately symlinked invocation path.
+    round_root = round_dir.resolve()
+    gen_path = round_root / "generation_evidence.json"
+    meas_path = round_root / "measurement_manifest.json"
+    freeze_path = round_root / "freeze_handoff.json"
 
     freeze = load_top_object(freeze_path, "freeze_handoff.json", warnings)
     if freeze is not None:
