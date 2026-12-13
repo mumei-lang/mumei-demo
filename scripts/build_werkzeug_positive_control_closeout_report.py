@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Build the deterministic closeout status report for the Werkzeug positive-control cohort.
+
+The report is a recomputation over pinned bytes only. The detection endpoint is
+re-read from the pinned machine evidence and can never advance without valid
+independent human adjudication; with no valid adjudication artifact the
+adjudication state is reported as ``pending_independent_human``. This builder
+never modifies the pinned evidence and never manufactures human judgment.
+
+Opt-in strict provenance binding (``--sheet-provenance DIR``): the supplied
+adjudication artifact bytes must be the exact terminal sheet bytes of a sealed
+I1 human-intake session rooted at DIR, verified byte-for-byte before any report
+is written. An unbound sheet exits nonzero with no report written or modified.
+A bound verdict is channel attribution and process evidence only — never proof
+of humanity, independence, verdict truth, correctness, adequacy, or production
+acceptance.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import evidence_containment as ec  # noqa: E402
+import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
+import werkzeug_positive_control_adjudication as adj  # noqa: E402
+from build_werkzeug_positive_control_adjudication_packet import PACKET_NAME, TEMPLATE_NAME  # noqa: E402
+from validate_werkzeug_positive_control_adjudication import validate  # noqa: E402
+
+DEFAULT_OUTPUT = Path("docs/analysis/2026-12-13-werkzeug-positive-control-closeout.md")
+DEFAULT_PACKET_DIR = Path("proofs/werkzeug_positive_control_adjudication")
+EXECUTION_REPORT = "docs/analysis/2026-12-12-werkzeug-positive-control-execution.md"
+PREREGISTRATION = "docs/analysis/2026-12-12-werkzeug-positive-control-preregistration.md"
+AMENDMENT = "docs/analysis/2026-12-13-werkzeug-positive-control-adjudication-amendment.md"
+
+PROVENANCE_BINDING_BOUNDARY = sheet_provenance.VERDICT_BOUNDARY
+
+
+def pin_row(rel: str, path: Path) -> str:
+    raw = path.read_bytes()
+    return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
+
+
+STATUS_BY_ADJUDICATION_STATE = {
+    "pending_independent_human": (
+        "machine-surface measurement closed out as pinned; independent human adjudication pending"
+    ),
+    "partial": (
+        "machine-surface measurement closed out as pinned; independent human adjudication partial "
+        "(schema/binding validity is procedural only; no verdict is established truth)"
+    ),
+    "complete": (
+        "machine-surface measurement closed out as pinned; independent human adjudication complete "
+        "(schema/binding validity is procedural only; no verdict is established truth)"
+    ),
+}
+
+
+def status_line(adjudication_state: str) -> str:
+    """Header status derived from the same adjudication state the endpoint table shows.
+
+    The header must never contradict the table; unknown states fail closed
+    rather than produce a mismatched report.
+    """
+    try:
+        return STATUS_BY_ADJUDICATION_STATE[adjudication_state]
+    except KeyError:
+        raise SystemExit(f"unknown adjudication state for status derivation: {adjudication_state!r}") from None
+
+
+def verify_strict_provenance(adjudication_path: Path, session_dir: Path) -> dict:
+    """Byte-exact provenance binding verdict for the adjudication sheet.
+
+    The exact bytes of the adjudication artifact — never a re-encoding — must
+    be the terminal sheet bytes of the sealed I1 session. Any one-byte
+    difference is unbound.
+    """
+    sheet_bytes = read_strict_sheet_bytes(adjudication_path)
+    return sheet_provenance.verify_sheet_provenance(sheet_bytes=sheet_bytes, session_dir=session_dir)
+
+
+def read_strict_sheet_bytes(adjudication_path: Path) -> bytes:
+    """Controlled read of the strict-mode sheet bytes — no uncaught tracebacks."""
+    try:
+        return adjudication_path.read_bytes()
+    except OSError as exc:
+        raise SystemExit(f"strict provenance binding sheet unreadable: {adjudication_path}: {exc}") from None
+
+
+def build_closeout(
+    repo_root: Path,
+    evidence_root: Path,
+    packet_dir: Path,
+    adjudication_path: Path | None,
+    provenance_verdict: dict | None = None,
+    strict_mode: bool = False,
+) -> str:
+    triage_path = evidence_root / "triage_verdicts.json"
+    triage = adj.strict_load(triage_path)
+    detection_state = triage["positive_control_detection_state"]
+    packet_rows = adj.derive_packet_rows(evidence_root)
+    required = [row for row in packet_rows if row["adjudication_scope"] == "required"]
+    optional = [row for row in packet_rows if row["adjudication_scope"] == "optional"]
+    candidates = [row for row in packet_rows if row["candidate_match"]]
+
+    packet_path = packet_dir / PACKET_NAME
+    template_path = packet_dir / TEMPLATE_NAME
+
+    adjudication_state = "pending_independent_human"
+    adjudication_note = (
+        "No valid adjudication artifact with non-pending decisions was supplied; "
+        "the pre-registered independent human adjudication has not been performed"
+    )
+    if adjudication_path is not None:
+        result = validate(adjudication_path, evidence_root)
+        if result["outcome"] != "valid":
+            adjudication_note = (
+                f"Supplied adjudication artifact `{adjudication_path}` is invalid and is not scored: "
+                + "; ".join(result["problems"][:5])
+            )
+        else:
+            doc = adj.strict_load(adjudication_path)
+            completeness = adj.adjudication_completeness(doc, packet_rows)
+            if completeness == "pending_independent_human":
+                adjudication_note = "The supplied adjudication artifact is valid but carries no non-pending decisions"
+            else:
+                adjudication_state = completeness
+                adjudication_note = (
+                    "The supplied adjudication artifact is schema/binding valid; validity is procedural only and "
+                    "this report does not treat any verdict as established truth"
+                )
+
+    if strict_mode:
+        verdict_digest = hashlib.sha256(sheet_provenance.verdict_canonical_bytes(provenance_verdict)).hexdigest()
+        binding_section = f"""## 3. Strict provenance binding (opt-in)
+
+This report was built in strict provenance-binding mode: the supplied
+adjudication artifact bytes were verified byte-for-byte as the exact terminal
+sheet of a sealed I1 human-intake session before this report was written. An
+unbound sheet would have exited nonzero with no report written or modified.
+
+| surface | value |
+|---|---|
+| binding mode | `strict` |
+| verdict | `{provenance_verdict["verdict"]}` |
+| verdict artifact sha256 | `{verdict_digest}` |
+| intake session id | `{provenance_verdict.get("intake_session_id")}` |
+| sheet byte count | {provenance_verdict.get("sheet_byte_count")} |
+| boundary | {PROVENANCE_BINDING_BOUNDARY} |
+
+The binding is byte identity only: the provenance chain pins the exact bytes
+the reviewer attested, and this report never re-parses or re-encodes the sheet
+for binding purposes. The verdict is channel attribution and process evidence
+only — it is never proof of humanity, independence, verdict truth, approval,
+correctness, adequacy, or production acceptance, and no verdict is promoted to
+`auto_provisional` or production acceptance by this binding.
+"""
+    else:
+        binding_section = """## 3. Provenance binding state
+
+This report was built in default mode: **no provenance binding check was
+performed**. The adjudication artifact, when supplied, is validated for
+schema/binding shape only; whether its bytes are the terminal artifact of a
+sealed I1 human-intake session is `not_established` in this mode. Strict mode
+(`--sheet-provenance`) binds the exact sheet bytes against a sealed session
+verify-first and writes no report when unbound.
+"""
+
+    pins = []
+    pin_inputs = [
+        ("target_manifest.json", evidence_root / "target_manifest.json"),
+        ("run_manifest.json", evidence_root / "run_manifest.json"),
+        ("triage_verdicts.json", triage_path),
+        ("werkzeug_multipart_vulnerable.audit.json", evidence_root / "werkzeug_multipart_vulnerable.audit.json"),
+        ("werkzeug_multipart_patched.audit.json", evidence_root / "werkzeug_multipart_patched.audit.json"),
+        ("inputs/vulnerable/werkzeug/sansio/multipart.py", evidence_root / "inputs/vulnerable/werkzeug/sansio/multipart.py"),
+        ("inputs/vulnerable/werkzeug/formparser.py", evidence_root / "inputs/vulnerable/werkzeug/formparser.py"),
+        ("inputs/patched/werkzeug/sansio/multipart.py", evidence_root / "inputs/patched/werkzeug/sansio/multipart.py"),
+        ("inputs/patched/werkzeug/formparser.py", evidence_root / "inputs/patched/werkzeug/formparser.py"),
+    ]
+    for rel, path in pin_inputs:
+        pins.append(pin_row(f"proofs/oss_positive_control_werkzeug_multipart_limit/{rel}", path))
+    for path, name in ((packet_path, PACKET_NAME), (template_path, TEMPLATE_NAME)):
+        if not path.is_file():
+            raise SystemExit(f"generated artifact missing; run the packet builder first: {path}")
+        pins.append(pin_row(f"proofs/werkzeug_positive_control_adjudication/{name}", path))
+
+    pin_table = "\n".join(pins)
+
+    vulnerable_required = sum(1 for row in required if row["run_side"] == "vulnerable")
+    patched_required = sum(1 for row in required if row["run_side"] == "patched")
+
+    header_status = status_line(adjudication_state)
+
+    text = f"""# Werkzeug positive-control closeout status (2026-12-13)
+
+- **Status:** {header_status}
+- **Cohort:** `werkzeug-multipart-limit-positive-control-2026-12-12`
+- **Pre-registration:** `{PREREGISTRATION}` (adjudication-artifact migration transparently amended before adjudication: `{AMENDMENT}`)
+- **Execution report:** `{EXECUTION_REPORT}`
+- **Evidence boundary:** {adj.CLOSEOUT_BOUNDARY}
+
+## 1. Endpoints
+
+| endpoint | state |
+|---|---|
+| positive-control detection state | `{detection_state}` |
+| adjudication state | `{adjudication_state}` |
+
+{adjudication_note}.
+
+The detection endpoint is read from the pinned machine evidence. Because this
+cohort contains zero pre-registered machine candidates and the vulnerable-run
+per-function verification surface carries `unverifiable` statuses with 12
+`unsupported_or_inconclusive` vulnerable-run rows, no adjudication outcome can
+convert the endpoint to `confirmed_detected` or to
+`missed_no_machine_candidate`: `inconclusive_environment_or_extraction` is the
+final machine-surface state for this pinned control. It is not a
+machine-surface miss and not a detection. Human adjudication can still advance
+only the per-finding classifications and the patched-run noise endpoint within
+the pre-registered taxonomy. No confirmed detection, no confirmed miss, no
+defect truth, no exploitability, and no production acceptance is established
+or claimed here.
+
+## 2. Adjudication packet machinery
+
+The reviewer packet and empty adjudication template are deterministic products
+of the pinned evidence, generated outside the closed pre-registered artifact
+root, which is never modified. Because pre-registration section 7 named
+`triage_verdicts.json` the adjudication artifact while section 8 void rule 7
+forbids overwriting any pinned artifact after inspection, the adjudication
+record is migrated to the separate post-adjudication schema by transparent
+pre-adjudication amendment
+(`{AMENDMENT}`); the row-shape differences and the rationale-vacuity rule
+change are documented there exactly:
+
+```bash
+python3 scripts/build_werkzeug_positive_control_adjudication_packet.py
+python3 scripts/validate_werkzeug_positive_control_adjudication.py proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json
+python3 scripts/build_werkzeug_positive_control_closeout_report.py --check
+```
+
+| surface | count |
+|---|---:|
+| machine finding rows total | {len(packet_rows)} |
+| pre-registered positive-control candidates | {len(candidates)} |
+| required adjudication scope rows | {len(required)} (vulnerable {vulnerable_required}, patched {patched_required}) |
+| optional adjudication scope rows | {len(optional)} |
+
+Required scope covers the rows the endpoints cannot advance without:
+unadjudicated machine findings and any positive-control candidates. Optional
+scope rows are deterministic operational classifications
+(`unsupported_or_inconclusive`, `environment_or_budget_failure`); reviewing
+them is permitted but never required, and their bucket is not a truth claim.
+The packet does not present every finding as requiring human judgment.
+
+The empty template carries `adjudicator: null`, every decision `pending`, and
+empty rationale/source lines. It manufactures no verdict. The validator is
+strict fail-closed: duplicate-key and non-finite JSON rejection, exact key
+sets, the pre-registered decision vocabulary, per-row fingerprint binding to
+the pinned audit findings, automated-identity adjudicator rejection,
+independence declarations, timestamps, source-line-tied rationale for decided
+rows, and machine/human artifact separation. An invalid or incomplete verdict
+sheet is not scored, matching the pre-registration as transparently amended
+before adjudication (the adjudication record lives in a separate
+post-adjudication artifact; the closed execution root is never modified).
+
+{binding_section}
+
+## 4. Digest pins
+
+Every generated artifact and every pinned input this report derives from:
+
+| artifact | bytes | sha256 |
+|---|---:|---|
+{pin_table}
+
+## 5. Non-establishment boundaries
+
+This closeout does not establish or claim:
+
+- confirmed detection or confirmed miss of the positive-control signature;
+- defect truth or falsity of any machine finding;
+- exploitability of any deployment, CVSS severity correctness, or universal
+  Werkzeug security;
+- correctness, adequacy, semantic equivalence, or production acceptance;
+- a complete noise surface (the patched-run operational surface is incomplete
+  because per-function verification carries `unverifiable` statuses);
+- any change to the historical execution record or its pins, which are immutable.
+"""
+    return text
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence-root", type=Path, default=None)
+    parser.add_argument("--packet-dir", type=Path, default=None)
+    parser.add_argument("--adjudication", type=Path, default=None)
+    parser.add_argument(
+        "--sheet-provenance",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Opt-in strict provenance binding: the --adjudication sheet bytes must be the exact "
+        "terminal sheet bytes of the sealed I1 session rooted at DIR. Verify-first: an unbound "
+        "sheet exits nonzero with no report written or modified. Requires --adjudication.",
+    )
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--check", action="store_true", help="verify the committed report matches regeneration without writing")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
+    packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
+    output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
+    containment = adj.output_containment_problems(output, evidence_root)
+    if containment:
+        raise SystemExit("output containment violation: " + "; ".join(containment))
+
+    strict_mode = args.sheet_provenance is not None
+    provenance_verdict = None
+    if strict_mode:
+        if args.adjudication is None:
+            print("Error: --sheet-provenance requires --adjudication", file=sys.stderr)
+            return 1
+        # verify-first: binding failure writes nothing, not even a failure report
+        if not args.adjudication.is_file() or args.adjudication.is_symlink():
+            print(f"Error: strict provenance binding sheet absent or non-regular: {args.adjudication}", file=sys.stderr)
+            return 1
+        provenance_verdict = verify_strict_provenance(args.adjudication, args.sheet_provenance)
+        if provenance_verdict["verdict"] != "bound":
+            print(
+                f"Error: strict provenance binding unbound for {args.adjudication}: {provenance_verdict['failure_reason']}",
+                file=sys.stderr,
+            )
+            return 1
+
+    text = build_closeout(REPO_ROOT, evidence_root, packet_dir, args.adjudication, provenance_verdict, strict_mode)
+    payload = text.encode("utf-8")
+
+    if args.check:
+        if not output.is_file():
+            print(f"closeout report absent: {output}")
+            return 1
+        existing = output.read_bytes()
+        if existing != payload:
+            print(f"closeout report differs from deterministic regeneration: {output}")
+            return 1
+        print(json.dumps({"outcome": "verified", "report": str(output)}, sort_keys=True))
+        return 0
+
+    try:
+        state = ec.write_bytes_once_or_identical(output, payload)
+    except ec.SymlinkTargetRefused as exc:
+        raise SystemExit(str(exc)) from None
+    except ec.OverwriteConflict:
+        raise SystemExit(f"refusing to overwrite differing existing report: {output}") from None
+    print(json.dumps({"outcome": state, "report": str(output)}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

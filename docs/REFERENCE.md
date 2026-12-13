@@ -238,6 +238,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_starlette_positive_control_adjudication.py` | 1 | Strict fail-closed validator for Starlette positive-control adjudication artifacts. Validation covers schema shape, exact key sets, decision vocabulary, row binding against the pinned machine evidence, adjudicator independence requirements, and machine/human artifact separation. Validity is never a claim that any verdict is true, and this script never modifies the pinned evidence. |
 | `scripts/validate_werkzeug_positive_control_adjudication.py` | 2 | Strict fail-closed validator for Werkzeug positive-control adjudication artifacts. Validation covers schema shape, exact key sets, decision vocabulary, row binding against the pinned machine evidence, adjudicator independence requirements, and machine/human artifact separation. Validity is never a claim that any verdict is true, and this script never modifies the pinned evidence. |
 | `scripts/build_starlette_positive_control_closeout_report.py` | 5 | Build the deterministic closeout status report for the Starlette positive-control cohort. The report is a recomputation over pinned bytes only. The detection endpoint is re-read from the pinned machine evidence and can never advance without valid independent human adjudication; with no valid adjudication artifact the adjudication state is reported as ``pending_independent_human``. This builder never modifies the pinned evidence and never manufactures human judgment. |
+| `scripts/build_werkzeug_positive_control_closeout_report.py` | 6 | Build the deterministic closeout status report for the Werkzeug positive-control cohort. The report is a recomputation over pinned bytes only. The detection endpoint is re-read from the pinned machine evidence and can never advance without valid independent human adjudication; with no valid adjudication artifact the adjudication state is reported as ``pending_independent_human``. This builder never modifies the pinned evidence and never manufactures human judgment. Opt-in strict provenance binding (``--sheet-provenance DIR``): the supplied adjudication artifact bytes must be the exact terminal sheet bytes of a sealed I1 human-intake session rooted at DIR, verified byte-for-byte before any report is written. An unbound sheet exits nonzero with no report written or modified. A bound verdict is channel attribution and process evidence only — never proof of humanity, independence, verdict truth, correctness, adequacy, or production acceptance. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/generate_report.py`
@@ -1490,6 +1491,19 @@ Build the deterministic closeout status report for the Starlette positive-contro
 | `--evidence-root` | `<EVIDENCE_ROOT>` | no | — | — |
 | `--packet-dir` | `<PACKET_DIR>` | no | — | — |
 | `--adjudication` | `<ADJUDICATION>` | no | — | — |
+| `--output` | `<OUTPUT>` | no | — | — |
+| `--check` | — | no | `false` | verify the committed report matches regeneration without writing |
+
+### `scripts/build_werkzeug_positive_control_closeout_report.py`
+
+Build the deterministic closeout status report for the Werkzeug positive-control cohort. The report is a recomputation over pinned bytes only. The detection endpoint is re-read from the pinned machine evidence and can never advance without valid independent human adjudication; with no valid adjudication artifact the adjudication state is reported as ``pending_independent_human``. This builder never modifies the pinned evidence and never manufactures human judgment. Opt-in strict provenance binding (``--sheet-provenance DIR``): the supplied adjudication artifact bytes must be the exact terminal sheet bytes of a sealed I1 human-intake session rooted at DIR, verified byte-for-byte before any report is written. An unbound sheet exits nonzero with no report written or modified. A bound verdict is channel attribution and process evidence only — never proof of humanity, independence, verdict truth, correctness, adequacy, or production acceptance.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--evidence-root` | `<EVIDENCE_ROOT>` | no | — | — |
+| `--packet-dir` | `<PACKET_DIR>` | no | — | — |
+| `--adjudication` | `<ADJUDICATION>` | no | — | — |
+| `--sheet-provenance` | `<DIR>` | no | — | Opt-in strict provenance binding: the --adjudication sheet bytes must be the exact terminal sheet bytes of the sealed I1 session rooted at DIR. Verify-first: an unbound sheet exits nonzero with no report written or modified. Requires --adjudication. |
 | `--output` | `<OUTPUT>` | no | — | — |
 | `--check` | — | no | `false` | verify the committed report matches regeneration without writing |
 

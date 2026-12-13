@@ -435,6 +435,14 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--output",
             "--check",
         ],
+        "scripts/build_werkzeug_positive_control_closeout_report.py": [
+            "--evidence-root",
+            "--packet-dir",
+            "--adjudication",
+            "--sheet-provenance",
+            "--output",
+            "--check",
+        ],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
