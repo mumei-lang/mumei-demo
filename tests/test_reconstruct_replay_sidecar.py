@@ -517,3 +517,191 @@ def test_cli_malformed_manifest_controlled_invalid_no_traceback(tmp_path, capsys
     assert rc == 1
     assert stdout["status"] == "invalid"
     assert report["status"] == "invalid"
+
+
+# ---------- post-#887 executor-output and read-error hardening ----------
+
+def write_payload_executor(path: Path, payload: str) -> Path:
+    path.write_text("#!/usr/bin/env python3\nimport sys\nsys.stdout.write(%r)\n" % payload)
+    path.chmod(0o755)
+    return path
+
+
+def force_unreadable(path: Path, monkeypatch):
+    """Make a path unreadable, using a targeted read fault when chmod is insufficient."""
+    path.chmod(0)
+    try:
+        path.read_bytes()
+    except PermissionError:
+        return
+    original_read_bytes = Path.read_bytes
+
+    def guarded_read_bytes(self):
+        if self == path:
+            raise PermissionError(13, "Permission denied", os.fspath(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(Path, "read_bytes", guarded_read_bytes)
+
+
+@pytest.mark.parametrize("payload", ["[]", "null", '"text"', "42", "true"])
+def test_executor_output_json_nonobject_is_row_not_established(tmp_path, capsys, payload):
+    executor = write_payload_executor(tmp_path / "executor", payload)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["closure_status"] == "not_established"
+    assert report["closure_status"] == "not_established"
+    assert report["replay_rows"]["X/run1"]["status"] == "not_established"
+    assert report["replay_summary"] == {"reproduced": 0, "diverged": 0, "not_established": 1}
+    assert report["replay_rows"]["X/run1"]["variants"]["buggy"]["replay"] == "not_established"
+    row_replay = rrs.replay_row(executor, tmp_path / "ports/X/buggy.mm", 1)
+    assert row_replay["status"] == "not_established"
+    assert "top-level is not an object" in row_replay["reason"]
+
+
+@pytest.mark.parametrize("payload,expected", [
+    ('{"status":"success","status":"failed"}', "duplicate object key"),
+    ('{"status":"success","x":NaN}', "non-finite JSON constant"),
+    ('{"status":"success","x":Infinity}', "non-finite JSON constant"),
+    ('{"status":"success","x":1e999}', "overflows to non-finite"),
+    ('{"status":"success","x":-1e999}', "overflows to non-finite"),
+    ('{"status":"success"', "malformed JSON"),
+])
+def test_executor_output_strict_json_fail_closed_row_level(tmp_path, capsys, payload, expected):
+    executor = write_payload_executor(tmp_path / "executor", payload)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["closure_status"] == "not_established"
+    assert report["closure_status"] == "not_established"
+    variant = report["replay_rows"]["X/run1"]["variants"]["buggy"]
+    assert variant["replay"] == "not_established"
+    assert variant["match"] is False
+    row_replay = rrs.replay_row(executor, tmp_path / "ports/X/buggy.mm", 1)
+    assert row_replay["status"] == "not_established"
+    assert expected in row_replay["reason"]
+
+
+def test_executor_output_object_shape_baseline_nonvacuity(tmp_path):
+    executor = write_payload_executor(tmp_path / "executor", '{"status":"success","reason":"ok"}')
+    root, _round_dir, _out = make_hardening_case(tmp_path)
+    replay = rrs.replay_row(executor, root / "ports/X/fixed.mm", 1)
+    assert replay["status"] == "executed"
+    assert replay["verify_status"] == "success"
+    assert rrs.verdict_from_replay(replay) == "proven"
+
+
+def test_unreadable_port_is_input_invalid_not_write_refused(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    target = tmp_path / "ports/X/buggy.mm"
+    force_unreadable(target, monkeypatch)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    captured = capsys.readouterr()
+    stdout = rrs.strict_json_loads_bytes(captured.out.encode(), "stdout")
+    report = strict_report(out)
+    assert rc == 1
+    assert "Traceback" not in captured.out + captured.err
+    assert stdout["closure_status"] == "fail_closed"
+    assert "write_refused" not in captured.out
+    check = report["ports"]["rows"]["X/run1"]["checks"]["buggy.mm"]
+    assert check["status"] == "invalid"
+    assert "unreadable" in check["problem"]
+
+
+def test_unreadable_executor_is_input_invalid_not_write_refused(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    executor = write_payload_executor(tmp_path / "executor", '{"status":"success"}')
+    force_unreadable(executor, monkeypatch)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    captured = capsys.readouterr()
+    stdout = rrs.strict_json_loads_bytes(captured.out.encode(), "stdout")
+    report = strict_report(out)
+    assert rc == 1
+    assert "Traceback" not in captured.out + captured.err
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert "write_refused" not in captured.out
+    assert any("executor unreadable" in problem for problem in report["problems"])
+
+
+def test_unreadable_manifest_and_recorded_report_controlled_invalid(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    manifest = round_dir / "replay_sidecar_manifest.json"
+    force_unreadable(manifest, monkeypatch)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert any("replay_sidecar_manifest.json unreadable" in problem for problem in report["problems"])
+
+    monkeypatch.undo()
+    root, round_dir, out = make_hardening_case(tmp_path / "second")
+    recorded = round_dir / "report.training.json"
+    force_unreadable(recorded, monkeypatch)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert any("recorded report report.training.json unreadable" in problem for problem in report["problems"])
+
+
+def test_cli_unreadable_executor_strict_json_no_traceback_and_write_vocabulary_only(tmp_path, capsys, monkeypatch):
+    root, _round_dir, out = make_hardening_case(tmp_path)
+    executor = write_payload_executor(tmp_path / "executor", '{"status":"success"}')
+    force_unreadable(executor, monkeypatch)
+    rc = rrs.main([
+        "--repo", str(root),
+        "--round", "evidence/iteration2/roundX",
+        "--executor", str(executor),
+        "--report", str(out),
+    ])
+    captured = capsys.readouterr()
+    stdout = rrs.strict_json_loads_bytes(captured.out.encode(), "stdout")
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert "write_refused" not in captured.out
+    assert "Traceback" not in captured.out + captured.err
+    assert out.exists()
+
+
+def test_unreadable_z3_lib_is_input_invalid_not_write_refused(tmp_path, capsys, monkeypatch):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    z3 = tmp_path / "z3-runtime/lib/libz3.so"
+    z3.parent.mkdir(parents=True)
+    z3.write_bytes(b"z3")
+    force_unreadable(z3, monkeypatch)
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    captured = capsys.readouterr()
+    stdout = rrs.strict_json_loads_bytes(captured.out.encode(), "stdout")
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["closure_status"] == "fail_closed"
+    assert report["z3_runtime"]["status"] == "invalid"
+    assert "unreadable" in report["z3_runtime"]["problem"]
+    assert "write_refused" not in captured.out
+
+
+def test_unreadable_round_enumeration_controlled_invalid_not_write_refused(tmp_path, capsys):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    round_dir.chmod(0)
+    try:
+        rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    finally:
+        round_dir.chmod(0o755)
+    captured = capsys.readouterr()
+    stdout = rrs.strict_json_loads_bytes(captured.out.encode(), "stdout")
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert any("round directory unreadable" in problem for problem in report["problems"])
+    assert "write_refused" not in captured.out

@@ -38,8 +38,20 @@ Z3_RELEASE_ASSET = "z3-4.14.1-x64-glibc-2.35.zip"
 EXECUTOR_PIN_SHA256 = "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
 
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def read_input_bytes(path: Path, label: str) -> tuple[bytes | None, str | None]:
+    """Read dynamic input bytes without leaking an uncaught OSError."""
+    try:
+        return path.read_bytes(), None
+    except OSError as exc:
+        detail = exc.strerror or str(exc)
+        return None, f"{label} unreadable: {detail}"
+
+
+def sha256_input_file(path: Path, label: str) -> tuple[str | None, str | None]:
+    data, problem = read_input_bytes(path, label)
+    if problem is not None:
+        return None, problem
+    return hashlib.sha256(data).hexdigest(), None
 
 
 def _strict_object_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -84,7 +96,7 @@ def _lexical_abspath(path: Path) -> Path:
     return Path(os.path.abspath(os.fspath(path)))
 
 
-def _input_file_status(path: Path, label: str) -> tuple[str, str | None]:
+def _input_file_status_uncaught(path: Path, label: str) -> tuple[str, str | None]:
     """Classify a dynamic input file before any byte read.
 
     Returns ``("ok", None)``, ``("missing", problem)`` or
@@ -107,7 +119,7 @@ def _input_file_status(path: Path, label: str) -> tuple[str, str | None]:
     return "ok", None
 
 
-def _input_dir_status(path: Path, label: str) -> tuple[str, str | None]:
+def _input_dir_status_uncaught(path: Path, label: str) -> tuple[str, str | None]:
     """Classify a dynamic input directory before enumerating it."""
     path = _lexical_abspath(Path(path))
     if path.is_symlink():
@@ -122,6 +134,29 @@ def _input_dir_status(path: Path, label: str) -> tuple[str, str | None]:
     if not path.is_dir():
         return "invalid", f"{label} is not a regular directory"
     return "ok", None
+
+
+def _input_file_status(path: Path, label: str) -> tuple[str, str | None]:
+    """Metadata closure for a dynamic input file, including permission errors."""
+    try:
+        return _input_file_status_uncaught(path, label)
+    except OSError as exc:
+        detail = exc.strerror or str(exc)
+        return "invalid", f"{label} metadata unreadable: {detail}"
+
+
+def _input_dir_status(path: Path, label: str) -> tuple[str, str | None]:
+    """Metadata/read closure for a dynamic input directory."""
+    try:
+        status, problem = _input_dir_status_uncaught(path, label)
+        if status != "ok":
+            return status, problem
+        with os.scandir(_lexical_abspath(Path(path))):
+            pass
+        return "ok", None
+    except OSError as exc:
+        detail = exc.strerror or str(exc)
+        return "invalid", f"{label} unreadable: {detail}"
 
 
 def _path_within(path: Path, root: Path) -> bool:
@@ -204,7 +239,9 @@ def verify_z3_runtime(z3_lib: Path) -> dict:
         return {"status": "not_established", "reason": f"z3 lib absent: {z3_lib}"}
     if input_status == "invalid":
         return {"status": "invalid", "problem": problem}
-    digest = sha256_file(z3_lib)
+    digest, read_problem = sha256_input_file(z3_lib, "z3 lib")
+    if read_problem is not None:
+        return {"status": "invalid", "problem": read_problem}
     return {
         "status": "verified" if digest == Z3_LIB_SHA256 else "diverged",
         "expected_sha256": Z3_LIB_SHA256,
@@ -233,7 +270,12 @@ def verify_ports(repo: Path, manifest: dict) -> dict:
                     diverged += 1
                 ok = False
                 continue
-            digest = sha256_file(fpath)
+            digest, read_problem = sha256_input_file(fpath, f"port input {row_key}/{fname}")
+            if read_problem is not None:
+                entry["checks"][fname] = {"status": "invalid", "problem": read_problem}
+                ok = False
+                diverged += 1
+                continue
             match = digest == pin
             entry["checks"][fname] = {"status": "verified" if match else "diverged", "pin": pin, "actual": digest}
             if not match:
@@ -252,7 +294,10 @@ def replay_row(executor: Path, mm_file: Path, timeout: int) -> dict:
     """Run `executor verify --json case.mm` in a clean temporary cwd."""
     with tempfile.TemporaryDirectory() as td:
         case = Path(td) / "case.mm"
-        case.write_bytes(mm_file.read_bytes())
+        mm_bytes, read_problem = read_input_bytes(mm_file, f"replay input {mm_file.name}")
+        if read_problem is not None:
+            return {"status": "not_established", "reason": read_problem}
+        case.write_bytes(mm_bytes)
         try:
             proc = subprocess.run(
                 [str(executor), "verify", "--json", "case.mm"],
@@ -263,13 +308,11 @@ def replay_row(executor: Path, mm_file: Path, timeout: int) -> dict:
         except OSError:
             return {"status": "not_established", "reason": "executor invocation failed"}
         try:
-            stdout = proc.stdout.decode("utf-8")
-        except UnicodeDecodeError:
-            return {"status": "not_established", "reason": "executor output not UTF-8 JSON", "exit_code": proc.returncode}
-        try:
-            out = json.loads(stdout or "{}")
-        except json.JSONDecodeError:
-            return {"status": "not_established", "reason": "executor output not JSON", "exit_code": proc.returncode}
+            out = strict_json_loads_bytes(proc.stdout or b"{}", "executor output")
+        except ValueError as exc:
+            return {"status": "not_established", "reason": str(exc), "exit_code": proc.returncode}
+        if not isinstance(out, dict):
+            return {"status": "not_established", "reason": "executor output JSON top-level is not an object", "exit_code": proc.returncode}
         return {
             "status": "executed",
             "exit_code": proc.returncode,
@@ -307,14 +350,22 @@ def _write_report(report_out: Path, report: dict) -> None:
 def _load_recorded_rows(round_dir: Path) -> tuple[list[dict], list[str]]:
     problems: list[str] = []
     recorded_rows: list[dict] = []
-    report_files = sorted(round_dir.glob("report.*.json"))
+    try:
+        report_files = sorted(round_dir.glob("report.*.json"))
+    except OSError as exc:
+        detail = exc.strerror or str(exc)
+        return [], [f"round directory unreadable while enumerating recorded reports: {detail}"]
     for rf in report_files:
         input_status, input_problem = _input_file_status(rf, f"recorded report {rf.name}")
         if input_status != "ok":
             problems.append(input_problem or f"recorded report {rf.name} unreadable")
             continue
+        raw, read_problem = read_input_bytes(rf, f"recorded report {rf.name}")
+        if read_problem is not None:
+            problems.append(read_problem)
+            continue
         try:
-            parsed = strict_json_loads_bytes(rf.read_bytes(), f"recorded report {rf.name}")
+            parsed = strict_json_loads_bytes(raw, f"recorded report {rf.name}")
         except ValueError as exc:
             problems.append(str(exc))
             continue
@@ -366,8 +417,11 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
         _write_report(report_out, report)
         return 1
 
+    manifest_raw, manifest_read_problem = read_input_bytes(manifest_path, "replay_sidecar_manifest.json")
+    if manifest_read_problem is not None:
+        return _write_invalid_report(report_out, report, [manifest_read_problem])
     try:
-        manifest = strict_json_loads_bytes(manifest_path.read_bytes(), "replay_sidecar_manifest.json")
+        manifest = strict_json_loads_bytes(manifest_raw, "replay_sidecar_manifest.json")
     except ValueError as exc:
         return _write_invalid_report(report_out, report, [str(exc)])
     shape_problems = _validate_manifest_shape(manifest)
@@ -387,7 +441,11 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
     executor_status, executor_problem = _input_file_status(executor, "executor")
     if executor_status == "invalid":
         return _write_invalid_report(report_out, report, [executor_problem or "executor input invalid"])
-    executor_actual = sha256_file(executor) if executor_status == "ok" else None
+    executor_actual = None
+    if executor_status == "ok":
+        executor_actual, executor_read_problem = sha256_input_file(executor, "executor")
+        if executor_read_problem is not None:
+            return _write_invalid_report(report_out, report, [executor_read_problem])
     report["executor"] = {
         "path": str(executor),
         "pin_sha256": EXECUTOR_PIN_SHA256,
