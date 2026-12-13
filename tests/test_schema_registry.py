@@ -181,6 +181,7 @@ def test_human_intake_spec_boundary_and_encoding_phrases():
         "private",
         "write-once-or-identical",
         "mode 0600",
+        "byte-identical regular-file occupant is accepted as identical without mode repair or audit",
         "not a normative change",
     ]:
         assert phrase in text, phrase
@@ -207,7 +208,6 @@ def test_human_intake_spec_matches_validator_key_enforcement():
     """Nonvacuous documentation accuracy: validators must accept objects with
     exactly the documented keys and reject both missing documented keys and
     undocumented extra keys."""
-    sys.path.insert(0, str(ROOT / "scripts"))
     import human_intake as hi  # noqa: E402
     import human_intake_channel as hic  # noqa: E402
 
@@ -279,7 +279,6 @@ def test_human_intake_spec_matches_validator_key_enforcement():
 
 def test_channel_schema_spec_matches_validator_key_enforcement():
     import copy
-    sys.path.insert(0, str(ROOT / "scripts"))
     import human_intake_channel as hic  # noqa: E402
     import human_intake as hi  # noqa: E402
     import base64 as _b64
@@ -337,3 +336,230 @@ def test_human_intake_spec_documents_exact_enum_vocabulary():
     assert hi.BOUNDARY in (ROOT / HUMAN_INTAKE_SPEC).read_text()
     assert hic.CHANNEL_BOUNDARY in (ROOT / HUMAN_INTAKE_SPEC).read_text()
     assert hi.ATTESTATION_DECLARATION in (ROOT / HUMAN_INTAKE_SPEC).read_text()
+
+
+def test_human_intake_spec_canonical_encoding_is_producer_write_not_validation_enforcement():
+    """Pin the exact current boundary: strict artifact validation does not
+    require canonical byte encoding, and attestation has no privacy/boundary."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import human_intake as hi  # noqa: E402
+
+    challenge = {
+        "schema": hi.CHALLENGE_SCHEMA, "intake_session_id": "ab" * 16, "workflow": "t7c2",
+        "sheet_kind": "reviewer-verdicts", "review_stage": "single-stage", "reviewer_pseudonym": "reviewer-hana",
+        "cohort_binding_sha256": "cd" * 32, "challenge_nonce": "ef" * 16,
+        "prior_stage_provenance_sha256": None, "issued_at_utc": "2026-01-01T00:00:00Z",
+        "privacy_class": "private", "boundary": hi.BOUNDARY,
+    }
+    compact = json.dumps(challenge, separators=(",", ":"), ensure_ascii=False).encode()
+    assert compact != hi.canonical_bytes(challenge)
+    assert hi.validate_artifact_bytes(compact)[1] == []
+
+    attestation = {
+        "schema": hi.ATTESTATION_SCHEMA, "reviewer_pseudonym": "reviewer-hana", "challenge_nonce": "ef" * 16,
+        "canonical_sheet_sha256": "cd" * 32, "declaration": hi.ATTESTATION_DECLARATION, "completion_declaration": True,
+    }
+    assert "privacy_class" not in attestation
+    assert "boundary" not in attestation
+    assert hi.validate_attestation_object(attestation) == []
+
+    text = " ".join((ROOT / HUMAN_INTAKE_SPEC).read_text().split())
+    assert "not a validation acceptance requirement" in text
+    assert "compact or differently formatted strict-JSON artifact bytes can validate with zero problems" in text
+    assert "The attestation object has no `privacy_class` key" in text
+    assert "the attestation object has no `boundary` key" in text
+
+
+def test_channel_github_transport_strictness_and_tie_rules_are_behaviorally_pinned():
+    import base64 as _b64
+    import copy
+    import hashlib as _hl
+    import human_intake_channel as hic  # noqa: E402
+
+    def b64(data):
+        return _b64.b64encode(data).decode("ascii")
+
+    def evidence_for(transcript, *, object_id="7", locator="https://example.test/comment/7", actor="octo-user"):
+        content = b"hi"
+        return {
+            "schema": hic.CHANNEL_EVIDENCE_SCHEMA, "intake_session_id": "ab" * 16, "channel_evidence_index": 1,
+            "purpose": "judgment-answer", "channel": "github-issue-comment", "capture_method": "platform-export",
+            "challenge_nonce": "ef" * 16, "content_base64": b64(content),
+            "content_sha256": _hl.sha256(content).hexdigest(), "content_byte_count": len(content),
+            "acquired_at_utc": "2026-01-01T00:00:01Z",
+            "source": {"retrieval_method": "github-api", "channel_locator": locator, "platform_object_id": object_id},
+            "channel_actor": {"claimed_reviewer_pseudonym": "reviewer-hana", "platform_actor": actor, "evidence_strength": "platform-account-observed", "notes": ""},
+            "mediation": {"mediated": False, "mediator_type": "none", "mediator_identity": "", "mediation_description": ""},
+            "transport_transcript": {
+                "transcript_base64": b64(transcript),
+                "transcript_sha256": _hl.sha256(transcript).hexdigest(),
+                "transcript_byte_count": len(transcript),
+                "extraction_rule": "github-comment-body-json-string-v0",
+            },
+            "privacy_class": "private", "boundary": hic.CHANNEL_BOUNDARY,
+        }
+
+    base_transport = {"body": "hi", "id": 7, "html_url": "https://example.test/comment/7", "user": {"login": "octo-user"}}
+    _MISSING = object()
+
+    def transcript_with(**overrides):
+        value = dict(base_transport)
+        for key, item in overrides.items():
+            if item is _MISSING:
+                value.pop(key, None)
+            else:
+                value[key] = item
+        return json.dumps(value, separators=(",", ":")).encode()
+
+    transcript = transcript_with()
+    assert hic.validate_channel_evidence(evidence_for(transcript)) == []
+    assert hic.validate_channel_evidence(evidence_for(transcript, locator="")) == []
+    assert hic.validate_channel_evidence(evidence_for(transcript, actor=None)) == []
+    accepted_optional_tie_absences = {
+        "missing html_url": transcript_with(html_url=_MISSING),
+        "non-string html_url": transcript_with(html_url=7),
+        "missing user": transcript_with(user=_MISSING),
+        "non-object user": transcript_with(user="octo-user"),
+        "non-string login": transcript_with(user={"login": 7}),
+    }
+    for label, item in accepted_optional_tie_absences.items():
+        assert hic.validate_channel_evidence(evidence_for(item)) == [], label
+
+    rejections = {
+        "null object id": evidence_for(transcript, object_id=None),
+        "mismatched object id": evidence_for(transcript, object_id="8"),
+        "mismatched html locator": evidence_for(transcript, locator="https://example.test/other"),
+        "mismatched user login": evidence_for(transcript, actor="other-user"),
+        "duplicate transport key": evidence_for(b'{"body":"hi","body":"hi","id":7}'),
+        "non-finite transport constant": evidence_for(b'{"body":"hi","id":7,"x":NaN}'),
+        "overflowing transport float": evidence_for(b'{"body":"hi","id":7,"x":1e999}'),
+        "lone surrogate body": evidence_for(b'{"body":"\\ud800","id":7}'),
+        "malformed utf8 transcript": evidence_for(b"\xff"),
+        "malformed json transcript": evidence_for(b"{"),
+        "missing transcript id": evidence_for(transcript_with(id=_MISSING)),
+        "boolean transcript id": evidence_for(transcript_with(id=True)),
+        "zero transcript id": evidence_for(transcript_with(id=0)),
+        "overflow transcript id": evidence_for(transcript_with(id=9223372036854775808)),
+        "missing transcript body": evidence_for(transcript_with(body=_MISSING)),
+        "non-string transcript body": evidence_for(transcript_with(body=None)),
+    }
+    expected_problem = {
+        "null object id": "github transcript id mismatch",
+        "mismatched object id": "github transcript id mismatch",
+        "mismatched html locator": "github transcript html_url mismatch",
+        "mismatched user login": "github transcript user.login mismatch",
+    }
+    for label, obj in rejections.items():
+        problems = hic.validate_channel_evidence(copy.deepcopy(obj))
+        assert problems, label
+        expected = expected_problem.get(label, "github extraction transcript invalid")
+        assert any(expected in problem for problem in problems), (label, problems)
+
+    text = " ".join((ROOT / HUMAN_INTAKE_SPEC).read_text().split())
+    for phrase in [
+        "duplicate object keys, non-finite constants, and overflowing float literals reject the extraction",
+        "unpaired/lone surrogate escape",
+        "null and mismatched source object ids both reject",
+        "A missing or non-string `html_url` carries no locator consistency requirement",
+        "missing/non-string login or a null actor platform string carries no login consistency requirement",
+    ]:
+        assert phrase in text, phrase
+
+
+def test_channel_link_cross_artifact_actor_mediation_metadata_and_time_ordering_are_behaviorally_pinned():
+    import base64 as _b64
+    import copy
+    import hashlib as _hl
+    import human_intake as hi  # noqa: E402
+    import human_intake_channel as hic  # noqa: E402
+
+    challenge = {
+        "schema": hi.CHALLENGE_SCHEMA, "intake_session_id": "ab" * 16, "workflow": "t7c2",
+        "sheet_kind": "reviewer-verdicts", "review_stage": "single-stage", "reviewer_pseudonym": "reviewer-hana",
+        "cohort_binding_sha256": "cd" * 32, "challenge_nonce": "ef" * 16,
+        "prior_stage_provenance_sha256": None, "issued_at_utc": "2026-01-01T00:00:00Z",
+        "privacy_class": "private", "boundary": hi.BOUNDARY,
+    }
+    content = b"sheet bytes"
+    content_b64 = _b64.b64encode(content).decode("ascii")
+    actor = {"claimed_reviewer_pseudonym": "reviewer-hana", "platform_actor": None, "evidence_strength": "direct-human-terminal", "notes": ""}
+    mediation = {"mediated": False, "mediator_type": "none", "mediator_identity": "", "mediation_description": ""}
+    evidence = {
+        "schema": hic.CHANNEL_EVIDENCE_SCHEMA, "intake_session_id": "ab" * 16, "channel_evidence_index": 1,
+        "purpose": "judgment-answer", "channel": "manual-terminal", "capture_method": "direct-entry",
+        "challenge_nonce": "ef" * 16, "content_base64": content_b64,
+        "content_sha256": _hl.sha256(content).hexdigest(), "content_byte_count": len(content),
+        "acquired_at_utc": "2026-01-01T00:00:01Z",
+        "source": {"retrieval_method": "operator-file", "channel_locator": "", "platform_object_id": None},
+        "channel_actor": copy.deepcopy(actor), "mediation": copy.deepcopy(mediation),
+        "transport_transcript": {"transcript_base64": None, "transcript_sha256": None, "transcript_byte_count": None, "extraction_rule": "operator-verbatim"},
+        "privacy_class": "private", "boundary": hic.CHANNEL_BOUNDARY,
+    }
+    capture = {
+        "schema": hi.CAPTURE_SCHEMA, "intake_session_id": "ab" * 16, "capture_index": 1,
+        "purpose": "judgment-answer", "channel": "manual-terminal", "raw_content_base64": content_b64,
+        "raw_content_sha256": _hl.sha256(content).hexdigest(), "raw_content_byte_count": len(content),
+        "captured_at_utc": "2026-01-01T00:00:02Z", "capture_method": "direct-entry",
+        "channel_actor": copy.deepcopy(actor), "challenge_nonce": "ef" * 16,
+        "mediation": copy.deepcopy(mediation), "privacy_class": "private", "boundary": hi.BOUNDARY,
+    }
+    link = {
+        "schema": hic.CHANNEL_CAPTURE_LINK_SCHEMA, "intake_session_id": "ab" * 16, "link_index": 1,
+        "channel_evidence_sha256": "aa" * 32, "capture_artifact_sha256": "bb" * 32,
+        "purpose": "judgment-answer", "channel": "manual-terminal",
+        "content_sha256": evidence["content_sha256"], "content_byte_count": len(content),
+        "linked_at_utc": "2026-01-01T00:00:03Z", "privacy_class": "private", "boundary": hic.CHANNEL_BOUNDARY,
+    }
+    ev_entry = {"obj": evidence, "sha256": "aa" * 32}
+    cap_entry = {"obj": capture, "sha256": "bb" * 32}
+    assert hic.validate_link_pair(challenge, ev_entry, cap_entry, copy.deepcopy(link)) == []
+
+    def mutated_capture(mutate):
+        mutated = copy.deepcopy(capture)
+        mutate(mutated)
+        return {"obj": mutated, "sha256": "bb" * 32}
+
+    def capture_with_content(data):
+        mutated = copy.deepcopy(capture)
+        mutated["raw_content_base64"] = _b64.b64encode(data).decode("ascii")
+        mutated["raw_content_sha256"] = _hl.sha256(data).hexdigest()
+        mutated["raw_content_byte_count"] = len(data)
+        return {"obj": mutated, "sha256": "bb" * 32}
+
+    rejections = {
+        "actor mismatch": (mutated_capture(lambda obj: obj["channel_actor"].__setitem__("notes", "different")), link),
+        "mediation mismatch": (mutated_capture(lambda obj: obj["mediation"].__setitem__("mediation_description", "different")), link),
+        "capture method mismatch": (mutated_capture(lambda obj: obj.__setitem__("capture_method", "copy-paste-human")), link),
+        "content mismatch": (capture_with_content(b"different bytes"), link),
+        "capture/evidence purpose mismatch": (mutated_capture(lambda obj: obj.__setitem__("purpose", "attestation")), link),
+        "link/evidence purpose mismatch": (cap_entry, {**link, "purpose": "attestation"}),
+        "link before capture": (cap_entry, {**link, "linked_at_utc": "2026-01-01T00:00:01Z"}),
+    }
+    for label, (capture_entry, link_obj) in rejections.items():
+        problems = hic.validate_link_pair(challenge, ev_entry, capture_entry, copy.deepcopy(link_obj))
+        assert problems, label
+        expected = (
+            "link/evidence mismatch on purpose" if label == "link/evidence purpose mismatch"
+            else "capture captured_at_utc is after link linked_at_utc" if label == "link before capture"
+            else "capture/evidence exact binding mismatch"
+        )
+        assert any(expected in problem for problem in problems), (label, problems)
+
+    late_evidence = copy.deepcopy(evidence)
+    late_evidence["acquired_at_utc"] = "2026-01-01T00:00:04Z"
+    late_evidence_problems = hic.validate_link_pair(
+        challenge,
+        {"obj": late_evidence, "sha256": "aa" * 32},
+        cap_entry,
+        copy.deepcopy(link),
+    )
+    assert any("evidence acquired_at_utc is after capture captured_at_utc" in problem for problem in late_evidence_problems)
+
+    text = " ".join((ROOT / HUMAN_INTAKE_SPEC).read_text().split())
+    for phrase in [
+        "not digest-only metadata",
+        "complete `channel_actor` object, and complete `mediation` object",
+        "timestamp ordering is `acquired_at_utc <= captured_at_utc <= linked_at_utc`",
+        "capture time not before challenge issuance",
+    ]:
+        assert phrase in text, phrase
