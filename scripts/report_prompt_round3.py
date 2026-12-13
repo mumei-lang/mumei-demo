@@ -389,6 +389,11 @@ def render_markdown(analysis: dict) -> str:
     mutation_verifier = analysis.get("mutation_verifier") or {}
     mutation_z3 = mutation_verifier.get("z3") or {}
     generation_call_count = primary["paired_rounds"] * analysis["configuration"]["case_count"] * 2
+    strict_temperature_statement = (
+        "- The strict generation client records `temperature: 0` for every request attempt in each measured case row."
+        if generation_call_count else
+        "- Strict generation was configured, but there are no measured case rows establishing request temperature."
+    )
     lines = [
         f"# Prompt round 3 results ({analysis['measurement_completed_date']})",
         "",
@@ -410,7 +415,7 @@ def render_markdown(analysis: dict) -> str:
         "## Provenance limitations",
         "",
         *([
-            "- The strict generation client records `temperature: 0` for every request attempt in each measured case row.",
+            strict_temperature_statement,
             "  This is client-side evidence, not retained raw provider wire bytes. Response and request IDs are recorded",
             "  in the case rows when observed, with explicit `null` otherwise.",
         ] if analysis.get("strict_generation_temperature") else [

@@ -410,6 +410,16 @@ def test_provider_strict_temperature_records_value_through_compatibility_and_tra
     assert sleeps == [2]
 
 
+@pytest.mark.parametrize("response", [b"[]", b'{"error":"temperature rejected"}'])
+def test_provider_strict_temperature_reports_nonobject_http_error(response):
+    error = urllib.error.HTTPError("https://example.invalid", 400, "err", {}, io.BytesIO(response))
+    opener = Opener(error)
+    provider, sleeps = _provider(opener, strict_temperature=True)
+    with pytest.raises(RuntimeError, match=r"LLM request failed: HTTP 400$"):
+        provider.complete([], seed=1)
+    assert len(opener.requests) == 1 and sleeps == []
+
+
 @pytest.mark.parametrize("temperature", [None, False, "0", 1, float("nan")])
 def test_provider_strict_temperature_checks_numeric_value_before_sending(monkeypatch, temperature):
     opener = Opener()

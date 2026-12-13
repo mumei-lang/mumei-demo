@@ -2585,6 +2585,14 @@ class _FixtureChatHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, _format, *args):
         return
 
+    def do_GET(self):
+        self.server.fixture_redirect_targets.append(self.path)
+        payload = b'{"choices":[{"message":{"content":"{}"}}]}'
+        self.send_response(200)
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_POST(self):
         if self.path != "/v1/chat/completions":
             self.send_error(404)
@@ -2598,8 +2606,14 @@ class _FixtureChatHandler(http.server.BaseHTTPRequestHandler):
         self.server.fixture_requests.append({"body": body, "headers": dict(self.headers)})
         mode = self.server.fixture_mode
         request_number = len(self.server.fixture_requests)
-        if mode in ("http400", "reject-temperature"):
-            param = "temperature" if mode == "reject-temperature" else "unknown"
+        if mode == "redirect":
+            self.send_response(302)
+            self.send_header("location", "/redirected")
+            self.end_headers()
+            return
+        if (mode in ("http400", "reject-temperature")
+                or (mode == "reject-generation-temperature" and request_number > 1)):
+            param = "unknown" if mode == "http400" else "temperature"
             payload = json.dumps({"error": {"message": "fixture rejection", "param": param}}).encode()
             self.send_response(400)
             self.send_header("content-type", "application/json")
@@ -2634,6 +2648,7 @@ def _fixture_openai_server(mode="valid"):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _FixtureChatHandler)
     server.fixture_mode = mode
     server.fixture_requests = []
+    server.fixture_redirect_targets = []
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -2797,6 +2812,36 @@ def test_round3_fixture_rejected_temperature_is_operational_without_resending(tm
     for variant in ("buggy", "fixed"):
         assert row[variant] == {"outcome": "inconclusive",
                                 "status": "LLM request failed: HTTP 400 rejected required temperature"}
+
+
+def test_round3_fixture_does_not_follow_redirect_that_would_drop_temperature(tmp_path, monkeypatch):
+    result, server, out, _fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, "A", "redirect")
+    assert result["operational_failure"] is True
+    assert len(server.fixture_requests) == 1 and server.fixture_redirect_targets == []
+    row = json.loads((out / result["artifact"]["path"]).read_text())["runs"][0][0]
+    assert row["buggy"]["status"] == "LLM request failed: HTTP 302"
+
+
+def test_round3_execute_loopback_generation_refusal_uses_only_whole_round_retry(tmp_path, monkeypatch):
+    fixture_repo = tmp_path / "fixture-repo"
+    fake_mumei = _write_round3_transport_fixture_repo(fixture_repo)
+    _init_fixture_git_repo(fixture_repo)
+    _patch_round3_fixture_source(monkeypatch, fixture_repo)
+    monkeypatch.setenv("LLM_API_KEY", SENTINEL_KEY)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    out = tmp_path / "evidence"
+    with _fixture_openai_server("reject-generation-temperature") as (server, base_url):
+        monkeypatch.setattr(round3, "BASE_URL", base_url)
+        assert round3.execute(out, mumei_bin=str(fake_mumei), jobs=1, timeout=10) == 0
+
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["preflight"]["ok"] is True and manifest["metrics"]["paired_rounds"] == 0
+    entry = manifest["rounds"][0]
+    assert entry["status"] == "not_measured" and len(entry["attempts"]) == 2
+    assert all(attempt["arm_operational_failure"] == {"A": True, "B": True} for attempt in entry["attempts"])
+    assert len(server.fixture_requests) == 5  # one preflight, two pairs, no per-case fallback
+    assert all(type(json.loads(req["body"])["temperature"]) is int
+               and json.loads(req["body"])["temperature"] == 0 for req in server.fixture_requests)
 
 
 def test_round3_execute_end_to_end_loopback_fixture_transport(tmp_path, monkeypatch):
@@ -3027,6 +3072,14 @@ def test_round3_analysis_reports_strict_temperature_as_client_evidence(tmp_path)
     assert json.loads((output / "analysis.json").read_text())["strict_generation_temperature"] is True
     report = (output / "2026-12-10-prompt-round3-results.md").read_text()
     assert "strict generation client" in report and "not retained raw provider wire bytes" in report
+
+
+def test_round3_analysis_distinguishes_strict_configuration_from_unmeasured_temperature(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence", strict_temperature=True, rounds=0)
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin="mumei", timeout=1, run_mutation=False) == 0
+    report = (output / "2026-12-10-prompt-round3-results.md").read_text()
+    assert "no measured case rows establishing request temperature" in report
 
 
 @pytest.mark.parametrize("field,value,message", [

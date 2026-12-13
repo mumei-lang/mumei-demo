@@ -126,6 +126,11 @@ def user_prompt(language: str, files: list[tuple[str, str]]) -> str:
     return "\n\n".join(parts)
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class Provider:
     """Minimal OpenAI-compatible chat client (stdlib only)."""
 
@@ -134,7 +139,8 @@ class Provider:
                  sleep: Callable[[float], None] = time.sleep, *, strict_temperature: bool = False):
         self.api_key, self.model, self.timeout, self.retries = api_key, model, timeout, retries
         self.base_url = base_url.rstrip("/")
-        self.opener = opener or urllib.request.urlopen
+        self.opener = opener or (urllib.request.build_opener(NoRedirect()).open
+                                 if strict_temperature else urllib.request.urlopen)
         self.sleep = sleep
         self.strict_temperature = strict_temperature
 
@@ -176,9 +182,10 @@ class Provider:
                     # models only support the default value.
                     try:
                         detail = json.loads(e.read().decode("utf-8"))
-                        param = (detail.get("error") or {}).get("param") or ""
+                        error = detail.get("error") if isinstance(detail, dict) else None
+                        param = error.get("param") if isinstance(error, dict) else None
                     except (OSError, json.JSONDecodeError, UnicodeDecodeError):
-                        param = ""
+                        param = None
                     if param == "max_tokens" and "max_tokens" not in compat_dropped:
                         compat_dropped.add("max_tokens")
                         body["max_completion_tokens"] = body.pop("max_tokens")

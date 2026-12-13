@@ -74,6 +74,8 @@ attempt, including retries, and reports an operational error if the provider
 rejects the parameter rather than resending without it. A measured case must
 carry numeric `usage.request_temperature: 0` in the arm artifact. This is
 client-side request evidence, not a provider wire capture.
+Strict generation does not follow redirects that could discard the request
+body or change the pinned endpoint.
 
 ## Confidentiality boundary
 
