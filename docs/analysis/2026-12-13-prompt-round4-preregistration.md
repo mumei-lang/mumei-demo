@@ -2,7 +2,8 @@
 
 Round 4 asks whether the round-3 treatment meets the same generation-quality
 target in a fresh measurement, with the same prompts and corpus but a different
-verifier build. The protocol freezes at the pre-registration PR merge. No round-4
+verifier build. The pre-registration PR merge locks the protocol and authorizes
+execution; it does not change the already-frozen harness pin. No round-4
 probe or generation is authorized before that merge. The round-3 results and
 round-2 target miss remain historical facts; no results are pooled or reclassified.
 
@@ -45,10 +46,10 @@ The treatment is unchanged, and there is no assumption of provider determinism.
   and pinned raw response bytes. The probe is separate from generation; if
   its compatibility logic drops temperature, its result cannot authorize
   generation even if the eventual response is HTTP 200. A missing key,
-  transport error, 401, other
-  non-200 status, nonconforming probe, or pin mismatch is a blocker, not an
-  observed benchmark result. Do not use any earlier successful probe as a
-  substitute. Pass the org OpenRouter key as `LLM_API_KEY` only; remove
+  transport error, final non-200 status (including 401), nonconforming probe,
+  or pin mismatch is a blocker, not an observed benchmark result. Do not
+  substitute an earlier successful probe. Pass the org OpenRouter key as
+  `LLM_API_KEY` only; remove
   `OPENAI_API_KEY` from the process environment. Never record key material.
 - An incomplete/unparseable artifact, nonzero runner exit, verifier startup
   failure, missing generation evidence, or provider failure (including
@@ -75,17 +76,24 @@ Raw false acceptance (FA) is the per-round number of cases with
 `both_right` counts (positive means B regressed).
 
 1. If fewer than 10 pairs are measured, report `not_established`; provide
-   observed counts without an inferential verdict.
+   observed counts without an inferential verdict. Do not restart the run
+   to replace missing pairs once generation has begun.
 2. For 10 pairs, mean B raw FA **≤ 1 case per 71** and mean `both_right`
    regression **≤ 2 cases** jointly meet the target. Above 2 cases of
    regression the outcome is **mixed**, even if raw FA improves. With the
-   guard intact and mean B raw FA above 1, the target is not met.
+   guard intact and mean B raw FA above 1, the target is not met. Compare
+   integer totals before display rounding: B raw FA summed across 10 pairs
+   must be ≤ 10, and the sum of the 10 paired A−B `both_right` differences
+   must be ≤ 20. Equality passes both checks. Do not subtract two means
+   rounded in floating point to decide a threshold tie.
 3. Separately report paired A−B raw FA differences and their mean, with a
    95% percentile bootstrap interval (10,000 resamples, seed 0). A strictly
    positive interval supports reduction, a strictly negative interval
    supports increase, and otherwise a comparative effect is not established.
    This is separate from numerical target attainment; the report must
-   show both, including if they point in different directions.
+   show both, including if they point in different directions. Use the
+   pinned analyzer's percentile method for this inferential reading only
+   when all 10 pairs are measured.
 4. Offline antecedent-vacuity survival (survived/killed/invalid) and incidence
    of `guarded_ensures_exclusion` with `consequence_is_positive_ok == true`
    are secondary descriptions only. Neither can change the decision.
@@ -124,14 +132,23 @@ doc = prereg.build_template(
     root,
 )
 doc["hypothesis"] = {
-    "statement": "Does the round-3 treatment meet the generation-quality target on re-measurement with the pinned different verifier build?",
+    "statement": (
+        "Does the round-3 treatment meet the generation-quality target on re-measurement with "
+        "the pinned different verifier build? Same 71 cases, harness case/source SHA-256 "
+        "a6454f5f430e8c0e4902038e9dc4c5c30e2a896e4144a8b1225e8dbec8415737; "
+        "strict numeric temperature 0 on every generation request."
+    ),
     "primary_endpoint": (
-        "10/10 pairs only: mean B raw FA <= 1/71 and mean A-minus-B both_right <= 2, "
-        "with both_right defined as buggy refuted and fixed proven. "
-        "Broken guard is mixed; incomplete is not_established."
+        "Fewer than 10 measured pairs: not_established; no restart to replace missing pairs. "
+        "For 10/10 pairs, target met iff summed B raw FA <= 10 (mean <= 1/71 as a rate) "
+        "and summed paired A-minus-B both_right <= 20 (mean <= 2 cases). "
+        "Compare integer totals, including ties, with both_right defined as buggy refuted and "
+        "fixed proven. A broken guard on a complete run is mixed."
     ),
     "secondary_endpoints": [
-        "Separate paired A-minus-B raw FA mean and 95% percentile bootstrap interval, 10000 resamples with seed 0.",
+        "Complete run only for inference: separate paired A-minus-B raw FA mean and 95% percentile "
+        "bootstrap interval, 10000 resamples with seed 0. A wholly positive interval supports reduction, "
+        "a wholly negative interval supports increase; otherwise effect not established.",
         "Offline antecedent-vacuity survived/killed/invalid and positive guarded-ensures incidence, descriptive only.",
     ],
 }
@@ -188,7 +205,11 @@ env -u OPENAI_API_KEY LLM_BASE_URL=https://openrouter.ai/api/v1 \
 ```
 
 Only after that command completes a measurement, analyze the captured bytes
-with the same harness checkout and verifier:
+with the same harness checkout and verifier. Require the manifest to match the
+pre-execution input pins and declare `strict_generation_temperature: true`
+before drawing any conclusion. The historical analyzer supplies evidence and
+counts; use the fixed judgment above for the round-4 verdict, including exact
+integer threshold checks and no inference from incomplete pairs.
 
 ```bash
 python3 scripts/report_prompt_round3.py \

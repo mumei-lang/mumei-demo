@@ -4064,7 +4064,7 @@
     "corpus_relpath": "proofs",
     "population_rule": "corpus entries are the recursive file listing of the pinned corpus directory, sorted by relative POSIX path; no entry is added, removed or reweighted after any measurement outcome is observed"
   },
-  "created_at_utc": "2026-12-13T11:20:24Z",
+  "created_at_utc": "2026-12-13T11:22:13Z",
   "execution_rules": {
     "false_acceptance_definition": "Count a case exactly when buggy.outcome == \"proven\", irrespective of fixed.outcome.",
     "interleaving": "Ten ordered paired rounds; submit A before B; separate same-commit worktrees may overlap.",
@@ -4101,12 +4101,12 @@
     "z3_version": "4.14.1.0"
   },
   "hypothesis": {
-    "primary_endpoint": "10/10 pairs only: mean B raw FA <= 1/71 and mean A-minus-B both_right <= 2, with both_right defined as buggy refuted and fixed proven. Broken guard is mixed; incomplete is not_established.",
+    "primary_endpoint": "Fewer than 10 measured pairs: not_established; no restart to replace missing pairs. For 10/10 pairs, target met iff summed B raw FA <= 10 (mean <= 1/71 as a rate) and summed paired A-minus-B both_right <= 20 (mean <= 2 cases). Compare integer totals, including ties, with both_right defined as buggy refuted and fixed proven. A broken guard on a complete run is mixed.",
     "secondary_endpoints": [
-      "Separate paired A-minus-B raw FA mean and 95% percentile bootstrap interval, 10000 resamples with seed 0.",
+      "Complete run only for inference: separate paired A-minus-B raw FA mean and 95% percentile bootstrap interval, 10000 resamples with seed 0. A wholly positive interval supports reduction, a wholly negative interval supports increase; otherwise effect not established.",
       "Offline antecedent-vacuity survived/killed/invalid and positive guarded-ensures incidence, descriptive only."
     ],
-    "statement": "Does the round-3 treatment meet the generation-quality target on re-measurement with the pinned different verifier build?"
+    "statement": "Does the round-3 treatment meet the generation-quality target on re-measurement with the pinned different verifier build? Same 71 cases, harness case/source SHA-256 a6454f5f430e8c0e4902038e9dc4c5c30e2a896e4144a8b1225e8dbec8415737; strict numeric temperature 0 on every generation request."
   },
   "measurement_id": "prompt-round4-repeat",
   "schema": "mumei-demo.contract-bench-preregistration/v1",
