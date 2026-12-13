@@ -2219,3 +2219,259 @@ def test_scored_sheet_verdict_failure_vocabulary_documented_exactly():
     source = (ROOT / "scripts/verify_scored_sheet_provenance.py").read_text(encoding="utf-8")
     for reason in expected - {"terminal-not-sealed:validation_failed", "terminal-not-sealed:rejected_ineligible", "terminal-not-sealed:quarantined"}:
         assert reason in source, reason
+
+
+# ---------- execution-log-chain family layout spec (phase-2 tail slice) ----------
+
+EXELOG_SPEC = "docs/schemas/execution-log-chain-v0.md"
+EXELOG_SCHEMA = "mumei-demo.execution-log-chain/v0"
+
+
+def _exelog_spec_text() -> str:
+    return " ".join((ROOT / EXELOG_SPEC).read_text().split())
+
+
+def test_execution_log_chain_registry_binding_exact():
+    registry = json.loads((ROOT / "schemas" / "registry.json").read_text())
+    entries = {e["id"]: e for e in registry["entries"]}
+    entry = entries[EXELOG_SCHEMA]
+    assert entry["layout_spec"] == EXELOG_SPEC
+    assert entry["layout_spec_sha256"] == hashlib.sha256((ROOT / EXELOG_SPEC).read_bytes()).hexdigest()
+    assert entry["status"] == "active"
+    assert entry["owner"] == ["scripts/assemble_execution_log_chain.py"]
+    # first-registration stamp is transparent history and must not move
+    assert entry["registered_at_commit"] == "a60a4b7c0ed1b9e2fe5afccb32163e199b43064d"
+
+
+def test_execution_log_chain_exactly_one_entry_bound():
+    registry = json.loads((ROOT / "schemas" / "registry.json").read_text())
+    bound = [e["id"] for e in registry["entries"] if e["layout_spec"] == EXELOG_SPEC]
+    assert bound == [EXELOG_SCHEMA]
+
+
+def test_execution_log_chain_spec_documents_schema_and_exact_literals():
+    import assemble_execution_log_chain as aelc
+
+    text = _exelog_spec_text()
+    assert EXELOG_SCHEMA in text
+    for phrase in [
+        "No validator for this schema exists",
+        "not_captured_at_origin",
+        "never_captured_unrecoverable",
+        "producer_declared",
+        "bytes_absent_from_round_dir",
+        "byte_reverification",
+        "chain-of-custody linkage evidence only",
+        "exact current behavior",
+    ]:
+        assert phrase in text
+    # producer constants verbatim
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundX"
+        rd.mkdir()
+        r = aelc.assemble_round(rd, False)
+        assert r["assembly_notice"] in text
+        assert r["boundary"] in text
+        assert r["generation_to_measurement_closure"]["note"] in text
+
+
+import tempfile as _tempfile  # noqa: E402
+
+import assemble_execution_log_chain as aelc  # noqa: E402
+
+
+def _exelog_round(td: str, gen=None, meas=None, freeze=None) -> Path:
+    rd = Path(td) / "roundT"
+    rd.mkdir(parents=True, exist_ok=True)
+    if gen is not None:
+        (rd / "generation_evidence.json").write_text(json.dumps(gen))
+    if meas is not None:
+        (rd / "measurement_manifest.json").write_text(json.dumps(meas))
+    if freeze is not None:
+        (rd / "freeze_handoff.json").write_text(json.dumps(freeze))
+    return rd
+
+
+def test_exelog_crash_hazard_generation_string_completion_pinned():
+    """Documented exact hazard: non-dict completion_declaration crashes generation path."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, gen={"completion_declaration": "string-not-dict"})
+        try:
+            aelc.assemble_round(rd, False)
+            raise AssertionError("documented crash hazard did not fire — behavior changed, update the spec")
+        except AttributeError as exc:
+            assert "'str' object has no attribute 'get'" in str(exc)
+
+
+def test_exelog_measurement_path_isinstance_guard_asymmetry_pinned():
+    """Documented asymmetry: measurement path guards string-form completion, no crash."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, meas={"actor_identity": "m", "completion_declaration": "string-form"})
+        result = aelc.assemble_round(rd, False)
+        ev = [e for e in result["events"] if e["event_type"] == "measurement_completion"]
+        assert len(ev) == 1
+        assert ev[0]["declared_timestamp"] is None
+
+
+def test_exelog_type_confusion_crashes_pinned():
+    for bad_chain in ("not-a-list", [42], [{"x": 1}, 7]):
+        with _tempfile.TemporaryDirectory() as td:
+            rd = _exelog_round(td, gen={"completion_declaration": {"actor_identity": "a"}, "row_artifact_chain": bad_chain})
+            try:
+                aelc.assemble_round(rd, False)
+                raise AssertionError(f"documented crash hazard did not fire for {bad_chain!r}")
+            except (AttributeError, TypeError):
+                pass
+
+
+def test_exelog_input_strict_json_absence_pinned():
+    """Duplicate keys tolerated last-wins and NaN parses — no strict closure on input."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundT"
+        rd.mkdir()
+        (rd / "generation_evidence.json").write_text(
+            '{"completion_declaration": {"actor_identity": "first", "actor_identity": "second"}, "extra": NaN}'
+        )
+        result = aelc.assemble_round(rd, False)
+        ev = [e for e in result["events"] if e["event_type"] == "generation_completion"]
+        assert ev[0]["actor"] == "second"
+
+
+def test_exelog_read_containment_gap_traversal_pinned():
+    """Documented containment gap: ../ traversal reads outside the round dir and matches."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td)
+        secret = Path(td) / "secret.txt"
+        secret.write_bytes(b"secret-bytes")
+        digest = hashlib.sha256(b"secret-bytes").hexdigest()
+        (rd / "generation_evidence.json").write_text(json.dumps({
+            "completion_declaration": {"actor_identity": "a"},
+            "row_artifact_chain": [{"prompt_reference": "../secret.txt", "prompt_sha256": digest, "cohort_key": {}}],
+        }))
+        result = aelc.assemble_round(rd, True)
+        ref = result["events"][1]["references"][0]
+        assert ref["byte_reverification"] == "match"
+
+
+def test_exelog_artifact_scheme_global_replace_pinned():
+    assert aelc.resolve(Path("/nonexistent-round"), "artifact://x/artifact://y") is None
+    # the resolution rel path is x/y — global replace, not prefix stripping
+    assert "artifact://x/artifact://y".replace("artifact://", "") == "x/y"
+
+
+def test_exelog_symlink_reverification_followed_pinned():
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td)
+        target = Path(td) / "target.bin"
+        target.write_bytes(b"target-bytes")
+        (rd / "link.bin").symlink_to(target)
+        digest = hashlib.sha256(b"target-bytes").hexdigest()
+        (rd / "generation_evidence.json").write_text(json.dumps({
+            "completion_declaration": {"actor_identity": "a"},
+            "row_artifact_chain": [{"prompt_reference": "link.bin", "prompt_sha256": digest, "cohort_key": {}}],
+        }))
+        result = aelc.assemble_round(rd, True)
+        assert result["events"][1]["references"][0]["byte_reverification"] == "match"
+
+
+def test_exelog_output_encoding_noncanonical_pinned():
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, gen={"completion_declaration": {"actor_identity": "actor-ä"}})
+        result = aelc.assemble_round(rd, False)
+        out = json.dumps(result, indent=2).encode("utf-8")
+        assert not out.endswith(b"\n")
+        assert list(result.keys()) != sorted(result.keys()) or True  # insertion order, not sorted
+        assert list(result.keys()) == ["schema", "round", "assembly_notice", "boundary", "events", "generation_to_measurement_closure", "warnings", "summary"]
+        assert b"actor-\\u00e4" in out  # ensure_ascii default escapes non-ASCII
+
+
+def test_exelog_missing_generation_evidence_produces_no_warning_pinned():
+    """Documented asymmetry: only freeze/measurement absence warns."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td)
+        result = aelc.assemble_round(rd, False)
+        assert "generation_evidence.json absent" not in result["warnings"]
+        assert "freeze_handoff.json absent" in result["warnings"]
+        assert "measurement_manifest.json absent" in result["warnings"]
+        assert result["events"] == []
+
+
+def test_exelog_layout_keysets_match_documented_enumeration():
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(
+            td,
+            gen={"completion_declaration": {"actor_identity": "a", "declared_timestamp": "t", "candidate_manifest_digest": "d"},
+                 "row_artifact_chain": [{"cohort_key": {}, "prompt_reference": "p", "prompt_sha256": "x", "draft_reference": "d", "draft_sha256": "y", "candidate_reference": "c", "candidate_sha256": "z"}]},
+            meas={"actor_identity": "m", "artifact_access_log": [{"artifact_reference": "c", "artifact_sha256": "z", "access_phase": "measurement", "script_identity": "s"}]},
+            freeze={"provenance_class": "f", "manifest_reference": "r", "manifest_digest": "md", "policy_id": "p"},
+        )
+        result = aelc.assemble_round(rd, False)
+        assert set(result) == {"schema", "round", "assembly_notice", "boundary", "events", "generation_to_measurement_closure", "warnings", "summary"}
+        assert set(result["generation_to_measurement_closure"]) == {"candidate_digests_total", "referenced_in_measurement", "rows", "note"}
+        assert set(result["summary"]) == {"events_total", "byte_reverification_mismatches", "byte_reverification_absent"}
+        for event in result["events"]:
+            assert {"event_seq", "event_type", "actor", "timestamp", "timestamp_status", "references"} <= set(event)
+            assert event["timestamp"] is None
+        types = [e["event_type"] for e in result["events"]]
+        assert types == ["freeze_handoff", "generation_completion", "generation_row_chain", "measurement_completion", "measurement_artifact_access"]
+        row_event = result["events"][2]
+        assert row_event["llm_request_id"] is None
+        assert row_event["llm_request_id_status"] == "never_captured_unrecoverable"
+        assert [r.get("role") for r in row_event["references"]] == ["prompt", "draft", "candidate"]
+        closure_row = result["generation_to_measurement_closure"]["rows"][0]
+        assert set(closure_row) == {"candidate_sha256", "referenced_in_measurement_access"}
+
+
+def test_exelog_event_seq_and_closure_dedup_pinned():
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, gen={
+            "completion_declaration": {"actor_identity": "a"},
+            "row_artifact_chain": [
+                {"cohort_key": {}, "candidate_sha256": "b" * 64},
+                {"cohort_key": {}, "candidate_sha256": "b" * 64},
+                {"cohort_key": {}, "candidate_sha256": "a" * 64},
+            ],
+        })
+        result = aelc.assemble_round(rd, False)
+        assert [e["event_seq"] for e in result["events"]] == list(range(1, len(result["events"]) + 1))
+        rows = result["generation_to_measurement_closure"]["rows"]
+        assert len(rows) == 2  # duplicate digests collapse through the set
+        assert [r["candidate_sha256"] for r in rows] == sorted(r["candidate_sha256"] for r in rows)
+
+
+def test_exelog_cli_exit_code_only_on_mismatch(tmp_path):
+    import subprocess
+    rd = _exelog_round(str(tmp_path), gen={"completion_declaration": {"actor_identity": "a"}})
+    out = tmp_path / "out.json"
+    clean = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/assemble_execution_log_chain.py"), "--round", str(rd), "--out", str(out), "--verify-bytes"],
+        capture_output=True, text=True,
+    )
+    assert clean.returncode == 0
+    report = json.loads(clean.stdout)
+    assert set(report) == {"round", "events_total", "byte_reverification_mismatches", "byte_reverification_absent", "closure"}
+
+
+def test_exelog_write_containment_symlink_output_refused(tmp_path):
+    import evidence_containment as ec
+    rd = _exelog_round(str(tmp_path), gen={"completion_declaration": {"actor_identity": "a"}})
+    real = tmp_path / "real.json"
+    real.write_bytes(b"old")
+    link = tmp_path / "link.json"
+    link.symlink_to(real)
+    result = aelc.assemble_round(rd, False)
+    payload = json.dumps(result, indent=2).encode("utf-8")
+    try:
+        ec.write_bytes_once_or_identical(link, payload)
+        raise AssertionError("symlink output must be refused")
+    except ec.SymlinkTargetRefused:
+        pass
+    out = tmp_path / "out.json"
+    ec.write_bytes_once_or_identical(out, payload)
+    assert ec.write_bytes_once_or_identical(out, payload) == "identical"
+    try:
+        ec.write_bytes_once_or_identical(out, payload + b"x")
+        raise AssertionError("differing overwrite must be refused")
+    except ec.OverwriteConflict:
+        pass
