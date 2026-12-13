@@ -141,6 +141,7 @@ The ownership and acceptance boundary across these repositories is defined in [m
 | [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Benchmark lanes, measurement dates, tool commits, remeasurements |
 | [`docs/DEMO_SHOWCASE.md`](docs/DEMO_SHOWCASE.md) | Recordings and detailed dogfooding evidence |
 | [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md) | Scenario schema and how to add scenarios |
+| [Human intake operator guide](docs/human-intake-operator-guide.md) | Collect adjudications across channels; see which human decisions are still pending |
 
 ## License
 
