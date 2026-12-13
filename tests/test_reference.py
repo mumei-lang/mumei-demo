@@ -432,6 +432,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--evidence-root",
             "--packet-dir",
             "--adjudication",
+            "--sheet-provenance",
             "--output",
             "--check",
         ],
