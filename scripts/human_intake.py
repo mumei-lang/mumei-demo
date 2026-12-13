@@ -501,16 +501,16 @@ def validate_bound_attestation_object(obj, now=None):
     return problems
 
 
-def attestation_validation_matches(attestation, validation_entries):
+def attestation_validation_entries(attestation, validation_entries):
     if attestation["schema"] == ATTESTATION_SCHEMA:
-        return True
-    return any(
-        entry["sha256"] == attestation["validation_sha256"]
+        return validation_entries
+    return [
+        entry for entry in validation_entries
+        if entry["sha256"] == attestation["validation_sha256"]
         and entry["obj"]["outcome"] == attestation["validation_outcome"]
         and entry["obj"]["problems"] == []
         and entry["obj"]["subject_sha256"] == attestation["canonical_sheet_sha256"]
-        for entry in validation_entries
-    )
+    ]
 
 
 ARTIFACT_VALIDATORS = {
@@ -1131,7 +1131,7 @@ def cmd_seal(args) -> int:
         return fail("attestation nonce mismatch with challenge")
     if attestation["canonical_sheet_sha256"] != sheet_digest:
         return fail("attestation sheet digest mismatch — the attestation binds different bytes")
-    if not attestation_validation_matches(attestation, [validation_entry]):
+    if not attestation_validation_entries(attestation, [validation_entry]):
         return fail("attestation does not bind the selected validation artifact and outcome")
     # one attestation only per session
     attestation_count = sum(
@@ -1387,6 +1387,7 @@ def cmd_status(args) -> int:
                 binding_clean_attestations = []
                 for att in attestations:
                     att_problems = []
+                    att_validations = []
                     try:
                         att_raw = base64.b64decode(att["raw_content_base64"], validate=True)
                         att_obj = strict_json_bytes(att_raw)
@@ -1400,13 +1401,14 @@ def cmd_status(args) -> int:
                                 att_problems.append("attestation nonce mismatch with challenge")
                             if att_obj["canonical_sheet_sha256"] != sheet_digest:
                                 att_problems.append("attestation sheet digest does not match the materialized sheet")
-                            if not attestation_validation_matches(att_obj, bound_ventries):
+                            att_validations = attestation_validation_entries(att_obj, bound_ventries)
+                            if not att_validations:
                                 att_problems.append("attestation does not bind a clean validation over the sheet")
                     except (ValueError, json.JSONDecodeError) as exc:
                         att_problems.append(f"attestation raw bytes are not strict JSON: {exc}")
                     captured = parse_strict_timestamp(att.get("captured_at_utc"))
                     latest_validation = max(
-                        (parse_strict_timestamp(v["obj"]["validated_at_utc"]) for v in bound_ventries),
+                        (parse_strict_timestamp(v["obj"]["validated_at_utc"]) for v in att_validations),
                         default=None,
                     )
                     issued = parse_strict_timestamp(challenge.get("issued_at_utc"))
@@ -1541,8 +1543,13 @@ def cmd_status(args) -> int:
                                     consistency.append("referenced attestation reviewer does not match the challenge")
                                 if att_obj["canonical_sheet_sha256"] != prov["canonical_sheet_sha256"]:
                                     consistency.append("referenced attestation binds a different sheet digest than the canonical sheet")
-                                if not attestation_validation_matches(att_obj, sheet_validations):
+                                att_validations = attestation_validation_entries(att_obj, sheet_validations)
+                                if not att_validations:
                                     consistency.append("referenced attestation does not bind a clean validation over the sheet")
+                                elif att_obj["schema"] == BOUND_ATTESTATION_SCHEMA and att_capture_times[0] < max(
+                                    parse_strict_timestamp(entry["obj"]["validated_at_utc"]) for entry in att_validations
+                                ):
+                                    consistency.append("referenced attestation capture predates its bound validation")
                         except (ValueError, json.JSONDecodeError) as exc:
                             consistency.append(f"referenced attestation raw bytes are not strict JSON: {exc}")
         if consistency:

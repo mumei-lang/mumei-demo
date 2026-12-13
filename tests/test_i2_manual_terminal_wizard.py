@@ -849,6 +849,71 @@ def test_completion_private_validation_and_output_containment(tmp_path, capsys):
     assert not list(session.glob("validation-*"))
 
 
+def test_completion_can_correct_failed_validation_in_same_session(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_starlette_answers(fixture, capsys)
+    assert finish_session(fixture, capsys)[0] == 0
+    _completion(fixture, capsys, "export")
+    session = fixture["session_dir"]
+    good = session / "wizard-answer-transcript.json"
+    bad = tmp_path / "bad-transcript.json"
+    transcript = json.loads(good.read_bytes())
+    row = next(pair for pair in transcript["answers"] if pair["question_id"] == "rows.0.source_lines")
+    row["answer"] = "[1000000]"
+    write_json(bad, transcript)
+    failed = _completion(fixture, capsys, "prepare", "--transcript", bad, rc=1)
+    assert "failed authoritative_evidence_root_validation" in failed["reason"]
+    assert not list(session.glob("completion-*"))
+    assert not list(session.glob("capture-*"))
+    assert not list(session.glob("validation-*"))
+    assert _completion(fixture, capsys, "prepare", "--transcript", good)["status"] == "digest_presented"
+
+
+def test_completion_v1_attestation_survives_later_same_sheet_validation(tmp_path, capsys, monkeypatch):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_starlette_answers(fixture, capsys)
+    assert finish_session(fixture, capsys)[0] == 0
+    _completion(fixture, capsys, "export")
+    session = fixture["session_dir"]
+    monkeypatch.setattr(hi, "now_utc", lambda: "2026-01-01T00:00:01Z")
+    prepared = _completion(fixture, capsys, "prepare", "--transcript", session / "wizard-answer-transcript.json")
+    challenge = json.loads((session / "challenge.json").read_bytes())
+    statement = hi.attestation_statement(prepared["sheet_sha256"], challenge["challenge_nonce"],
+                                        prepared["validation_sha256"], "reviewer", "not-declared")
+    write_i1_json(session / completion.ATTESTATION, {
+        "schema": hi.BOUND_ATTESTATION_SCHEMA,
+        "reviewer_pseudonym": challenge["reviewer_pseudonym"],
+        "canonical_sheet_sha256": prepared["sheet_sha256"],
+        "challenge_nonce": challenge["challenge_nonce"],
+        "validation_sha256": prepared["validation_sha256"],
+        "validation_outcome": "valid",
+        "self_declared_role": "reviewer",
+        "self_declared_independence": "not-declared",
+        "statement": statement,
+    })
+    attestation = completion._i1(
+        session, "capture", "--purpose", "attestation", "--raw-file", str(session / completion.ATTESTATION),
+        "--channel", "private-file", "--capture-method", "file-receive",
+    )
+    monkeypatch.setattr(hi, "now_utc", lambda: "2026-01-01T00:00:02Z")
+    repeated = _completion(fixture, capsys, "prepare", "--transcript", session / "wizard-answer-transcript.json")
+    assert repeated["sheet_sha256"] == prepared["sheet_sha256"]
+    assert repeated["validation_sha256"] != prepared["validation_sha256"]
+    before_seal = completion._i1(session, "status")
+    sealed = completion._i1(
+        session, "seal", "--sheet", completion.SHEET, "--answer-capture-index", str(prepared["answer_capture_index"]),
+        "--validation-index", str(prepared["validation_index"]),
+        "--attestation-capture-index", str(attestation["capture_index"]),
+    )
+    assert sealed["status"] == "sealed"
+    sheet = (session / completion.SHEET).read_bytes()
+    verdict = completion.provenance.verify_sheet_provenance(sheet_bytes=sheet, session_dir=session)
+    assert verdict["verdict"] == "bound", verdict
+    assert before_seal["state"] == "ATTESTATION_CAPTURED"
+
+
 # ---------- 1. golden question sequences ----------
 
 

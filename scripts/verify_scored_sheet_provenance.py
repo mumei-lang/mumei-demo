@@ -224,7 +224,8 @@ def verify_sheet_provenance(
         return _unbound("attestation-invalid", sheet_digest, sheet_byte_count, closure, prov_identity)
     if attestation["canonical_sheet_sha256"] != sheet_digest:
         return _unbound("attestation-sheet-mismatch", sheet_digest, sheet_byte_count, closure, prov_identity)
-    if not hi.attestation_validation_matches(attestation, sheet_validations):
+    att_validations = hi.attestation_validation_entries(attestation, sheet_validations)
+    if not att_validations:
         return _unbound("chain-digest-mismatch:validation", sheet_digest, sheet_byte_count, closure, prov_identity)
     if (
         attestation["challenge_nonce"] != challenge["challenge_nonce"]
@@ -234,9 +235,7 @@ def verify_sheet_provenance(
     ):
         return _unbound("attestation-identity-mismatch", sheet_digest, sheet_byte_count, closure, prov_identity)
 
-    # timestamp ordering re-verification: attestation capture not before the
-    # sheet-matching validation artifacts or challenge issuance; terminal not
-    # before the referenced validation/attestation timestamps
+    # V1 attests only its exact validation; later reports remain in the seal's history.
     att_captured = hi.parse_strict_timestamp(att_obj["captured_at_utc"])
     issued = hi.parse_strict_timestamp(challenge["issued_at_utc"])
     terminal_at = hi.parse_strict_timestamp(provenance["terminal_at_utc"])
@@ -245,7 +244,10 @@ def verify_sheet_provenance(
     ]
     if att_captured is None or issued is None or terminal_at is None or any(t is None for t in validation_times):
         return _unbound("session-artifact-invalid", sheet_digest, sheet_byte_count, closure, prov_identity)
-    if att_captured < issued or att_captured < max(validation_times):
+    latest_attested_validation = max(
+        hi.parse_strict_timestamp(entry["obj"]["validated_at_utc"]) for entry in att_validations
+    )
+    if att_captured < issued or att_captured < latest_attested_validation:
         return _unbound("chain-digest-mismatch:validation", sheet_digest, sheet_byte_count, closure, prov_identity)
     if terminal_at < att_captured or terminal_at < max(validation_times):
         return _unbound("chain-digest-mismatch:validation", sheet_digest, sheet_byte_count, closure, prov_identity)
