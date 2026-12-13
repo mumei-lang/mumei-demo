@@ -2487,8 +2487,12 @@ def test_exelog_empty_object_truthful_omission_pinned():
 
 
 def test_exelog_toplevel_symlink_containment_pinned():
-    """Post-#891: symlinked evidence file refused before any read — victim bytes never
-    enter the artifact, victim never opened; broken symlink never misclassified absent."""
+    """Post-#891: symlinked evidence file is refused with the read-refused warning and
+    victim marker bytes never enter the artifact events; broken symlink never
+    misclassified absent. The load-bearing evidence is the refusal classification and
+    marker absence — the mtime/ctime comparison below only witnesses that nothing was
+    *written* to the victim (a read would not change mtime/ctime either, so it cannot
+    by itself prove zero-read)."""
     with _tempfile.TemporaryDirectory() as td:
         rd = Path(td) / "roundT"
         rd.mkdir()
@@ -2502,6 +2506,8 @@ def test_exelog_toplevel_symlink_containment_pinned():
         assert "EXTERNAL-MARKER" not in json.dumps(result["events"])
         assert not any(e["event_type"] == "generation_completion" for e in result["events"])
         after = victim.stat()
+        # write witness only: reads do not alter mtime/ctime, so this asserts the victim
+        # was not modified — it does not by itself prove the victim was never opened.
         assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
     with _tempfile.TemporaryDirectory() as td:
         rd = Path(td) / "roundT"
@@ -2558,7 +2564,10 @@ def test_exelog_toplevel_nonregular_refused_no_hang_pinned():
 
 
 def test_exelog_read_containment_traversal_rejected_pinned():
-    """Post-#886 closure: ../ traversal is refused before any read — byte-identical victim never read."""
+    """Post-#886 closure: ../ traversal is classified reference_containment_rejected and
+    the victim bytes never enter the artifact. The classification is the zero-read evidence;
+    the mtime/ctime comparison only witnesses the victim was not written (a read would not
+    alter them, so it cannot by itself prove the victim was never opened)."""
     with _tempfile.TemporaryDirectory() as td:
         rd = _exelog_round(td)
         secret = Path(td) / "secret.txt"
@@ -2573,6 +2582,7 @@ def test_exelog_read_containment_traversal_rejected_pinned():
         ref = result["events"][1]["references"][0]
         assert ref["byte_reverification"] == "reference_containment_rejected"
         after = secret.stat()
+        # write witness only — see docstring; the rejection classification is the zero-read evidence
         assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 
@@ -2585,7 +2595,10 @@ def test_exelog_artifact_scheme_prefix_only_pinned():
 
 
 def test_exelog_symlink_reverification_rejected_pinned():
-    """Post-#886 closure: symlinked reference target refused before read, even byte-identical."""
+    """Post-#886 closure: symlinked reference target is classified reference_containment_rejected
+    even when byte-identical. The classification is the zero-read evidence; the mtime/ctime
+    comparison only witnesses the target was not written (reads do not alter either, so it
+    cannot by itself prove the target was never opened)."""
     with _tempfile.TemporaryDirectory() as td:
         rd = _exelog_round(td)
         target = Path(td) / "target.bin"
@@ -2600,6 +2613,7 @@ def test_exelog_symlink_reverification_rejected_pinned():
         result = aelc.assemble_round(rd, True)
         assert result["events"][1]["references"][0]["byte_reverification"] == "reference_containment_rejected"
         after = target.stat()
+        # write witness only — see docstring; the rejection classification is the zero-read evidence
         assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 

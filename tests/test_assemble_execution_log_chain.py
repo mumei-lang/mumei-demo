@@ -914,3 +914,96 @@ def test_row_chain_valid_empty_list_no_warning(tmp_path):
     write_json(rd / "generation_evidence.json", gen)
     result = aelc.assemble_round(rd, verify_bytes=False)
     assert not any("row_artifact_chain" in w for w in result["warnings"])
+
+
+def test_unreadable_contained_reference_crashes_uncaught_pinned(tmp_path):
+    """Spec-pinned read-error crash boundary: a contained regular file that exists but
+    is unreadable is NOT classified by any byte_reverification value — assembly crashes
+    with uncaught PermissionError. Runtime behavior pinned as-is; spec documents it."""
+    import os
+    rd = make_round(tmp_path)
+    victim = rd / "generation" / "prompts" / "X" / "run1.txt"
+    os.chmod(victim, 0)
+    try:
+        with pytest.raises(PermissionError):
+            aelc.assemble_round(rd, verify_bytes=True)
+    finally:
+        os.chmod(victim, 0o644)
+
+
+def test_unreadable_reference_cli_traceback_no_artifact_pinned(tmp_path):
+    """Spec-pinned: the CLI exits 1 with a PermissionError traceback and writes no artifact."""
+    import os
+    import subprocess
+    rd = make_round(tmp_path)
+    victim = rd / "generation" / "prompts" / "X" / "run1.txt"
+    os.chmod(victim, 0)
+    out = tmp_path / "out.json"
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(Path(aelc.__file__).parent / "assemble_execution_log_chain.py"),
+             "--round", str(rd), "--out", str(out), "--verify-bytes"],
+            capture_output=True, text=True, timeout=30,
+        )
+        assert proc.returncode == 1
+        assert "Traceback" in proc.stderr and "PermissionError" in proc.stderr
+        assert not out.exists()
+    finally:
+        os.chmod(victim, 0o644)
+
+
+@pytest.mark.parametrize("value", ["", None])
+def test_empty_or_null_reference_classified_bytes_absent_pinned(tmp_path, value):
+    """Spec-pinned reference classification: null and empty-string artifact_reference both
+    classify as bytes_absent_from_round_dir by explicit early return — never
+    reference_containment_rejected, indistinguishable from a genuinely missing file."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["prompt_reference"] = value
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    ev = [e for e in result["events"] if e["event_type"] == "generation_row_chain"][0]
+    ref = ev["references"][0]
+    assert ref["byte_reverification"] == "bytes_absent_from_round_dir"
+
+
+def test_nonstring_nonnull_reference_is_containment_rejected_pinned(tmp_path):
+    """Boundary contrast pin: unlike empty string/null, a non-string non-null reference
+    (list/object/int) IS a containment rejection — the classification boundary is exact."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["prompt_reference"] = ["x"]
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    ev = [e for e in result["events"] if e["event_type"] == "generation_row_chain"][0]
+    assert ev["references"][0]["byte_reverification"] == "reference_containment_rejected"
+
+
+def test_deep_nesting_recursion_error_crash_pinned(tmp_path):
+    """Spec-pinned crash boundary: deeply nested but well-formed JSON exceeds the interpreter
+    recursion limit — uncaught RecursionError, not a controlled strict-loader rejection."""
+    rd = make_round(tmp_path)
+    depth = 20000
+    (rd / "freeze_handoff.json").write_text("[" * depth + "1" + "]" * depth)
+    with pytest.raises(RecursionError):
+        aelc.assemble_round(rd, verify_bytes=False)
+
+
+def test_mismatch_writes_artifact_then_exits_one_pinned(tmp_path):
+    """Spec-pinned write timing: on byte mismatch the CLI writes the output artifact first
+    and only then exits 1 — an exit-1 run still leaves a freshly written artifact."""
+    import subprocess
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["prompt_sha256"] = "0" * 64
+    write_json(rd / "generation_evidence.json", gen)
+    out = tmp_path / "out.json"
+    proc = subprocess.run(
+        [sys.executable, str(Path(aelc.__file__).parent / "assemble_execution_log_chain.py"),
+         "--round", str(rd), "--out", str(out), "--verify-bytes"],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode == 1
+    assert out.exists()
+    result = json.loads(out.read_bytes())
+    assert result["summary"]["byte_reverification_mismatches"] == 1

@@ -127,6 +127,26 @@ absent/null is ordinary not-recorded semantics with no key; a present
 non-null invalid value degrades to the explicit marker. Only a non-empty
 string digest participates in byte reverification.
 
+Two exact boundary qualifications apply to the vocabulary above:
+
+- **Reference classification happens before existence.** A null or empty
+  string `artifact_reference` is classified `bytes_absent_from_round_dir`
+  by explicit early return — the same bucket as a contained-but-missing
+  file, never `reference_containment_rejected` (a non-string non-null
+  reference value, by contrast, IS a containment rejection). An empty
+  string therefore reads as "bytes absent", not as a strict-relpath
+  violation, and the artifact cannot distinguish it from a reference to a
+  genuinely missing file.
+- **The vocabulary applies only when the read is attempted and
+  completes.** A contained regular file that exists but cannot be read
+  (e.g. permission-denied after the containment closure passes) is not
+  classified by any of the five values: the assembly crashes with an
+  uncaught `PermissionError`, the CLI exits 1 with a traceback on stderr
+  and writes no artifact. This read-error crash boundary is current exact
+  behavior — the reference byte-reverification path, unlike the top-level
+  evidence-file loader, has no controlled degradation for unreadable
+  input.
+
 Per-event-type extra keys, exactly:
 
 - `freeze_handoff`: `policy_id` (copied, unvalidated)
@@ -201,7 +221,12 @@ tracebacks, null misclassified as absent) are closed:
   `producer_declared` provenance semantics (probe-confirmed: empty
   `measurement_manifest.json` yields this warning and zero measurement
   events, never `warnings: []`)
-- there is no depth, size, or type validation of any other input field
+- there is no depth, size, or type validation of any other input field;
+  consequently a deeply nested but well-formed JSON input (probe-confirmed
+  at depth ~20000) exceeds the Python interpreter recursion limit and the
+  parse crashes the assembly with an uncaught `RecursionError` — this is
+  not a controlled strict-loader malformed-input rejection but a genuine
+  crash boundary, with CLI traceback and no artifact written
   beyond the above
 
 Nested type confusion (hardened by #886, unchanged since, probe-confirmed):
@@ -338,6 +363,11 @@ single-line JSON object (sorted keys not guaranteed — produced by
 chain-integrity failure signal, not a verdict on any artifact's truth.
 Missing input files, warnings, closure misses, and absent-bytes
 reverifications do **not** affect the exit code.
+
+Write timing is exact current behavior: the CLI writes the output artifact
+first and only then exits 1 on byte mismatches — an exit-1 run still leaves
+a freshly written artifact on disk. The exit code signals mismatch; it does
+not suppress output.
 
 ## 7. Changelog
 
