@@ -531,6 +531,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         return 2
     try:
         corpus = load_json(corpus_path)
+        strict_json_loads_bytes(triage_path.read_bytes(), str(triage_path))
         repo_sources = parse_repo_sources(args.repo_source)
     except (OSError, ValueError) as exc:
         print(f"track-a adjudication: input error: {exc}", file=sys.stderr)
@@ -572,18 +573,29 @@ def generate_packets(args: argparse.Namespace) -> int:
         if not audit_path.is_file() or not sarif_path.is_file():
             problems.append(f"{run.get('run_id')}: audit/sarif artifact missing")
             continue
-        if sha256_file(audit_path) != run.get("audit_json_sha256"):
+        try:
+            audit_bytes = audit_path.read_bytes()
+            sarif_bytes = sarif_path.read_bytes()
+        except OSError:
+            problems.append(f"{run.get('run_id')}: audit/sarif artifact unreadable")
+            continue
+        if sha256_bytes(audit_bytes) != run.get("audit_json_sha256"):
             problems.append(f"{run.get('run_id')}: audit artifact digest mismatch")
             continue
-        if sha256_file(sarif_path) != run.get("sarif_json_sha256"):
+        if sha256_bytes(sarif_bytes) != run.get("sarif_json_sha256"):
             problems.append(f"{run.get('run_id')}: sarif artifact digest mismatch")
             continue
         try:
-            audit = load_json(audit_path)
-        except (OSError, ValueError):
+            strict_json_loads_bytes(sarif_bytes, str(sarif_path))
+        except ValueError:
+            problems.append(f"{run.get('run_id')}: sarif artifact is not valid json")
+            continue
+        try:
+            audit = strict_json_loads_bytes(audit_bytes, str(audit_path))
+        except ValueError:
             problems.append(f"{run.get('run_id')}: audit artifact is not valid json")
             continue
-        if not isinstance(audit, dict) or not isinstance(audit.get("findings", []), list):
+        if not isinstance(audit, dict) or "findings" not in audit or not isinstance(audit.get("findings"), list):
             problems.append(f"{run.get('run_id')}: audit artifact root is not an object with a findings list")
             continue
         rows_by_file: dict[str, list[dict[str, Any]]] = {path: [] for path in run.get("files", [])}
@@ -591,7 +603,11 @@ def generate_packets(args: argparse.Namespace) -> int:
             if not isinstance(row, dict):
                 problems.append(f"{run.get('run_id')}: audit finding row is not an object")
                 continue
-            if row.get("evidence_tier") not in POSITIVE_EVIDENCE_TIERS:
+            evidence_tier = row.get("evidence_tier")
+            if evidence_tier is not None and not isinstance(evidence_tier, str):
+                problems.append(f"{run.get('run_id')}: audit finding evidence_tier is not a string or null")
+                continue
+            if evidence_tier not in POSITIVE_EVIDENCE_TIERS:
                 continue
             source_file = str(row.get("source_file", ""))
             matched = [path for path in rows_by_file if corpus_path_matches(source_file, path, repo)]
