@@ -5,6 +5,9 @@ stage 1 and stage 2, or T7 C2. Do not use it for release go/no-go or specificati
 refinement decisions. A sealed session binds recorded input; it does not certify
 the respondent's identity, independence, review judgment, or production acceptance.
 
+See the [operator guide](human-intake-operator-guide.md) for workflow-specific
+packet commands and the current human-judgment backlog.
+
 ## 1. Open a private session
 
 Use the workflow's existing packet generator and blank sheet template. Create
