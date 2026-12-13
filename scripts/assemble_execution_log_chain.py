@@ -33,12 +33,39 @@ def sha256_file(path: Path) -> str:
 
 
 def resolve(round_dir: Path, ref: str):
-    """Resolve an artifact:// reference or relative path inside the round dir."""
-    if not ref:
-        return None
-    rel = ref.replace("artifact://", "")
-    p = round_dir / rel
-    return p if p.exists() else None
+    """Classify an artifact reference for byte reverification under containment.
+
+    Returns ``(path, None)`` when the reference resolves to a contained
+    regular file safe to read, ``(None, "absent")`` when it is contained but
+    missing (ordinary absent-bytes semantics), and ``(None, "rejected")``
+    when the reference fails closed-read containment — a traversal or
+    absolute escape, a non-strict relpath, a symlink target or symlinked
+    parent component, or a non-regular file. In the rejected case zero bytes
+    are read: the reference is refused before any filesystem read.
+
+    ``artifact://`` is stripped as a leading URI scheme prefix only; embedded
+    occurrences remain part of the path and are then rejected as non-strict
+    relpaths.
+    """
+    if ref is None or ref == "":
+        return None, "absent"
+    if not isinstance(ref, str):
+        return None, "rejected"
+    rel = ref[len("artifact://"):] if ref.startswith("artifact://") else ref
+    if ec.strict_relpath(rel) is None:
+        return None, "rejected"
+    # The round directory is caller-specified trusted input, so its own path
+    # is canonicalized once; containment closure applies to reference
+    # components inside it. Resolving first also keeps the canonical
+    # symlink-free ancestor chain, so read_source_problem's parent walk
+    # cannot false-positive on a legitimately symlinked invocation path.
+    target = round_dir.resolve() / rel
+    problem = ec.read_source_problem(target)
+    if problem is None:
+        return target, None
+    if problem.startswith("missing:"):
+        return None, "absent"
+    return None, "rejected"
 
 
 def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
@@ -57,10 +84,12 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
         for ref in refs or []:
             entry = dict(ref)
             if verify_bytes and entry.get("artifact_sha256"):
-                p = resolve(round_dir, entry.get("artifact_reference", ""))
+                p, status = resolve(round_dir, entry.get("artifact_reference", ""))
                 if p is not None:
                     actual = sha256_file(p)
                     entry["byte_reverification"] = "match" if actual == entry["artifact_sha256"] else "MISMATCH"
+                elif status == "rejected":
+                    entry["byte_reverification"] = "reference_containment_rejected"
                 else:
                     entry["byte_reverification"] = "bytes_absent_from_round_dir"
             row["references"].append(entry)
@@ -84,14 +113,25 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
     gen = json.loads(gen_path.read_text()) if gen_path.exists() else None
     chain_rows = []
     if gen:
-        comp = gen.get("completion_declaration") or {}
+        comp = gen.get("completion_declaration")
+        if comp and not isinstance(comp, dict):
+            warnings.append("generation_evidence.json completion_declaration is not an object — declaration degraded to null fields")
+            comp = {}
+        comp = comp if isinstance(comp, dict) else {}
         actor = comp.get("actor_identity")
         emit("generation_completion", actor, [], {
             "declared_timestamp": comp.get("declared_timestamp"),
             "timestamp_status": "producer_declared",
             "candidate_manifest_digest": comp.get("candidate_manifest_digest"),
         })
-        for entry in gen.get("row_artifact_chain") or []:
+        raw_chain = gen.get("row_artifact_chain")
+        if raw_chain and not isinstance(raw_chain, list):
+            warnings.append("generation_evidence.json row_artifact_chain is not a list — row chain events omitted")
+            raw_chain = []
+        for entry in raw_chain or []:
+            if not isinstance(entry, dict):
+                warnings.append("generation_evidence.json row_artifact_chain entry is not an object — entry omitted")
+                continue
             chain_rows.append(entry)
             emit("generation_row_chain", actor, [
                 {"artifact_reference": entry.get("prompt_reference"), "artifact_sha256": entry.get("prompt_sha256"), "role": "prompt"},
@@ -107,13 +147,22 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
     if meas:
         mactor = meas.get("actor_identity")
         comp = meas.get("completion_declaration")
+        if comp and not isinstance(comp, dict):
+            warnings.append("measurement_manifest.json completion_declaration is not an object — declaration degraded to null fields")
         comp_ts = comp.get("declared_timestamp") if isinstance(comp, dict) else None
         emit("measurement_completion", mactor, [], {
             "declared_timestamp": comp_ts or meas.get("declared_timestamp"),
             "timestamp_status": "producer_declared",
             "executor_identity": meas.get("executor_identity"),
         })
-        for entry in meas.get("artifact_access_log") or []:
+        raw_access = meas.get("artifact_access_log")
+        if raw_access and not isinstance(raw_access, list):
+            warnings.append("measurement_manifest.json artifact_access_log is not a list — access events omitted")
+            raw_access = []
+        for entry in raw_access or []:
+            if not isinstance(entry, dict):
+                warnings.append("measurement_manifest.json artifact_access_log entry is not an object — entry omitted")
+                continue
             emit("measurement_artifact_access", entry.get("script_identity") or mactor, [{
                 "artifact_reference": entry.get("artifact_reference"),
                 "artifact_sha256": entry.get("artifact_sha256"),
@@ -125,9 +174,11 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
     gen_candidate_digests = {r.get("candidate_sha256") for r in chain_rows if r.get("candidate_sha256")}
     meas_digests = set()
     if meas:
-        for entry in meas.get("artifact_access_log") or []:
-            if entry.get("artifact_sha256"):
-                meas_digests.add(entry["artifact_sha256"])
+        closure_access = meas.get("artifact_access_log")
+        if isinstance(closure_access, list):
+            for entry in closure_access:
+                if isinstance(entry, dict) and entry.get("artifact_sha256"):
+                    meas_digests.add(entry["artifact_sha256"])
     closure_rows = []
     for digest in sorted(gen_candidate_digests):
         closure_rows.append({
