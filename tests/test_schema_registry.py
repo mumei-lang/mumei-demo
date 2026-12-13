@@ -2737,3 +2737,159 @@ def test_exelog_write_containment_symlink_output_refused(tmp_path):
         raise AssertionError("differing overwrite must be refused")
     except ec.OverwriteConflict:
         pass
+
+
+WERKZEUG_SPEC = "docs/schemas/werkzeug-positive-control-adjudication-family-v0.md"
+WERKZEUG_SCHEMAS = {
+    "mumei-demo.werkzeug-positive-control-adjudication-packet/v0": (
+        "scripts/werkzeug_positive_control_adjudication.py",
+        "833aa7cbfeac2a5211fa66c9a01ad3ed1fc3edd1",
+    ),
+    "mumei-demo.werkzeug-positive-control-adjudication/v0": (
+        "scripts/werkzeug_positive_control_adjudication.py",
+        "833aa7cbfeac2a5211fa66c9a01ad3ed1fc3edd1",
+    ),
+    "mumei-demo.werkzeug-positive-control-adjudication-validation/v0": (
+        "scripts/validate_werkzeug_positive_control_adjudication.py",
+        "62eec85877fad353d0b905d5c5e3068e6a6647f2",
+    ),
+}
+
+
+def _werkzeug_spec_fields(section):
+    text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
+    body = text.split(f"### {section}\n", 1)[1].split("\n#", 1)[0]
+    return re.findall(r"^\| `([^`]+)` \|", body, flags=re.MULTILINE)
+
+
+def test_werkzeug_adjudication_registry_binding_exact():
+    entries = [
+        entry for entry in _registry_entries().values()
+        if entry["layout_spec"] == WERKZEUG_SPEC
+    ]
+    assert {entry["id"] for entry in entries} == WERKZEUG_SCHEMAS.keys()
+    digest = hashlib.sha256((ROOT / WERKZEUG_SPEC).read_bytes()).hexdigest()
+    for entry in entries:
+        owner, registered_at = WERKZEUG_SCHEMAS[entry["id"]]
+        assert entry["layout_spec_sha256"] == digest
+        assert entry["owner"] == [owner]
+        assert entry["registered_at_commit"] == registered_at
+        assert entry["status"] == "active"
+
+
+def test_werkzeug_adjudication_spec_byte_tamper_fails_registry_check(tmp_path, monkeypatch, capsys):
+    registry = tmp_path / "schemas/registry.json"
+    registry.parent.mkdir()
+    spec = tmp_path / WERKZEUG_SPEC
+    spec.parent.mkdir(parents=True)
+    entries = [_registry_entries()[schema_id] for schema_id in sorted(WERKZEUG_SCHEMAS)]
+    registry.write_text(json.dumps({
+        "schema": "mumei-demo.schema-registry/v0",
+        "phase": json.loads((ROOT / "schemas/registry.json").read_text())["phase"],
+        "entries": entries,
+    }, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    spec.write_bytes((ROOT / WERKZEUG_SPEC).read_bytes())
+    monkeypatch.setattr(bsr, "ROOT", tmp_path)
+    monkeypatch.setattr(bsr, "scan_schemas", lambda: {entry["id"]: entry["owner"] for entry in entries})
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py", "--check"])
+    assert bsr.main() == 0
+    spec.write_bytes(spec.read_bytes() + b"\n")
+    assert bsr.main() == 1
+    assert "schema registry drift" in capsys.readouterr().err
+
+
+def test_werkzeug_adjudication_packet_spec_matches_producer():
+    import werkzeug_positive_control_adjudication as adj
+
+    evidence = ROOT / adj.EVIDENCE_ROOT
+    packet = adj.build_packet(evidence)
+    text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
+    assert {schema_id for schema_id in WERKZEUG_SCHEMAS if f"`{schema_id}`" in text} == WERKZEUG_SCHEMAS.keys()
+    assert f"`{packet['cohort']}`" in text
+    assert f"> {packet['boundary']}" in text
+    assert set(_werkzeug_spec_fields("Packet fields")) == packet.keys()
+    assert set(_werkzeug_spec_fields("Evidence digest fields")) == packet["generated_from"].keys()
+    assert set(_werkzeug_spec_fields("Protocol fields")) == packet["adjudication_protocol"].keys()
+    assert set(_werkzeug_spec_fields("Scope fields")) == packet["scope"].keys()
+    assert f"> {packet['scope']['explanation']}" in text
+    protocol = packet["adjudication_protocol"]
+    assert "amendment" not in protocol
+    assert protocol["machine_findings_visible"] is True
+    assert f"Exactly: {protocol['method']}" in text
+    assert re.findall(r"^\d+\. (the adjudicator .+)$", text, flags=re.MULTILINE) == protocol["independence_requirements"]
+    assert re.findall(r"`(inputs/[^\s`]+)`", text) == [source["artifact_path"] for source in packet["source_files"]]
+    for source in packet["source_files"]:
+        assert set(_werkzeug_spec_fields("Source file fields")) == source.keys()
+        raw = (evidence / source["artifact_path"]).read_bytes()
+        assert source["sha256"] == hashlib.sha256(raw).hexdigest()
+        assert source["bytes"] == len(raw)
+        assert source["text"] == raw.decode("utf-8")
+    rows = packet["rows"]
+    assert rows and all(set(_werkzeug_spec_fields("Packet row fields")) == row.keys() for row in rows)
+    snippets = [row["source_snippet"] for row in rows if row["source_snippet"] is not None]
+    assert snippets and all(set(_werkzeug_spec_fields("Snippet fields")) == snippet.keys() for snippet in snippets)
+    assert len(packet["scope"]["required_row_ids"]) == 4
+    assert len(packet["scope"]["optional_row_ids"]) == 24
+    assert not any(row["candidate_match"] for row in rows)
+    assert adj.canonical_bytes(packet) == (
+        ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-packet.v0.json"
+    ).read_bytes()
+
+
+def test_werkzeug_adjudication_sheet_spec_matches_producer_and_validator():
+    import werkzeug_positive_control_adjudication as adj
+
+    evidence = ROOT / adj.EVIDENCE_ROOT
+    sheet = adj.build_empty_template(evidence)
+    text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
+    assert f"> {sheet['boundary']}" in text
+    assert set(_werkzeug_spec_fields("Sheet fields")) == sheet.keys() == adj.TEMPLATE_TOP_KEYS
+    assert set(_werkzeug_spec_fields("Declaration fields")) == sheet["independence_declarations"].keys() == adj.INDEPENDENCE_KEYS
+    assert all(value is None for value in sheet["independence_declarations"].values())
+    assert set(_werkzeug_spec_fields("Decision vocabulary")) == adj.DECISION_VOCABULARY
+    assert f"`{adj.ISO_UTC_RE.pattern}`" in text
+    for row in sheet["rows"]:
+        assert set(_werkzeug_spec_fields("Sheet row fields")) == row.keys() == adj.TEMPLATE_ROW_KEYS
+        assert (row["decision"], row["rationale"], row["source_lines"]) == ("pending", "", [])
+    assert adj.canonical_bytes(sheet) == (
+        ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json"
+    ).read_bytes()
+    assert adj.validate_adjudication_document(sheet, evidence) == []
+    assert adj.validate_adjudication_document({**sheet, "amendment": None}, evidence)
+
+
+def test_werkzeug_adjudication_report_spec_matches_validator():
+    import validate_werkzeug_positive_control_adjudication as validator
+    import werkzeug_positive_control_adjudication as adj
+
+    evidence = ROOT / adj.EVIDENCE_ROOT
+    path = ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json"
+    valid = validator.validate(path, evidence)
+    invalid = validator.validate(path, evidence, sheet_bytes=b'{"rows": [], "rows": []}')
+    text = (ROOT / WERKZEUG_SPEC).read_text(encoding="utf-8")
+    assert set(_werkzeug_spec_fields("Report fields")) == valid.keys() == invalid.keys()
+    assert f"> {valid['boundary']}" in text
+    assert valid["boundary"] == invalid["boundary"]
+    assert valid["artifact"] == invalid["artifact"] == str(path)
+    assert (valid["outcome"], valid["completeness"], valid["problems"]) == ("valid", "pending_independent_human", [])
+    assert (invalid["outcome"], invalid["completeness"]) == ("invalid", None)
+    assert any("duplicate object key" in problem for problem in invalid["problems"])
+    assert json.loads(validator.report_bytes(valid)) == valid
+
+
+def test_werkzeug_adjudication_spec_completeness_matches_classifier():
+    import werkzeug_positive_control_adjudication as adj
+
+    evidence = ROOT / adj.EVIDENCE_ROOT
+    rows = adj.derive_packet_rows(evidence)
+    sheet = adj.build_empty_template(evidence)
+    outcomes = [adj.adjudication_completeness(sheet, rows)]
+    required = {row["row_id"] for row in rows if row["adjudication_scope"] == "required"}
+    next(row for row in sheet["rows"] if row["row_id"] in required)["decision"] = "false_positive"
+    outcomes.append(adj.adjudication_completeness(sheet, rows))
+    for row in sheet["rows"]:
+        if row["row_id"] in required:
+            row["decision"] = "false_positive"
+    outcomes.append(adj.adjudication_completeness(sheet, rows))
+    assert outcomes == ["pending_independent_human", "partial", "complete"]
+    assert set(outcomes) == set(_werkzeug_spec_fields("Completeness"))
