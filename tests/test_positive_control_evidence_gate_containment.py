@@ -13,7 +13,7 @@ import pytest
 import scripts.validate_starlette_positive_control_evidence as starlette
 import scripts.validate_werkzeug_positive_control_evidence as werkzeug
 from tests.test_starlette_positive_control_evidence_validator import EXACT_FILES
-from tests.test_werkzeug_positive_control_machinery import build_valid_bundle
+from tests.test_werkzeug_positive_control_machinery import build_candidate_bundle, build_valid_bundle
 
 import positive_control_evidence_inputs as inputs
 
@@ -173,6 +173,81 @@ def test_every_execution_json_is_strict(name, rel, raw, tmp_path):
     (bundle / rel).write_bytes(raw)
     message = "root must be an object" if raw in (b"[]", b"null") else "malformed or duplicate-key JSON"
     assert_refused(invoke(name, bundle), f"{rel}: {message}")
+
+
+PATH_FIELDS = [
+    ("run", ("runs", 0, "workdir"), "run workdir"),
+    ("run", ("runs", 0, "input_dir"), "run input_dir"),
+    ("run", ("runs", 0, "audit_json"), "audit_json"),
+    ("run", ("runs", 0, "sarif_json"), "sarif_json"),
+    ("run", ("runs", 0, "stdout"), "stdout"),
+    ("run", ("runs", 0, "stderr"), "stderr"),
+    ("audit", ("source_dir",), "audit source_dir"),
+    ("audit", ("file_results", 0, "source_file"), "file_results[0].source_file is not a path string"),
+    ("audit", ("findings", 0, "source_file"), "findings[0].source_file is not a path string"),
+    ("audit", ("extraction_summary", "full_files", 0), "extraction summary full_files mismatch"),
+    ("audit", ("skipped_rate_limited_files",), "skipped_rate_limited_files is not a string array"),
+    ("triage", ("rows", 0, "file"), "triage file is not a path string"),
+    ("snapshot", ("files", 0, "artifact_path"), "input snapshot artifact_path is not a path string"),
+    ("snapshot", ("files", 0, "source_path"), "input snapshot source_path is not a path string"),
+]
+STARLETTE_PATH_FIELDS = [
+    ("run", ("runs", 0, "command"), "run command is not a string"),
+]
+WERKZEUG_PATH_FIELDS = [
+    ("run", ("runs", 0, "command", 9), "run command is not a JSON argv array of strings"),
+    ("run", ("harness_provenance", "base_interpreter", "realpath"), "base_interpreter.realpath is not an absolute path"),
+    ("run", ("harness_provenance", "base_interpreter", "path"), "base_interpreter.path"),
+    ("run", ("harness_provenance", "base_interpreter", "installation_root"), "base_interpreter.installation_root"),
+    ("run", ("harness_provenance", "environment_construction_cwd"), "environment_construction_cwd is not an absolute path"),
+    ("run", ("harness_provenance", "python_executable"), "python_executable is not an absolute path"),
+    ("run", ("harness_provenance", "uv_binary_path"), "uv_binary_path is not an absolute path"),
+    ("run", ("harness_provenance", "venv_probe_cwd"), "venv_probe_cwd is not the build root"),
+    ("run", ("harness_provenance", "environment_construction_env_values", "HOME"), "ephemeral directory value is not an absolute path: construction HOME"),
+    ("run", ("harness_provenance", "venv_probe_runs", 0, "env", "PYTHONPATH"), "venv probe env PYTHONPATH is not an absolute pinned path"),
+    ("run", ("harness_provenance", "venv_probe_runs", 0, "stdout_json", "executable"), "venv probe sys.executable"),
+]
+
+
+@pytest.mark.parametrize(("name", "artifact", "keys", "diagnostic"), [
+    pytest.param(name, artifact, keys, diagnostic, id=f"{name}-{artifact}-" + ".".join(map(str, keys)))
+    for name in FILES
+    for artifact, keys, diagnostic in PATH_FIELDS + (WERKZEUG_PATH_FIELDS if name == "werkzeug" else STARLETTE_PATH_FIELDS)
+])
+@pytest.mark.parametrize("value", [None, [None], {}, True, 1], ids=["null", "array", "object", "bool", "int"])
+def test_evidence_path_fields_reject_wrong_types(name, artifact, keys, diagnostic, value, tmp_path):
+    bundle = build_candidate_bundle(tmp_path) if name == "werkzeug" else make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
+    paths = {
+        "run": "run_manifest.json",
+        "audit": f"{run_ids[0]}.audit.json",
+        "triage": "triage_verdicts.json",
+        "snapshot": "input_snapshot_manifest.json",
+    }
+    path = bundle / paths[artifact]
+    data = json.loads(path.read_bytes())
+    container = data
+    for key in keys[:-1]:
+        container = container[key]
+    container[keys[-1]] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    assert not any("validator internal error" in problem for problem in result["problems"])
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
 
 
 @pytest.mark.parametrize(("name", "rel"), CASES)
