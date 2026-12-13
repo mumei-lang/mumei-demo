@@ -10,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_layout_spec_manifest as builder  # noqa: E402
+import build_schema_registry as registry_builder  # noqa: E402
 
 MANIFEST_ID = "mumei-demo.layout-spec-manifest/v0"
 REGISTRY_ID = "mumei-demo.schema-registry/v0"
@@ -78,6 +79,13 @@ def test_committed_manifest_covers_actual_registry_and_spec_bytes(tmp_path):
     ]
     for row in manifest["entries"]:
         registered = registry[row["schema_id"]]
+        if registered["layout_spec"] is None:
+            assert registered["layout_spec_sha256"] is None
+            assert row == {
+                "schema_id": registered["id"], "layout_spec": None,
+                "layout_spec_sha256": None, "layout_spec_bytes": None,
+            }
+            continue
         spec = (ROOT / registered["layout_spec"]).read_bytes()
         assert row == {
             "schema_id": registered["id"],
@@ -127,7 +135,7 @@ def test_switches_regenerate_check_without_writing_and_repair_drift(handoff, cap
     output = root / MANIFEST
     assert builder.main(["--check"], root=root) == 1
     assert not output.exists()
-    assert "manifest drift" in capsys.readouterr().err
+    assert "layout spec manifest drift — run scripts/build_schema_registry.py" in capsys.readouterr().err
     assert builder.main([], root=root) == 0
     expected = output.read_bytes()
     stamp = output.stat()
@@ -157,6 +165,52 @@ def test_registry_byte_change_alone_invalidates_manifest(handoff, capsys):
     assert builder.main(["--check"], root=root) == 1
     assert "manifest drift" in capsys.readouterr().err
     assert output.read_bytes() == original
+
+
+def test_registry_write_refreshes_both_files_and_inventories_new_unpinned_schema(handoff, monkeypatch, capsys):
+    root, registry = handoff
+    git_dir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, text=True).strip()
+    monkeypatch.setenv("GIT_DIR", git_dir)
+    monkeypatch.setattr(registry_builder, "ROOT", root)
+    monkeypatch.setattr(registry_builder, "ARTIFACT_RESIDENT_SCHEMAS", {})
+    scripts = root / "scripts"
+    scripts.mkdir()
+    producer = scripts / "producer.py"
+    producer.write_text("\n".join(f"S{i} = {row['id']!r}" for i, row in enumerate(registry["entries"])))
+
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py"])
+    assert registry_builder.main() == 0
+    reg_path, manifest_path = root / REGISTRY, root / MANIFEST
+    old_registry, old_manifest = reg_path.read_bytes(), manifest_path.read_bytes()
+    new_id = "mumei-demo.unpinned-fixture/v0"
+    producer.write_text(producer.read_text() + f"\nNEW_SCHEMA = {new_id!r}\n")
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py", "--check"])
+    assert registry_builder.main() == 1
+    assert "schema registry drift — run scripts/build_schema_registry.py" in capsys.readouterr().err
+    assert (reg_path.read_bytes(), manifest_path.read_bytes()) == (old_registry, old_manifest)
+
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py"])
+    assert registry_builder.main() == 0
+    raw_registry, raw_manifest = reg_path.read_bytes(), manifest_path.read_bytes()
+    assert raw_registry != old_registry and raw_manifest != old_manifest
+    new_registry_row = next(row for row in json.loads(raw_registry)["entries"] if row["id"] == new_id)
+    assert new_registry_row["owner"] == ["scripts/producer.py"]
+    assert new_registry_row["layout_spec"] is None and new_registry_row["layout_spec_sha256"] is None
+    manifest = json.loads(raw_manifest)
+    assert manifest["registry"] == {"path": REGISTRY, "sha256": sha256(raw_registry), "bytes": len(raw_registry)}
+    assert next(row for row in manifest["entries"] if row["schema_id"] == new_id) == {
+        "schema_id": new_id, "layout_spec": None, "layout_spec_sha256": None, "layout_spec_bytes": None,
+    }
+    manifest_path.unlink()
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py", "--check"])
+    assert registry_builder.main() == 0
+    assert not manifest_path.exists()
+    assert builder.main(["--check"], root=root) == 1
+    assert "layout spec manifest drift — run scripts/build_schema_registry.py" in capsys.readouterr().err
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py"])
+    assert registry_builder.main() == 0
+    assert (reg_path.read_bytes(), manifest_path.read_bytes()) == (raw_registry, raw_manifest)
+    assert builder.main(["--check"], root=root) == 0
 
 
 def test_unreadable_output_is_rejected_without_replacement(handoff, monkeypatch, capsys):
@@ -280,11 +334,13 @@ def test_missing_registry_keys_are_rejected(handoff, capsys, top_level, field):
     assert not (root / MANIFEST).exists()
 
 
-@pytest.mark.parametrize("drop", [True, False])
-def test_manifest_cannot_omit_or_repoint_its_own_spec(handoff, capsys, drop):
+@pytest.mark.parametrize("mutation", ["drop", "unpin", "repoint"])
+def test_manifest_cannot_omit_or_repoint_its_own_spec(handoff, capsys, mutation):
     root, registry = handoff
-    if drop:
+    if mutation == "drop":
         registry["entries"].pop(1)
+    elif mutation == "unpin":
+        registry["entries"][1].update(layout_spec=None, layout_spec_sha256=None)
     else:
         registry["entries"][1] = registry_row(MANIFEST_ID, SHARED_SPEC, (root / SHARED_SPEC).read_bytes())
     write_registry(root, registry)

@@ -1,4 +1,4 @@
-"""Build the digest-pinned handoff for every registered layout spec."""
+"""Build the layout-spec handoff for every registered schema."""
 
 import argparse
 import hashlib
@@ -83,10 +83,13 @@ def _registry_bindings(raw):
         if not _matches(COMMIT_RE, entry["registered_at_commit"]):
             raise ValueError(f"{label}: expected a full registration commit SHA")
         path = entry["layout_spec"]
+        digest = entry["layout_spec_sha256"]
+        if path is None and digest is None:
+            bindings[schema_id] = (None, None)
+            continue
         if (strict_relpath_prefixed(path, ("docs/",)) is None
                 or not path.isprintable() or not path.endswith(".md")):
             raise ValueError(f"{label}: expected a pinned Markdown path under docs/")
-        digest = entry["layout_spec_sha256"]
         if not _matches(SHA256_RE, digest):
             raise ValueError(f"{label}: expected a lowercase SHA-256 layout spec pin")
         bindings[schema_id] = (path, digest)
@@ -96,18 +99,21 @@ def _registry_bindings(raw):
     return bindings
 
 
-def build_manifest(root: Path) -> bytes:
-    registry_bytes = closed_read_bytes(root / REGISTRY_PATH)
+def build_manifest(root: Path, *, registry_bytes: bytes | None = None) -> bytes:
+    if registry_bytes is None:
+        registry_bytes = closed_read_bytes(root / REGISTRY_PATH)
     bindings = _registry_bindings(registry_bytes)
     specs = {}
     entries = []
     for schema_id, (path, expected_sha256) in sorted(bindings.items()):
-        if path not in specs:
-            raw = closed_read_bytes(root / path)
-            specs[path] = (hashlib.sha256(raw).hexdigest(), len(raw))
-        digest, byte_count = specs[path]
-        if digest != expected_sha256:
-            raise ValueError(f"{schema_id}: layout spec digest mismatch for {path}")
+        digest, byte_count = None, None
+        if path is not None:
+            if path not in specs:
+                raw = closed_read_bytes(root / path)
+                specs[path] = (hashlib.sha256(raw).hexdigest(), len(raw))
+            digest, byte_count = specs[path]
+            if digest != expected_sha256:
+                raise ValueError(f"{schema_id}: layout spec digest mismatch for {path}")
         entries.append({
             "schema_id": schema_id,
             "layout_spec": path,
@@ -143,7 +149,7 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
             except FileNotFoundError:
                 current = None
             if current != manifest:
-                print("layout spec manifest drift — regenerate with scripts/build_layout_spec_manifest.py",
+                print("layout spec manifest drift — run scripts/build_schema_registry.py",
                       file=sys.stderr)
                 return 1
             print(f"layout spec manifest current: {MANIFEST_PATH}")
