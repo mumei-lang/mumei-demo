@@ -23,9 +23,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import evidence_containment as ec  # noqa: E402
 import human_intake as hi  # noqa: E402
+import human_intake_completion as completion  # noqa: E402
 import human_intake_wizard as wiz  # noqa: E402
 import starlette_positive_control_adjudication as starlette_adj  # noqa: E402
 import werkzeug_positive_control_adjudication as werkzeug_adj  # noqa: E402
+from test_t7c2_strict_provenance_binding import _z3_backed_cohort  # noqa: E402
+from test_track_a_adjudication import _generate as generate_track_a  # noqa: E402
 
 FIXED_NOW = "2026-01-01T00:00:00Z"
 PSEUDONYM = "reviewer-hana"
@@ -570,6 +573,345 @@ def fill_werkzeug_answers(fixture, capsys, decision="positive_control_true_posit
 
 def finish_session(fixture, capsys):
     return run_cli(["finish"] + cli_base(fixture), capsys)
+
+
+def _completion(fixture, capsys, command, *opts, source="private-file", rc=0):
+    base = cli_base({key: value for key, value in fixture.items() if key != "prior_dir"})
+    actual_rc = completion.main([command, *base, "--channel", source, *map(str, opts)])
+    captured = capsys.readouterr()
+    assert not captured.err
+    result = json.loads(captured.out)
+    assert actual_rc == rc, result
+    return result
+
+
+def _completion_roundtrip(fixture, capsys, source, *, validator_opts=(), check_fake=False):
+    session = fixture["session_dir"]
+    assert finish_session(fixture, capsys)[0] == 0
+    draft = (session / wiz.DRAFT_FILENAME).read_bytes()
+    _completion(fixture, capsys, "export")
+    transcript = session / "wizard-answer-transcript.json"
+    if source.startswith("github-"):
+        transcript = session / "api-answer.json"
+        write_json(transcript, {"body": (session / "wizard-answer-transcript.json").read_text(), "id": 1})
+    if source in ("devin-chat", "ai-agent-relay"):
+        validator_opts = (*validator_opts, "--mediator-identity", "test-relay")
+    prepared = _completion(fixture, capsys, "prepare", "--transcript", transcript, *validator_opts, source=source)
+    assert prepared["status"] == "digest_presented"
+    assert prepared["sheet_sha256"] == sha(draft)
+    assert prepared["validation_outcome"] == "valid"
+    assert (session / completion.SHEET).read_bytes() == draft
+    assert completion._i1(session, "status")["state"] == "VALIDATION_RECORDED"
+    statement = prepared["statement_format"].replace("<reviewer|adjudicator>", "reviewer").replace(
+        "<declared|not-declared>", "not-declared",
+    )
+    statement_path = session / "respondent-statement"
+    opts = ["--answer-capture-index", prepared["answer_capture_index"], "--validation-index", prepared["validation_index"],
+            "--statement-file", statement_path, *validator_opts]
+    if check_fake:
+        statement_path.write_text(statement.replace(prepared["validation_sha256"], "a" * 64))
+        refused = _completion(fixture, capsys, "attest", *opts, source=source, rc=1)
+        assert "does not match the presented" in refused["reason"]
+        assert not (session / completion.ATTESTATION).exists()
+        fake = session / "fake-report.json"
+        write_json(fake, {"outcome": "valid", "problems": []})
+        fake_validation = completion._i1(
+            session, "record-validation", "--sheet", completion.SHEET,
+            "--validator-report", str(fake), "--validator-name", "arbitrary",
+        )
+        statement_path.write_text(statement)
+        refused = _completion(
+            fixture, capsys, "attest", *opts, "--validation-index", fake_validation["validation_index"],
+            source=source, rc=1,
+        )
+        assert "does not match the fixed validator" in refused["reason"]
+        assert not (session / "provenance.json").exists()
+    if source.startswith("github-"):
+        write_json(statement_path, {"body": statement, "id": 2})
+    else:
+        statement_path.write_text(statement + "\n")
+    sealed = _completion(fixture, capsys, "attest", *opts, source=source)
+    assert sealed["status"] == "sealed"
+    assert (session / "sealed-sheet.json").read_bytes() == draft
+    assert completion.provenance.verify_sheet_provenance(sheet_bytes=draft, session_dir=session)["verdict"] == "bound"
+    assert completion._i1(session, "status")["state"] == "SEALED"
+    attestation = json.loads((session / completion.ATTESTATION).read_text())
+    assert attestation["self_declared_independence"] == "not-declared"
+    assert attestation["validation_sha256"] == prepared["validation_sha256"]
+    for artifact in (sealed, attestation, json.loads((session / "provenance.json").read_text())):
+        assert not {"approval_mode", "human_approved", "production_accepted", "production_acceptance", "apply_production"} & artifact.keys()
+    return draft
+
+
+@pytest.mark.parametrize("schema,fill", [
+    (wiz.SCHEMA_STARLETTE, fill_starlette_answers), (wiz.SCHEMA_WERKZEUG, fill_werkzeug_answers),
+])
+def test_completion_cross_channel_same_bytes(tmp_path, capsys, schema, fill):
+    sheets = []
+    for source in ("manual-terminal", "ai-agent-relay", "devin-chat", "github-issue-comment", "github-pr-comment"):
+        root = tmp_path / source
+        root.mkdir()
+        fixture = setup_session(root, schema)
+        assert start_session(fixture, capsys)[0] == 0
+        fill(fixture, capsys)
+        sheets.append(_completion_roundtrip(fixture, capsys, source, check_fake=source == "manual-terminal"))
+    assert all(sheet == sheets[0] for sheet in sheets)
+
+
+@pytest.mark.parametrize("bad", [
+    '{"decision_mode":"auto_provisional","approval_mode":"human_approved"}',
+    '{"Decision":{"DecisionMode":"auto_provisional","HumanApproved":true}}',
+    '{"weakening_detected":true,"human_approved":true}',
+    '{"outcome":"valid","problems":[]}',
+    '{"schema":"x","schema":"x"}',
+    '{"value":NaN}', '{"value":1e999}',
+])
+def test_completion_non_transcript_fails_closed(tmp_path, capsys, bad):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+    assert start_session(fixture, capsys)[0] == 0
+    source = tmp_path / "untrusted.json"
+    source.write_text(bad)
+    outcome = _completion(fixture, capsys, "prepare", "--transcript", source, rc=1)
+    assert outcome["status"] == "error"
+    for pattern in ("capture-*", "validation-*", "completion-*", "provenance.json"):
+        assert not list(fixture["session_dir"].glob(pattern))
+
+
+def test_completion_question_answer_and_strict_replay(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_TRACK_A_BLINDED)
+    assert start_session(fixture, capsys)[0] == 0
+    first = _completion(fixture, capsys, "question")
+    assert first["question"]["question_id"] == "sheet.reviewer_id"
+    literal = tmp_path / "literal"
+    literal.write_text(PSEUDONYM + "\n")
+    transcript = _completion(
+        fixture, capsys, "answer", "--question-id", "sheet.reviewer_id", "--answer-file", literal,
+    )
+    raw = tmp_path / "transcript"
+    write_json(raw, transcript)
+    second = _completion(fixture, capsys, "question", "--transcript", raw)
+    assert second["question"]["question_id"] == "packets.0.review_duration_seconds"
+    assert second["question_set_sha256"] == first["question_set_sha256"]
+    for pairs, digest, message in (
+        (transcript["answers"], first["question_set_sha256"], "missing answer"),
+        ([{"question_id": "unknown", "answer": PSEUDONYM}], first["question_set_sha256"], "unexpected"),
+        (transcript["answers"] * 2, first["question_set_sha256"], "duplicate"),
+        (transcript["answers"], "a" * 64, "question-set digest"),
+        (transcript["answers"] + [{"question_id": "packets.0.review_duration_seconds", "answer": "1e999"}],
+         first["question_set_sha256"], "invalid answer"),
+    ):
+        write_json(raw, {**transcript, "answers": pairs, "question_set_sha256": digest})
+        assert message in _completion(fixture, capsys, "prepare", "--transcript", raw, rc=1)["reason"]
+    alias = tmp_path / "alias"
+    alias.symlink_to(raw)
+    assert "contained regular file" in _completion(fixture, capsys, "prepare", "--transcript", alias, rc=1)["reason"]
+    assert "contained regular file" in _completion(
+        fixture, capsys, "prepare", "--transcript", tmp_path / "session" / ".." / "transcript", rc=1,
+    )["reason"]
+
+
+@pytest.mark.parametrize("schema", [wiz.SCHEMA_T7, wiz.SCHEMA_TRACK_A_BLINDED, wiz.SCHEMA_TRACK_A_UNBLINDED])
+@pytest.mark.parametrize("source", ["github-issue-comment", "github-pr-comment"])
+def test_completion_refuses_public_private_workflows(tmp_path, capsys, schema, source):
+    fixture = setup_session(tmp_path, schema)
+    assert start_session(fixture, capsys)[0] == 0
+    for command, options in (
+        ("question", ()), ("prepare", ("--transcript", "-")),
+        ("attest", ("--statement-file", "-", "--answer-capture-index", "1", "--validation-index", "1")),
+    ):
+        result = _completion(fixture, capsys, command, *options, source=source, rc=1)
+        assert "GitHub comment channels are refused" in result["reason"]
+
+
+def test_completion_t7_rejects_approval_claims_in_pinned_template(tmp_path, capsys):
+    t7 = wiz._t7
+    _, packets, _, template = t7.build_blinded_bundle()
+    template["Decision"] = {"HumanApproved": True}
+    template_path = tmp_path / "template.json"
+    packet_paths = [tmp_path / f"packet-{index}.json" for index in range(len(packets))]
+    write_json(template_path, template)
+    for path, packet in zip(packet_paths, packets, strict=True):
+        write_json(path, packet)
+    fixture = _completion_fixture(tmp_path / "private", wiz.SCHEMA_T7, template_path, packet_paths)
+    assert start_session(fixture, capsys)[0] == 0
+    outcome = _completion(fixture, capsys, "question", rc=1)
+    assert "closed-world verdict template" in outcome["reason"]
+
+
+def _completion_fixture(root, schema, template_path, packet_paths, prior_dir=None):
+    root.mkdir()
+    session = root / "session"
+    session.mkdir()
+    template_raw = template_path.read_bytes()
+    driver = wiz.DRIVERS[schema]
+    binding = wiz.cohort_binding_digest(driver, sha(template_raw), [sha(p.read_bytes()) for p in packet_paths])
+    prior_sha = None if prior_dir is None else sha((prior_dir / "provenance.json").read_bytes())
+    challenge = make_challenge_obj(
+        sha(str(root).encode())[:32], driver["workflow"], driver["sheet_kind"], driver["review_stage"],
+        binding, prior=prior_sha,
+    )
+    write_i1_json(session / "challenge.json", challenge)
+    data = {
+        "session_dir": session,
+        "template": json.loads(template_raw),
+        "template_path": template_path,
+        "input_paths": packet_paths,
+    }
+    if prior_dir:
+        data["prior_dir"] = prior_dir
+    return data
+
+
+def test_completion_track_a_private_stages(tmp_path, capsys):
+    output, manifest, _ = generate_track_a(tmp_path)
+    capsys.readouterr()
+    reviewer = output / "reviewer"
+    coordinator = output / "coordinator"
+    packet_paths = [reviewer / "packets" / f"{entry['packet_id']}.json" for entry in manifest["packets"]]
+    blinded = _completion_fixture(
+        tmp_path / "blinded", wiz.SCHEMA_TRACK_A_BLINDED, reviewer / "blinded-verdicts-template.json", packet_paths,
+    )
+    assert start_session(blinded, capsys)[0] == 0
+    fill_tracka_blinded_answers(blinded, capsys)
+    _completion_roundtrip(blinded, capsys, "devin-chat", validator_opts=("--private-coordinator-dir", coordinator))
+    prior = blinded["session_dir"]
+    template_path = tmp_path / "unblinded-template.json"
+    assert wiz._ta.main([
+        "generate-adjudication-template", "--coordinator-dir", str(coordinator),
+        "--blinded-verdicts", str(prior / "sealed-sheet.json"), "--output", str(template_path),
+    ]) == 0
+    capsys.readouterr()
+    unblinded = _completion_fixture(tmp_path / "unblinded", wiz.SCHEMA_TRACK_A_UNBLINDED, template_path, packet_paths, prior)
+    assert start_session(unblinded, capsys)[0] == 0
+    fill_tracka_unblinded_answers(unblinded, capsys)
+    sheet = _completion_roundtrip(
+        unblinded, capsys, "ai-agent-relay",
+        validator_opts=("--private-coordinator-dir", coordinator, "--prior-session-dir", prior),
+    )
+    machine_rows = [row for packet in json.loads(sheet)["packets"] for row in packet["machine_findings"]]
+    assert machine_rows
+    assert all(row["adjudication"] == "uncertain" for row in machine_rows)
+
+
+def test_completion_t7_private_cohort(tmp_path, capsys):
+    t7 = wiz._t7
+    manifest, packets, key, template = t7.build_blinded_bundle(
+        cohort=_z3_backed_cohort(), salt="ab" * 32, rehearsal_only=False, cohort_sha256="17" * 32,
+    )
+    coordinator = tmp_path / "coordinator"
+    coordinator.mkdir()
+    evidence = {"manifest.json": manifest, "answer-key.json": key}
+    for name, obj in evidence.items():
+        (coordinator / name).write_bytes(t7._canonical_json_bytes(obj))
+    packet_paths = []
+    for packet in packets:
+        path = tmp_path / (packet["packet_id"] + ".json")
+        path.write_bytes(t7._canonical_json_bytes(packet))
+        packet_paths.append(path)
+    template_path = tmp_path / "template.json"
+    write_json(template_path, template)
+    fixture = _completion_fixture(tmp_path / "private", wiz.SCHEMA_T7, template_path, packet_paths)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_t7_answers(fixture, capsys, verdict="needs_more_context")
+    _completion_roundtrip(fixture, capsys, "private-file", validator_opts=("--private-coordinator-dir", coordinator))
+
+
+def test_completion_private_validation_and_output_containment(tmp_path, capsys):
+    root = tmp_path / "starlette"
+    root.mkdir()
+    fixture = setup_session(root, wiz.SCHEMA_STARLETTE)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_starlette_answers(fixture, capsys)
+    assert finish_session(fixture, capsys)[0] == 0
+    _completion(fixture, capsys, "export")
+    session = fixture["session_dir"]
+    victim = tmp_path / "outside"
+    victim.write_bytes(b"untouched")
+    (session / completion.SHEET).symlink_to(victim)
+    transcript = session / "wizard-answer-transcript.json"
+    refused = _completion(fixture, capsys, "prepare", "--transcript", transcript, rc=1)
+    assert "containment" in refused["reason"]
+    assert victim.read_bytes() == b"untouched"
+    assert not list(session.glob("capture-*"))
+
+    root = tmp_path / "track-a"
+    root.mkdir()
+    fixture = setup_session(root, wiz.SCHEMA_TRACK_A_BLINDED)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_tracka_blinded_answers(fixture, capsys)
+    assert finish_session(fixture, capsys)[0] == 0
+    _completion(fixture, capsys, "export")
+    session = fixture["session_dir"]
+    refused = _completion(
+        fixture, capsys, "prepare", "--transcript", session / "wizard-answer-transcript.json", rc=1,
+    )
+    assert "--private-coordinator-dir" in refused["reason"]
+    assert not list(session.glob("validation-*"))
+
+
+def test_completion_can_correct_failed_validation_in_same_session(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_starlette_answers(fixture, capsys)
+    assert finish_session(fixture, capsys)[0] == 0
+    _completion(fixture, capsys, "export")
+    session = fixture["session_dir"]
+    good = session / "wizard-answer-transcript.json"
+    bad = tmp_path / "bad-transcript.json"
+    transcript = json.loads(good.read_bytes())
+    row = next(pair for pair in transcript["answers"] if pair["question_id"] == "rows.0.source_lines")
+    row["answer"] = "[1000000]"
+    write_json(bad, transcript)
+    failed = _completion(fixture, capsys, "prepare", "--transcript", bad, rc=1)
+    assert "failed authoritative_evidence_root_validation" in failed["reason"]
+    assert not list(session.glob("completion-*"))
+    assert not list(session.glob("capture-*"))
+    assert not list(session.glob("validation-*"))
+    assert _completion(fixture, capsys, "prepare", "--transcript", good)["status"] == "digest_presented"
+
+
+def test_completion_v1_attestation_survives_later_same_sheet_validation(tmp_path, capsys, monkeypatch):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+    assert start_session(fixture, capsys)[0] == 0
+    fill_starlette_answers(fixture, capsys)
+    assert finish_session(fixture, capsys)[0] == 0
+    _completion(fixture, capsys, "export")
+    session = fixture["session_dir"]
+    monkeypatch.setattr(hi, "now_utc", lambda: "2026-01-01T00:00:01Z")
+    prepared = _completion(fixture, capsys, "prepare", "--transcript", session / "wizard-answer-transcript.json")
+    challenge = json.loads((session / "challenge.json").read_bytes())
+    statement = hi.attestation_statement(prepared["sheet_sha256"], challenge["challenge_nonce"],
+                                        prepared["validation_sha256"], "reviewer", "not-declared")
+    write_i1_json(session / completion.ATTESTATION, {
+        "schema": hi.BOUND_ATTESTATION_SCHEMA,
+        "reviewer_pseudonym": challenge["reviewer_pseudonym"],
+        "canonical_sheet_sha256": prepared["sheet_sha256"],
+        "challenge_nonce": challenge["challenge_nonce"],
+        "validation_sha256": prepared["validation_sha256"],
+        "validation_outcome": "valid",
+        "self_declared_role": "reviewer",
+        "self_declared_independence": "not-declared",
+        "statement": statement,
+    })
+    attestation = completion._i1(
+        session, "capture", "--purpose", "attestation", "--raw-file", str(session / completion.ATTESTATION),
+        "--channel", "private-file", "--capture-method", "file-receive",
+    )
+    monkeypatch.setattr(hi, "now_utc", lambda: "2026-01-01T00:00:02Z")
+    repeated = _completion(fixture, capsys, "prepare", "--transcript", session / "wizard-answer-transcript.json")
+    assert repeated["sheet_sha256"] == prepared["sheet_sha256"]
+    assert repeated["validation_sha256"] != prepared["validation_sha256"]
+    before_seal = completion._i1(session, "status")
+    sealed = completion._i1(
+        session, "seal", "--sheet", completion.SHEET, "--answer-capture-index", str(prepared["answer_capture_index"]),
+        "--validation-index", str(prepared["validation_index"]),
+        "--attestation-capture-index", str(attestation["capture_index"]),
+    )
+    assert sealed["status"] == "sealed"
+    sheet = (session / completion.SHEET).read_bytes()
+    verdict = completion.provenance.verify_sheet_provenance(sheet_bytes=sheet, session_dir=session)
+    assert verdict["verdict"] == "bound", verdict
+    assert before_seal["state"] == "ATTESTATION_CAPTURED"
 
 
 # ---------- 1. golden question sequences ----------
@@ -2560,4 +2902,3 @@ class TestWerkzeugDriver:
         rc, out, _err = finish_session(fixture, capsys)
         assert rc == 0
         assert parse_stdout(out)["validation_scope"] == wiz.SCOPE_EVIDENCE_ROOT
-

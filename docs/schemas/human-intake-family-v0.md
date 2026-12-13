@@ -9,12 +9,15 @@ Covers exactly these schema strings:
 - `mumei-demo.human-intake-validation/v0`
 - `mumei-demo.human-intake-provenance/v0`
 - `mumei-demo.human-intake-attestation/v0`
+- `mumei-demo.human-intake-attestation/v1`
+- `mumei-demo.human-intake-answer-transcript/v0`
 - `mumei-demo.human-intake-channel-evidence/v0`
 - `mumei-demo.human-intake-channel-capture-link/v0`
 
 This document is exact documentation of current validator behavior
-(`scripts/human_intake.py` for the five I1 artifact types,
-`scripts/human_intake_channel.py` for the two I3 channel artifact types). It
+(`scripts/human_intake.py` for the I1 artifact types,
+`scripts/human_intake_channel.py` for the I3 channel artifact types, and
+`scripts/human_intake_completion.py` for answer transcripts). It
 is not a normative change: anything written here that the validators do not
 enforce is a documentation defect, and anything the validators enforce that
 is missing here is a documentation defect. Where producer-write layout is
@@ -198,6 +201,52 @@ Exact keys: `schema`, `reviewer_pseudonym`, `challenge_nonce`,
   `canonical_sheet_sha256` sha256.
 - `declaration` exactly: `I am the human reviewer named here; I independently made the judgments in the identified sheet; I attest the displayed sheet digest and challenge nonce; machine output did not decide for me.`
 - `completion_declaration` exactly boolean true.
+
+### 6.1 Validation-bound attestation (`/v1`)
+
+The completion command records the exact respondent statement inside the
+attestation-purpose I1 capture. Exact keys: `schema`, `reviewer_pseudonym`,
+`challenge_nonce`, `canonical_sheet_sha256`, `validation_sha256`,
+`validation_outcome`, `self_declared_role`, `self_declared_independence`,
+`statement`. The pseudonym follows the challenge rules. The nonce is
+32 lowercase hex characters; both digests are SHA-256 (64 lowercase hex).
+The validation outcome is exactly `valid`; the validation digest hashes the
+exact I1 validation artifact, not just the report.
+
+The statement has the exact form
+`Attest <sheet_sha256> <nonce> <validation_sha256> as <role>; independence=<independence>`.
+Role is `reviewer` or `adjudicator`; independence is `declared` or
+`not-declared`. These values are self-declared metadata, not a finding
+about identity or independence. The statement acknowledges intake evidence,
+not approval, production acceptance or correctness.
+
+I1 `present --validation-index` displays the binding and statement format
+but does not write or capture an attestation. I1 `seal` requires that the
+selected validation match the attestation's validation digest, subject,
+and outcome. Status and provenance verification recheck that binding.
+Legacy `/v0` attestations remain supported and do not bind a validation
+artifact digest.
+
+### 6.2 Answer transcript (`/v0`)
+
+Exact keys: `schema`, `question_set_sha256`, `generated_at_utc`, `answers`.
+The digest hashes a canonical binding object with, in order,
+`challenge_sha256`, `cohort_binding_sha256`, `question_plan_version`,
+and `question_driver_sha256` (the exact wizard source bytes). The cohort
+binding in turn pins the workflow, stage, template and reviewer input bytes.
+The transcript is specific to that challenge and question implementation.
+The strict UTC production timestamp is at or after issuance and no later
+than replay; timestamp-sensitive sheets use it as their generation time.
+
+`answers` is an ordered array with one object per active question, with
+exact keys `question_id` and `answer`. Both are strings; the latter is the
+wizard's lexical input, e.g. `"true"` for a boolean. Conditional questions
+are derived only from earlier explicit answers. Prefixes are accepted to
+request the next question, but preparation refuses unknown, duplicate,
+out-of-order or missing answers. The fixed workflow validator runs before
+completion records validation and presents the digest. This adapter does
+not consume refinement decisions or external validator reports. See the
+[operator runbook](../human-intake-completion-runbook.md).
 
 ## 7. `mumei-demo.human-intake-channel-evidence/v0`
 

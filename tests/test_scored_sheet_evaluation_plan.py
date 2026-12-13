@@ -478,7 +478,7 @@ def test_positive_control_refuses_multiple_sheets(tmp_path, workflow):
         ("sheet-hash", "sheet SHA-256 does not match plan"),
         ("sheet-count", "sheet byte count does not match plan"),
         ("remove-provenance", "session-artifact-invalid"),
-        ("malformed-provenance", "session artifact invalid"),
+        ("malformed-provenance", "session-artifact-invalid"),
         ("unsealed", "session-artifact-invalid"),
         ("foreign-workflow", "session does not match the scorer workflow"),
         ("session-replaced", "sealed provenance SHA-256 does not match plan"),
