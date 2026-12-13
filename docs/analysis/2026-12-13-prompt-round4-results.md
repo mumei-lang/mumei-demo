@@ -1,7 +1,7 @@
 # Prompt round 4 results — 2026-12-13
 
-**The pre-registered target was met in 10/10 pairs.** Arm B had 9 raw false
-acceptances across 710 case observations (0.9 per 71-case round). Its mean
+**The pre-registered target was met across all 10 measured pairs.** Arm B had
+9 raw false acceptances across 710 case observations (0.9 per 71-case round). Its mean
 `both_right` regression was −3.1 cases (A minus B), so the guard held.
 Separately, the paired estimate supports a reduction in raw false acceptance:
 mean A−B **1.6 cases per round**, 95% bootstrap interval **[0.9, 2.3]**.
