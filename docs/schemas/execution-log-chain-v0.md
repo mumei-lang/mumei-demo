@@ -47,11 +47,25 @@ Top level has exactly these keys, in this insertion order (the output is
   `candidate_digests_total` (int), `referenced_in_measurement` (int),
   `rows` (list), `note` (exact constant string:
   `closure is at candidate-manifest granularity when measurement access logs reference the manifest rather than per-row candidates; per-row absence here does not alone prove chain breakage — see event references`)
-- `warnings` — list of strings. The producible warnings are exactly:
-  `freeze_handoff.json absent`, `measurement_manifest.json absent`
-  (note: a missing `generation_evidence.json` produces **no warning** —
-  generation events are simply absent. This asymmetry is exact current
-  behavior), plus the input-degradation warnings added by the execution-log
+- `warnings` — list of strings. The producible warnings are exactly the
+  input-file degradation warnings (`<file>` ranges over
+  `generation_evidence.json`, `measurement_manifest.json` and
+  `freeze_handoff.json` symmetrically — all three files share one strict
+  load path, so a missing or degraded `generation_evidence.json` warns
+  exactly like the others):
+  `<file> absent` (file missing — ordinary absent semantics),
+  `<file> unreadable — events omitted` (read failure after closure, e.g.
+  permission-denied),
+  `<file> is not valid strict json — events omitted (<detail>)` where
+  `<detail>` names the strict violation (duplicate object key, malformed
+  JSON, invalid UTF-8, non-finite constant, float overflow),
+  `<file> top-level is not an object — events omitted` (including a
+  top-level `null` — never misclassified as absent),
+  `<file> is present but empty — no usable declarations; events omitted`,
+  `<file> read refused — containment closure, zero bytes read — events
+  omitted (<detail>)` (symlink, symlinked parent component, non-regular
+  file, or unstat-able path — see §5),
+  plus the nested-field degradation warnings added by the execution-log
   hardening (#886): `<file> completion_declaration is not an object —
   declaration degraded to null fields` (both generation and measurement
   files), `generation_evidence.json row_artifact_chain is not a list — row
@@ -125,34 +139,45 @@ behavior. Rows are sorted by digest; the digest set is deduplicated
 through a set, so duplicate candidate digests across generation rows
 collapse to one closure row.
 
-## 3. Input parsing hazards — exact current behavior, probe-confirmed
+## 3. Input parsing — strict closure, exact current behavior, probe-confirmed
 
 The input documents (`generation_evidence.json`, `measurement_manifest.json`,
-`freeze_handoff.json`) are parsed with plain `json.loads` — **no strict
-JSON closure of any kind on input** (this remains true after the #886
-hardening; the strict-input closure is pending as
-[mumei-demo#891](https://github.com/mumei-lang/mumei-demo/pull/891), not
-yet merged at the time of writing):
+`freeze_handoff.json`) are loaded through one shared strict path
+(`load_top_object`, hardened by #891) with **full strict-JSON closure** —
+the pre-#891 gaps (duplicate-key tolerance, non-finite literals, uncaught
+tracebacks, null misclassified as absent) are closed:
 
-- duplicate object keys are tolerated, last-wins (probe: two
-  `actor_identity` keys yield the second value)
-- `NaN`/`Infinity`/`-Infinity` literals parse successfully to non-finite
-  floats; there is no `parse_constant` rejection
-- malformed JSON bytes crash the assembly with an uncaught
-  `json.JSONDecodeError` traceback (probe-confirmed)
-- a top-level non-object document (list, string, number) crashes the
-  assembly with an uncaught `AttributeError` naming the type
-  (probe-confirmed: `'list' object has no attribute 'get'`)
-- a top-level `null` document is silently misclassified as file-absent:
-  `null` parses to `None`, which the truthiness check treats identically
-  to a missing file. A present-but-null `generation_evidence.json`
-  therefore produces no generation events and no warning, exactly as if
-  the file were missing (probe-confirmed)
+- duplicate object keys are **rejected** at any depth: the parse fails and
+  the file degrades to `<file> is not valid strict json — events omitted
+  (duplicate object key '<key>')` with all of that file's events omitted
+  (probe-confirmed: two `actor_identity` keys reject; neither value is
+  used)
+- `NaN`/`Infinity`/`-Infinity` literals are rejected by a `parse_constant`
+  hook; float overflow to non-finite (`1e999`, `-1e999`) is rejected by a
+  `parse_float` hook — both degrade with the strict-json warning.
+  `1e308` and other finite floats parse and are accepted normally
+- malformed JSON bytes and invalid UTF-8 degrade with the strict-json
+  warning — there is no uncaught `json.JSONDecodeError` traceback on any
+  input path (probe-confirmed)
+- a top-level non-object document (list, string, number, bool, `null`)
+  degrades to `<file> top-level is not an object — events omitted` with
+  no traceback — and a top-level `null` is **never** misclassified as
+  file-absent anymore (the pre-#891 silent-misclassification gap is
+  closed; `null` produces the not-an-object warning, distinct from the
+  `<file> absent` warning of a genuinely missing file)
+- a present-but-empty object `{}` degrades to `<file> is present but
+  empty — no usable declarations; events omitted`: no completion/handoff
+  events are fabricated from an input that declares nothing, so empty
+  input can never produce null-field completion events carrying
+  `producer_declared` provenance semantics (probe-confirmed: empty
+  `measurement_manifest.json` yields this warning and zero measurement
+  events, never `warnings: []`)
 - there is no depth, size, or type validation of any other input field
+  beyond the above
 
-Nested type confusion (post-#886 hardened, probe-confirmed): neither path
-crashes anymore. The generation and measurement paths now guard
-symmetrically — the pre-#886 guard asymmetry is closed:
+Nested type confusion (hardened by #886, unchanged since, probe-confirmed):
+neither path crashes. The generation and measurement paths guard
+symmetrically:
 
 - a truthy non-dict `completion_declaration` in either file produces the
   warning `<file> completion_declaration is not an object — declaration
@@ -170,9 +195,13 @@ symmetrically — the pre-#886 guard asymmetry is closed:
 - `measurement_manifest.json` `artifact_access_log` degrades with the
   analogous warnings
 
-Missing input files do **not** crash: absent `freeze_handoff.json` or
-`measurement_manifest.json` produce warnings; absent
-`generation_evidence.json` silently produces no generation events.
+Missing input files do **not** crash and do not fabricate: each absent
+file produces its `<file> absent` warning (all three symmetrically) and
+contributes no events. Unreadable files (e.g. permission-denied after the
+containment closure passes) degrade to `<file> unreadable — events
+omitted`. Valid baseline output bytes are unchanged by the #891 input
+hardening — every behavioral difference is confined to degraded-input
+edges (probe-confirmed byte-identity on a fully valid round).
 
 ## 4. Output encoding — non-canonical, exact current behavior
 
@@ -225,6 +254,28 @@ probe-confirmed exact behavior):
   its path is canonicalized once so containment closure applies to
   reference components inside it
 
+The **top-level evidence files themselves** (`generation_evidence.json`,
+`measurement_manifest.json`, `freeze_handoff.json`) are read under the
+same closed containment since #891, before any byte is read
+(probe-confirmed):
+
+- a symlink at the evidence-file path — including a broken symlink or a
+  symlink-to-symlink hop chain — is refused with zero bytes read and
+  degrades to `<file> read refused — containment closure, zero bytes read
+  — events omitted (…)`; victim bytes never enter the artifact and the
+  victim file is never opened (so even a byte-identical victim is not
+  read). A broken symlink is contamination and is **never** misclassified
+  as absent
+- a symlinked parent component anywhere in the path is refused likewise;
+  the canonicalized round-root closure applies inside the round directory
+  without false positives from a legitimately symlinked invocation path
+- a non-regular file at the evidence path (FIFO, socket, device,
+  directory) is refused before open — the read cannot block, so a FIFO
+  can never hang the assembly (probe-confirmed: the CLI completes
+  promptly with the controlled refusal warning)
+- a genuinely missing file degrades to `<file> absent` — ordinary absent
+  semantics, distinct from every contamination refusal
+
 ## 6. CLI behavior exact
 
 `--round` and `--out` are required; `--verify-bytes` is a flag. Stdout is a
@@ -246,3 +297,11 @@ reverifications do **not** affect the exit code.
   type-confusion guards, `artifact://` prefix-only stripping,
   `reference_containment_rejected` vocabulary) with the remaining input
   strict-JSON gaps disclosed exactly (closure pending as #891).
+- 2026-12-13: amended in place, same day, before first merge: updated to
+  the post-#891 final hardened behavior — strict-JSON input closure on all
+  three evidence files (duplicate-key/NaN/Infinity/±1e999 rejection,
+  `1e308` acceptance, no tracebacks), top-level non-object controlled
+  degradation, present-empty `{}` truthful omission, symlink/broken-symlink/
+  hop-chain and non-regular-file read containment with zero bytes read,
+  absent-warning symmetry across all three files. Valid baseline output
+  bytes are unchanged; only degraded-input edges changed.

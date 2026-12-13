@@ -2340,17 +2340,106 @@ def test_exelog_type_confusion_degraded_controlled_pinned():
             assert len(row_events) == sum(1 for entry in bad_chain if isinstance(entry, dict))
 
 
-def test_exelog_input_strict_json_absence_pinned():
-    """Duplicate keys tolerated last-wins and NaN parses — no strict closure on input."""
+def test_exelog_input_strict_json_closure_pinned():
+    """Post-#891 exact behavior: full strict-JSON closure on input — duplicate keys,
+    NaN/Infinity literals and ±1e999 overflow reject with events omitted, no traceback;
+    1e308 finite floats accept."""
     with _tempfile.TemporaryDirectory() as td:
         rd = Path(td) / "roundT"
         rd.mkdir()
         (rd / "generation_evidence.json").write_text(
-            '{"completion_declaration": {"actor_identity": "first", "actor_identity": "second"}, "extra": NaN}'
+            '{"completion_declaration": {"actor_identity": "first", "actor_identity": "second"}, "extra": 1}'
         )
         result = aelc.assemble_round(rd, False)
-        ev = [e for e in result["events"] if e["event_type"] == "generation_completion"]
-        assert ev[0]["actor"] == "second"
+        assert any("generation_evidence.json is not valid strict json" in w and "duplicate object key" in w for w in result["warnings"])
+        assert not any(e["event_type"] == "generation_completion" for e in result["events"])
+    for raw, label in [
+        (b'{"extra": NaN}', "NaN literal"),
+        (b'{"extra": Infinity}', "Infinity literal"),
+        (b'{"extra": 1e999}', "1e999 overflow"),
+        (b'{"extra": -1e999}', "-1e999 overflow"),
+        (b'{"a": ', "malformed"),
+        (b"null", "null top-level"),
+        (b"[1, 2]", "list top-level"),
+    ]:
+        with _tempfile.TemporaryDirectory() as td:
+            rd = Path(td) / "roundT"
+            rd.mkdir()
+            (rd / "generation_evidence.json").write_bytes(raw)
+            result = aelc.assemble_round(rd, False)
+            assert not any(e["event_type"] == "generation_completion" for e in result["events"]), label
+            if label == "null top-level":
+                assert "generation_evidence.json top-level is not an object — events omitted" in result["warnings"]
+                assert "generation_evidence.json absent" not in result["warnings"]
+            elif "top-level" in label:
+                assert any("top-level is not an object" in w for w in result["warnings"]), (label, result["warnings"])
+            else:
+                assert any("not valid strict json" in w for w in result["warnings"]), (label, result["warnings"])
+    with _tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundT"
+        rd.mkdir()
+        (rd / "generation_evidence.json").write_text(
+            '{"completion_declaration": {"actor_identity": "a", "declared_duration_seconds": 1e308}}'
+        )
+        result = aelc.assemble_round(rd, False)
+        assert any(e["event_type"] == "generation_completion" for e in result["events"])  # finite 1e308 accepted
+
+
+def test_exelog_empty_object_truthful_omission_pinned():
+    """Post-#891: present-but-empty {} fabricates no completion/handoff events."""
+    for fname, stem in [("generation_evidence.json", "generation"), ("measurement_manifest.json", "measurement"), ("freeze_handoff.json", "freeze")]:
+        with _tempfile.TemporaryDirectory() as td:
+            rd = Path(td) / "roundT"
+            rd.mkdir()
+            (rd / fname).write_text("{}")
+            result = aelc.assemble_round(rd, False)
+            assert any(f"{fname} is present but empty" in w for w in result["warnings"]), fname
+            assert f"{fname} absent" not in result["warnings"]
+            assert not any(e["event_type"].startswith(stem) for e in result["events"]), (fname, result["events"])
+
+
+def test_exelog_toplevel_symlink_containment_pinned():
+    """Post-#891: symlinked evidence file refused before any read — victim bytes never
+    enter the artifact, victim never opened; broken symlink never misclassified absent."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundT"
+        rd.mkdir()
+        victim = Path(td) / "victim.json"
+        victim_bytes = json.dumps({"completion_declaration": {"actor_identity": "EXTERNAL-MARKER"}, "row_artifact_chain": []}).encode()
+        victim.write_bytes(victim_bytes)
+        before = victim.stat()
+        (rd / "generation_evidence.json").symlink_to(victim)
+        result = aelc.assemble_round(rd, False)
+        assert any("generation_evidence.json read refused" in w and "symlink" in w for w in result["warnings"])
+        assert "EXTERNAL-MARKER" not in json.dumps(result["events"])
+        assert not any(e["event_type"] == "generation_completion" for e in result["events"])
+        after = victim.stat()
+        assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
+    with _tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundT"
+        rd.mkdir()
+        (rd / "generation_evidence.json").symlink_to(Path(td) / "nonexistent-target")
+        result = aelc.assemble_round(rd, False)
+        assert any("generation_evidence.json read refused" in w for w in result["warnings"])
+        assert "generation_evidence.json absent" not in result["warnings"]
+
+
+def test_exelog_toplevel_nonregular_refused_no_hang_pinned():
+    """Post-#891: FIFO/directory at the evidence path refused before open — no blocked read."""
+    import os
+    with _tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundT"
+        rd.mkdir()
+        os.mkfifo(rd / "generation_evidence.json")
+        result = aelc.assemble_round(rd, False)  # returns promptly — a blocking read would hang the test
+        assert any("generation_evidence.json read refused" in w and "not a regular file" in w for w in result["warnings"])
+        assert not any(e["event_type"] == "generation_completion" for e in result["events"])
+    with _tempfile.TemporaryDirectory() as td:
+        rd = Path(td) / "roundT"
+        rd.mkdir()
+        (rd / "measurement_manifest.json").mkdir()
+        result = aelc.assemble_round(rd, False)
+        assert any("measurement_manifest.json read refused" in w for w in result["warnings"])
 
 
 def test_exelog_read_containment_traversal_rejected_pinned():
@@ -2410,12 +2499,13 @@ def test_exelog_output_encoding_noncanonical_pinned():
         assert b"actor-\\u00e4" in out  # ensure_ascii default escapes non-ASCII
 
 
-def test_exelog_missing_generation_evidence_produces_no_warning_pinned():
-    """Documented asymmetry: only freeze/measurement absence warns."""
+def test_exelog_missing_input_files_warn_symmetrically_pinned():
+    """Post-#891 exact behavior: all three absent input files warn symmetrically;
+    a missing generation_evidence.json warns exactly like the others."""
     with _tempfile.TemporaryDirectory() as td:
         rd = _exelog_round(td)
         result = aelc.assemble_round(rd, False)
-        assert "generation_evidence.json absent" not in result["warnings"]
+        assert "generation_evidence.json absent" in result["warnings"]
         assert "freeze_handoff.json absent" in result["warnings"]
         assert "measurement_manifest.json absent" in result["warnings"]
         assert result["events"] == []
