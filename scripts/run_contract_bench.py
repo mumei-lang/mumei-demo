@@ -1851,6 +1851,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--runs", type=int, default=1, help="runs per LLM arm (seed = run number)")
     p.add_argument("--contract-prompt-round", type=int, choices=(2, 3), default=2,
                    help="llm-contract prompt round to use (default: 2, the pinned production prompt)")
+    p.add_argument("--strict-temperature", action="store_true",
+                   help="require numeric temperature 0 on every LLM request; do not fall back to provider defaults")
     p.add_argument("--jobs", type=int, default=4, help="cases run in parallel")
     p.add_argument("--timeout", type=int, default=120, help="per-verification timeout in seconds")
     p.add_argument("--mumei-bin", default=os.environ.get("MUMEI_BIN") or shutil.which("mumei"),
@@ -1959,7 +1961,7 @@ def _main_with_args(args, provider=None) -> int:
             merged = merge_runs(arm, None, runs, verifier_identity(args.mumei_bin)) if args.only else runs
             path = write_result(arm, None, merged, recording_bin(arm, None, args), lean)
         else:
-            prov = provider or llm_only.provider_from_env(timeout=600)
+            prov = provider or llm_only.provider_from_env(timeout=600, strict_temperature=args.strict_temperature)
             prov.retries = max(getattr(prov, "retries", 0), RATE_LIMIT_RETRIES)
             verifier = verifier_identity(args.mumei_bin) if arm != "llm" else None
             if args.only:

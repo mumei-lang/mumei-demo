@@ -228,6 +228,11 @@ def load_measurement(evidence_dir: Path) -> tuple[dict, list[dict], dict]:
         raise ValueError("measurement is not completed")
     if manifest.get("model") != round3.MODEL or manifest.get("temperature") != round3.TEMPERATURE:
         raise ValueError("measurement model or temperature does not match the pre-registration")
+    if "strict_generation_temperature" in manifest and manifest["strict_generation_temperature"] is not True:
+        raise ValueError("invalid strict generation temperature declaration")
+    strict_temperature = manifest.get("strict_generation_temperature") is True
+    if strict_temperature and not round3.bench.llm_only.is_zero_temperature(manifest["temperature"]):
+        raise ValueError("strict generation temperature must be numeric 0")
     if manifest.get("endpoint_host") != "openrouter.ai" or manifest.get("expected_prompt_hashes") != round3.EXPECTED_PROMPT_HASHES:
         raise ValueError("measurement endpoint or prompt hashes do not match the pre-registration")
     rounds = manifest.get("rounds")
@@ -306,7 +311,7 @@ def load_measurement(evidence_dir: Path) -> tuple[dict, list[dict], dict]:
             if artifact is None:
                 raise ValueError(f"round {entry.get('round')} arm {arm}: measured round lacks an artifact pin")
             path = artifact["path"]
-            problems = round3.validate_artifact(path, arm, expected_ids)
+            problems = round3.validate_artifact(path, arm, expected_ids, strict_temperature=strict_temperature)
             if problems:
                 raise ValueError(f"round {entry.get('round')} arm {arm}: artifact validation failed: {problems[:2]}")
             rows = artifact_rows(path)
@@ -384,6 +389,11 @@ def render_markdown(analysis: dict) -> str:
     mutation_verifier = analysis.get("mutation_verifier") or {}
     mutation_z3 = mutation_verifier.get("z3") or {}
     generation_call_count = primary["paired_rounds"] * analysis["configuration"]["case_count"] * 2
+    strict_temperature_statement = (
+        "- The strict generation client records `temperature: 0` for every request attempt in each measured case row."
+        if generation_call_count else
+        "- Strict generation was configured, but there are no measured case rows establishing request temperature."
+    )
     lines = [
         f"# Prompt round 3 results ({analysis['measurement_completed_date']})",
         "",
@@ -404,9 +414,15 @@ def render_markdown(analysis: dict) -> str:
         "",
         "## Provenance limitations",
         "",
-        "- `temperature: 0` is established from the fixed runner request configuration and preflight evidence,",
-        f"  not from retained raw provider wire bytes for each of the {generation_call_count} generation calls. Per-generation",
-        "  rows carry `llm_response_id`; provider `x-request-id` headers were absent (`llm_request_id: null`).",
+        *([
+            strict_temperature_statement,
+            "  This is client-side evidence, not retained raw provider wire bytes. Response and request IDs are recorded",
+            "  in the case rows when observed, with explicit `null` otherwise.",
+        ] if analysis.get("strict_generation_temperature") else [
+            "- `temperature: 0` is established from the fixed runner request configuration and preflight evidence,",
+            f"  not from retained raw provider wire bytes for each of the {generation_call_count} generation calls. Per-generation",
+            "  rows carry `llm_response_id`; provider `x-request-id` headers were absent (`llm_request_id: null`).",
+        ]),
         "- Offline mutation report bytes do not embed verifier/Z3 identity. Their execution-environment binding is",
         f"  producer-generated `analysis.json` metadata: verifier binary sha256 `{mutation_verifier.get('binary_sha256')}`;",
         f"  Z3 `{mutation_z3.get('version')}` at `{mutation_z3.get('path')}` with sha256 `{mutation_z3.get('sha256')}`.",
@@ -579,6 +595,8 @@ def execute(evidence_dir: Path, output_dir: Path, *, mumei_bin: str, timeout: in
             "syntactic_incidence_not_vacuity_proof": True,
         },
     }
+    if manifest.get("strict_generation_temperature") is True:
+        analysis["strict_generation_temperature"] = True
     write_text_once(output_dir / "analysis.json", json.dumps(analysis, indent=2, sort_keys=True) + "\n")
     report_name = f"{analysis['measurement_completed_date']}-prompt-round3-results.md"
     write_text_once(output_dir / report_name, render_markdown(analysis))
