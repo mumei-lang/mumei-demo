@@ -2424,22 +2424,49 @@ def test_exelog_toplevel_symlink_containment_pinned():
         assert "generation_evidence.json absent" not in result["warnings"]
 
 
+def _exelog_cli_round(rd: Path, out: Path, timeout: int = 30):
+    """Drive the assembly CLI as a bounded subprocess — a blocked read is a
+    timeout failure, never a hung suite."""
+    import subprocess as _sp
+    return _sp.run(
+        [sys.executable, str(ROOT / "scripts" / "assemble_execution_log_chain.py"), "--round", str(rd), "--out", str(out)],
+        capture_output=True, text=True, timeout=timeout,
+    )
+
+
 def test_exelog_toplevel_nonregular_refused_no_hang_pinned():
-    """Post-#891: FIFO/directory at the evidence path refused before open — no blocked read."""
+    """Post-#891: FIFO/unix-socket/directory at the evidence path refused before
+    open — bounded subprocess verification, no blocked read possible."""
     import os
-    with _tempfile.TemporaryDirectory() as td:
-        rd = Path(td) / "roundT"
-        rd.mkdir()
-        os.mkfifo(rd / "generation_evidence.json")
-        result = aelc.assemble_round(rd, False)  # returns promptly — a blocking read would hang the test
-        assert any("generation_evidence.json read refused" in w and "not a regular file" in w for w in result["warnings"])
-        assert not any(e["event_type"] == "generation_completion" for e in result["events"])
-    with _tempfile.TemporaryDirectory() as td:
-        rd = Path(td) / "roundT"
-        rd.mkdir()
-        (rd / "measurement_manifest.json").mkdir()
-        result = aelc.assemble_round(rd, False)
-        assert any("measurement_manifest.json read refused" in w for w in result["warnings"])
+    import socket as _socket
+    for setup, fname in [
+        ("fifo", "generation_evidence.json"),
+        ("unix-socket", "generation_evidence.json"),
+        ("directory", "measurement_manifest.json"),
+    ]:
+        with _tempfile.TemporaryDirectory() as td:
+            rd = Path(td) / "roundT"
+            rd.mkdir()
+            target = rd / fname
+            sock = None
+            if setup == "fifo":
+                os.mkfifo(target)
+            elif setup == "unix-socket":
+                sock = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+                sock.bind(str(target))
+            else:
+                target.mkdir()
+            try:
+                out = Path(td) / "out.json"
+                proc = _exelog_cli_round(rd, out, timeout=30)
+                assert "Traceback" not in proc.stderr, (setup, proc.stderr[-200:])
+                result = json.loads(out.read_bytes())
+                assert any(f"{fname} read refused" in w and "not a regular file" in w for w in result["warnings"]), (setup, result["warnings"])
+                stem = fname.split("_")[0]
+                assert not any(e["event_type"].startswith(stem) for e in result["events"]), (setup, result["events"])
+            finally:
+                if sock is not None:
+                    sock.close()
 
 
 def test_exelog_read_containment_traversal_rejected_pinned():
