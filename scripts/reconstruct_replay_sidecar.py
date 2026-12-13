@@ -20,6 +20,8 @@ approval, or semantic equivalence.
 import argparse
 import hashlib
 import json
+import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -29,6 +31,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence_containment as ec  # noqa: E402
 
+SCHEMA = "mumei-demo.replay-sidecar-reconstruction/v0"
+BOUNDARY = "replay exactness evidence only"
 Z3_LIB_SHA256 = "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
 Z3_RELEASE_ASSET = "z3-4.14.1-x64-glibc-2.35.zip"
 EXECUTOR_PIN_SHA256 = "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
@@ -38,9 +42,168 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _strict_object_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate object key rejected")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_constant(value: str):
+    raise ValueError(f"non-finite JSON constant rejected: {value}")
+
+
+def _strict_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("numeric literal overflows to non-finite")
+    return result
+
+
+def strict_json_loads_bytes(raw: bytes, label: str):
+    """Strict JSON input: UTF-8, no duplicate keys, no NaN/Infinity, no float overflow."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{label}: invalid UTF-8") from exc
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_object_pairs,
+            parse_constant=_reject_nonfinite_constant,
+            parse_float=_strict_float,
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{label}: malformed JSON") from exc
+
+
+def _lexical_abspath(path: Path) -> Path:
+    """Lexical absolute normalization only — never resolves symlinks."""
+    return Path(os.path.abspath(os.fspath(path)))
+
+
+def _input_file_status(path: Path, label: str) -> tuple[str, str | None]:
+    """Classify a dynamic input file before any byte read.
+
+    Returns ``("ok", None)``, ``("missing", problem)`` or
+    ``("invalid", problem)``. Direct symlinks, symlinked parent components
+    and non-regular files are invalid even when their target bytes would be
+    byte-identical to the pinned input: contaminated paths are never read.
+    """
+    path = _lexical_abspath(Path(path))
+    if path.is_symlink():
+        return "invalid", f"{label} is a symlink"
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            return "invalid", f"{label} has a symlink parent component"
+        if os.path.lexists(os.fspath(parent)) and not parent.is_dir():
+            return "invalid", f"{label} has a non-directory parent component"
+    if not os.path.lexists(os.fspath(path)):
+        return "missing", f"{label} absent"
+    if not path.is_file():
+        return "invalid", f"{label} is not a regular file"
+    return "ok", None
+
+
+def _input_dir_status(path: Path, label: str) -> tuple[str, str | None]:
+    """Classify a dynamic input directory before enumerating it."""
+    path = _lexical_abspath(Path(path))
+    if path.is_symlink():
+        return "invalid", f"{label} is a symlink"
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            return "invalid", f"{label} has a symlink parent component"
+        if os.path.lexists(os.fspath(parent)) and not parent.is_dir():
+            return "invalid", f"{label} has a non-directory parent component"
+    if not os.path.lexists(os.fspath(path)):
+        return "missing", f"{label} absent"
+    if not path.is_dir():
+        return "invalid", f"{label} is not a regular directory"
+    return "ok", None
+
+
+def _path_within(path: Path, root: Path) -> bool:
+    path = _lexical_abspath(path)
+    root = _lexical_abspath(root)
+    return path == root or root in path.parents
+
+
+def _report_target_problem(repo: Path, round_dir: Path, report_out: Path) -> str | None:
+    """Preflight the operator-selected report target before any write."""
+    report_abs = _lexical_abspath(report_out)
+    round_abs = _lexical_abspath(round_dir)
+    evidence_abs = _lexical_abspath(repo) / "evidence"
+    if _path_within(report_abs, round_abs):
+        return "report target is inside the round evidence directory"
+    if _path_within(report_abs, evidence_abs):
+        return "report target is inside the evidence tree"
+    return None
+
+
+def _print_controlled_error(round_name: str, status: str, problems: list[str], closure_status: str = "fail_closed") -> None:
+    print(json.dumps({
+        "schema": SCHEMA,
+        "boundary": BOUNDARY,
+        "round": round_name,
+        "status": status,
+        "problems": problems,
+        "closure_status": closure_status,
+    }, indent=1, allow_nan=False))
+
+
+def _write_invalid_report(report_out: Path, report: dict, problems: list[str]) -> int:
+    report["status"] = "invalid"
+    report["problems"] = problems
+    report["closure_status"] = "fail_closed"
+    _write_report(report_out, report)
+    _print_controlled_error(report["round"], "invalid", problems)
+    return 1
+
+
+def _validate_manifest_shape(manifest) -> list[str]:
+    problems: list[str] = []
+    if not isinstance(manifest, dict):
+        return ["replay_sidecar_manifest.json root is not an object"]
+    for key in ("binding", "executor"):
+        if key in manifest and not isinstance(manifest[key], dict):
+            problems.append(f"manifest.{key} is not an object")
+    if isinstance(manifest.get("binding"), dict) and "frozen_plan_digest" in manifest["binding"] and not isinstance(manifest["binding"]["frozen_plan_digest"], str):
+        problems.append("manifest.binding.frozen_plan_digest is not a string")
+    if isinstance(manifest.get("executor"), dict) and "sha256" in manifest["executor"] and not isinstance(manifest["executor"]["sha256"], str):
+        problems.append("manifest.executor.sha256 is not a string")
+    if "ports" not in manifest:
+        problems.append("manifest.ports is missing")
+        return problems
+    ports = manifest["ports"]
+    if not isinstance(ports, dict):
+        problems.append("manifest.ports is not an object")
+        return problems
+    if not ports:
+        problems.append("manifest.ports is empty — vacuous replay closure is forbidden")
+        return problems
+    for row_key, port in ports.items():
+        label = f"manifest.ports[{row_key!r}]"
+        if not isinstance(port, dict):
+            problems.append(f"{label} is not an object")
+            continue
+        port_path = port.get("port_path_in_producer_repo")
+        if ec.strict_relpath(port_path) is None:
+            problems.append(f"{label}.port_path_in_producer_repo is not a strict contained relative path")
+        for pin_key in ("buggy_mm_sha256", "fixed_mm_sha256"):
+            pin = port.get(pin_key)
+            if not isinstance(pin, str) or len(pin) != 64 or any(c not in "0123456789abcdef" for c in pin):
+                problems.append(f"{label}.{pin_key} is not lowercase hex sha256 text")
+    return problems
+
+
 def verify_z3_runtime(z3_lib: Path) -> dict:
-    if not z3_lib.exists():
+    input_status, problem = _input_file_status(z3_lib, "z3 lib")
+    if input_status == "missing":
         return {"status": "not_established", "reason": f"z3 lib absent: {z3_lib}"}
+    if input_status == "invalid":
+        return {"status": "invalid", "problem": problem}
     digest = sha256_file(z3_lib)
     return {
         "status": "verified" if digest == Z3_LIB_SHA256 else "diverged",
@@ -60,10 +223,15 @@ def verify_ports(repo: Path, manifest: dict) -> dict:
         for fname, pin_key in (("buggy.mm", "buggy_mm_sha256"), ("fixed.mm", "fixed_mm_sha256")):
             fpath = port_dir / fname
             pin = port.get(pin_key)
-            if not fpath.exists():
-                entry["checks"][fname] = {"status": "missing"}
+            input_status, input_problem = _input_file_status(fpath, f"port input {row_key}/{fname}")
+            if input_status != "ok":
+                if input_status == "missing":
+                    entry["checks"][fname] = {"status": "missing"}
+                    missing += 1
+                else:
+                    entry["checks"][fname] = {"status": "invalid", "problem": input_problem}
+                    diverged += 1
                 ok = False
-                missing += 1
                 continue
             digest = sha256_file(fpath)
             match = digest == pin
@@ -92,8 +260,14 @@ def replay_row(executor: Path, mm_file: Path, timeout: int) -> dict:
             )
         except subprocess.TimeoutExpired:
             return {"status": "not_established", "reason": "executor timeout"}
+        except OSError:
+            return {"status": "not_established", "reason": "executor invocation failed"}
         try:
-            out = json.loads(proc.stdout.decode() or "{}")
+            stdout = proc.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            return {"status": "not_established", "reason": "executor output not UTF-8 JSON", "exit_code": proc.returncode}
+        try:
+            out = json.loads(stdout or "{}")
         except json.JSONDecodeError:
             return {"status": "not_established", "reason": "executor output not JSON", "exit_code": proc.returncode}
         return {
@@ -123,29 +297,97 @@ def verdict_from_replay(replay: dict) -> str:
 def _write_report(report_out: Path, report: dict) -> None:
     """Shared report write for the early-error and final paths — the two
     sites can never diverge. Exact bytes: UTF-8 json.dumps(report, indent=2),
-    no trailing newline."""
-    ec.write_bytes_once_or_identical(report_out, json.dumps(report, indent=2).encode("utf-8"))
+    no trailing newline. Non-finite output is refused so emitted bytes always
+    round-trip through the strict JSON input parser."""
+    payload = json.dumps(report, indent=2, allow_nan=False).encode("utf-8")
+    strict_json_loads_bytes(payload, "generated replay reconstruction report")
+    ec.write_bytes_once_or_identical(report_out, payload)
+
+
+def _load_recorded_rows(round_dir: Path) -> tuple[list[dict], list[str]]:
+    problems: list[str] = []
+    recorded_rows: list[dict] = []
+    report_files = sorted(round_dir.glob("report.*.json"))
+    for rf in report_files:
+        input_status, input_problem = _input_file_status(rf, f"recorded report {rf.name}")
+        if input_status != "ok":
+            problems.append(input_problem or f"recorded report {rf.name} unreadable")
+            continue
+        try:
+            parsed = strict_json_loads_bytes(rf.read_bytes(), f"recorded report {rf.name}")
+        except ValueError as exc:
+            problems.append(str(exc))
+            continue
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("rows"), list):
+            problems.append(f"recorded report {rf.name} does not have an object root with a rows array")
+            continue
+        for index, row in enumerate(parsed["rows"]):
+            if not isinstance(row, dict):
+                problems.append(f"recorded report {rf.name} row {index} is not an object")
+                continue
+            reference = row.get("baseline_label_reference")
+            if not isinstance(reference, dict):
+                problems.append(f"recorded report {rf.name} row {index} baseline_label_reference is not an object")
+                continue
+            if not isinstance(reference.get("artifact_row_reference"), str):
+                problems.append(f"recorded report {rf.name} row {index} artifact_row_reference is not a string")
+                continue
+            if not isinstance(reference.get("buggy_outcome"), str) or not isinstance(reference.get("fixed_outcome"), str):
+                problems.append(f"recorded report {rf.name} row {index} outcomes are not strings")
+                continue
+            recorded_rows.append(row)
+    return recorded_rows, problems
 
 
 def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, rows_only: list, timeout: int) -> int:
+    round_name = round_dir.name
+    report = {"round": round_name, "schema": SCHEMA, "boundary": BOUNDARY}
+
+    target_problem = _report_target_problem(repo, round_dir, report_out)
+    if target_problem is not None:
+        _print_controlled_error(round_name, "write_refused", [target_problem])
+        return 2
+
+    if not _path_within(round_dir, repo):
+        _print_controlled_error(round_name, "invalid", ["round directory escapes the repository root"])
+        return 1
+
+    round_input_status, round_input_problem = _input_dir_status(round_dir, "round directory")
+    if round_input_status == "invalid":
+        return _write_invalid_report(report_out, report, [round_input_problem or "round directory input invalid"])
+
     manifest_path = round_dir / "replay_sidecar_manifest.json"
-    report = {"round": round_dir.name, "schema": "mumei-demo.replay-sidecar-reconstruction/v0", "boundary": "replay exactness evidence only"}
-    if not manifest_path.exists():
+    manifest_input_status, manifest_input_problem = _input_file_status(manifest_path, "replay_sidecar_manifest.json")
+    if manifest_input_status == "invalid":
+        return _write_invalid_report(report_out, report, [manifest_input_problem or "manifest input invalid"])
+    if manifest_input_status == "missing":
         report["status"] = "not_established"
         report["reason"] = "replay_sidecar_manifest.json absent"
         _write_report(report_out, report)
         return 1
-    manifest = json.loads(manifest_path.read_text())
+
+    try:
+        manifest = strict_json_loads_bytes(manifest_path.read_bytes(), "replay_sidecar_manifest.json")
+    except ValueError as exc:
+        return _write_invalid_report(report_out, report, [str(exc)])
+    shape_problems = _validate_manifest_shape(manifest)
+    if shape_problems:
+        return _write_invalid_report(report_out, report, shape_problems)
+
     report["frozen_plan_digest"] = manifest.get("binding", {}).get("frozen_plan_digest")
     report["executor_pin_sha256"] = manifest.get("executor", {}).get("sha256")
 
-    z3_result = verify_z3_runtime(repo / "z3-runtime" / "lib" / "libz3.so") if (repo / "z3-runtime").exists() else {"status": "not_established", "reason": "no local z3-runtime; supply via --z3 check separately"}
+    z3_root = repo / "z3-runtime"
+    z3_result = verify_z3_runtime(z3_root / "lib" / "libz3.so") if os.path.lexists(os.fspath(z3_root)) else {"status": "not_established", "reason": "no local z3-runtime; supply via --z3 check separately"}
     report["z3_runtime"] = z3_result
 
     ports = verify_ports(repo, manifest)
     report["ports"] = ports
 
-    executor_actual = sha256_file(executor) if executor.exists() else None
+    executor_status, executor_problem = _input_file_status(executor, "executor")
+    if executor_status == "invalid":
+        return _write_invalid_report(report_out, report, [executor_problem or "executor input invalid"])
+    executor_actual = sha256_file(executor) if executor_status == "ok" else None
     report["executor"] = {
         "path": str(executor),
         "pin_sha256": EXECUTOR_PIN_SHA256,
@@ -153,16 +395,13 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
         "byte_identity": "match" if executor_actual == EXECUTOR_PIN_SHA256 else "rebuilt_non_identical",
     }
 
+    recorded_rows, recorded_problems = _load_recorded_rows(round_dir)
+    if recorded_problems:
+        return _write_invalid_report(report_out, report, recorded_problems)
+
     row_results = {}
     reproduced = diverged = not_established = 0
-    report_files = sorted(round_dir.glob("report.*.json"))
-    recorded_rows = []
-    for rf in report_files:
-        try:
-            recorded_rows.extend(json.loads(rf.read_text()).get("rows", []))
-        except json.JSONDecodeError:
-            pass
-    if recorded_rows and executor.exists():
+    if recorded_rows and executor_status == "ok":
         for row in recorded_rows:
             ref = row.get("baseline_label_reference", {}).get("artifact_row_reference", "")
             row_id = ref.replace("rows[id=", "").replace(",run=", "/run").rstrip("]") if ref else None
@@ -180,8 +419,9 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
             row_ok = True
             for variant in ("buggy", "fixed"):
                 mm = port_dir / f"{variant}.mm"
-                if not mm.exists():
-                    rowres["variants"][variant] = {"status": "not_established", "reason": "mm absent"}
+                input_status, input_problem = _input_file_status(mm, f"replay input {row_id}/{variant}.mm")
+                if input_status != "ok":
+                    rowres["variants"][variant] = {"status": "not_established", "reason": "mm absent" if input_status == "missing" else input_problem}
                     row_ok = False
                     continue
                 replay = replay_row(executor, mm, timeout)
@@ -216,8 +456,14 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
 
     ports_ok = ports["summary"]["diverged_or_missing_rows"] == 0
     z3_ok = z3_result.get("status") in ("verified", "not_established")
-    replay_ok = diverged == 0
-    report["closure_status"] = "compared" if (ports_ok and z3_ok and replay_ok) else "fail_closed"
+    replay_complete = len(replayed_keys) == len(ports_keys) and not_established == 0
+    if diverged or not ports_ok or not z3_ok:
+        closure_status = "fail_closed"
+    elif not replay_complete:
+        closure_status = "not_established"
+    else:
+        closure_status = "compared"
+    report["closure_status"] = closure_status
     report["closure_detail"] = {
         "ports_complete": ports_ok,
         "z3_status": z3_result.get("status"),
@@ -225,7 +471,7 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
         "note": "closure compares re-execution verdicts against recorded rows; it does not validate measurement correctness",
     }
     _write_report(report_out, report)
-    print(json.dumps({"round": round_dir.name, "closure_status": report["closure_status"], "replay_summary": report["replay_summary"], "ports": ports["summary"]}, indent=1))
+    print(json.dumps({"round": round_name, "closure_status": report["closure_status"], "replay_summary": report["replay_summary"], "ports": ports["summary"]}, indent=1, allow_nan=False))
     return 0 if report["closure_status"] == "compared" else 1
 
 
@@ -242,7 +488,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    return close_round(Path(args.repo), Path(args.repo) / args.round, Path(args.executor), Path(args.report), args.rows, args.timeout)
+    try:
+        return close_round(Path(args.repo), Path(args.repo) / args.round, Path(args.executor), Path(args.report), args.rows, args.timeout)
+    except (ec.SymlinkTargetRefused, ec.OverwriteConflict, OSError, ValueError) as exc:
+        round_name = Path(args.round).name
+        _print_controlled_error(round_name, "write_refused", [str(exc)])
+        return 2
 
 
 if __name__ == "__main__":
