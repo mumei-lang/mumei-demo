@@ -177,7 +177,8 @@ def z3_configuration(binary: Path) -> dict:
     return {"path": str(z3_path), "sha256": file_sha256(z3_path), "version": z3_version(z3_path)}
 
 
-def validate_artifact(path: Path, arm: str, expected_case_ids: list[str]) -> list[str]:
+def validate_artifact(path: Path, arm: str, expected_case_ids: list[str], *,
+                      strict_temperature: bool = False) -> list[str]:
     problems = []
     try:
         doc = load_strict_json(path)
@@ -215,6 +216,8 @@ def validate_artifact(path: Path, arm: str, expected_case_ids: list[str]) -> lis
         if not isinstance(usage, dict):
             problems.append(f"{row.get('id')}: generation usage evidence is missing or malformed")
             continue
+        if strict_temperature and not bench.llm_only.is_zero_temperature(usage.get("request_temperature")):
+            problems.append(f"{row.get('id')}: usage lacks evidence of required numeric request temperature 0")
         for key in ("llm_response_id", "llm_request_id"):
             if key not in usage:
                 problems.append(f"{row.get('id')}: usage lacks explicit {key}")
@@ -236,7 +239,7 @@ def run_generated_bench(worktree: Path, prompt_round: int, mumei_bin: str, jobs:
     env["LLM_MODEL"] = MODEL
     command = [
         sys.executable, "scripts/run_contract_bench.py",
-        "--arm", "llm-contract", "--runs", "1", "--contract-prompt-round", str(prompt_round),
+        "--arm", "llm-contract", "--runs", "1", "--contract-prompt-round", str(prompt_round), "--strict-temperature",
         "--jobs", str(jobs), "--timeout", str(timeout), "--mumei-bin", mumei_bin,
     ]
     return subprocess.run(command, cwd=worktree, env=env, capture_output=True, check=False)
@@ -271,7 +274,7 @@ def run_arm(worktree: Path, output_dir: Path, round_no: int, attempt: int, arm: 
             pin = pin_file(target)
             pin["path"] = str(target.relative_to(output_dir))
             result["artifact"] = pin
-            result["validation_problems"] = validate_artifact(target, arm, expected_case_ids)
+            result["validation_problems"] = validate_artifact(target, arm, expected_case_ids, strict_temperature=True)
         else:
             result["validation_problems"] = ["artifact missing"]
 
@@ -379,6 +382,7 @@ def execute(output_dir: Path, *, mumei_bin: str, jobs: int, timeout: int) -> int
         "model": MODEL,
         "endpoint_host": host,
         "temperature": TEMPERATURE,
+        "strict_generation_temperature": True,
         "llm_api_key_set": bool(os.environ.get("LLM_API_KEY")),
         "openai_api_key_set": bool(os.environ.get("OPENAI_API_KEY")),
         "configuration": config,
