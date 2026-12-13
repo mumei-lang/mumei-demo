@@ -58,8 +58,8 @@ to infinity).
 
 ### 1.3 Closed enums
 
-- `workflow`: `track-a`, `t7c2`, `starlette-positive-control`, `werkzeug-positive-control`
-- `sheet_kind`: `blinded-verdicts`, `finding-adjudications`, `reviewer-verdicts`, `positive-control-adjudication`
+- `workflow`: `track-a`, `t7c2`, `starlette-positive-control`, `werkzeug-positive-control`, `release-decision`
+- `sheet_kind`: `blinded-verdicts`, `finding-adjudications`, `reviewer-verdicts`, `positive-control-adjudication`, `release-decision`
 - `review_stage`: `blinded`, `unblinded-adjudication`, `single-stage`
 - `channel`: `manual-terminal`, `private-file`, `devin-chat`, `github-issue-comment`, `github-pr-comment`, `ai-agent-relay`, `other-documented`
 - `capture_method`: `direct-entry`, `copy-paste-human`, `file-receive`, `platform-export`, `manual-transcription`, `agent-transcription`
@@ -120,6 +120,7 @@ intake session directory. Exact keys: `schema`, `intake_session_id`,
   pairs only with `finding-adjudications` and requires non-null prior; `t7c2`
   requires `single-stage` + `reviewer-verdicts`; the positive-control
   workflows require `single-stage` + `positive-control-adjudication`.
+  The `release-decision` workflow requires `single-stage` + `release-decision`.
   `single-stage` always requires null prior.
 - `issued_at_utc` strict timestamp, not in the future.
 
