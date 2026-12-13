@@ -49,9 +49,11 @@ sheet digest, not the decision as an execution signal. Regenerate the packet
 and ask again if the proposed commits, evidence pins, or additional
 prerequisites change. The required inventory is the v0.7.5 open-item
 baseline; the tool never silently drops an item or changes it to “complete.”
-Wizard/completion integration is deferred until after
-[#912](https://github.com/mumei-lang/mumei-demo/pull/912); this flow does not
-depend on #912.
+For one-question-at-a-time collection and a digest-bound statement, use the
+[human intake completion runbook](../human-intake-completion-runbook.md) with
+the same packet and blank sheet. The standalone CLI remains available without
+intake. Sealing a release decision binds the recorded answers and validation;
+it does not change the decision sheet's authority boundary.
 
 ## Packet layout
 

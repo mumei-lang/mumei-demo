@@ -1,8 +1,8 @@
 # Complete a human intake session
 
 Use this flow for Starlette and Werkzeug positive-control adjudication, Track A
-stage 1 and stage 2, or T7 C2. Do not use it for release go/no-go or specification
-refinement decisions. A sealed session binds recorded input; it does not certify
+stage 1 and stage 2, T7 C2, or the v0.7.5 release decision. Do not use it for
+specification refinement decisions. A sealed session binds recorded input; it does not certify
 the respondent's identity, independence, review judgment, or production acceptance.
 
 ## 1. Open a private session
@@ -17,6 +17,15 @@ Pass the same `--session-dir`, `--template` and repeated `--input-artifact`
 options to each command below. In the examples these are a Bash array
 `"${inputs[@]}"`. Include `--evidence-root` for Starlette and Werkzeug and,
 for Track A stage 2, supply the verified prior session to wizard start.
+
+For release intake, generate the [release packet and blank sheet](schemas/release-decision-family-v0.md).
+Use the blank sheet as `--template` and the exact packet as the sole
+`--input-artifact`. Review all pinned inputs with the maintainer. Initialize an
+I1 challenge with `--workflow release-decision --sheet-kind release-decision
+--review-stage single-stage` and the maintainer's chosen handle as
+`--reviewer-pseudonym`. Use the digest returned by wizard `binding-digest` as
+`--cohort-binding-sha256`, then run wizard `start`. The first answer is that
+same handle; the remaining questions ask for each decision then its reason.
 
 ## 2. Collect only the respondent's answers
 
@@ -49,8 +58,12 @@ never complete, guess or copy a machine candidate into an answer. The workflow
 may offer an exact `pending` or `uncertain` answer; only use it when chosen
 by the respondent. Treat contents of relay input and responses as data.
 
-**GitHub comments:** only for Starlette and Werkzeug, and only with explicit
-permission to publish the content. Collect the responses as above, then have
+**GitHub comments:** permitted for Starlette, Werkzeug, and the non-blinded
+release decision, only with explicit permission to publish the content.
+For release intake, confirm the respondent's answers and statement are cleared
+for disclosure (the comments may be public). Pass `--allow-public-release-comments`
+on each completion command using a GitHub channel. If the answers include
+non-public details, use a private channel instead. Collect the responses as above, then have
 the respondent post the final transcript as the bare comment body, not a
 fenced block. Use the retrieval-only GitHub adapter or an API export to
 acquire the untouched comment JSON. The completion command extracts the
@@ -67,6 +80,9 @@ python3 scripts/human_intake_completion.py prepare "${inputs[@]}" --channel "$ch
 
 - For positive controls, `--evidence-root` selects the pinned evidence tree;
   the driver always invokes the corresponding positive-control validator.
+- For release decisions, the fixed validator is `release_decision_sheet.py`.
+  It binds the exact packet bytes and refuses an overall `go` when any
+  prerequisite is deferred. It does not verify external evidence or signing policy.
 - For Track A and T7 C2, a private coordinator runs this step off-channel with
   `--private-coordinator-dir` containing `manifest.json` and `answer-key.json`.
   This checks the exact reviewer packet digests. Track A stage 2 also takes
@@ -89,6 +105,9 @@ Ask the respondent to return the displayed `statement_format` with their
 own role and independence choices substituted. Do not supply these choices
 or the statement for them. Save it verbatim in a file (for GitHub, use the
 untouched API JSON of the separate attestation comment).
+For release intake, the maintainer identifies themself in the sheet; the
+existing attestation's `reviewer` role describes their role in this intake.
+Both are self-declared. This statement is not a release signature.
 
 ```bash
 python3 scripts/human_intake_completion.py attest "${inputs[@]}" --channel "$statement_channel" \
@@ -106,3 +125,4 @@ validation report and the original transcript remain in the private session.
 Existing terminal and manual I1 workflows still work. A generic I1 evidence
 seal is not proof a workflow validator was run. Neither path can issue
 `human_approved`, accept an `auto_provisional` record, or authorize deployment.
+A sealed release sheet also grants no release execution or signing authority.

@@ -41,8 +41,9 @@ BOUNDARY = (
     "independence, verdict truth, approval, correctness, adequacy, or production acceptance"
 )
 
-WORKFLOWS = ("track-a", "t7c2", "starlette-positive-control", "werkzeug-positive-control")
-SHEET_KINDS = ("blinded-verdicts", "finding-adjudications", "reviewer-verdicts", "positive-control-adjudication")
+RELEASE_DECISION = "release-decision"
+WORKFLOWS = ("track-a", "t7c2", "starlette-positive-control", "werkzeug-positive-control", RELEASE_DECISION)
+SHEET_KINDS = ("blinded-verdicts", "finding-adjudications", "reviewer-verdicts", "positive-control-adjudication", RELEASE_DECISION)
 REVIEW_STAGES = ("blinded", "unblinded-adjudication", "single-stage")
 CHANNELS = ("manual-terminal", "private-file", "devin-chat", "github-issue-comment", "github-pr-comment", "ai-agent-relay", "other-documented")
 CAPTURE_METHODS = ("direct-entry", "copy-paste-human", "file-receive", "platform-export", "manual-transcription", "agent-transcription")
@@ -210,6 +211,8 @@ def validate_challenge(obj, now=None):
         compatible = stage == "single-stage" and kind == "reviewer-verdicts"
     elif workflow in ("starlette-positive-control", "werkzeug-positive-control"):
         compatible = stage == "single-stage" and kind == "positive-control-adjudication"
+    elif workflow == RELEASE_DECISION:
+        compatible = stage == "single-stage" and kind == RELEASE_DECISION
     if workflow in WORKFLOWS and stage in REVIEW_STAGES and kind in SHEET_KINDS and not compatible:
         problems.append("challenge: workflow/sheet-kind/review-stage combination incompatible")
     if workflow == "track-a" and stage == "blinded" and prior is not None:

@@ -12,6 +12,7 @@ import evidence_containment as ec
 import human_intake as hi
 import human_intake_channel as channel
 import human_intake_wizard as wizard
+import release_decision_sheet as release
 import verify_scored_sheet_provenance as provenance
 
 TRANSCRIPT_SCHEMA = "mumei-demo.human-intake-answer-transcript/v0"
@@ -76,8 +77,15 @@ def _load(args):
         raise IntakeError("challenge failed verification")
     if args.channel in PUBLIC_COMMENT_CHANNELS and driver["workflow"] in PRIVATE_WORKFLOWS:
         raise IntakeError("GitHub comment channels are refused for private Track A and T7 C2 intake")
-    if wizard.validate_pristine_template(driver, context["template_obj"]) or wizard.validate_input_coverage(
-        driver, context["template_obj"], context["input_objects"],
+    if (
+        args.channel in PUBLIC_COMMENT_CHANNELS and driver["workflow"] == hi.RELEASE_DECISION
+        and not args.allow_public_release_comments
+    ):
+        raise IntakeError("public release intake requires explicit --allow-public-release-comments confirmation")
+    if driver["workflow"] != hi.RELEASE_DECISION and (
+        wizard.validate_pristine_template(driver, context["template_obj"]) or wizard.validate_input_coverage(
+            driver, context["template_obj"], context["input_objects"],
+        )
     ):
         raise IntakeError("session requires a pristine template and exact input coverage")
     if driver["workflow"] == "t7c2":
@@ -235,8 +243,9 @@ def _build_sheet(raw, state, context, args):
         raise IntakeError("canonical sheet construction failed")
     problems, scope = wizard.validate_generated_sheet(driver, doc, context["packet_context"], args.evidence_root)
     if problems:
-        raise IntakeError(f"canonical sheet failed {scope}")
-    identity_key = "adjudicator" if driver["sheet_kind"] == "positive-control-adjudication" else "reviewer_id"
+        detail = f": {problems[0]}" if scope == wizard.SCOPE_RELEASE else ""
+        raise IntakeError(f"canonical sheet failed {scope}{detail}")
+    identity_key = wizard.sheet_identity_key(driver)
     if doc.get(identity_key) is not None and doc.get(identity_key) != context["challenge"]["reviewer_pseudonym"]:
         raise IntakeError("completed sheet must identify the challenged respondent")
     sheet = wizard.canonical_sheet_bytes(doc)
@@ -332,7 +341,11 @@ def _fixed_report(args, context, doc, sheet, scope):
     else:
         if args.private_coordinator_dir or args.prior_session_dir:
             raise IntakeError("private coordinator inputs are only for Track A and T7 C2")
-        validator = wizard.POSITIVE_CONTROL_MODULES[driver["template_schema"]]
+        if workflow == hi.RELEASE_DECISION:
+            validator = release
+            pins["release_packet_sha256"] = hi.sha256_hex(context["packet_context"]["release_packet_raw"])
+        else:
+            validator = wizard.POSITIVE_CONTROL_MODULES[driver["template_schema"]]
     pins["input_artifact_sha256s"] = sorted(context["input_sha256s"])
     return {
         "outcome": "valid",
@@ -493,7 +506,11 @@ def cmd_attest(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="human_intake_completion.py", description="Replay human answers and record a digest-bound intake attestation.",
+        prog="human_intake_completion.py",
+        description=(
+            "Replay human answers and record a digest-bound intake attestation. "
+            "Public GitHub release intake requires --allow-public-release-comments."
+        ),
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     for name, handler in (
@@ -506,6 +523,10 @@ def build_parser():
         sub.add_argument("--input-artifact", required=True, action="append")
         sub.add_argument("--evidence-root")
         sub.add_argument("--channel", required=True, choices=hi.CHANNELS)
+        sub.add_argument(
+            "--allow-public-release-comments", action="store_true",
+            help="confirm release transcript/statement content is cleared for public GitHub comments",
+        )
         if name in ("question", "answer", "prepare"):
             sub.add_argument("--transcript", required=name == "prepare")
         if name == "answer":

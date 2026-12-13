@@ -67,8 +67,11 @@ def _match(value, pattern, label):
     return value
 
 
-def _text(value, label):
-    if not isinstance(value, str) or not value.strip() or len(value) > 4000 or "\x00" in value:
+def validate_text(value, label):
+    if (
+        not isinstance(value, str) or not value.strip() or len(value) > 4000
+        or "\x00" in value or any("\ud800" <= char <= "\udfff" for char in value)
+    ):
         raise Invalid(f"{label}: expected non-blank text of at most 4000 characters")
     return value
 
@@ -117,7 +120,7 @@ def _context(obj):
         ident = _match(row["id"], ID, "additional prerequisite.id")
         if ident in reserved_ids or ident in extra:
             raise Invalid("reserved or duplicate prerequisite id")
-        extra[ident] = _text(row["description"], "additional prerequisite.description")
+        extra[ident] = validate_text(row["description"], "additional prerequisite.description")
     return {
         "target_repos": [{"repo": repo, "commit": targets[repo]} for repo in sorted(targets)],
         "automated_evidence": sorted(evidence, key=lambda row: tuple(row[k] for k in ("task_id", "repo", "commit", "path"))),
@@ -145,7 +148,7 @@ def build_packet(context):
     }
 
 
-def _packet(raw):
+def parse_packet(raw):
     obj = _parse(raw)
     _keys(obj, {"schema", "release", "context", "prerequisites", "questions", "boundary"}, "packet")
     if canonical_bytes(obj) != canonical_bytes(build_packet(obj["context"])):
@@ -167,21 +170,25 @@ def _draft(packet, packet_raw):
     }
 
 
+def draft_sheet(packet_raw):
+    return _draft(parse_packet(packet_raw), packet_raw)
+
+
 def _check_decision(row, allowed, label):
     if row["decision"] not in allowed:
         raise Invalid(f"{label}: explicit {' or '.join(allowed)} required")
-    _text(row["reason"], f"{label}.reason")
+    validate_text(row["reason"], f"{label}.reason")
 
 
 def validate_sheet(packet_raw, sheet_raw):
-    packet = _packet(packet_raw)
+    packet = parse_packet(packet_raw)
     sheet = _parse(sheet_raw)
     expected = _draft(packet, packet_raw)
     _keys(sheet, expected.keys(), "sheet")
     for field in ("schema", "release", "packet_sha256", "target_repos", "automated_evidence", "boundary"):
         if canonical_bytes(sheet[field]) != canonical_bytes(expected[field]):
             raise Invalid(f"sheet.{field} does not match the pinned packet")
-    _text(sheet["maintainer"], "maintainer")
+    validate_text(sheet["maintainer"], "maintainer")
     rows = _list(sheet["prerequisites"], "prerequisites")
     if len(rows) != len(expected["prerequisites"]):
         raise Invalid("sheet must answer every packet prerequisite exactly once")
@@ -257,7 +264,7 @@ def main(argv=None):
             result = {"status": "packet_generated", "packet_sha256": digest}
         elif args.command == "draft":
             raw = _read(args.packet)
-            digest = _write(args.out, _draft(_packet(raw), raw))
+            digest = _write(args.out, draft_sheet(raw))
             result = {"status": "draft_generated", "draft_sha256": digest}
         else:
             raw = _read(args.sheet)
