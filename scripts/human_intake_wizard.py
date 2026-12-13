@@ -684,8 +684,15 @@ def _iter_plan_items(driver, template_obj, packet_context, answers):
             ident = question["id"]
             path = ("overall",) if ident == "overall" else ("prerequisites", ident)
             label = question["prompt"].removesuffix(" Give a reason.")
+            choices = question["choices"]
+            if ident == "overall" and any(
+                _answered(answers, f"{row['id']}.decision")[1] == "defer"
+                for row in packet["prerequisites"]
+            ):
+                choices = ["defer"]
+                label = "Record the overall decision: only defer is available while a prerequisite is deferred."
             yield (
-                f"{ident}.decision", "enum", label, False, question["choices"],
+                f"{ident}.decision", "enum", label, False, choices,
                 (*path, "decision"), [], ident,
             )
             yield (
@@ -1398,7 +1405,13 @@ def _structural_dependents(state, question_id, new_value) -> list[str]:
     """Answers invalidated by a structural-control edit, computed from the
     control semantics of each driver."""
     dependents = []
-    if ".#row_action" in question_id:
+    if (
+        state["workflow"] == hi.RELEASE_DECISION and question_id.endswith(".decision")
+        and question_id != "overall.decision" and new_value == "defer"
+        and _answered(state["answers"], "overall.decision")[1] == "go"
+    ):
+        dependents.extend(("overall.decision", "overall.reason"))
+    elif ".#row_action" in question_id:
         prefix = question_id[: -len(".#row_action")]
         if new_value != "answer_row":
             for dep_id in state["answers"]:

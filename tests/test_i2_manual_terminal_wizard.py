@@ -768,23 +768,61 @@ def test_release_intake_rejects_go_with_defer_before_recording_evidence(tmp_path
     assert start_session(fixture, capsys)[0] == 0
     answers = _release_answers(fixture, "go", "defer")
     for qid, literal in answers.items():
+        if qid.startswith("overall."):
+            break
         assert answer(fixture, capsys, qid, literal)[0] == 0
+    rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+    assert rc == 0 and json.loads(out)["enum_values"] == ["defer"]
+    assert answer(fixture, capsys, "overall.decision", "go")[0] == 1
+    rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+    assert rc == 0 and json.loads(out)["question_id"] == "overall.decision"
+    session = fixture["session_dir"]
+    state_path = session / wiz.STATE_FILENAME
+    state = json.loads(state_path.read_bytes())
+    state["answers"].update({qid: {"kind": "value", "value": answers[qid]} for qid in ("overall.decision", "overall.reason")})
+    write_json(state_path, state)
     rc, out, err = finish_session(fixture, capsys)
     assert rc == 1 and not err and "overall go cannot override a deferred prerequisite" in out
     first = _completion(fixture, capsys, "question")
     transcript = tmp_path / "transcript"
-    write_json(transcript, {
+    doc = {
         "schema": first["schema"], "question_set_sha256": first["question_set_sha256"],
         "generated_at_utc": first["generated_at_utc"],
         "answers": [{"question_id": qid, "answer": answer_value} for qid, answer_value in answers.items()],
-    })
+    }
+    write_json(transcript, {**doc, "answers": doc["answers"][:-2]})
+    shown = _completion(fixture, capsys, "question", "--transcript", transcript)["question"]
+    assert shown["question_id"] == "overall.decision" and shown["enum_values"] == ["defer"]
+    literal_file = tmp_path / "literal"
+    literal_file.write_text("go\n")
+    refusal = _completion(
+        fixture, capsys, "answer", "--transcript", transcript,
+        "--question-id", "overall.decision", "--answer-file", literal_file, rc=1,
+    )
+    assert "invalid answer for overall.decision" in refusal["reason"]
+    write_json(transcript, doc)
     failure = _completion(fixture, capsys, "prepare", "--transcript", transcript, rc=1)
-    assert "overall go cannot override a deferred prerequisite" in failure["reason"]
-    session = fixture["session_dir"]
+    assert "invalid answer for overall.decision" in failure["reason"]
     assert not (session / wiz.DRAFT_FILENAME).exists()
     assert not any(session.glob("completion-*"))
     assert not any(session.glob("capture-*"))
     assert not any(session.glob("validation-*"))
+
+
+def test_release_wizard_reasks_overall_after_a_prerequisite_is_changed_to_defer(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+    assert start_session(fixture, capsys)[0] == 0
+    for qid, literal in _release_answers(fixture, "go", "accept").items():
+        assert answer(fixture, capsys, qid, literal)[0] == 0
+    assert finish_session(fixture, capsys)[0] == 0
+    prerequisite = fixture["template"]["prerequisites"][0]["id"]
+    assert answer(fixture, capsys, f"{prerequisite}.decision", "defer")[0] == 0
+    rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+    assert rc == 0 and json.loads(out)["question_id"] == "overall.decision"
+    assert json.loads(out)["enum_values"] == ["defer"]
+    assert answer(fixture, capsys, "overall.decision", "defer")[0] == 0
+    rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+    assert rc == 0 and json.loads(out)["question_id"] == "overall.reason"
 
 
 @pytest.mark.parametrize("field", ["maintainer", "overall", "prerequisites", "boundary", "packet_bytes", "packet_question"])
