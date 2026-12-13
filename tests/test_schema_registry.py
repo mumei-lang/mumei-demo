@@ -1169,3 +1169,399 @@ def test_t7c2_lone_surrogate_report_rendering_failure_is_behaviorally_pinned():
 
     compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
     assert "canonical output generation can therefore make UTF-8 rendering fail with `UnicodeEncodeError`" in compact
+
+
+# ---------- starlette positive-control adjudication family layout spec (phase-2 tail slice) ----------
+
+STARLETTE_ADJ_FAMILY_SCHEMAS = (
+    "mumei-demo.starlette-positive-control-adjudication-packet/v0",
+    "mumei-demo.starlette-positive-control-adjudication/v0",
+    "mumei-demo.starlette-positive-control-adjudication-validation/v0",
+)
+STARLETTE_ADJ_SPEC = "docs/schemas/starlette-positive-control-adjudication-family-v0.md"
+
+
+def _starlette_spec_text() -> str:
+    return " ".join((ROOT / STARLETTE_ADJ_SPEC).read_text().split())
+
+
+def test_starlette_adjudication_family_registry_binding_exact():
+    registry = json.loads((ROOT / "schemas" / "registry.json").read_text())
+    entries = {e["id"]: e for e in registry["entries"]}
+    expected_sha = hashlib.sha256((ROOT / STARLETTE_ADJ_SPEC).read_bytes()).hexdigest()
+    for schema_id in STARLETTE_ADJ_FAMILY_SCHEMAS:
+        entry = entries[schema_id]
+        assert entry["layout_spec"] == STARLETTE_ADJ_SPEC
+        assert entry["layout_spec_sha256"] == expected_sha
+        assert entry["status"] == "active"
+        # first-registration stamp is transparent history and must not move
+        assert entry["registered_at_commit"] == "9de2528ba8c35f75c58ce8b61b364975ffda7ca8"
+
+
+def test_starlette_adjudication_family_exactly_three_entries_share_spec():
+    registry = json.loads((ROOT / "schemas" / "registry.json").read_text())
+    bound = sorted(e["id"] for e in registry["entries"] if e["layout_spec"] == STARLETTE_ADJ_SPEC)
+    assert bound == sorted(STARLETTE_ADJ_FAMILY_SCHEMAS)
+
+
+def test_starlette_adjudication_spec_documents_schema_strings_and_closed_vocabulary():
+    text = _starlette_spec_text()
+    for schema_id in STARLETTE_ADJ_FAMILY_SCHEMAS:
+        assert schema_id in text
+    for decision in [
+        "pending",
+        "positive_control_true_positive",
+        "positive_control_candidate_refuted",
+        "unrelated_true_defect",
+        "false_positive",
+    ]:
+        assert decision in text
+    for phrase in [
+        "never a claim that any verdict is true",
+        "live binding",
+        "exact current behavior",
+        "write-once-or-identical",
+        "pending_independent_human",
+        "producer-write behavior",
+    ]:
+        assert phrase in text
+
+
+def test_starlette_adjudication_spec_honestly_disclaims_provenance_and_packet_validation():
+    text = _starlette_spec_text()
+    # the spec must not hide that no I1 provenance / humanity verification exists
+    assert "does not require or verify any I1 provenance" in text
+    # nor that the packet has no independent acceptance validator
+    assert "no standalone validator" in text
+    # nor the unchecked no-decision branch asymmetry
+    assert "not constrained in this branch" in text
+
+
+def test_starlette_spec_top_level_key_enumeration_matches_validator_constant():
+    import starlette_positive_control_adjudication as adj_mod
+
+    text = _starlette_spec_text()
+    for key in sorted(adj_mod.TEMPLATE_TOP_KEYS):
+        assert f"`{key}`" in text
+    for key in sorted(adj_mod.TEMPLATE_ROW_KEYS):
+        assert f"`{key}`" in text
+    for key in sorted(adj_mod.INDEPENDENCE_KEYS):
+        assert key in text
+
+
+# -- behavior pins additive to the main starlette test matrix --
+
+import shutil as _shutil  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "scripts"))
+import starlette_positive_control_adjudication as starlette_adj  # noqa: E402
+from validate_starlette_positive_control_adjudication import validate as starlette_validate  # noqa: E402
+
+STARLETTE_EVIDENCE = ROOT / "proofs/oss_positive_control_starlette_form_limit"
+
+
+def _starlette_decided_sheet():
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    for row in doc["rows"]:
+        row["decision"] = "false_positive"
+        row["rationale"] = "test-only rationale referencing pinned source lines"
+        row["source_lines"] = [1]
+    doc["adjudicator"] = "reviewer-test-pseudonym-1"
+    doc["adjudicated_at_utc"] = "2026-12-12T00:00:00Z"
+    doc["independence_declarations"] = {
+        "not_machine_output_producer": True,
+        "not_target_selector": True,
+        "not_audit_implementation_author": True,
+    }
+    doc["conflict_of_interest"] = None
+    return doc
+
+
+def _write_starlette_sheet(tmp_path: Path, doc, raw: bytes | None = None) -> Path:
+    path = tmp_path / "adjudication.json"
+    path.write_bytes(raw if raw is not None else starlette_adj.canonical_bytes(doc))
+    return path
+
+
+def test_starlette_no_decision_branch_leaves_independence_values_unchecked(tmp_path):
+    """Documented exact behavior: with no decided rows, independence values are not constrained."""
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    doc["independence_declarations"] = {
+        "not_machine_output_producer": False,
+        "not_target_selector": "garbage",
+        "not_audit_implementation_author": 0,
+    }
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "valid", result["problems"]
+    assert result["completeness"] == "pending_independent_human"
+
+
+def test_starlette_no_decision_branch_leaves_conflict_of_interest_type_unchecked(tmp_path):
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    doc["conflict_of_interest"] = 42  # not null-or-string; unchecked in this branch
+    path = _write_starlette_sheet(tmp_path, doc)
+    assert starlette_validate(path, STARLETTE_EVIDENCE)["outcome"] == "valid"
+
+    decided = _starlette_decided_sheet()
+    decided["conflict_of_interest"] = 42
+    path2 = _write_starlette_sheet(tmp_path, decided)
+    result2 = starlette_validate(path2, STARLETTE_EVIDENCE)
+    assert result2["outcome"] == "invalid"
+    assert any("conflict_of_interest" in p for p in result2["problems"])
+
+
+def test_starlette_canonical_encoding_is_producer_write_only(tmp_path):
+    """Same document with non-canonical byte layout must still validate — bytes are never inspected."""
+    doc = _starlette_decided_sheet()
+    noncanonical = json.dumps(doc, ensure_ascii=True, indent=0).encode("utf-8")  # ascii-escaped, no trailing newline
+    assert noncanonical != starlette_adj.canonical_bytes(doc)
+    path = _write_starlette_sheet(tmp_path, doc, raw=noncanonical)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "valid", result["problems"]
+
+
+def test_starlette_strict_json_float_overflow_rejected_at_parse(tmp_path):
+    """Hardened exact behavior: non-finite float overflow is a strict parse failure — it never enters validation."""
+    for literal in (b"1e999", b"-1e999"):
+        try:
+            starlette_adj.strict_loads(b'{"x":' + literal + b"}")
+            raise AssertionError(f"{literal} must be a strict parse failure")
+        except ValueError as exc:
+            assert "overflows to non-finite" in str(exc)
+    # finite floats parse normally — no schema carries a float field, so they can only sit unchecked
+    assert starlette_adj.strict_loads(b'{"x":1e308}')["x"] == 1e308
+    # artifact level: 1e999 anywhere in the sheet invalidates via strict parse failure, no crash
+    doc = _starlette_decided_sheet()
+    raw = starlette_adj.canonical_bytes(doc).replace(b'"conflict_of_interest": null', b'"conflict_of_interest": 1e999', 1)
+    path = _write_starlette_sheet(tmp_path, doc, raw=raw)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("strict JSON parse failure" in p for p in result["problems"])
+
+
+def test_starlette_pending_row_source_lines_positive_integer_constraint(tmp_path):
+    """Pending rows are still constrained: bool/zero/negative/float source_lines reject; [1] accepts."""
+    for bad_lines in ([True], [0], [-1], [1.0], ["1"]):
+        doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)  # all rows pending
+        doc["rows"][0]["source_lines"] = bad_lines
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid", bad_lines
+        assert any("source_lines is not a list of positive integers" in p for p in result["problems"]), result["problems"]
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    doc["rows"][0]["source_lines"] = [1]
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "valid", result["problems"]
+
+
+def test_starlette_lone_surrogate_in_rationale_does_not_crash_validation(tmp_path):
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["rationale"] = "rationale with lone surrogate \ud800 inside"
+    raw = json.dumps(doc).encode("utf-8")  # ensure_ascii default escapes the surrogate
+    path = _write_starlette_sheet(tmp_path, doc, raw=raw)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "valid", result["problems"]  # documented non-rejection, exact current behavior
+
+
+def test_starlette_regex_shaped_but_calendar_impossible_timestamp_rejected(tmp_path):
+    doc = _starlette_decided_sheet()
+    doc["adjudicated_at_utc"] = "2026-99-99T99:99:99Z"
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("adjudicated_at_utc" in p for p in result["problems"])
+
+
+def test_starlette_fractional_seconds_timestamp_accepted(tmp_path):
+    doc = _starlette_decided_sheet()
+    doc["adjudicated_at_utc"] = "2026-12-12T00:00:00.123456Z"
+    path = _write_starlette_sheet(tmp_path, doc)
+    assert starlette_validate(path, STARLETTE_EVIDENCE)["outcome"] == "valid"
+
+
+def test_starlette_boolean_true_integer_one_independence_rejected(tmp_path):
+    doc = _starlette_decided_sheet()
+    doc["independence_declarations"]["not_machine_output_producer"] = 1  # truthy but not exactly True
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("independence" in p for p in result["problems"])
+
+
+def test_starlette_live_digest_binding_invalidates_after_evidence_replacement(tmp_path):
+    """The digest fields bind current evidence bytes: mutate a copy, valid sheet becomes invalid."""
+    dest = tmp_path / "evidence"
+    _shutil.copytree(STARLETTE_EVIDENCE, dest)
+    doc = _starlette_decided_sheet()
+    path = _write_starlette_sheet(tmp_path, doc)
+    assert starlette_validate(path, dest)["outcome"] == "valid"
+    triage_path = dest / "triage_verdicts.json"
+    triage_path.write_bytes(triage_path.read_bytes() + b"\n")  # still parseable, digest changed
+    result = starlette_validate(path, dest)
+    assert result["outcome"] == "invalid"
+    assert any("triage_verdicts_sha256" in p for p in result["problems"])
+
+
+def test_starlette_whitespace_only_rationale_rejected_for_decided_row(tmp_path):
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["rationale"] = "   \n\t  "
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("rationale" in p for p in result["problems"])
+
+
+def test_starlette_boolean_and_zero_source_lines_rejected(tmp_path):
+    for bad_lines in ([True], [0], [-1], [1.0], ["1"]):
+        doc = _starlette_decided_sheet()
+        doc["rows"][0]["source_lines"] = bad_lines
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid", bad_lines
+        assert any("source line" in p for p in result["problems"])
+
+
+def test_starlette_out_of_range_source_line_rejected_and_maximum_accepted(tmp_path):
+    rows = starlette_adj.derive_packet_rows(STARLETTE_EVIDENCE)
+    row = rows[0]
+    assert row["file_artifact_path"] is not None
+    line_count = len((STARLETTE_EVIDENCE / row["file_artifact_path"]).read_bytes().decode("utf-8").splitlines())
+
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["source_lines"] = [line_count + 1]
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("outside" in p or "source line" in p for p in result["problems"])
+
+    doc2 = _starlette_decided_sheet()
+    doc2["rows"][0]["source_lines"] = [line_count]
+    path2 = _write_starlette_sheet(tmp_path, doc2)
+    assert starlette_validate(path2, STARLETTE_EVIDENCE)["outcome"] == "valid"
+
+
+def test_starlette_template_carrying_adjudicator_or_timestamp_rejected(tmp_path):
+    cases = [
+        ("adjudicator", "reviewer-test-pseudonym-1", "adjudicator but no decided rows"),
+        ("adjudicated_at_utc", "2026-12-12T00:00:00Z", "timestamp but no decided rows"),
+    ]
+    for key, value, fragment in cases:
+        doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+        doc[key] = value
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid"
+        assert any(fragment in p for p in result["problems"])
+
+
+def test_starlette_pseudonym_scan_substring_and_exact_word_matrix(tmp_path):
+    # substring-scan hits inside longer words
+    for bad in ["auto", "automated-reviewer", "robot123", "machine", "copilot-x", "someagent", "ai"]:
+        doc = _starlette_decided_sheet()
+        doc["adjudicator"] = bad
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid", bad
+    # 'ai' is exact-word-only: letters inside a longer word pass
+    for good in ["saito-reviewer", "mainteiner-1", "reviewer-test-pseudonym-1"]:
+        doc = _starlette_decided_sheet()
+        doc["adjudicator"] = good
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "valid", (good, result["problems"])
+
+
+def test_starlette_machine_artifact_aliasing_pin():
+    """A machine artifact submitted as the adjudication artifact carries the aliasing problem."""
+    result = starlette_validate(STARLETTE_EVIDENCE / "triage_verdicts.json", STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("overwrite or alias a pinned machine artifact" in p for p in result["problems"])
+
+    input_alias = starlette_validate(STARLETTE_EVIDENCE / "inputs/vulnerable/starlette/requests.py", STARLETTE_EVIDENCE)
+    assert input_alias["outcome"] == "invalid"
+
+
+def test_starlette_validation_report_exact_keyset_and_boundary(tmp_path):
+    doc = _starlette_decided_sheet()
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert set(result) == {"schema", "artifact", "outcome", "completeness", "problems", "boundary"}
+    assert result["schema"] == "mumei-demo.starlette-positive-control-adjudication-validation/v0"
+    assert result["outcome"] == "valid"
+    assert result["completeness"] == "complete"
+    assert "never a claim that any adjudication verdict is true" in result["boundary"]
+
+    bad = tmp_path / "absent.json"
+    result2 = starlette_validate(bad, STARLETTE_EVIDENCE)
+    assert result2["outcome"] == "invalid"
+    assert result2["completeness"] is None
+
+
+def test_starlette_packet_row_keyset_matches_spec_and_committed_packet():
+    text = _starlette_spec_text()
+    packet = json.loads((ROOT / "proofs/starlette_positive_control_adjudication/adjudication-packet.v0.json").read_bytes())
+    row_keys = set(packet["rows"][0])
+    expected = {
+        "row_id", "run_id", "run_side", "finding_index", "fingerprint", "file_artifact_path",
+        "input_file_sha256", "function", "function_note", "line", "source_snippet", "category",
+        "severity", "confidence", "evidence_tier", "verification_basis", "machine_triage_bucket",
+        "bucket", "candidate_match", "adjudication_scope", "message",
+    }
+    assert row_keys == expected
+    for key in sorted(row_keys):
+        assert f"`{key}`" in text
+    top_keys = set(packet)
+    assert top_keys == {
+        "schema", "cohort", "generated_from", "boundary", "adjudication_protocol", "scope", "rows", "source_files",
+    }
+    for key in sorted(top_keys):
+        assert f"`{key}`" in text
+
+
+def test_starlette_duplicate_row_id_rejected_and_rowset_closure_nonvacuous(tmp_path):
+    doc = _starlette_decided_sheet()
+    doc["rows"][1]["row_id"] = doc["rows"][0]["row_id"]
+    doc["rows"][1]["run_id"] = doc["rows"][0]["run_id"]
+    doc["rows"][1]["finding_index"] = doc["rows"][0]["finding_index"]
+    doc["rows"][1]["fingerprint"] = doc["rows"][0]["fingerprint"]
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+
+
+def test_starlette_row_type_constraints_exact_hardened(tmp_path):
+    """Type constraints documented in the spec: non-string row_id/decision, bool/float finding_index, non-string rationale."""
+    # bool/float finding_index rejected with type(x) is int exactness
+    for bad_index in (True, 1.0):
+        doc = _starlette_decided_sheet()
+        doc["rows"][0]["finding_index"] = bad_index
+        path = _write_starlette_sheet(tmp_path, doc)
+        result = starlette_validate(path, STARLETTE_EVIDENCE)
+        assert result["outcome"] == "invalid", bad_index
+        assert any("finding_index is not an integer" in p for p in result["problems"])
+    # non-string row_id is a validation problem, no traceback
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["row_id"] = 42
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("row_id is not a string" in p for p in result["problems"])
+    # non-string rationale rejected even on a pending row
+    doc = starlette_adj.build_empty_template(STARLETTE_EVIDENCE)
+    doc["rows"][0]["rationale"] = ["not-a-string"]
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("rationale is not a string" in p for p in result["problems"])
+    # non-string decision is a validation problem
+    doc = _starlette_decided_sheet()
+    doc["rows"][0]["decision"] = 7
+    path = _write_starlette_sheet(tmp_path, doc)
+    result = starlette_validate(path, STARLETTE_EVIDENCE)
+    assert result["outcome"] == "invalid"
+    assert any("decision is not a string" in p for p in result["problems"])
+    # valid baseline nonvacuity: the untouched decided sheet still validates
+    path = _write_starlette_sheet(tmp_path, _starlette_decided_sheet())
+    assert starlette_validate(path, STARLETTE_EVIDENCE)["outcome"] == "valid"
