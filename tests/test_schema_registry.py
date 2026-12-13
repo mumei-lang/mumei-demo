@@ -1,6 +1,7 @@
 """phase-1 schema registry tests — inventory integrity, never enforcement."""
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -1740,3 +1741,205 @@ def test_corpus_manifest_spec_boundary_and_write_semantics_phrases():
     assert "does not roll back" in text
     assert "a failed generation writes nothing" not in text
 
+
+# ---------- replay-sidecar reconstruction family ----------
+
+REPLAY_SPEC_PATH = ROOT / "docs/schemas/replay-sidecar-reconstruction-v0.md"
+REPLAY_SCHEMA = "mumei-demo.replay-sidecar-reconstruction/v0"
+
+
+def _replay_spec_text():
+    return REPLAY_SPEC_PATH.read_text(encoding="utf-8")
+
+
+def _replay_entry():
+    entries = json.loads((ROOT / "schemas" / "registry.json").read_text(encoding="utf-8"))["entries"]
+    return [e for e in entries if e["id"] == REPLAY_SCHEMA][0]
+
+
+def _replay_valid_report(tmp_path, capsys):
+    sys.path.insert(0, str(ROOT / "tests"))
+    import test_reconstruct_replay_sidecar as trrs  # noqa: E402
+
+    executor = trrs.write_executable(tmp_path / "valid-executor", trrs.EXECUTOR_SOURCE)
+    root, round_dir, out = trrs.make_hardening_case(tmp_path)
+    rc = trrs.rrs.close_round(root, round_dir, executor, out, [], 5)
+    stdout = trrs.strict_stdout(capsys)
+    assert rc == 0
+    assert stdout["closure_status"] == "compared"
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def _expect_exact_keys(obj, expected, label, problems):
+    if not isinstance(obj, dict):
+        problems.append(f"{label}: missing or not an object")
+        return
+    keys = set(obj.keys())
+    want = set(expected)
+    if keys != want:
+        problems.append(f"{label}: extra={sorted(keys - want)} missing={sorted(want - keys)}")
+
+
+def _as_obj(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _replay_canonical_shape_problems(report):
+    problems = []
+    top = [
+        "round", "schema", "boundary", "frozen_plan_digest", "executor_pin_sha256", "z3_runtime", "ports",
+        "executor", "replay_rows", "replay_summary", "replay_coverage", "witness_verification", "closure_status", "closure_detail",
+    ]
+    if list(report.keys()) != top:
+        problems.append(f"top-level key order/set mismatch: {list(report.keys())}")
+    _expect_exact_keys(report.get("z3_runtime"), ["status", "reason"], "z3_runtime missing-runtime shape", problems)
+    ports = _as_obj(report.get("ports"))
+    _expect_exact_keys(ports, ["rows", "summary"], "ports", problems)
+    _expect_exact_keys(ports.get("summary"), ["verified_rows", "diverged_or_missing_rows", "total"], "ports.summary", problems)
+    for label, row in _as_obj(ports.get("rows")).items():
+        row = _as_obj(row)
+        _expect_exact_keys(row, ["status", "port_path", "checks"], f"ports.rows[{label}]", problems)
+        checks = _as_obj(row.get("checks"))
+        _expect_exact_keys(checks, ["buggy.mm", "fixed.mm"], f"ports.rows[{label}].checks", problems)
+        for check_label, check in checks.items():
+            _expect_exact_keys(check, ["status", "pin", "actual"], f"ports check {label}/{check_label}", problems)
+    _expect_exact_keys(report.get("executor"), ["path", "pin_sha256", "actual_sha256", "byte_identity"], "executor", problems)
+    for label, row in _as_obj(report.get("replay_rows")).items():
+        _expect_exact_keys(row, ["expected", "variants", "status"], f"replay_rows[{label}]", problems)
+        _expect_exact_keys(row.get("expected"), ["buggy", "fixed"], f"replay_rows[{label}].expected", problems)
+        _expect_exact_keys(row.get("variants"), ["buggy", "fixed"], f"replay_rows[{label}].variants", problems)
+        for variant_label, variant in _as_obj(row.get("variants")).items():
+            _expect_exact_keys(variant, ["replay", "verdict", "expected", "match"], f"variant {label}/{variant_label}", problems)
+    _expect_exact_keys(report.get("replay_summary"), ["reproduced", "diverged", "not_established"], "replay_summary", problems)
+    _expect_exact_keys(
+        report.get("replay_coverage"),
+        ["port_rows_total", "rows_replayed", "port_rows_without_recorded_report_row", "note"],
+        "replay_coverage",
+        problems,
+    )
+    _expect_exact_keys(report.get("witness_verification"), ["status", "reason"], "witness_verification", problems)
+    _expect_exact_keys(report.get("closure_detail"), ["ports_complete", "z3_status", "replay_divergences", "note"], "closure_detail", problems)
+    return problems
+
+
+def test_replay_sidecar_reconstruction_entry_exactly_registered():
+    entry = _replay_entry()
+    assert entry["layout_spec"] == "docs/schemas/replay-sidecar-reconstruction-v0.md"
+    assert entry["layout_spec_sha256"] == hashlib.sha256(REPLAY_SPEC_PATH.read_bytes()).hexdigest()
+    assert entry["status"] == "active"
+    assert entry["registered_at_commit"] == "a3b84ca2d9876ea74d42ffed9a27c0a3ddeb3d48"
+    assert "scripts/reconstruct_replay_sidecar.py" in entry["owner"]
+
+
+def test_replay_sidecar_spec_digest_drift_detection_nonvacuous():
+    entry = _replay_entry()
+    mutated = hashlib.sha256(REPLAY_SPEC_PATH.read_bytes() + b"x").hexdigest()
+    assert mutated != entry["layout_spec_sha256"]
+
+
+def test_replay_sidecar_schema_inventory_exactly_one_literal():
+    source = (ROOT / "scripts/reconstruct_replay_sidecar.py").read_text(encoding="utf-8")
+    assert source.count(REPLAY_SCHEMA) >= 1
+    literals = sorted(set(re.findall(r'mumei-demo\.[A-Za-z0-9_-]+/v[0-9]+', source)))
+    assert literals == [REPLAY_SCHEMA]
+    assert REPLAY_SCHEMA in _replay_spec_text()
+
+
+def test_replay_sidecar_spec_documents_required_hardened_semantics():
+    text = " ".join(_replay_spec_text().split())
+    phrases = [
+        "proven", "refuted", "inconclusive", "not_established` is an operational/replay state",
+        "verdict-level replay cannot yield `inconclusive`",
+        "duplicate object keys are rejected at any depth", "1e999", "1e308",
+        "duplicate parsed row id is invalid", "no sidecar port is invalid", "Despite its name",
+        "mixed `not_established` plus executed-match", "both variants `not_established`",
+        "empty object `{}`", "write-once-or-identical", "write_refused` is reserved for write-path refusal",
+        "93b52341ed332701241e635f9703ee1ca7a70d56866e81d861f106a636ad2717",
+        "never correctness, measurement truth", "production acceptance",
+    ]
+    for phrase in phrases:
+        assert phrase in text, phrase
+
+
+def test_replay_sidecar_strict_json_closure_cross_check():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import reconstruct_replay_sidecar as rrs  # noqa: E402
+    import pytest as _pytest  # noqa: E402
+
+    rejects = [
+        b'{"outer":{"x":1,"x":2}}',
+        b'{"x":NaN}',
+        b'{"x":Infinity}',
+        b'{"x":-Infinity}',
+        b'{"x":1e999}',
+        b'{"x":-1e999}',
+        b'{',
+        b'\xff',
+    ]
+    for raw in rejects:
+        with _pytest.raises(ValueError):
+            rrs.strict_json_loads_bytes(raw, "probe")
+    assert rrs.strict_json_loads_bytes(b'{"x":1e308}', "probe") == {"x": 1e308}
+
+
+def test_replay_sidecar_canonical_full_report_valid_accept_and_keyset_cross_check(tmp_path, capsys):
+    report = _replay_valid_report(tmp_path, capsys)
+    assert report["schema"] == REPLAY_SCHEMA
+    assert report["closure_status"] == "compared"
+    assert _replay_canonical_shape_problems(report) == []
+
+
+def test_replay_sidecar_canonical_shape_documented_missing_and_undocumented_key_reject(tmp_path, capsys):
+    """Documentation-plus-test closed-world cross-check: this is not a claim of
+    runtime report-validator enforcement, which the spec explicitly disclaims."""
+    import copy
+
+    report = _replay_valid_report(tmp_path, capsys)
+    assert _replay_canonical_shape_problems(report) == []
+    for key in list(report.keys()):
+        mutated = copy.deepcopy(report)
+        del mutated[key]
+        assert _replay_canonical_shape_problems(mutated), key
+    for label, mutate in (
+        ("top", lambda obj: obj.__setitem__("undocumented_future_key", 1)),
+        ("nested", lambda obj: obj["replay_summary"].__setitem__("undocumented_future_key", 1)),
+    ):
+        mutated = copy.deepcopy(report)
+        mutate(mutated)
+        assert _replay_canonical_shape_problems(mutated), label
+
+
+def test_replay_sidecar_input_undocumented_key_tolerance_is_honestly_pinned(tmp_path, capsys):
+    """Runtime input consumption is not closed-world. Extra manifest keys are
+    tolerated; the spec must say so rather than invent undocumented-key rejection."""
+    sys.path.insert(0, str(ROOT / "tests"))
+    import test_reconstruct_replay_sidecar as trrs  # noqa: E402
+
+    executor = trrs.write_executable(tmp_path / "valid-executor", trrs.EXECUTOR_SOURCE)
+    root, round_dir, out = trrs.make_hardening_case(tmp_path)
+    manifest_path = round_dir / "replay_sidecar_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["undocumented_future_key"] = {"tolerated": True}
+    manifest["ports"]["X/run1"]["undocumented_port_key"] = True
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    rc = trrs.rrs.close_round(root, round_dir, executor, out, [], 5)
+    stdout = trrs.strict_stdout(capsys)
+    assert rc == 0
+    assert stdout["closure_status"] == "compared"
+    text = " ".join(_replay_spec_text().split())
+    assert "Undocumented extra keys" in text
+    assert "no runtime undocumented-key rejection surface" in text
+
+
+def test_replay_sidecar_outcome_vocabulary_and_inconclusive_boundary_cross_check():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import reconstruct_replay_sidecar as rrs  # noqa: E402
+    import validate_iteration2_v2_schemas as v2schemas  # noqa: E402
+
+    assert rrs.BASELINE_OUTCOMES is v2schemas.BASELINE_OUTCOMES == {"proven", "refuted", "inconclusive"}
+    assert rrs.verdict_from_replay({"status": "executed", "verify_status": "unknown"}) == "not_established"
+    assert rrs.verdict_from_replay({"status": "executed", "verify_status": "success"}) == "proven"
+    assert rrs.verdict_from_replay({"status": "executed", "verify_status": "failed"}) == "refuted"
+    text = " ".join(_replay_spec_text().split())
+    assert "can never be `reproduced`" in text
+    assert "honest fail-closed boundary" in text

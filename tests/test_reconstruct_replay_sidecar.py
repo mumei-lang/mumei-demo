@@ -102,12 +102,39 @@ def test_verdict_mapping():
     assert rrs.verdict_from_replay({"status": "not_established"}) == "not_established"
 
 
+def test_executor_empty_stdout_is_empty_object_not_malformed_boundary(tmp_path):
+    executor = write_executable(tmp_path / "empty-executor", "#!/usr/bin/env python3\n")
+    mm = tmp_path / "case-input.mm"
+    mm.write_bytes(b"input")
+    replay = rrs.replay_row(executor, mm, 5)
+    assert replay["status"] == "executed"
+    assert replay["exit_code"] == 0
+    assert replay["verify_status"] is None
+    assert rrs.verdict_from_replay(replay) == "not_established"
+
+
+def test_executor_nonzero_exit_and_stderr_do_not_override_success_json_boundary(tmp_path):
+    executor = write_executable(
+        tmp_path / "nonzero-executor",
+        "#!/usr/bin/env python3\nimport json,sys\nsys.stderr.write('diagnostic')\nprint(json.dumps({'status':'success'}))\nsys.exit(3)\n",
+    )
+    mm = tmp_path / "case-input.mm"
+    mm.write_bytes(b"input")
+    replay = rrs.replay_row(executor, mm, 5)
+    assert replay["status"] == "executed"
+    assert replay["exit_code"] == 3
+    assert replay["verify_status"] == "success"
+    assert "stderr" not in replay
+    assert rrs.verdict_from_replay(replay) == "proven"
+
+
 def test_close_round_missing_manifest_fail_closed(tmp_path):
     out = tmp_path / "report.json"
     rc = rrs.close_round(tmp_path, tmp_path / "evidence/iteration2/roundX", tmp_path / "no-exec", out, [], 5)
     assert rc == 1
     report = json.loads(out.read_text())
     assert report["status"] == "not_established"
+    assert list(report.keys()) == ["round", "schema", "boundary", "status", "reason"]
 
 
 def test_close_round_port_verification_without_executor(tmp_path):
@@ -337,6 +364,54 @@ def test_verdict_divergence_remains_fail_closed_nonvacuity_control(tmp_path, cap
     assert report["replay_rows"]["X/run1"]["status"] == "diverged"
 
 
+def test_report_write_once_identical_and_differing_conflict_boundary(tmp_path, capsys):
+    executor = write_executable(tmp_path / "valid-executor", EXECUTOR_SOURCE)
+
+    root, round_dir, out = make_hardening_case(tmp_path / "identical-case")
+    rc = rrs.close_round(root, round_dir, executor, out, [], 5)
+    first = out.read_bytes()
+    capsys.readouterr()
+    rc2 = rrs.close_round(root, round_dir, executor, out, [], 5)
+    second = out.read_bytes()
+    capsys.readouterr()
+    assert (rc, rc2) == (0, 0)
+    assert first == second
+
+    root2, round_dir2, out2 = make_hardening_case(tmp_path / "conflict-case")
+    out2.write_bytes(b"differing-preexisting-report")
+    with pytest.raises(rrs.ec.OverwriteConflict):
+        rrs.close_round(root2, round_dir2, executor, out2, [], 5)
+    assert out2.read_bytes() == b"differing-preexisting-report"
+
+
+def test_round_outside_repo_controlled_invalid_stdout_without_report_write(tmp_path, capsys):
+    root = tmp_path / "repo"
+    root.mkdir()
+    outside_round = tmp_path / "outside-round"
+    outside_round.mkdir()
+    out = tmp_path / "report.json"
+    rc = rrs.close_round(root, outside_round, tmp_path / "missing-executor", out, [], 1)
+    stdout = strict_stdout(capsys)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert stdout["problems"] == ["round directory escapes the repository root"]
+    assert not out.exists()
+
+
+def test_write_target_preflight_precedes_round_root_validation(tmp_path, capsys):
+    root = tmp_path / "repo"
+    root.mkdir()
+    outside_round = tmp_path / "outside-round"
+    outside_round.mkdir()
+    target = outside_round / "embedded-report.json"
+    rc = rrs.close_round(root, outside_round, tmp_path / "missing-executor", target, [], 1)
+    stdout = strict_stdout(capsys)
+    assert rc == 2
+    assert stdout["status"] == "write_refused"
+    assert stdout["problems"] == ["report target is inside the round evidence directory"]
+    assert not target.exists()
+
+
 @pytest.mark.parametrize("target_kind", ["inside-round", "inside-evidence"])
 def test_report_inside_round_or_evidence_tree_rejected_before_write(tmp_path, capsys, target_kind):
     root, round_dir, _out = make_hardening_case(tmp_path)
@@ -365,7 +440,9 @@ def test_manifest_strict_json_fail_closed_controlled_report(tmp_path, capsys, ra
     report = strict_report(out)
     assert rc == 1
     assert stdout["status"] == "invalid"
+    assert list(stdout.keys()) == ["schema", "boundary", "round", "status", "problems", "closure_status"]
     assert report["status"] == "invalid"
+    assert list(report.keys()) == ["round", "schema", "boundary", "status", "problems", "closure_status"]
     assert any(expected in problem for problem in report["problems"])
 
 
