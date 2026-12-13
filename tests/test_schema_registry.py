@@ -2340,6 +2340,94 @@ def test_exelog_type_confusion_degraded_controlled_pinned():
             assert len(row_events) == sum(1 for entry in bad_chain if isinstance(entry, dict))
 
 
+def test_exelog_truthiness_copy_semantics_pinned():
+    """Post-#897 exact behavior: presence-based digest verification, verbatim-copy
+    script_identity, degraded-declaration null timestamp exactness."""
+    # absent/null artifact_sha256 -> no byte_reverification key; present-invalid -> explicit marker
+    for digest, expect_key, expect_val in [
+        (None, False, None),
+        ("", True, "digest_invalid_not_verified"),
+        (42, True, "digest_invalid_not_verified"),
+        (["x"], True, "digest_invalid_not_verified"),
+    ]:
+        with _tempfile.TemporaryDirectory() as td:
+            rd = _exelog_round(td, gen={
+                "completion_declaration": {"actor_identity": "a"},
+                "row_artifact_chain": [{"prompt_reference": "missing", "prompt_sha256": digest, "cohort_key": {}}],
+            })
+            result = aelc.assemble_round(rd, True)
+            ref = [r for r in result["events"][1]["references"] if r.get("role") == "prompt"][0]
+            if digest is None:
+                assert "byte_reverification" not in ref
+            else:
+                assert ref["byte_reverification"] == expect_val, (digest, ref)
+    # script_identity presence semantics: verbatim copy incl. falsy; absent/null falls back
+    for identity, expect_actor in [("", ""), (0, 0), (None, "m"), ("rec", "rec")]:
+        with _tempfile.TemporaryDirectory() as td:
+            access = {"artifact_reference": "x", "artifact_sha256": "y"}
+            access["script_identity"] = identity
+            rd = _exelog_round(td, meas={"actor_identity": "m", "artifact_access_log": [access]})
+            result = aelc.assemble_round(rd, False)
+            ev = [e for e in result["events"] if e["event_type"] == "measurement_artifact_access"][0]
+            assert ev["actor"] == expect_actor, (identity, ev["actor"])
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, meas={"actor_identity": "m", "artifact_access_log": [{"artifact_reference": "x"}]})
+        result = aelc.assemble_round(rd, False)
+        ev = [e for e in result["events"] if e["event_type"] == "measurement_artifact_access"][0]
+        assert ev["actor"] == "m"  # absent key falls back
+    # measurement timestamp boundary: truthy non-dict completion never inherits the top-level value
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, meas={"actor_identity": "m", "declared_timestamp": "TOPLEVEL", "completion_declaration": "string-form"})
+        result = aelc.assemble_round(rd, False)
+        ev = [e for e in result["events"] if e["event_type"] == "measurement_completion"][0]
+        assert ev["declared_timestamp"] is None
+    # no-declaration cases keep the truthful legacy fallback
+    for comp in ("absent", None, 0, False):
+        with _tempfile.TemporaryDirectory() as td:
+            meas = {"actor_identity": "m", "declared_timestamp": "TOPLEVEL"}
+            if comp != "absent":
+                meas["completion_declaration"] = comp
+            rd = _exelog_round(td, meas=meas)
+            result = aelc.assemble_round(rd, False)
+            ev = [e for e in result["events"] if e["event_type"] == "measurement_completion"][0]
+            assert ev["declared_timestamp"] == "TOPLEVEL", comp
+
+
+def test_exelog_closure_digest_type_validation_pinned():
+    """Post-#897 exact behavior: digest type validation ahead of set membership/sorted —
+    no traceback, explicit exclusion warnings, malformed digests never contribute to closure."""
+    for bad in ([1], {"x": 1}, 1.5, True, ""):
+        with _tempfile.TemporaryDirectory() as td:
+            rd = _exelog_round(td, gen={
+                "completion_declaration": {"actor_identity": "a"},
+                "row_artifact_chain": [{"candidate_sha256": bad, "cohort_key": {}}, {"candidate_sha256": "c" * 64, "cohort_key": {}}],
+            })
+            result = aelc.assemble_round(rd, False)  # must not raise
+            assert any("candidate_sha256 is not a non-empty string — excluded from closure" in w for w in result["warnings"]), bad
+            closure = result["generation_to_measurement_closure"]
+            assert closure["candidate_digests_total"] == 1  # only the valid string participates
+    # mixed int/string digests: the int is excluded, the string still sorts — no TypeError
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, gen={
+            "completion_declaration": {"actor_identity": "a"},
+            "row_artifact_chain": [{"candidate_sha256": 1, "cohort_key": {}}, {"candidate_sha256": "abc", "cohort_key": {}}],
+        })
+        result = aelc.assemble_round(rd, False)
+        rows = result["generation_to_measurement_closure"]["rows"]
+        assert [r["candidate_sha256"] for r in rows] == ["abc"]
+    # malformed digests on both sides can never manufacture a closure hit
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(
+            td,
+            gen={"completion_declaration": {"actor_identity": "a"}, "row_artifact_chain": [{"candidate_sha256": ["x"], "cohort_key": {}}]},
+            meas={"artifact_access_log": [{"artifact_sha256": ["x"], "artifact_reference": "r"}]},
+        )
+        result = aelc.assemble_round(rd, False)
+        assert any("artifact_sha256 is not a non-empty string — excluded from closure" in w for w in result["warnings"])
+        assert result["generation_to_measurement_closure"]["candidate_digests_total"] == 0
+        assert result["generation_to_measurement_closure"]["referenced_in_measurement"] == 0
+
+
 def test_exelog_input_strict_json_closure_pinned():
     """Post-#891 exact behavior: full strict-JSON closure on input — duplicate keys,
     NaN/Infinity literals and ±1e999 overflow reject with events omitted, no traceback;

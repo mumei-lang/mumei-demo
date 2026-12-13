@@ -73,7 +73,11 @@ Top level has exactly these keys, in this insertion order (the output is
   is not an object — entry omitted`, `measurement_manifest.json
   artifact_access_log is not a list — access events omitted` and
   `measurement_manifest.json artifact_access_log entry is not an object —
-  entry omitted`
+  entry omitted`, plus the closure-exclusion warnings added by the
+  truthiness hardening (#897): `generation_evidence.json row_artifact_chain
+  entry candidate_sha256 is not a non-empty string — excluded from closure`
+  and `measurement_manifest.json artifact_access_log entry artifact_sha256
+  is not a non-empty string — excluded from closure`
 - `summary` — object with exactly the keys `events_total` (int),
   `byte_reverification_mismatches` (int), `byte_reverification_absent` (int)
 
@@ -111,9 +115,17 @@ non-null `artifact_sha256`, each entry additionally carries
   non-strict relpath, a symlink target or symlinked parent component, a
   non-regular file, or a non-string reference value. In this case zero
   bytes are read — the reference is refused before any filesystem read
+- `digest_invalid_not_verified` — the recorded digest is present and
+  non-null but is not a non-empty string (empty string, integer, boolean,
+  list, object, float): malformed input is never silently omitted by a
+  truthiness test, and it is never verified. The marker counts as neither
+  a mismatch nor absent-bytes in `summary` (added by #897)
 
-Without `--verify-bytes`, or when `artifact_sha256` is null, no
-`byte_reverification` key is emitted at all.
+Without `--verify-bytes`, or when `artifact_sha256` is absent or null, no
+`byte_reverification` key is emitted at all. The distinction is exact:
+absent/null is ordinary not-recorded semantics with no key; a present
+non-null invalid value degrades to the explicit marker. Only a non-empty
+string digest participates in byte reverification.
 
 Per-event-type extra keys, exactly:
 
@@ -128,8 +140,12 @@ Per-event-type extra keys, exactly:
 - `measurement_completion`: `declared_timestamp`, `executor_identity`
   (copied verbatim), `timestamp_status` overridden to `producer_declared`
 - `measurement_artifact_access`: `access_phase`, `cohort_scope` (copied,
-  unvalidated); actor is `script_identity` if present, else the manifest
-  actor
+  unvalidated); actor is the row's `script_identity` copied verbatim —
+  any JSON type including falsy values such as `""`, `0` or `false` —
+  whenever the key is present and non-null; only an absent or null
+  `script_identity` falls back to the manifest actor (presence semantics
+  hardened by #897: a recorded empty-string identity is never silently
+  re-attributed to the manifest actor)
 
 Closure rows have exactly the keys `candidate_sha256` and
 `referenced_in_measurement_access` (boolean) — note the row key carries
@@ -138,6 +154,19 @@ the `_access` suffix while the aggregate closure count key is
 behavior. Rows are sorted by digest; the digest set is deduplicated
 through a set, so duplicate candidate digests across generation rows
 collapse to one closure row.
+
+Only non-empty string digests participate in closure (type validation
+hardened by #897, probe-confirmed): on either side, an absent or null
+digest is simply not recorded (silent, ordinary semantics), while a
+present non-null digest that is not a non-empty string — an unhashable
+list or object, an integer, boolean, float, or the empty string — is
+excluded with the explicit `… is not a non-empty string — excluded from
+closure` warning. Type validation runs ahead of set membership and the
+`sorted()` closure ordering, so unhashable or mixed-type digests can never
+crash the assembly with an uncaught `TypeError` or traceback. A malformed
+digest never contributes to closure success: it cannot manufacture a
+`referenced_in_measurement` hit even when both sides carry byte-identical
+malformed values, because both sides exclude it.
 
 ## 3. Input parsing — strict closure, exact current behavior, probe-confirmed
 
@@ -182,11 +211,21 @@ symmetrically:
 - a truthy non-dict `completion_declaration` in either file produces the
   warning `<file> completion_declaration is not an object — declaration
   degraded to null fields` and the completion event is still emitted with
-  `declared_timestamp: null`. A truthiness asymmetry remains in the
-  *warning* behavior, exactly: falsy non-dict values (`null`, `0`, `""`)
-  degrade to the same null-field declaration **silently** — no warning is
-  emitted — because the guard is `if comp and not isinstance(comp, dict)`.
-  Neither case crashes; only the warning emission differs
+  `declared_timestamp: null` — in the measurement path the null is exact:
+  the degraded declaration never inherits the legacy top-level
+  `declared_timestamp` field, because re-attributing a different field's
+  value to the malformed declaration would falsify it (hardened by #897;
+  probe-confirmed: string-form completion plus a top-level timestamp
+  yields `declared_timestamp: null`, never the top-level value).
+  Falsy non-dict values (`null`, `0`, `false`, `""`) and an absent key
+  produce no warning — the guard is `if comp and not isinstance(comp,
+  dict)` — and here the two paths differ exactly: the generation path
+  always degrades to null fields (there is no generation top-level
+  timestamp fallback), while the measurement path copies the legacy
+  top-level `declared_timestamp` when no declaration object exists at
+  all — the pre-hardening producer layout genuinely declared timestamps
+  at the top level, so the fallback is a truthful copy in exactly the
+  no-declaration case. Neither case crashes
 - a non-list `row_artifact_chain` produces
   `generation_evidence.json row_artifact_chain is not a list — row chain
   events omitted` and no row events; a non-dict chain entry produces
@@ -305,3 +344,12 @@ reverifications do **not** affect the exit code.
   hop-chain and non-regular-file read containment with zero bytes read,
   absent-warning symmetry across all three files. Valid baseline output
   bytes are unchanged; only degraded-input edges changed.
+- 2026-12-13: amended in place, same day, before first merge: updated to
+  the post-#897 truthiness/copy-semantics hardening — presence-based
+  `artifact_sha256` verification with the explicit
+  `digest_invalid_not_verified` degraded marker, verbatim-copy
+  `script_identity` presence semantics, measurement degraded-declaration
+  null-timestamp exactness with the legacy top-level fallback confined to
+  the no-declaration case, and closure digest type validation ahead of set
+  membership/ordering with explicit exclusion warnings. Valid baseline
+  output bytes remain unchanged; only malformed-input edges changed.
