@@ -268,6 +268,9 @@ def validate_probe_runs(
             problems.append("venv probe row is not an object")
             continue
         phase = row.get("phase", "<unknown>")
+        if not isinstance(phase, str):
+            problems.append("venv probe phase is not a string")
+            continue
         if set(row) != PROBE_ROW_KEYS:
             problems.append(f"venv probe row keys mismatch for {phase}")
             continue
@@ -513,11 +516,15 @@ def function_verification_mapping_valid(value: object) -> bool:
         return True
     if not isinstance(value, dict):
         return False
-    return all(isinstance(key, str) and status in FUNCTION_VERIFICATION_STATUSES for key, status in value.items())
+    return all(
+        isinstance(key, str) and isinstance(status, str) and status in FUNCTION_VERIFICATION_STATUSES
+        for key, status in value.items()
+    )
 
 
 def verification_surface_valid(audit: dict) -> bool:
-    if audit.get("verification_status") not in VERIFICATION_STATUSES:
+    status = audit.get("verification_status")
+    if not isinstance(status, str) or status not in VERIFICATION_STATUSES:
         return False
     file_results = audit.get("file_results")
     if not isinstance(file_results, list):
@@ -525,7 +532,8 @@ def verification_surface_valid(audit: dict) -> bool:
     for row in file_results:
         if not isinstance(row, dict):
             return False
-        if row.get("verification_status") not in VERIFICATION_STATUSES:
+        status = row.get("verification_status")
+        if not isinstance(status, str) or status not in VERIFICATION_STATUSES:
             return False
         if not function_verification_mapping_valid(row.get("function_verification")):
             return False
@@ -565,7 +573,7 @@ def non_empty_conclusive_directory_projection(value: object) -> bool:
 
 def verification_conclusive_for_miss(audit: dict) -> bool:
     directory_status = audit.get("verification_status")
-    if directory_status not in {"verified", "refuted"}:
+    if not isinstance(directory_status, str) or directory_status not in {"verified", "refuted"}:
         return False
     directory_mapping = audit.get("function_verification")
     if directory_status == "refuted" and not non_empty_conclusive_directory_projection(directory_mapping):
@@ -574,9 +582,10 @@ def verification_conclusive_for_miss(audit: dict) -> bool:
     if not isinstance(file_results, list):
         return False
     for row in file_results:
-        if not isinstance(row, dict) or row.get("verification_status") not in {"verified", "refuted"}:
+        status = row.get("verification_status") if isinstance(row, dict) else None
+        if not isinstance(status, str) or status not in {"verified", "refuted"}:
             return False
-        if row.get("verification_status") == "refuted" and not non_empty_conclusive_function_projection(row.get("function_verification")):
+        if status == "refuted" and not non_empty_conclusive_function_projection(row.get("function_verification")):
             return False
         if any(status not in {"verified", "refuted"} for status in function_statuses(row.get("function_verification"))):
             return False
@@ -668,7 +677,8 @@ def validate_audit_output(
             if not isinstance(row, dict):
                 problems.append(f"file_results row is not an object for {run_id}")
                 continue
-            if row.get("extraction_status") not in {"full", "partial", "failed"}:
+            status = row.get("extraction_status")
+            if not isinstance(status, str) or status not in {"full", "partial", "failed"}:
                 problems.append(f"file extraction status is not recognized for {run_id}")
             if string_list(row.get("errors")) is None:
                 problems.append(f"file errors is not a string array for {run_id}")
@@ -692,10 +702,13 @@ def validate_audit_output(
     if not isinstance(findings, list):
         problems.append(f"findings is not an array for {run_id}")
     else:
-        for finding in findings:
+        for index, finding in enumerate(findings):
             if not isinstance(finding, dict):
                 problems.append(f"finding is not an object for {run_id}")
                 continue
+            for key in ("fingerprint", "rule_id", "evidence_tier", "triage_bucket"):
+                if key in finding and not isinstance(finding[key], str):
+                    problems.append(f"finding {key} is not a string for {run_id}[{index}]")
             if finding.get("evidence_tier") == "llm_hypothesis":
                 problems.append(f"llm_hypothesis evidence tier for {run_id}")
     return audit
@@ -865,7 +878,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
             problems.append("run manifest merge commit does not equal the hardcoded pre-registration merge commit")
         if run_manifest.get("preregistration_doc_sha256") != PREREGISTRATION_DOC_SHA256:
             problems.append("run manifest pre-registration document digest mismatch")
-        if not re.fullmatch(r"[0-9a-f]{40}", str(run_manifest.get("mumei_demo_commit", ""))):
+        demo_commit = run_manifest.get("mumei_demo_commit")
+        if not isinstance(demo_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", demo_commit):
             problems.append("mumei_demo_commit is not a full lowercase commit sha")
 
         rows = run_manifest.get("runs")
@@ -885,6 +899,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 problems.append("run rows contain a non-object row")
                 continue
             run_id = row.get("run_id", "<unknown>")
+            if not isinstance(run_id, str):
+                problems.append("run row run_id is not a string")
+                continue
             if set(row) != RUN_ROW_KEYS:
                 problems.append(f"run row keys mismatch for {run_id}")
                 continue
@@ -990,9 +1007,11 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 problems.append("triage_verdicts top-level keys mismatch")
             if triage.get("target_manifest_sha256") != sha256_bytes(target_bytes):
                 problems.append("triage target manifest sha256 mismatch")
-            if triage.get("adjudication_state") not in ADJUDICATION_STATES:
+            state = triage.get("adjudication_state")
+            if not isinstance(state, str) or state not in ADJUDICATION_STATES:
                 problems.append("triage adjudication state is not recognized")
-            if triage.get("positive_control_detection_state") not in DETECTION_STATES:
+            detection_state = triage.get("positive_control_detection_state")
+            if not isinstance(detection_state, str) or detection_state not in DETECTION_STATES:
                 problems.append("triage detection state is not recognized")
             triage_rows = triage.get("rows")
             if not isinstance(triage_rows, list):
@@ -1030,7 +1049,13 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                     problems.append("triage row keys mismatch")
                     continue
-                if row["bucket"] in PRE_ADJUDICATION_FORBIDDEN_BUCKETS:
+                if not isinstance(row["run_id"], str):
+                    problems.append("triage run_id is not a string")
+                if not isinstance(row["fingerprint"], str):
+                    problems.append("triage fingerprint is not a string")
+                if not isinstance(row["bucket"], str):
+                    problems.append("triage bucket is not a string")
+                elif row["bucket"] in PRE_ADJUDICATION_FORBIDDEN_BUCKETS:
                     problems.append("triage fabricates a final adjudication bucket before independent human review")
                 if row["adjudicator"] is not None:
                     problems.append("triage adjudicator is not null before independent human adjudication")
