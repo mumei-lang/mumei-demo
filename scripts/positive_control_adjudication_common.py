@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import math
 import json
 import os
 import re
@@ -183,10 +184,17 @@ def strict_loads(raw: bytes) -> Any:
     def reject_constant(value):
         raise ValueError(f"non-finite JSON constant {value!r}")
 
+    def strict_float(value):
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(f"numeric literal overflows to non-finite: {value!r}")
+        return result
+
     return json.loads(
         raw.decode("utf-8"),
         object_pairs_hook=strict_object,
         parse_constant=reject_constant,
+        parse_float=strict_float,
     )
 
 
@@ -202,6 +210,25 @@ def evidence_paths(config: TargetConfig, evidence_root: Path) -> dict[str, Path]
         "audit_vulnerable": evidence_root / f"{config.vulnerable_run_id}.audit.json",
         "audit_patched": evidence_root / f"{config.run_ids[1]}.audit.json",
     }
+
+
+def pinned_input_read_problems(path: Path) -> list[str]:
+    """Fail-closed containment for pinned input reads: no symlink component
+    anywhere in the path (a byte-identical victim behind a symlink is still
+    untrusted producer output), and the target must be a regular file."""
+    problems: list[str] = []
+    if path_has_symlink_component(path):
+        problems.append(f"pinned input path has a symlink component: {path}")
+    elif not path.is_file():
+        problems.append(f"pinned input is not a regular file: {path}")
+    return problems
+
+
+def read_pinned_input_bytes(path: Path) -> bytes:
+    problems = pinned_input_read_problems(path)
+    if problems:
+        raise ValueError("pinned input containment violation: " + "; ".join(problems))
+    return path.read_bytes()
 
 
 def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
@@ -221,6 +248,10 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
             if not path.is_file():
                 problems.append(f"pinned input missing: {rel}")
                 continue
+            closure = pinned_input_read_problems(path)
+            if closure:
+                problems.extend(closure)
+                continue
             raw = path.read_bytes()
             if sha256_bytes(raw) != entry.get("sha256") or len(raw) != entry.get("bytes"):
                 problems.append(f"pinned input bytes differ from the pre-registered target manifest: {rel}")
@@ -232,7 +263,7 @@ def input_file_rows(config: TargetConfig, evidence_root: Path) -> list[dict[str,
     rows = []
     for run_side, rel in config.input_rel_paths:
         path = evidence_root / rel
-        raw = path.read_bytes()
+        raw = read_pinned_input_bytes(path)
         rows.append(
             {
                 "artifact_path": rel,

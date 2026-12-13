@@ -413,3 +413,138 @@ def test_completeness_partial_when_required_pending():
     required_ids = [r["row_id"] for r in rows if r["adjudication_scope"] == "required"]
     decided_required = doc["rows"][0]["row_id"] in required_ids
     assert result == ("partial" if len(required_ids) > (1 if decided_required else 0) else "complete")
+
+
+# ---------- inputs/** read closure + strict numeric boundary (post-#882-review) ----------
+
+def test_input_file_symlink_to_byte_identical_victim_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    target = dest / "inputs/vulnerable/werkzeug/formparser.py"
+    victim = tmp_path / "victim.py"
+    victim.write_bytes(target.read_bytes())
+    target.unlink()
+    target.symlink_to(victim)
+    with pytest.raises(ValueError, match="pinned input"):
+        adj.build_packet(dest)
+
+
+def test_input_file_symlink_absolute_escape_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    target = dest / "inputs/vulnerable/werkzeug/formparser.py"
+    escape = tmp_path / "escape.py"
+    escape.write_bytes(b"untrusted producer output")
+    target.unlink()
+    target.symlink_to(escape)
+    with pytest.raises(ValueError, match="pinned input"):
+        adj.build_packet(dest)
+
+
+def test_input_file_symlink_relative_escape_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    target = dest / "inputs/vulnerable/werkzeug/formparser.py"
+    escape = dest / "inputs/evil.py"
+    escape.write_bytes(b"smuggled")
+    target.unlink()
+    target.symlink_to(Path("../evil.py"))
+    with pytest.raises(ValueError, match="pinned input"):
+        adj.build_packet(dest)
+
+
+def test_input_parent_dir_symlink_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    real_inputs = dest / "inputs"
+    moved = tmp_path / "moved-inputs"
+    shutil.move(str(real_inputs), str(moved))
+    real_inputs.symlink_to(moved)
+    with pytest.raises(ValueError, match="pinned input"):
+        adj.build_packet(dest)
+
+
+def test_input_nested_parent_symlink_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    sansio = dest / "inputs/vulnerable/werkzeug/sansio"
+    moved = tmp_path / "moved-sansio"
+    shutil.move(str(sansio), str(moved))
+    sansio.symlink_to(moved)
+    with pytest.raises(ValueError, match="pinned input"):
+        adj.build_packet(dest)
+
+
+def test_input_nonregular_fifo_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    target = dest / "inputs/vulnerable/werkzeug/formparser.py"
+    target.unlink()
+    import os
+
+    os.mkfifo(target)
+    with pytest.raises(ValueError, match="pinned input"):
+        adj.build_packet(dest)
+
+
+def test_regular_file_baseline_nonvacuity():
+    packet = adj.build_packet(EVIDENCE)
+    assert len(packet["rows"]) == 28
+    assert adj.canonical_bytes(packet) == (PACKET_DIR / PACKET_NAME).read_bytes()
+
+
+def test_strict_parse_rejects_overflow_positive():
+    with pytest.raises(ValueError, match="non-finite"):
+        common.strict_loads(b'{"x": 1e999}')
+
+
+def test_strict_parse_rejects_overflow_negative():
+    with pytest.raises(ValueError, match="non-finite"):
+        common.strict_loads(b'{"x": -1e999}')
+
+
+def test_strict_parse_rejects_overflow_nested_object():
+    with pytest.raises(ValueError, match="non-finite"):
+        common.strict_loads(b'{"a": {"b": {"c": 1e999}}}')
+
+
+def test_strict_parse_rejects_overflow_nested_array():
+    with pytest.raises(ValueError, match="non-finite"):
+        common.strict_loads(b'{"a": [1, [2, 1e999]]}')
+
+
+def test_strict_parse_rejects_nan_infinity_literals():
+    for raw in (b'{"x": NaN}', b'{"x": Infinity}', b'{"x": -Infinity}'):
+        with pytest.raises(ValueError):
+            common.strict_loads(raw)
+
+
+def test_strict_parse_large_finite_baseline():
+    assert common.strict_loads(b'{"x": 1e308}') == {"x": 1e308}
+
+
+def test_overflow_in_audit_fails_packet_build(tmp_path):
+    dest = copy_evidence(tmp_path)
+    audit_path = dest / "werkzeug_multipart_vulnerable.audit.json"
+    raw = audit_path.read_text()
+    pos = raw.index('"confidence"')
+    end = raw.index(",", pos)
+    raw = raw[:pos] + '"confidence": 1e999' + raw[end:]
+    audit_path.write_text(raw)
+    with pytest.raises(ValueError, match="non-finite"):
+        adj.build_packet(dest)
+
+
+def test_canonical_packet_roundtrips_through_strict_parser():
+    raw = adj.canonical_bytes(adj.build_packet(EVIDENCE))
+    reloaded = common.strict_loads(raw)
+    assert reloaded["schema"] == adj.SCHEMA_PACKET
+    assert len(reloaded["rows"]) == 28
+    template_raw = adj.canonical_bytes(adj.build_empty_template(EVIDENCE))
+    reloaded_template = common.strict_loads(template_raw)
+    assert reloaded_template["schema"] == adj.SCHEMA_ADJUDICATION
+
+
+def test_committed_artifacts_roundtrip_through_strict_parser():
+    for name in (PACKET_NAME, TEMPLATE_NAME):
+        reloaded = common.strict_loads((PACKET_DIR / name).read_bytes())
+        assert isinstance(reloaded, dict)
+
+
+def test_digest_pins_unchanged_after_closure_hardening():
+    assert hashlib.sha256(adj.canonical_bytes(adj.build_packet(EVIDENCE))).hexdigest() == PINNED_PACKET_SHA256
+    assert hashlib.sha256(adj.canonical_bytes(adj.build_empty_template(EVIDENCE))).hexdigest() == PINNED_TEMPLATE_SHA256
