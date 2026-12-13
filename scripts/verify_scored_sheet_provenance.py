@@ -158,12 +158,34 @@ def verify_sheet_provenance(
     capture_by_digest = {entry["sha256"]: entry for entry in bound_captures}
     validation_by_digest = {entry["sha256"]: entry for entry in bound_validations}
 
-    for digest in provenance["answer_capture_artifact_sha256s"]:
-        if digest not in capture_by_digest:
-            return _unbound("chain-digest-mismatch:capture", sheet_digest, sheet_byte_count, closure, prov_identity)
-    for digest in provenance["validation_artifact_sha256s"]:
-        if digest not in validation_by_digest:
-            return _unbound("chain-digest-mismatch:validation", sheet_digest, sheet_byte_count, closure, prov_identity)
+    # exact ordered list equality with the actual bound artifacts, mirroring
+    # the I1 terminal consistency requirement: ascending capture_index order
+    # for answer captures, ascending validation_index order for validations.
+    # subset membership is insufficient — a reordered digest list is tampered
+    # provenance even when the multiset matches, and an unreferenced extra
+    # bound artifact is a quarantine-required inconsistency, never admissible
+    actual_answer_digests = [
+        entry["sha256"]
+        for entry in sorted(
+            (entry for entry in bound_captures if entry["obj"]["purpose"] == "judgment-answer"),
+            key=lambda e: e["obj"]["capture_index"],
+        )
+    ]
+    if provenance["answer_capture_artifact_sha256s"] != actual_answer_digests:
+        return _unbound("chain-digest-mismatch:capture", sheet_digest, sheet_byte_count, closure, prov_identity)
+    actual_validation_digests = [
+        entry["sha256"]
+        for entry in sorted(bound_validations, key=lambda e: e["obj"]["validation_index"])
+    ]
+    if provenance["validation_artifact_sha256s"] != actual_validation_digests:
+        return _unbound("chain-digest-mismatch:validation", sheet_digest, sheet_byte_count, closure, prov_identity)
+    actual_attestation_digests = [
+        entry["sha256"] for entry in bound_captures if entry["obj"]["purpose"] == "attestation"
+    ]
+    if len(actual_attestation_digests) != 1:
+        return _unbound("chain-digest-mismatch:attestation", sheet_digest, sheet_byte_count, closure, prov_identity)
+    if provenance["attestation_capture_artifact_sha256"] != actual_attestation_digests[0]:
+        return _unbound("chain-digest-mismatch:attestation", sheet_digest, sheet_byte_count, closure, prov_identity)
 
     selected = capture_by_digest.get(provenance["selected_answer_capture_sha256"])
     if selected is None or selected["obj"].get("purpose") != "judgment-answer":

@@ -620,3 +620,108 @@ def test_sibling_guard(tmp_path):
     sibling = tmp_path / "sibling-guard"
     sibling.write_bytes(b"sibling unchanged")
     assert sibling.read_bytes() == b"sibling unchanged"
+
+
+# ---------- exact ordered chain closure (I1 terminal consistency parity) ----------
+
+def _rewritten(provenance_path, mutate):
+    prov = json.loads(provenance_path.read_text())
+    mutate(prov)
+    provenance_path.write_bytes((json.dumps(prov, indent=2, ensure_ascii=False) + "\n").encode())
+
+
+@pytest.fixture()
+def sealed_two(tmp_path):
+    """Sealed session whose provenance answer/validation lists have two entries each."""
+    sd = tmp_path / "session"
+    sd.mkdir()
+    r = i1("init", "--session-dir", sd, "--workflow", "t7c2", "--sheet-kind", "reviewer-verdicts",
+           "--review-stage", "single-stage", "--reviewer-pseudonym", "reviewer-one",
+           "--cohort-binding-sha256", binding_digest())
+    assert r.returncode == 0, r.stderr
+    sheet_input = make_sheet_file(tmp_path)
+    for _ in range(2):
+        r = i1("capture", "--session-dir", sd, "--purpose", "judgment-answer",
+               "--channel", "manual-terminal", "--capture-method", "direct-entry", "--raw-file", sheet_input)
+        assert r.returncode == 0, r.stderr
+    r = i1("materialize", "--session-dir", sd, "--capture-index", "1", "--out", "draft-sheet.json")
+    assert r.returncode == 0, r.stderr
+    report = tmp_path / "report.json"
+    report.write_text(json.dumps({"outcome": "valid", "problems": []}))
+    for _ in range(2):
+        r = i1("record-validation", "--session-dir", sd, "--sheet", "draft-sheet.json",
+               "--validator-name", "test-validator", "--validator-report", report)
+        assert r.returncode == 0, r.stderr
+    r = i1("present", "--session-dir", sd, "--sheet", "draft-sheet.json", "--out-attestation", "att-draft.json")
+    assert r.returncode == 0, r.stderr
+    r = i1("capture", "--session-dir", sd, "--purpose", "attestation",
+           "--channel", "manual-terminal", "--capture-method", "copy-paste-human",
+           "--raw-file", sd / "att-draft.json")
+    assert r.returncode == 0, r.stderr
+    r = i1("seal", "--session-dir", sd, "--sheet", "draft-sheet.json",
+           "--answer-capture-index", "1", "--validation-index", "1", "--attestation-capture-index", "3")
+    assert r.returncode == 0, r.stderr
+    prov = json.loads((sd / "provenance.json").read_text())
+    assert len(prov["answer_capture_artifact_sha256s"]) == 2, prov
+    assert len(prov["validation_artifact_sha256s"]) == 2, prov
+    return {"dir": sd, "tmp": tmp_path, "sheet_path": sheet_input, "sealed_sheet": sd / "sealed-sheet.json"}
+
+
+def test_control_exact_order_two_entry_session_binds(sealed_two):
+    proc = run_verify(sealed_two)
+    assert proc.returncode == 0, proc.stdout.decode() + proc.stderr.decode()
+    assert verdict_of(proc)["verdict"] == "bound"
+
+
+def test_reversed_answer_digest_list_unbound(sealed_two):
+    prov_path = sealed_two["dir"] / "provenance.json"
+    _rewritten(prov_path, lambda prov: prov["answer_capture_artifact_sha256s"].reverse())
+    proc = run_verify(sealed_two)
+    assert proc.returncode == 1
+    assert verdict_of(proc)["failure_reason"] == "chain-digest-mismatch:capture"
+
+
+def test_reversed_validation_digest_list_unbound(sealed_two):
+    prov_path = sealed_two["dir"] / "provenance.json"
+    _rewritten(prov_path, lambda prov: prov["validation_artifact_sha256s"].reverse())
+    proc = run_verify(sealed_two)
+    assert proc.returncode == 1
+    assert verdict_of(proc)["failure_reason"] == "chain-digest-mismatch:validation"
+
+
+def _copy_capture(sd, source_index, target_index):
+    src = json.loads((sd / f"capture-{source_index:06d}.json").read_text())
+    src["capture_index"] = target_index
+    (sd / f"capture-{target_index:06d}.json").write_bytes(
+        (json.dumps(src, indent=2, ensure_ascii=False) + "\n").encode()
+    )
+
+
+def test_extra_bound_judgment_answer_capture_unbound(sealed):
+    _copy_capture(sealed["dir"], 1, 3)
+    proc = run_verify(sealed)
+    assert proc.returncode == 1
+    assert verdict_of(proc)["failure_reason"] == "chain-digest-mismatch:capture"
+
+
+def test_extra_bound_attestation_capture_unbound(sealed):
+    _copy_capture(sealed["dir"], 2, 3)
+    proc = run_verify(sealed)
+    assert proc.returncode == 1
+    assert verdict_of(proc)["failure_reason"] == "chain-digest-mismatch:attestation"
+
+
+def test_extra_bound_validation_unbound(sealed):
+    sd = sealed["dir"]
+    src = json.loads((sd / "validation-000001.json").read_text())
+    src["validation_index"] = 2
+    (sd / "validation-000002.json").write_bytes((json.dumps(src, indent=2, ensure_ascii=False) + "\n").encode())
+    proc = run_verify(sealed)
+    assert proc.returncode == 1
+    assert verdict_of(proc)["failure_reason"] == "chain-digest-mismatch:validation"
+
+
+def test_control_unmutated_session_still_binds_after_closure_strengthening(sealed):
+    proc = run_verify(sealed)
+    assert proc.returncode == 0, proc.stdout.decode() + proc.stderr.decode()
+    assert verdict_of(proc)["verdict"] == "bound"
