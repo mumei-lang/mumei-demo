@@ -926,3 +926,166 @@ def test_closeout_references_amendment():
     assert "as transparently amended" in text
     # the bare imprecise claim must not stand alone
     assert "matching the pre-registration.\n" not in text
+
+
+# ---------- fail-closed type hardening (post-#881 review holes) ----------
+
+def test_unhashable_row_id_list_no_traceback(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["row_id"] = []
+    problems = validate_doc(tmp_path, doc)
+    assert problems
+    assert any("row_id is not a string" in problem for problem in problems)
+
+
+def test_unhashable_row_id_dict_no_traceback(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["row_id"] = {"nested": 1}
+    problems = validate_doc(tmp_path, doc)
+    assert any("row_id is not a string" in problem for problem in problems)
+
+
+def test_scalar_wrong_type_row_id_int(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["row_id"] = 42
+    problems = validate_doc(tmp_path, doc)
+    assert any("row_id is not a string" in problem for problem in problems)
+
+
+def test_unhashable_decision_list_no_traceback(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["decision"] = []
+    problems = validate_doc(tmp_path, doc)
+    assert any("decision is not a string" in problem for problem in problems)
+
+
+def test_unhashable_decision_dict_no_traceback(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["decision"] = {"decision": "pending"}
+    problems = validate_doc(tmp_path, doc)
+    assert any("decision is not a string" in problem for problem in problems)
+
+
+def test_pending_row_rationale_int_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["rationale"] = 42
+    problems = validate_doc(tmp_path, doc)
+    assert any("rationale is not a string" in problem for problem in problems)
+
+
+def test_pending_row_rationale_list_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["rationale"] = ["text"]
+    problems = validate_doc(tmp_path, doc)
+    assert any("rationale is not a string" in problem for problem in problems)
+
+
+def test_pending_row_rationale_null_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["rationale"] = None
+    problems = validate_doc(tmp_path, doc)
+    assert any("rationale is not a string" in problem for problem in problems)
+
+
+def test_pending_row_source_lines_string_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = "not-a-list"
+    problems = validate_doc(tmp_path, doc)
+    assert any("source_lines is not a list of positive integers" in problem for problem in problems)
+
+
+def test_pending_row_source_lines_int_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = 7
+    problems = validate_doc(tmp_path, doc)
+    assert any("source_lines is not a list of positive integers" in problem for problem in problems)
+
+
+def test_pending_row_source_lines_dict_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = {"line": 1}
+    problems = validate_doc(tmp_path, doc)
+    assert any("source_lines is not a list of positive integers" in problem for problem in problems)
+
+
+def test_pending_row_source_lines_bool_member_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = [True]
+    problems = validate_doc(tmp_path, doc)
+    assert any("source_lines is not a list of positive integers" in problem for problem in problems)
+
+
+def test_pending_row_source_lines_zero_member_rejected(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    doc["rows"][0]["source_lines"] = [0]
+    problems = validate_doc(tmp_path, doc)
+    assert any("source_lines is not a list of positive integers" in problem for problem in problems)
+
+
+def test_bool_finding_index_true_rejected(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["finding_index"] = True
+    problems = validate_doc(tmp_path, doc)
+    assert any("finding_index is not an integer" in problem for problem in problems)
+
+
+def test_bool_finding_index_false_rejected(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["finding_index"] = False
+    problems = validate_doc(tmp_path, doc)
+    assert any("finding_index is not an integer" in problem for problem in problems)
+
+
+def test_float_finding_index_rejected(tmp_path):
+    doc = decided_template(EVIDENCE)
+    original = doc["rows"][0]["finding_index"]
+    doc["rows"][0]["finding_index"] = float(original)
+    problems = validate_doc(tmp_path, doc)
+    assert any("finding_index is not an integer" in problem for problem in problems)
+
+
+def test_nonstring_run_id_rejected(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["run_id"] = 7
+    problems = validate_doc(tmp_path, doc)
+    assert any("run_id is not a string" in problem for problem in problems)
+
+
+def test_valid_baseline_nonvacuity_after_hardening(tmp_path):
+    doc = decided_template(EVIDENCE)
+    assert validate_doc(tmp_path, doc) == []
+
+
+def test_empty_template_still_valid_after_hardening(tmp_path):
+    doc = adj.build_empty_template(EVIDENCE)
+    assert validate_doc(tmp_path, doc) == []
+
+
+def test_producer_join_bool_finding_index_rejected(tmp_path):
+    dest = copy_evidence(tmp_path)
+    triage_path = dest / "triage_verdicts.json"
+    triage = json.loads(triage_path.read_bytes())
+    triage["rows"][0]["finding_index"] = True
+    triage_path.write_text(json.dumps(triage))
+    try:
+        adj.derive_packet_rows(dest)
+    except ValueError as exc:
+        assert "out of range" in str(exc)
+    else:
+        raise AssertionError("bool finding_index must not join as index 1")
+
+
+def test_cli_validator_no_traceback_on_unhashable(tmp_path):
+    doc = decided_template(EVIDENCE)
+    doc["rows"][0]["row_id"] = []
+    doc["rows"][0]["decision"] = []
+    doc_path = tmp_path / "doc.json"
+    doc_path.write_text(json.dumps(doc))
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/validate_starlette_positive_control_adjudication.py"),
+         str(doc_path), "--evidence-root", str(EVIDENCE)],
+        capture_output=True, text=True,
+    )
+    assert "Traceback" not in result.stderr
+    assert "Traceback" not in result.stdout
+    assert result.returncode != 0

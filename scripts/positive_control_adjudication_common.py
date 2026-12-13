@@ -299,7 +299,7 @@ def derive_packet_rows(config: TargetConfig, evidence_root: Path) -> list[dict[s
         if run_id not in audits:
             raise ValueError(f"triage row references unknown run {run_id!r}")
         findings = audits[run_id].get("findings") or []
-        if not isinstance(finding_index, int) or finding_index < 0 or finding_index >= len(findings):
+        if type(finding_index) is not int or finding_index < 0 or finding_index >= len(findings):
             raise ValueError(f"triage row finding_index {finding_index} out of range for {run_id}")
         finding = findings[finding_index]
         if finding.get("fingerprint") != triage_row["fingerprint"]:
@@ -504,6 +504,9 @@ def validate_adjudication_document(
             row_problems = True
             continue
         row_id = row["row_id"]
+        if not isinstance(row_id, str):
+            problems.append(f"row {row_id!r} row_id is not a string")
+            continue
         if row_id in seen_ids:
             problems.append(f"duplicate row id {row_id}")
         seen_ids.add(row_id)
@@ -511,11 +514,27 @@ def validate_adjudication_document(
         if expected is None:
             problems.append(f"row id {row_id} does not bind any pinned machine finding")
             continue
-        if row["run_id"] != expected["run_id"] or row["finding_index"] != expected["finding_index"]:
+        if not isinstance(row["run_id"], str):
+            problems.append(f"row {row_id} run_id is not a string")
+        if type(row["finding_index"]) is not int:
+            problems.append(f"row {row_id} finding_index is not an integer")
+        elif row["run_id"] != expected["run_id"] or row["finding_index"] != expected["finding_index"]:
             problems.append(f"row {row_id} run/index binding mismatch")
         if row["fingerprint"] != expected["fingerprint"]:
             problems.append(f"row {row_id} fingerprint does not match the pinned audit finding")
+        rationale_value = row["rationale"]
+        if not isinstance(rationale_value, str):
+            problems.append(f"row {row_id} rationale is not a string")
+        source_lines_value = row["source_lines"]
+        if (
+            not isinstance(source_lines_value, list)
+            or not all(isinstance(item, int) and not isinstance(item, bool) and item >= 1 for item in source_lines_value)
+        ):
+            problems.append(f"row {row_id} source_lines is not a list of positive integers")
         decision = row["decision"]
+        if not isinstance(decision, str):
+            problems.append(f"row {row_id} decision is not a string")
+            continue
         if decision not in DECISION_VOCABULARY:
             problems.append(f"row {row_id} decision {decision!r} outside the pre-registered vocabulary")
             continue
