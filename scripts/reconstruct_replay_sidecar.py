@@ -515,6 +515,7 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
             }
             rowres = {"expected": expected, "variants": {}}
             row_ok = True
+            evidence_diverged = False
             for variant in ("buggy", "fixed"):
                 mm = port_dir / f"{variant}.mm"
                 input_status, input_problem = _input_file_status(mm, f"replay input {row_id}/{variant}.mm")
@@ -529,7 +530,14 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
                 rowres["variants"][variant] = {"replay": replay.get("status"), "verdict": verdict, "expected": exp, "match": match}
                 if not match:
                     row_ok = False
-            rowres["status"] = "reproduced" if row_ok else ("diverged" if any(v.get("replay") == "executed" for v in rowres["variants"].values()) else "not_established")
+                    if replay.get("status") == "executed" and verdict in ("proven", "refuted"):
+                        evidence_diverged = True
+            if row_ok:
+                rowres["status"] = "reproduced"
+            elif evidence_diverged:
+                rowres["status"] = "diverged"
+            else:
+                rowres["status"] = "not_established"
             row_results[row_id] = rowres
             if rowres["status"] == "reproduced":
                 reproduced += 1
