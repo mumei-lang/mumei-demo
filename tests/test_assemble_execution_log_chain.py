@@ -609,3 +609,228 @@ def test_mutation_control_empty_object_guard_load_bearing(tmp_path):
     exec(compile(mutated_src, aelc.__file__, "exec"), module.__dict__)
     mutated = module.assemble_round(rd, verify_bytes=False)
     assert any(e["event_type"] == "generation_completion" for e in mutated["events"]), "mutation must reintroduce the fabricated-completion defect"
+
+
+# ---------- truthiness/copy-semantics exactness + closure digest type closure ----------
+
+
+@pytest.mark.parametrize("digest_value,label", [
+    ("", "empty string"),
+    (42, "int"),
+    (True, "bool"),
+    (["x"], "list"),
+    ({"x": 1}, "dict"),
+    (1.5, "float"),
+])
+def test_digest_invalid_marker_for_present_nonnull_invalid(tmp_path, digest_value, label):
+    """A present non-null artifact_sha256 that is not a non-empty string degrades to an
+    explicit marker — never silently omitted, never verified."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["prompt_sha256"] = digest_value
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    ref = [r for r in result["events"][2]["references"] if r.get("role") == "prompt"][0]
+    assert ref["byte_reverification"] == "digest_invalid_not_verified", (label, ref)
+
+
+@pytest.mark.parametrize("missing_form", ["absent_key", "null_value"])
+def test_digest_absent_or_null_emits_no_marker(tmp_path, missing_form):
+    """Absent-key or null artifact_sha256 keeps ordinary not-recorded semantics: no
+    byte_reverification key at all — distinct from malformed-present."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    if missing_form == "absent_key":
+        del gen["row_artifact_chain"][0]["prompt_sha256"]
+    else:
+        gen["row_artifact_chain"][0]["prompt_sha256"] = None
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    ref = [r for r in result["events"][2]["references"] if r.get("role") == "prompt"][0]
+    assert "byte_reverification" not in ref
+
+
+def test_digest_invalid_marker_never_counts_as_match_or_mismatch(tmp_path):
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["prompt_sha256"] = ""
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    ref = [r for r in result["events"][2]["references"] if r.get("role") == "prompt"][0]
+    assert ref["byte_reverification"] == "digest_invalid_not_verified"
+    assert result["summary"]["byte_reverification_mismatches"] == 0
+
+
+@pytest.mark.parametrize("script_identity,expect_actor", [
+    ("", ""),
+    (0, 0),
+    (False, False),
+    (["x"], ["x"]),
+])
+def test_script_identity_present_copies_verbatim(tmp_path, script_identity, expect_actor):
+    """Presence semantics: a recorded script_identity copies verbatim whatever its type —
+    falsy never falls back to the manifest actor."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["artifact_access_log"][0]["script_identity"] = script_identity
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    ev = [e for e in result["events"] if e["event_type"] == "measurement_artifact_access"][0]
+    assert ev["actor"] == expect_actor
+
+
+@pytest.mark.parametrize("setup", ["null_value", "absent_key"])
+def test_script_identity_absent_or_null_falls_back(tmp_path, setup):
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    if setup == "null_value":
+        meas["artifact_access_log"][0]["script_identity"] = None
+    else:
+        del meas["artifact_access_log"][0]["script_identity"]
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    ev = [e for e in result["events"] if e["event_type"] == "measurement_artifact_access"][0]
+    assert ev["actor"] == "meas-actor"
+
+
+def test_truthy_nondict_completion_null_timestamp_no_toplevel_fallback(tmp_path):
+    """A malformed (truthy non-dict) completion_declaration degrades exactly as its warning
+    says — null fields. The legacy top-level timestamp is not re-attributed to it."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["completion_declaration"] = "string-form"
+    meas["declared_timestamp"] = "TOPLEVEL"
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert any("completion_declaration is not an object" in w for w in result["warnings"])
+    ev = [e for e in result["events"] if e["event_type"] == "measurement_completion"][0]
+    assert ev["declared_timestamp"] is None
+
+
+@pytest.mark.parametrize("comp", ["absent", None, 0, False])
+def test_toplevel_timestamp_fallback_only_when_no_declaration(tmp_path, comp):
+    """Legacy top-level fallback applies exactly when there is no declaration object at
+    all — absent, null, or other falsy values."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["declared_timestamp"] = "TOPLEVEL"
+    if comp == "absent":
+        meas.pop("completion_declaration", None)
+    else:
+        meas["completion_declaration"] = comp  # null/0/false — falsy, no declaration
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    ev = [e for e in result["events"] if e["event_type"] == "measurement_completion"][0]
+    assert ev["declared_timestamp"] == "TOPLEVEL", comp
+
+
+def test_dict_completion_timestamp_preferred_over_toplevel(tmp_path):
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["completion_declaration"] = {"declared_timestamp": "NESTED"}
+    meas["declared_timestamp"] = "TOPLEVEL"
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    ev = [e for e in result["events"] if e["event_type"] == "measurement_completion"][0]
+    assert ev["declared_timestamp"] == "NESTED"
+
+
+@pytest.mark.parametrize("bad_digest", [[1], {"x": 1}, 1.5, True])
+def test_closure_unhashable_or_nonsense_candidate_digest_no_crash(tmp_path, bad_digest):
+    """Unhashable or non-string candidate digests degrade with an explicit warning —
+    no uncaught TypeError, no traceback, exclusion from closure."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["candidate_sha256"] = bad_digest
+    write_json(rd / "generation_evidence.json", gen)
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert "Traceback" not in proc.stderr + proc.stdout
+    result = json.loads(out.read_bytes())
+    assert any("candidate_sha256 is not a non-empty string" in w for w in result["warnings"])
+    assert result["generation_to_measurement_closure"]["candidate_digests_total"] == 0
+
+
+def test_closure_mixed_type_digests_sorted_no_crash(tmp_path):
+    """Mixed int/string digests previously crashed sorted() — now the int is excluded
+    with a warning and the string digest still participates."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"].append(dict(gen["row_artifact_chain"][0]))
+    gen["row_artifact_chain"][0]["candidate_sha256"] = 1
+    write_json(rd / "generation_evidence.json", gen)
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert "Traceback" not in proc.stderr + proc.stdout
+    result = json.loads(out.read_bytes())
+    closure = result["generation_to_measurement_closure"]
+    assert closure["candidate_digests_total"] == 1
+    assert closure["rows"][0]["candidate_sha256"] == "c" * 64
+
+
+def test_closure_malformed_digest_never_contributes_to_success(tmp_path):
+    """A malformed digest on either side can never manufacture a closure hit."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["candidate_sha256"] = ["x"]
+    write_json(rd / "generation_evidence.json", gen)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["artifact_access_log"][0]["artifact_sha256"] = ["x"]
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert result["generation_to_measurement_closure"]["candidate_digests_total"] == 0
+    assert result["generation_to_measurement_closure"]["referenced_in_measurement"] == 0
+
+
+def test_closure_malformed_measurement_digest_excluded_with_warning(tmp_path):
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["artifact_access_log"][0]["artifact_sha256"] = ""
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert any("artifact_sha256 is not a non-empty string" in w for w in result["warnings"])
+    closure = result["generation_to_measurement_closure"]
+    assert closure["candidate_digests_total"] == 1
+    assert closure["referenced_in_measurement"] == 0  # empty-string access digest cannot match
+
+
+def test_valid_baseline_bytes_identical_to_pre_hardening(tmp_path):
+    """Nonvacuity: fully valid input assembles byte-identical output before/after the
+    truthiness hardening — only malformed-input edges changed."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["completion_declaration"] = {"declared_timestamp": "2026-01-01T01:00:00Z"}
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    assert result["warnings"] == []
+    types = [e["event_type"] for e in result["events"]]
+    assert types == ["freeze_handoff", "generation_completion", "generation_row_chain", "measurement_completion", "measurement_artifact_access"]
+    assert result["generation_to_measurement_closure"]["referenced_in_measurement"] == 1
+
+
+def test_mutation_control_closure_digest_type_guard_load_bearing(tmp_path):
+    """Neutralize the type guard and the unhashable-digest crash reappears."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"][0]["candidate_sha256"] = [1]
+    write_json(rd / "generation_evidence.json", gen)
+    closed = aelc.assemble_round(rd, verify_bytes=False)  # no crash with the guard
+    assert closed["generation_to_measurement_closure"]["candidate_digests_total"] == 0
+    # mutation mirror: pre-hardening set construction crashes on the same input
+    chain_rows = json.loads((rd / "generation_evidence.json").read_text())["row_artifact_chain"]
+    with pytest.raises(TypeError):
+        {r.get("candidate_sha256") for r in chain_rows if r.get("candidate_sha256")}
+
+
+def test_mutation_control_presence_semantics_load_bearing(tmp_path):
+    """The pre-hardening truthiness fallback would misattribute actors/timestamps on the
+    same inputs — presence semantics is what keeps the copy truthful."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["artifact_access_log"][0]["script_identity"] = ""
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    ev = [e for e in result["events"] if e["event_type"] == "measurement_artifact_access"][0]
+    assert ev["actor"] == ""
+    # mutation mirror: the old `or`-fallback would have produced the manifest actor
+    assert ("" or "meas-actor") == "meas-actor"

@@ -164,15 +164,26 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
         }
         for ref in refs or []:
             entry = dict(ref)
-            if verify_bytes and entry.get("artifact_sha256"):
-                p, status = resolve(round_dir, entry.get("artifact_reference", ""))
-                if p is not None:
-                    actual = sha256_file(p)
-                    entry["byte_reverification"] = "match" if actual == entry["artifact_sha256"] else "MISMATCH"
-                elif status == "rejected":
-                    entry["byte_reverification"] = "reference_containment_rejected"
+            # Presence-based digest semantics: an absent or null artifact_sha256
+            # emits no byte_reverification key at all (ordinary not-recorded
+            # semantics). A present non-null value that is not a non-empty
+            # string is malformed input — never silently omitted; it degrades
+            # to an explicit marker so the artifact distinguishes "nothing was
+            # recorded" from "something unverifiable was recorded". Only a
+            # non-empty string participates in byte reverification.
+            if verify_bytes and "artifact_sha256" in entry and entry["artifact_sha256"] is not None:
+                digest_value = entry["artifact_sha256"]
+                if not isinstance(digest_value, str) or digest_value == "":
+                    entry["byte_reverification"] = "digest_invalid_not_verified"
                 else:
-                    entry["byte_reverification"] = "bytes_absent_from_round_dir"
+                    p, status = resolve(round_dir, entry.get("artifact_reference", ""))
+                    if p is not None:
+                        actual = sha256_file(p)
+                        entry["byte_reverification"] = "match" if actual == digest_value else "MISMATCH"
+                    elif status == "rejected":
+                        entry["byte_reverification"] = "reference_containment_rejected"
+                    else:
+                        entry["byte_reverification"] = "bytes_absent_from_round_dir"
             row["references"].append(entry)
         if extra:
             row.update(extra)
@@ -231,11 +242,24 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
     if meas is not None:
         mactor = meas.get("actor_identity")
         comp = meas.get("completion_declaration")
-        if comp and not isinstance(comp, dict):
+        comp_malformed = bool(comp) and not isinstance(comp, dict)
+        if comp_malformed:
             warnings.append("measurement_manifest.json completion_declaration is not an object — declaration degraded to null fields")
-        comp_ts = comp.get("declared_timestamp") if isinstance(comp, dict) else None
+        if isinstance(comp, dict):
+            declared_ts = comp.get("declared_timestamp")
+        elif comp_malformed:
+            # A malformed declaration degrades exactly as its warning says —
+            # null fields. Falling back to the top-level timestamp here would
+            # silently re-attribute a different field's value to the degraded
+            # declaration.
+            declared_ts = None
+        else:
+            # No declaration object at all (absent, null, or other falsy
+            # value): the top-level declared_timestamp is a real producer
+            # field of the legacy layout and copies truthfully.
+            declared_ts = meas.get("declared_timestamp")
         emit("measurement_completion", mactor, [], {
-            "declared_timestamp": comp_ts or meas.get("declared_timestamp"),
+            "declared_timestamp": declared_ts,
             "timestamp_status": "producer_declared",
             "executor_identity": meas.get("executor_identity"),
         })
@@ -247,20 +271,45 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
             if not isinstance(entry, dict):
                 warnings.append("measurement_manifest.json artifact_access_log entry is not an object — entry omitted")
                 continue
-            emit("measurement_artifact_access", entry.get("script_identity") or mactor, [{
+            # Presence semantics: a recorded script_identity copies verbatim
+            # (any JSON type, consistent with the actor copy contract); only
+            # an absent or null value falls back to the manifest actor.
+            access_actor = entry["script_identity"] if entry.get("script_identity") is not None else mactor
+            emit("measurement_artifact_access", access_actor, [{
                 "artifact_reference": entry.get("artifact_reference"),
                 "artifact_sha256": entry.get("artifact_sha256"),
             }], {"access_phase": entry.get("access_phase"), "cohort_scope": entry.get("cohort_scope")})
 
-    # closure: candidate digests from generation must appear in measurement access
-    gen_candidate_digests = {r.get("candidate_sha256") for r in chain_rows if r.get("candidate_sha256")}
+    # closure: candidate digests from generation must appear in measurement access.
+    # Only non-empty strings participate: a null or absent digest is simply
+    # not recorded (silent, ordinary semantics), while a present non-null
+    # non-string or empty-string digest is malformed input — it is excluded
+    # with an explicit warning and can never contribute to closure success.
+    # Type validation ahead of set membership and sorted() closure ordering
+    # keeps unhashable or mixed-type digests from crashing the assembly.
+    gen_candidate_digests = set()
+    for r in chain_rows:
+        digest = r.get("candidate_sha256")
+        if digest is None:
+            continue
+        if not isinstance(digest, str) or digest == "":
+            warnings.append("generation_evidence.json row_artifact_chain entry candidate_sha256 is not a non-empty string — excluded from closure")
+            continue
+        gen_candidate_digests.add(digest)
     meas_digests = set()
     if meas is not None:
         closure_access = meas.get("artifact_access_log")
         if isinstance(closure_access, list):
             for entry in closure_access:
-                if isinstance(entry, dict) and entry.get("artifact_sha256"):
-                    meas_digests.add(entry["artifact_sha256"])
+                if not isinstance(entry, dict):
+                    continue
+                access_digest = entry.get("artifact_sha256")
+                if access_digest is None:
+                    continue
+                if not isinstance(access_digest, str) or access_digest == "":
+                    warnings.append("measurement_manifest.json artifact_access_log entry artifact_sha256 is not a non-empty string — excluded from closure")
+                    continue
+                meas_digests.add(access_digest)
     closure_rows = []
     for digest in sorted(gen_candidate_digests):
         closure_rows.append({
