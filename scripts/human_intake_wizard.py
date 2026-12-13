@@ -28,6 +28,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import evidence_containment as ec  # noqa: E402
 import human_intake as hi  # noqa: E402
+import release_decision_sheet as release  # noqa: E402
 import starlette_positive_control_adjudication as _starlette_adj  # noqa: E402
 import werkzeug_positive_control_adjudication as _werkzeug_adj  # noqa: E402
 import t7c2_blinded_packets as _t7  # noqa: E402
@@ -46,6 +47,7 @@ WIZARD_BOUNDARY = (
 
 SCOPE_LOCAL_SHAPE = "local_shape_only_authoritative_validation_deferred"
 SCOPE_EVIDENCE_ROOT = "authoritative_evidence_root_validation"
+SCOPE_RELEASE = "release_decision_packet_validation"
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -63,8 +65,19 @@ SCHEMA_TRACK_A_BLINDED = _ta.SCHEMA_BLINDED_VERDICTS
 SCHEMA_TRACK_A_UNBLINDED = _ta.SCHEMA_FINDING_ADJUDICATIONS
 SCHEMA_STARLETTE = _starlette_adj.SCHEMA_ADJUDICATION
 SCHEMA_WERKZEUG = _werkzeug_adj.SCHEMA_ADJUDICATION
+SCHEMA_RELEASE = release.SHEET_SCHEMA
 
 DRIVERS = {
+    SCHEMA_RELEASE: {
+        "workflow": hi.RELEASE_DECISION,
+        "sheet_kind": hi.RELEASE_DECISION,
+        "review_stage": "single-stage",
+        "template_schema": SCHEMA_RELEASE,
+        "question_plan_version": "release-decision-v1",
+        "driver_id": hi.RELEASE_DECISION,
+        "requires_prior_session": False,
+        "requires_evidence_root": False,
+    },
     SCHEMA_T7: {
         "workflow": "t7c2",
         "sheet_kind": "reviewer-verdicts",
@@ -157,7 +170,7 @@ STATE_KEYS = (
 DECLARATION_QUESTION_IDS = frozenset(
     {"sheet.completion_declaration", "sheet.reviewer_is_independent_human", "sheet.not_packet_author_attestation"}
 )
-IDENTITY_QUESTION_IDS = frozenset({"sheet.reviewer_id", "sheet.adjudicator"})
+IDENTITY_QUESTION_IDS = frozenset({"sheet.reviewer_id", "sheet.adjudicator", "maintainer"})
 
 
 def _utcnow() -> str:
@@ -176,6 +189,8 @@ def canonical_sheet_bytes(obj) -> bytes:
     """Canonical workflow sheet encoding: UTF-8 JSON, sorted keys, two-space
     indentation, one final LF. Deliberately distinct from the insertion-ordered
     I1 artifact encoding — different artifact families."""
+    if isinstance(obj, dict) and obj.get("schema") == SCHEMA_RELEASE:
+        return release.canonical_bytes(obj)
     return (json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
@@ -195,7 +210,7 @@ def load_closed_strict_json(path):
         return b"", None, [f"{path}: unreadable ({exc})"]
     try:
         obj = hi.strict_json_bytes(raw)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         return raw, None, [f"{path}: strict JSON parse failure ({exc})"]
     return raw, obj, []
 
@@ -223,9 +238,19 @@ def _packet_ids_of(obj):
     return ids
 
 
-def validate_input_coverage(driver, template_obj, input_objects) -> list[str]:
+def validate_input_coverage(driver, template_obj, input_objects, *, input_raws=()) -> list[str]:
     problems = []
     schema = driver["template_schema"]
+    if schema == SCHEMA_RELEASE:
+        if len(input_raws) != 1:
+            return ["release decision requires exactly one release question packet"]
+        try:
+            draft = release.draft_sheet(input_raws[0])
+            if release.canonical_bytes(template_obj) != release.canonical_bytes(draft):
+                return ["release decision requires the exact blank draft for the supplied packet bytes"]
+        except ValueError as exc:
+            return [f"invalid release packet or blank draft: {exc}"]
+        return []
     if schema in POSITIVE_CONTROL_MODULES:
         label = _positive_control_label(driver)
         target = POSITIVE_CONTROL_MODULES[schema]
@@ -443,12 +468,14 @@ def blinding_spoiler_problems(obj, label) -> list[str]:
 
 # ---------- packet context ----------
 
-def build_packet_context(driver, input_objects, evidence_root=None):
+def build_packet_context(driver, input_objects, evidence_root=None, *, input_raws=()):
     """Mechanical row metadata for prompts/validation — never producer answer
     keys or expected verdicts."""
     problems = []
     context = {"rows": [], "packets": [], "line_counts": {}}
     schema = driver["template_schema"]
+    if schema == SCHEMA_RELEASE:
+        return {"release_packet": input_objects[0], "release_packet_raw": input_raws[0]}, []
     if schema in POSITIVE_CONTROL_MODULES:
         packet = input_objects[0] if input_objects else {}
         for row in packet.get("rows", []) if isinstance(packet, dict) else []:
@@ -647,7 +674,25 @@ def _iter_plan_items(driver, template_obj, packet_context, answers):
     for a huge declared defect count."""
     schema = driver["template_schema"]
     pseudonym_note = "must exactly equal the challenge reviewer pseudonym"
-    if schema == SCHEMA_T7:
+    if schema == SCHEMA_RELEASE:
+        packet = packet_context["release_packet"]
+        yield (
+            "maintainer", "release_text", f"{packet['questions'][0]['prompt']} It {pseudonym_note}.",
+            False, None, ("maintainer",), [], None,
+        )
+        for question in packet["questions"][1:]:
+            ident = question["id"]
+            path = ("overall",) if ident == "overall" else ("prerequisites", ident)
+            label = question["prompt"].removesuffix(" Give a reason.")
+            yield (
+                f"{ident}.decision", "enum", label, False, question["choices"],
+                (*path, "decision"), [], ident,
+            )
+            yield (
+                f"{ident}.reason", "release_text", f"Give your reason for {ident}.",
+                False, None, (*path, "reason"), [], ident,
+            )
+    elif schema == SCHEMA_T7:
         yield (
             "sheet.reviewer_id", "nonempty_string",
             f"Reviewer pseudonym ({pseudonym_note}).", False, None, ("reviewer_id",), [], None,
@@ -1199,6 +1244,11 @@ def parse_answer_value(question, literal: str):
     if not isinstance(literal, str):
         return None, "literal input must be a string"
     kind = question["input_kind"]
+    if kind == "release_text":
+        try:
+            return release.validate_text(literal, "answer"), None
+        except release.Invalid as exc:
+            return None, str(exc)
     if kind == "string":
         return literal, None
     if kind == "nonempty_string":
@@ -1398,6 +1448,16 @@ def build_canonical_sheet(driver, template_obj, answers, now):
         entry = answers.get(question_id)
         return entry.get("value") if isinstance(entry, dict) else None
 
+    if schema == SCHEMA_RELEASE:
+        sheet = {
+            **template_obj, "maintainer": value_of("maintainer"),
+            "prerequisites": [
+                {**row, **{field: value_of(f"{row['id']}.{field}") for field in ("decision", "reason")}}
+                for row in template_obj["prerequisites"]
+            ],
+            "overall": {field: value_of(f"overall.{field}") for field in ("decision", "reason")},
+        }
+        return sheet, []
     if schema == SCHEMA_T7:
         sheet = json.loads(json.dumps(template_obj))
         sheet["reviewer_id"] = value_of("sheet.reviewer_id")
@@ -1612,6 +1672,12 @@ def validate_generated_sheet(driver, sheet_obj, packet_context, evidence_root=No
     evidence is reviewer-visible. If the evidence root cannot be read or
     validated the result fails closed rather than degrading silently."""
     schema = driver["template_schema"]
+    if schema == SCHEMA_RELEASE:
+        try:
+            release.validate_sheet(packet_context["release_packet_raw"], release.canonical_bytes(sheet_obj))
+        except ValueError as exc:
+            return [str(exc)], SCOPE_RELEASE
+        return [], SCOPE_RELEASE
     problems = []
     scope = SCOPE_LOCAL_SHAPE
     template_obj = packet_context.get("template_obj") if isinstance(packet_context, dict) else None
@@ -1815,6 +1881,7 @@ def _load_inputs(driver, args, need_binding=True):
         "template_raw": template_raw,
         "template_obj": template_obj,
         "template_sha256": sha256_hex(template_raw),
+        "input_raws": input_raws,
         "input_objects": input_objects,
         "input_sha256s": input_sha256s,
         "problems": [],
@@ -1863,7 +1930,13 @@ def _load_verified_session_state(args):
         mismatches.append("question plan version mismatch — refusing to reinterpret old answers")
     if mismatches:
         return None, None, tuple(mismatches)
-    packet_context, context_problems = build_packet_context(driver, inputs["input_objects"], evidence_root=getattr(args, "evidence_root", None))
+    if driver["template_schema"] == SCHEMA_RELEASE:
+        coverage = validate_input_coverage(driver, template_obj, inputs["input_objects"], input_raws=inputs["input_raws"])
+        if coverage:
+            return None, None, tuple(coverage)
+    packet_context, context_problems = build_packet_context(
+        driver, inputs["input_objects"], evidence_root=getattr(args, "evidence_root", None), input_raws=inputs["input_raws"],
+    )
     if context_problems:
         return None, None, tuple(context_problems)
     packet_context["template_obj"] = template_obj
@@ -1897,6 +1970,7 @@ def cmd_binding_digest(args) -> int:
     input_sha256s = []
     seen = set()
     input_objects = []
+    input_raws = []
     for input_path in args.input_artifact:
         raw, obj, input_problems = load_closed_strict_json(input_path)
         if input_problems:
@@ -1907,10 +1981,11 @@ def cmd_binding_digest(args) -> int:
         seen.add(digest)
         input_sha256s.append(digest)
         input_objects.append(obj)
+        input_raws.append(raw)
     paths = [str(Path(p)) for p in args.input_artifact]
     if len(set(paths)) != len(paths):
         return _fail("duplicate input artifact paths refused")
-    coverage = validate_input_coverage(driver, template_obj, input_objects)
+    coverage = validate_input_coverage(driver, template_obj, input_objects, input_raws=input_raws)
     if coverage:
         return _fail("; ".join(coverage))
     digest = cohort_binding_digest(driver, sha256_hex(template_raw), input_sha256s)
@@ -1942,6 +2017,7 @@ def cmd_start(args) -> int:
     if driver_problems:
         return _fail("; ".join(driver_problems))
     input_objects = []
+    input_raws = []
     input_sha256s = []
     seen = set()
     for input_path in args.input_artifact:
@@ -1953,11 +2029,12 @@ def cmd_start(args) -> int:
             return _fail(f"duplicate input artifact digest {digest} — ambiguous cohort binding refused")
         seen.add(digest)
         input_objects.append(obj)
+        input_raws.append(raw)
         input_sha256s.append(digest)
     paths = [str(Path(p)) for p in args.input_artifact]
     if len(set(paths)) != len(paths):
         return _fail("duplicate input artifact paths refused")
-    coverage = validate_input_coverage(driver, template_obj, input_objects)
+    coverage = validate_input_coverage(driver, template_obj, input_objects, input_raws=input_raws)
     if coverage:
         return _fail("; ".join(coverage))
     if driver["template_schema"] == SCHEMA_TRACK_A_BLINDED:
@@ -1985,7 +2062,9 @@ def cmd_start(args) -> int:
         prior_sha256 = sha256_hex(prior_raw)
     if driver["requires_evidence_root"] and args.evidence_root is None:
         return _fail(f"{_positive_control_label(driver)} positive control requires --evidence-root")
-    packet_context, context_problems = build_packet_context(driver, input_objects, evidence_root=args.evidence_root)
+    packet_context, context_problems = build_packet_context(
+        driver, input_objects, evidence_root=args.evidence_root, input_raws=input_raws,
+    )
     if context_problems:
         return _fail("; ".join(context_problems))
     context = {
@@ -2153,6 +2232,12 @@ def cmd_status(args) -> int:
     return 0
 
 
+def sheet_identity_key(driver):
+    if driver["template_schema"] == SCHEMA_RELEASE:
+        return "maintainer"
+    return "adjudicator" if driver["template_schema"] in POSITIVE_CONTROL_MODULES else "reviewer_id"
+
+
 def cmd_finish(args) -> int:
     state, context, failure = _load_verified_session_state(args)
     if failure:
@@ -2171,7 +2256,7 @@ def cmd_finish(args) -> int:
     if validation:
         return _fail("; ".join(validation), validation_scope=scope)
     # reviewer identity is mechanically bound to the challenge pseudonym
-    identity = sheet.get("reviewer_id") if driver["sheet_kind"] != "positive-control-adjudication" else sheet.get("adjudicator")
+    identity = sheet.get(sheet_identity_key(driver))
     if identity is not None and identity != context["challenge"]["reviewer_pseudonym"]:
         return _fail("reviewer/adjudicator identity does not exactly equal the challenge reviewer pseudonym", validation_scope=scope)
     encoded = canonical_sheet_bytes(sheet)
@@ -2267,6 +2352,8 @@ def cmd_handoff(args) -> int:
     state, context, failure = _load_verified_session_state(args)
     if failure:
         return _fail("; ".join(failure))
+    if context["driver"]["template_schema"] == SCHEMA_RELEASE:
+        return _fail("release decision handoff uses human_intake_completion.py export, prepare, and attest")
     projection, inconsistencies = recompute_state_projection(Path(args.session_dir), state)
     if state["final_confirmation"] is None or projection != "final_confirmed" or inconsistencies:
         return _fail("handoff requires final_confirmed state — wizard completion never authorizes capture or seal")

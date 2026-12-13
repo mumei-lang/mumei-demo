@@ -25,6 +25,7 @@ import evidence_containment as ec  # noqa: E402
 import human_intake as hi  # noqa: E402
 import human_intake_completion as completion  # noqa: E402
 import human_intake_wizard as wiz  # noqa: E402
+import release_decision_sheet as release  # noqa: E402
 import starlette_positive_control_adjudication as starlette_adj  # noqa: E402
 import werkzeug_positive_control_adjudication as werkzeug_adj  # noqa: E402
 from test_t7c2_strict_provenance_binding import _z3_backed_cohort  # noqa: E402
@@ -426,6 +427,17 @@ def setup_session(tmp_path: Path, driver_schema: str, *, with_inputs=True):
         packet, template = werkzeug_packet_and_template(evidence_root)
         inputs = [packet]
         extra["evidence_root"] = evidence_root
+    elif driver_schema == wiz.SCHEMA_RELEASE:
+        packet = release.build_packet({
+            "target_repos": [{"repo": "mumei-lang/mumei", "commit": "1" * 40}],
+            "automated_evidence": [{
+                "task_id": "fixture", "repo": "mumei-lang/mumei", "commit": "1" * 40,
+                "path": "fixture.json", "sha256": "2" * 64,
+            }],
+            "additional_prerequisites": [{"id": "external-check", "description": "Fixture external check"}],
+        })
+        template = release.draft_sheet(release.canonical_bytes(packet))
+        inputs = [packet]
     else:
         raise AssertionError(driver_schema)
 
@@ -656,6 +668,183 @@ def test_completion_cross_channel_same_bytes(tmp_path, capsys, schema, fill):
         fill(fixture, capsys)
         sheets.append(_completion_roundtrip(fixture, capsys, source, check_fake=source == "manual-terminal"))
     assert all(sheet == sheets[0] for sheet in sheets)
+
+
+def _release_answers(fixture, overall, first):
+    answers = {"maintainer": PSEUDONYM}
+    for index, row in enumerate(fixture["template"]["prerequisites"]):
+        answers[f"{row['id']}.decision"] = first if index == 0 else "accept"
+        answers[f"{row['id']}.reason"] = "Fixture rationale — explicitly unresolved."
+    answers.update({"overall.decision": overall, "overall.reason": "Fixture release rationale."})
+    return answers
+
+
+@pytest.mark.parametrize(("overall", "first"), [("go", "accept"), ("defer", "defer")])
+def test_release_intake_is_byte_equal_and_never_confers_authority(tmp_path, capsys, overall, first):
+    root = tmp_path / "terminal"
+    root.mkdir()
+    fixture = setup_session(root, wiz.SCHEMA_RELEASE)
+    binding_rc, binding_out, _ = run_cli([
+        "binding-digest", "--template", str(fixture["template_path"]), "--input-artifact", str(fixture["input_paths"][0]),
+    ], capsys)
+    assert binding_rc == 0
+    assert json.loads(binding_out)["cohort_binding_sha256"] == fixture["binding"]
+    assert start_session(fixture, capsys)[0] == 0
+    answers = _release_answers(fixture, overall, first)
+    for qid, literal in answers.items():
+        rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+        assert rc == 0 and json.loads(out)["question_id"] == qid
+        assert answer(fixture, capsys, qid, literal)[0] == 0
+    expected = _completion_roundtrip(fixture, capsys, "manual-terminal", check_fake=True)
+    packet_raw = fixture["input_paths"][0].read_bytes()
+    release.validate_sheet(packet_raw, expected)
+    assert json.loads(expected)["boundary"] == release.BOUNDARY
+
+    for source in ("private-file", "ai-agent-relay", "devin-chat", "github-issue-comment", "github-pr-comment"):
+        root = tmp_path / source
+        root.mkdir()
+        fixture = setup_session(root, wiz.SCHEMA_RELEASE)
+        assert start_session(fixture, capsys)[0] == 0
+        session = fixture["session_dir"]
+        public = source.startswith("github-")
+        confirm = ("--allow-public-release-comments",) if public else ()
+        relay = ("--mediator-identity", "fixture relay") if source in ("ai-agent-relay", "devin-chat") else ()
+        raw, literal_file = root / "transcript.json", root / "literal"
+        opts = ()
+        for qid, literal in answers.items():
+            shown = _completion(fixture, capsys, "question", *opts, *confirm, source=source)
+            assert shown["question"]["question_id"] == qid
+            literal_file.write_text(literal + "\n")
+            transcript = _completion(
+                fixture, capsys, "answer", *opts, "--question-id", qid, "--answer-file", literal_file,
+                *confirm, source=source,
+            )
+            write_json(raw, transcript)
+            opts = ("--transcript", raw)
+        assert _completion(fixture, capsys, "question", *opts, *confirm, source=source)["status"] == "ready_to_validate"
+        transport = raw
+        if public:
+            transport = root / "comment.json"
+            write_json(transport, {"body": raw.read_text(), "id": 1})
+        prepared = _completion(
+            fixture, capsys, "prepare", "--transcript", transport, *confirm, *relay, source=source,
+        )
+        assert prepared["status"] == "digest_presented"
+        assert prepared["sheet_sha256"] == sha(expected)
+        assert prepared["validation_outcome"] == "valid"
+        report = json.loads((session / completion.REPORT).read_bytes())
+        assert report["validator_name"] == "release_decision_sheet"
+        assert report["validator_script_sha256"] == sha(Path(release.__file__).read_bytes())
+        assert report["input_pins"]["release_packet_sha256"] == sha(packet_raw)
+        statement = prepared["statement_format"].replace("<reviewer|adjudicator>", "reviewer").replace(
+            "<declared|not-declared>", "not-declared",
+        )
+        if public:
+            write_json(literal_file, {"body": statement, "id": 2})
+        else:
+            literal_file.write_text(statement)
+        sealed = _completion(
+            fixture, capsys, "attest", "--statement-file", literal_file,
+            "--answer-capture-index", prepared["answer_capture_index"], "--validation-index", prepared["validation_index"],
+            *confirm, *relay, source=source,
+        )
+        assert sealed["status"] == "sealed"
+        assert (session / "sealed-sheet.json").read_bytes() == expected
+        attestation = json.loads((session / completion.ATTESTATION).read_bytes())
+        assert attestation["self_declared_role"] == "reviewer"
+        assert attestation["self_declared_independence"] == "not-declared"
+        assert attestation["statement"] == statement
+        provenance = completion.provenance.verify_sheet_provenance(sheet_bytes=expected, session_dir=session)
+        assert provenance["verdict"] == "bound" and provenance["workflow"] == hi.RELEASE_DECISION
+        for artifact in (sealed, attestation, provenance, report, json.loads(expected)):
+            assert not {
+                "approval_mode", "human_approved", "production_accepted", "production_acceptance",
+                "apply_production", "signing_authority", "release_execution",
+            } & artifact.keys()
+
+
+def test_release_intake_rejects_go_with_defer_before_recording_evidence(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+    assert start_session(fixture, capsys)[0] == 0
+    answers = _release_answers(fixture, "go", "defer")
+    for qid, literal in answers.items():
+        assert answer(fixture, capsys, qid, literal)[0] == 0
+    rc, out, err = finish_session(fixture, capsys)
+    assert rc == 1 and not err and "overall go cannot override a deferred prerequisite" in out
+    first = _completion(fixture, capsys, "question")
+    transcript = tmp_path / "transcript"
+    write_json(transcript, {
+        "schema": first["schema"], "question_set_sha256": first["question_set_sha256"],
+        "generated_at_utc": first["generated_at_utc"],
+        "answers": [{"question_id": qid, "answer": answer_value} for qid, answer_value in answers.items()],
+    })
+    failure = _completion(fixture, capsys, "prepare", "--transcript", transcript, rc=1)
+    assert "overall go cannot override a deferred prerequisite" in failure["reason"]
+    session = fixture["session_dir"]
+    assert not (session / wiz.DRAFT_FILENAME).exists()
+    assert not any(session.glob("completion-*"))
+    assert not any(session.glob("capture-*"))
+    assert not any(session.glob("validation-*"))
+
+
+@pytest.mark.parametrize("field", ["maintainer", "overall", "prerequisites", "boundary", "packet_bytes", "packet_question"])
+def test_release_intake_refuses_nonblank_or_unbound_template(tmp_path, capsys, field):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+    template = fixture["template"]
+    packet_path = fixture["input_paths"][0]
+    packet = fixture["inputs"][0]
+    if field == "maintainer":
+        template["maintainer"] = PSEUDONYM
+    elif field == "overall":
+        template["overall"] = {"decision": "go", "reason": "prefilled"}
+    elif field == "prerequisites":
+        template["prerequisites"][0]["reason"] = "prefilled"
+    elif field == "boundary":
+        template["boundary"] = "release authorized"
+    elif field == "packet_bytes":
+        packet_path.write_bytes(packet_path.read_bytes() + b" ")
+    else:
+        packet["questions"][0]["answer"] = PSEUDONYM
+        template["packet_sha256"] = sha(write_json(packet_path, packet))
+    write_json(fixture["template_path"], template)
+    rc, out = start_session(fixture, capsys)
+    assert rc == 1 and ("exact blank draft" in out or "invalid release packet" in out)
+    assert not (fixture["session_dir"] / wiz.STATE_FILENAME).exists()
+
+
+@pytest.mark.parametrize("source", ["github-issue-comment", "github-pr-comment"])
+def test_release_public_paths_require_confirmation(tmp_path, capsys, source):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+    assert start_session(fixture, capsys)[0] == 0
+    for command, opts in (
+        ("question", ()), ("prepare", ("--transcript", tmp_path / "unused")),
+        ("attest", ("--statement-file", tmp_path / "unused", "--answer-capture-index", 1, "--validation-index", 1)),
+    ):
+        result = _completion(fixture, capsys, command, *opts, source=source, rc=1)
+        assert "explicit --allow-public-release-comments confirmation" in result["reason"]
+
+
+def test_release_intake_binds_original_packet_bytes_and_challenge_identity(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+    packet_path = fixture["input_paths"][0]
+    packet_raw = json.dumps(fixture["inputs"][0], separators=(",", ":")).encode()
+    packet_path.write_bytes(packet_raw)
+    template_raw = write_json(fixture["template_path"], release.draft_sheet(packet_raw))
+    binding = wiz.cohort_binding_digest(fixture["driver"], sha(template_raw), [sha(packet_raw)])
+    root = tmp_path / "initialized-session"
+    challenge = completion._i1(
+        root, "init", "--workflow", "release-decision", "--sheet-kind", "release-decision",
+        "--review-stage", "single-stage", "--reviewer-pseudonym", PSEUDONYM, "--cohort-binding-sha256", binding,
+    )
+    assert challenge["status"] == "challenge_issued"
+    fixture["session_dir"] = root
+    assert start_session(fixture, capsys)[0] == 0
+    literal = tmp_path / "identity"
+    literal.write_text("different-maintainer")
+    response = _completion(fixture, capsys, "answer", "--question-id", "maintainer", "--answer-file", literal, rc=1)
+    assert "does not match the challenge reviewer pseudonym" in response["reason"]
+    packet_path.write_bytes(release.canonical_bytes(fixture["inputs"][0]))
+    assert _completion(fixture, capsys, "question", rc=1)["status"] == "error"
 
 
 @pytest.mark.parametrize("bad", [
