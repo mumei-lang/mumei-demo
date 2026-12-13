@@ -19,16 +19,37 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment as ec  # noqa: E402
+import positive_control_adjudication_common as common  # noqa: E402
 import werkzeug_positive_control_adjudication as adj  # noqa: E402
 
 VALIDATION_SCHEMA = "mumei-demo.werkzeug-positive-control-adjudication-validation/v0"
 
 
-def validate(path: Path, evidence_root: Path, sheet_bytes: bytes | None = None) -> dict:
+def validate(
+    path: Path,
+    evidence_root: Path,
+    sheet_bytes: bytes | None = None,
+    *,
+    fail_on_permission_error: bool = False,
+) -> dict:
     """Validate an adjudication artifact. When ``sheet_bytes`` is supplied those
     exact bytes — never a re-read of the mutable path — are parsed and scored,
     so a caller can close the byte-identity invariant across provenance
     binding, validation, and completeness scoring (read-once closure)."""
+    try:
+        return _validate(path, evidence_root, sheet_bytes)
+    except (PermissionError, common.InputPermissionError) as exc:
+        if fail_on_permission_error:
+            raise
+        return _permission_failure(path, exc)
+
+
+def _permission_failure(path: Path, exc: PermissionError | common.InputPermissionError) -> dict:
+    problem = str(exc) if isinstance(exc, common.InputPermissionError) else f"input unreadable: {exc}"
+    return report(path, [problem], "invalid")
+
+
+def _validate(path: Path, evidence_root: Path, sheet_bytes: bytes | None) -> dict:
     problems: list[str] = []
     # Zero-read containment closure for the sheet itself: a final symlink or
     # any symlinked parent component is rejected before the path is ever
@@ -37,8 +58,8 @@ def validate(path: Path, evidence_root: Path, sheet_bytes: bytes | None = None) 
     if containment:
         problems.extend(f"adjudication artifact containment violation: {problem}" for problem in containment)
         return report(path, problems, "invalid")
+    raw = sheet_bytes if sheet_bytes is not None else path.read_bytes()
     try:
-        raw = sheet_bytes if sheet_bytes is not None else path.read_bytes()
         doc = adj.strict_loads(raw)
     except (ValueError, UnicodeDecodeError) as exc:
         problems.append(f"strict JSON parse failure: {exc}")
@@ -60,6 +81,8 @@ def validate(path: Path, evidence_root: Path, sheet_bytes: bytes | None = None) 
         completeness = None
         if outcome == "valid":
             completeness = adj.adjudication_completeness(doc, adj.derive_packet_rows(evidence_root))
+    except common.InputPermissionError:
+        raise
     except ValueError as exc:
         # Closed pinned-evidence reads are containment-closed: a symlinked,
         # non-regular, or pin-diverging machine artifact is a controlled
@@ -127,7 +150,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
-    result = validate(args.artifact, evidence_root)
+    try:
+        result = validate(args.artifact, evidence_root, fail_on_permission_error=True)
+    except (PermissionError, common.InputPermissionError) as exc:
+        result = _permission_failure(args.artifact, exc)
+        print(json.dumps(result, sort_keys=True))
+        return 1
     payload = report_bytes(result)
     if args.out is not None:
         # verify-first: the write happens only after validation has completed,

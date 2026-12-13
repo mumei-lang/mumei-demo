@@ -224,11 +224,25 @@ def pinned_input_read_problems(path: Path) -> list[str]:
     return problems
 
 
+class InputPermissionError(ValueError):
+    """An input could not be inspected or read because access was denied."""
+
+
+def _read_input_bytes(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except PermissionError as exc:
+        raise InputPermissionError(f"input unreadable: {path}: {exc.strerror or exc}") from exc
+
+
 def read_pinned_input_bytes(path: Path) -> bytes:
-    problems = pinned_input_read_problems(path)
+    try:
+        problems = pinned_input_read_problems(path)
+    except PermissionError as exc:
+        raise InputPermissionError(f"pinned input unreadable: {path}: {exc.strerror or exc}") from exc
     if problems:
         raise ValueError("pinned input containment violation: " + "; ".join(problems))
-    return path.read_bytes()
+    return _read_input_bytes(path)
 
 
 def strict_load_pinned(path: Path) -> Any:
@@ -364,14 +378,17 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
         for entry in target["files"]:
             rel = f"inputs/{run_side}/" + str(entry["path"])
             path = evidence_root / rel
-            if not path.is_file():
-                problems.append(f"pinned input missing: {rel}")
-                continue
-            closure = pinned_input_read_problems(path)
+            try:
+                if not path.is_file():
+                    problems.append(f"pinned input missing: {rel}")
+                    continue
+                closure = pinned_input_read_problems(path)
+            except PermissionError as exc:
+                raise InputPermissionError(f"pinned input unreadable: {path}: {exc.strerror or exc}") from exc
             if closure:
                 problems.extend(closure)
                 continue
-            raw = path.read_bytes()
+            raw = _read_input_bytes(path)
             if sha256_bytes(raw) != entry.get("sha256") or len(raw) != entry.get("bytes"):
                 problems.append(f"pinned input bytes differ from the pre-registered target manifest: {rel}")
     return problems

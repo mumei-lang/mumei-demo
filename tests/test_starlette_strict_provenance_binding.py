@@ -301,9 +301,9 @@ def test_strict_scoring_and_pins_use_verified_bytes_after_path_replacement(tmp_p
         sheet.write_bytes(replacement)
         return real_verify(sheet_bytes=sheet_bytes, session_dir=session_dir)
 
-    def validate(path, evidence_root, sheet_bytes=None):
+    def validate(path, evidence_root, sheet_bytes=None, **kwargs):
         validated.append(sheet_bytes)
-        return real_validate(path, evidence_root, sheet_bytes=sheet_bytes)
+        return real_validate(path, evidence_root, sheet_bytes=sheet_bytes, **kwargs)
 
     monkeypatch.setattr(Path, "read_bytes", read)
     monkeypatch.setattr(vsp, "verify_sheet_provenance", verify)
