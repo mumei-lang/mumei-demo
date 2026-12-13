@@ -168,6 +168,60 @@ def require_object_shape(obj: object, label: str, required: dict[str, type]) -> 
     return obj
 
 
+def require_dict_rows(rows: list, label: str) -> None:
+    """Nested list-member closure: every row the report subscripts must be an
+    object — a null/string/list row is a controlled shape violation, never an
+    uncaught TypeError/AttributeError."""
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError(f"pinned evidence shape violation: {label} row {index} is not a JSON object")
+
+
+def validate_audit_nested_shape(audit: dict, label: str) -> None:
+    """Member-level closure for the nested audit members the report consumes.
+
+    The report narrates extraction/verification/file-level measurement surfaces
+    derived from these members; wrong-shape valid JSON (null extraction_summary,
+    null file_results, non-object finding entries) must fail closed with no
+    report rather than crash with an uncaught AttributeError or produce a
+    measurement-complete rc0 narrative. Only members the report actually
+    consumes are validated — no broader schema normativity."""
+    for index, finding in enumerate(audit["findings"]):
+        if not isinstance(finding, dict):
+            raise ValueError(
+                f"pinned evidence shape violation: {label} findings entry {index} is not a JSON object"
+            )
+    extraction = audit.get("extraction_summary")
+    if not isinstance(extraction, dict):
+        raise ValueError(
+            f"pinned evidence shape violation: {label} member 'extraction_summary' missing or not a dict"
+        )
+    if not isinstance(extraction.get("status"), str):
+        raise ValueError(
+            f"pinned evidence shape violation: {label} extraction_summary member 'status' missing or not a str"
+        )
+    for key in ("full_count", "partial_count", "failed_count"):
+        value = extraction.get(key)
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise ValueError(
+                f"pinned evidence shape violation: {label} extraction_summary member {key!r} missing or not an int"
+            )
+    if not isinstance(audit.get("errors"), list):
+        raise ValueError(
+            f"pinned evidence shape violation: {label} member 'errors' missing or not a list"
+        )
+    file_results = audit.get("file_results")
+    if not isinstance(file_results, list):
+        raise ValueError(
+            f"pinned evidence shape violation: {label} member 'file_results' missing or not a list"
+        )
+    for index, row in enumerate(file_results):
+        if not isinstance(row, dict):
+            raise ValueError(
+                f"pinned evidence shape violation: {label} file_results row {index} is not a JSON object"
+            )
+
+
 def build_report(repo_root: Path) -> str:
     root = repo_root / ARTIFACT_ROOT
     manifest = require_object_shape(
@@ -196,6 +250,10 @@ def build_report(repo_root: Path) -> str:
         )
         for run_id in RUN_IDS
     }
+    for run_id in RUN_IDS:
+        validate_audit_nested_shape(audits[run_id], f"{run_id}.audit.json")
+    require_dict_rows(triage["rows"], "triage_verdicts.json rows")
+    require_dict_rows(run_manifest["runs"], "run_manifest.json runs")
     # False exact-echo narrative prevention: the report claims the run_manifest
     # toolchain object is an exact echo of the pre-registered target manifest
     # toolchain object — verify the claim or fail closed rather than narrate it.

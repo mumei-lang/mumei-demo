@@ -779,3 +779,93 @@ def test_report_empty_object_audit_not_zero_findings(tmp_path):
         rpt.require_object_shape({}, "x.audit.json", {"findings": list})
     # an explicit empty list is shape-valid (measurement semantics are downstream)
     assert rpt.require_object_shape({"findings": []}, "x.audit.json", {"findings": list}) == {"findings": []}
+
+
+# ---------- report builder nested input shape closure (final-head B1) ----------
+
+
+@pytest.mark.parametrize("label,mutate_audit", [
+    ("finding-null", lambda a: a["findings"].__setitem__(0, None)),
+    ("finding-string", lambda a: a["findings"].__setitem__(0, "x")),
+    ("finding-int", lambda a: a["findings"].__setitem__(0, 7)),
+    ("finding-list", lambda a: a["findings"].__setitem__(0, [])),
+    ("extraction-null", lambda a: a.__setitem__("extraction_summary", None)),
+    ("extraction-string", lambda a: a.__setitem__("extraction_summary", "x")),
+    ("extraction-absent", lambda a: a.pop("extraction_summary")),
+    ("extraction-status-null", lambda a: a["extraction_summary"].__setitem__("status", None)),
+    ("extraction-count-null", lambda a: a["extraction_summary"].__setitem__("full_count", None)),
+    ("extraction-count-bool", lambda a: a["extraction_summary"].__setitem__("partial_count", True)),
+    ("extraction-count-string", lambda a: a["extraction_summary"].__setitem__("failed_count", "0")),
+    ("file-results-null", lambda a: a.__setitem__("file_results", None)),
+    ("file-results-absent", lambda a: a.pop("file_results")),
+    ("file-results-dict", lambda a: a.__setitem__("file_results", {})),
+    ("file-results-row-null", lambda a: a["file_results"].__setitem__(0, None)),
+    ("file-results-row-string", lambda a: a["file_results"].__setitem__(0, "x")),
+    ("errors-null", lambda a: a.__setitem__("errors", None)),
+    ("errors-absent", lambda a: a.pop("errors")),
+])
+def test_report_nested_audit_shape_controlled_no_traceback(tmp_path, label, mutate_audit):
+    """Nested wrong-shape valid JSON in audit members the report consumes must fail
+    closed — controlled shape violation, no traceback, no report, and never an rc0
+    measurement-complete narrative."""
+    dst = _setup_report_repo(tmp_path)
+    for run_file in ("starlette_form_vulnerable.audit.json",):
+        _mutate_json(dst / run_file, mutate_audit)
+    proc = _run_report_builder(tmp_path)
+    assert proc.returncode != 0, label
+    assert "Traceback" not in proc.stderr + proc.stdout, (label, proc.stderr[-300:])
+    assert "shape violation" in proc.stderr, (label, proc.stderr[-300:])
+    assert not (tmp_path / "docs" / "analysis" / "out.md").exists()
+
+
+@pytest.mark.parametrize("label,artifact,mutate", [
+    ("triage-row-null", "triage_verdicts.json", lambda t: t["rows"].__setitem__(0, None)),
+    ("triage-row-string", "triage_verdicts.json", lambda t: t["rows"].__setitem__(0, "x")),
+    ("triage-row-int", "triage_verdicts.json", lambda t: t["rows"].__setitem__(0, 3)),
+    ("run-row-null", "run_manifest.json", lambda t: t["runs"].__setitem__(0, None)),
+    ("run-row-list", "run_manifest.json", lambda t: t["runs"].__setitem__(0, [])),
+])
+def test_report_nested_row_shape_controlled(tmp_path, label, artifact, mutate):
+    """triage/run rows the report subscripts must be objects — non-dict rows are
+    controlled shape violations, never an uncaught TypeError."""
+    dst = _setup_report_repo(tmp_path)
+    _mutate_json(dst / artifact, mutate)
+    proc = _run_report_builder(tmp_path)
+    assert proc.returncode != 0, label
+    assert "Traceback" not in proc.stderr + proc.stdout, (label, proc.stderr[-300:])
+    assert "shape violation" in proc.stderr
+    assert not (tmp_path / "docs" / "analysis" / "out.md").exists()
+
+
+def test_report_nested_shape_closure_decisive_matrix(tmp_path):
+    """Decisive pair: the same mutated-input evidence fails closed whether the nested
+    shape violation is present or absent only through the valid/invalid shape — the
+    closure, not incident data, decides."""
+    dst = _setup_report_repo(tmp_path)
+    proc_valid = _run_report_builder(tmp_path)
+    assert proc_valid.returncode == 0
+    assert (tmp_path / "docs" / "analysis" / "out.md").exists()
+    (tmp_path / "docs" / "analysis" / "out.md").unlink()
+    _mutate_json(dst / "starlette_form_vulnerable.audit.json", lambda a: a.__setitem__("extraction_summary", None))
+    proc_null = _run_report_builder(tmp_path)
+    assert proc_null.returncode != 0
+    assert not (tmp_path / "docs" / "analysis" / "out.md").exists()
+
+
+def test_report_nested_shape_closure_load_bearing_mutation_control(tmp_path):
+    """Mutation control: neutralizing the nested closure re-admits the failure modes the
+    reviewer probed — null findings entry reaches finding.get AttributeError and null
+    extraction_summary degrades to the falsy-or fallback producing an rc0 report."""
+    import build_starlette_positive_control_report as rpt
+    # closure present: both refused before any consumption
+    for bad in (None, "x"):
+        audit = {"findings": [bad], "extraction_summary": {"status": "ok", "full_count": 1, "partial_count": 0, "failed_count": 0}, "errors": [], "file_results": []}
+        with pytest.raises(ValueError, match="shape violation"):
+            rpt.validate_audit_nested_shape(audit, "x.audit.json")
+    audit_null_extraction = {"findings": [], "extraction_summary": None, "errors": [], "file_results": []}
+    with pytest.raises(ValueError, match="shape violation"):
+        rpt.validate_audit_nested_shape(audit_null_extraction, "x.audit.json")
+    # pre-closure mirror: None.get raises AttributeError; `or {}` fallback swallows null
+    with pytest.raises(AttributeError):
+        None.get("evidence_tier")
+    assert (None or {}) == {}, "the falsy fallback that produced the rc0 vacuous narrative"

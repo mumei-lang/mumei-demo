@@ -409,8 +409,20 @@ read-once bytes (verify bytes == scoring bytes == pinned bytes), and the
 sheet's sha256 and byte count are pinned in the report whenever a sheet is
 supplied.
 
+The execution report builder applies the same closure to the nested
+evidence members it consumes: non-object entries in audit `findings`,
+triage `rows`, or run-manifest `runs`, and missing or wrong-typed
+`extraction_summary` (object with string `status` and integer
+`full_count`/`partial_count`/`failed_count`), `errors` (list), or
+`file_results` (list of objects) are controlled shape violations with no
+report written — never an uncaught AttributeError/TypeError traceback,
+and wrong-shape valid JSON never produces an rc0 measurement-complete
+narrative. Only members the report actually consumes are validated; no
+broader schema normativity is imposed.
+
 ## 8. Changelog
 
+- 2026-12-13: updated to final exact behavior — execution-report nested member-level shape closure (audit findings entries, extraction_summary/errors/file_results member types, triage/run row object validation) controlled with no traceback and no vacuous measurement-complete report recorded.
 - 2026-12-13: updated to post-hardening exact behavior — member-level nested shape closure (triage row/audit finding typed members, shared with werkzeug via the common module), exact pin-set closure (run-set equality, partial/run-level omission and unexpected entries controlled; duplicate entries exact semantics documented), and execution-report input shape closure with exact-echo verification (wrong-shape audits/manifests never produce a measurement-complete report) recorded.
 - 2026-12-13: updated to post-hardening exact behavior — pinned-evidence shape closure (wrong-top-level-shape controlled violation, vacuous pin obligation refusal, triage rows shape validation) and execution-report enumeration containment (symlinked parent/final/broken/non-regular tree entries controlled, never silent digest-pin row omission) recorded.
 - 2026-12-13: updated to post-hardening exact behavior — validator zero-read input closure (final/parent/broken symlink and non-regular refusal before open, absent distinct), read-once sheet byte identity, containment-closed pinned-evidence reads in validation and closeout, controlled strict-JSON/containment failures without tracebacks, and closeout adjudication-sheet sha256/byte-count pinning recorded.
