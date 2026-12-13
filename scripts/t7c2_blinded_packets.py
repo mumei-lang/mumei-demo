@@ -50,6 +50,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment  # noqa: E402
+import scored_sheet_execution as execution  # noqa: E402
 import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 from typing import Any
 
@@ -1886,6 +1887,7 @@ def build_parser() -> argparse.ArgumentParser:
         "to its sealed I1 session directory; repeat once per sheet. When present, every sheet must bind "
         "or the scorer exits nonzero without writing any report",
     )
+    execution.add_arguments(score)
     return parser
 
 
@@ -2037,13 +2039,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "score":
         try:
+            bound = execution.prepare(args, "t7c2", [Path(path).expanduser() for path in args.verdicts])
+        except execution.ExecutionBindingError as exc:
+            return execution.refuse(str(exc))
+        try:
             manifest_bytes = Path(args.manifest).expanduser().read_bytes()
             answer_key_bytes = Path(args.answer_key).expanduser().read_bytes()
-            verdict_bytes_list = [Path(p).expanduser().read_bytes() for p in args.verdicts]
+            verdict_bytes_list = (
+                [sheet.raw for sheet in bound.sheets] if bound is not None
+                else [Path(p).expanduser().read_bytes() for p in args.verdicts]
+            )
             manifest = _loads_json_strict(manifest_bytes.decode("utf-8"))
             answer_key = _loads_json_strict(answer_key_bytes.decode("utf-8"))
             sheets = [_loads_json_strict(b.decode("utf-8")) for b in verdict_bytes_list]
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        except (OSError, ValueError, RecursionError) as exc:
+            if bound is not None:
+                return execution.refuse(f"cannot read scoring input JSON: {exc}")
+            if isinstance(exc, RecursionError):
+                raise
             print(f"Error: cannot read input JSON: {exc}", file=sys.stderr)
             return 1
 
@@ -2066,7 +2079,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 return 1
 
-        verdict_artifact_sha256s: list[str] = []
+        verdict_artifact_sha256s = [s.proof()["verdict_sha256"] for s in bound.sheets] if bound is not None else []
         if strict_pairs:
             for sheet_path, sheet_bytes in zip(args.verdicts, verdict_bytes_list):
                 verdict = sheet_provenance.verify_sheet_provenance(
@@ -2081,20 +2094,29 @@ def main(argv: list[str] | None = None) -> int:
                     return 1
                 verdict_artifact_sha256s.append(_sha256_bytes(sheet_provenance.verdict_canonical_bytes(verdict)))
 
-        report = score_reviewer_verdicts(
-            manifest=manifest,
-            answer_key=answer_key,
-            verdict_sheets=sheets,
-            manifest_sha256=_sha256_bytes(manifest_bytes),
-            answer_key_sha256=_sha256_bytes(answer_key_bytes),
-            verdict_sheet_sha256s=[_sha256_bytes(b) for b in verdict_bytes_list],
-        )
-        if strict_pairs:
+        try:
+            report = score_reviewer_verdicts(
+                manifest=manifest,
+                answer_key=answer_key,
+                verdict_sheets=sheets,
+                manifest_sha256=_sha256_bytes(manifest_bytes),
+                answer_key_sha256=_sha256_bytes(answer_key_bytes),
+                verdict_sheet_sha256s=[_sha256_bytes(b) for b in verdict_bytes_list],
+            )
+        except (AttributeError, TypeError, ValueError, OverflowError, RecursionError):
+            if bound is not None:
+                return execution.refuse("invalid scoring input")
+            raise
+        if strict_pairs or bound is not None:
             report["provenance_binding"] = {
                 "mode": "strict",
                 "verdict_artifact_sha256s": verdict_artifact_sha256s,
                 "boundary": PROVENANCE_BINDING_BOUNDARY,
             }
+        if bound is not None:
+            if report["t7_c2_status"] != "measured":
+                return execution.refuse("; ".join(report["problems"][:30]))
+            report["execution_binding"] = bound.binding()
         rendered = _canonical_json_bytes(report).decode("utf-8")
         if args.output:
             out_path = Path(args.output).expanduser()
@@ -2104,8 +2126,12 @@ def main(argv: list[str] | None = None) -> int:
                 *(Path(p).expanduser().resolve() for p in args.verdicts),
             }
             if out_path.resolve() in input_paths:
+                if bound is not None:
+                    return execution.refuse("--output must not alias a scoring input")
                 print("Error: --output must not overwrite an input JSON file", file=sys.stderr)
                 return 1
+            if bound is not None:
+                return bound.finish(rendered.encode("utf-8"))
             out_path.parent.mkdir(parents=True, exist_ok=True)
             if strict_pairs:
                 # Strict provenance-binding mode is write-once evidence: a differing

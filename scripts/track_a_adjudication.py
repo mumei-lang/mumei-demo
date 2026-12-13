@@ -29,6 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment  # noqa: E402
+import scored_sheet_execution as execution  # noqa: E402
 import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 from typing import Any
 
@@ -1114,9 +1115,27 @@ def validate_adjudication_blinded_carryover(
 
 
 def score(args: argparse.Namespace) -> int:
+    try:
+        bound = execution.prepare(args, "track-a", [Path(path) for path in args.adjudications])
+    except execution.ExecutionBindingError as exc:
+        return execution.refuse(str(exc))
     coordinator_dir = Path(args.coordinator_dir)
-    manifest, answer_key, problems = load_coordinator(coordinator_dir)
+    manifest_path = coordinator_dir / "manifest.json"
+    answer_path = coordinator_dir / "answer-key.json"
+    if bound is None:
+        manifest, answer_key, problems = load_coordinator(coordinator_dir)
+    else:
+        try:
+            manifest_bytes = manifest_path.read_bytes()
+            answer_bytes = answer_path.read_bytes()
+            manifest = strict_json_loads_bytes(manifest_bytes, str(manifest_path))
+            answer_key = strict_json_loads_bytes(answer_bytes, str(answer_path))
+        except (OSError, ValueError) as exc:
+            return execution.refuse(f"coordinator input error: {exc}")
+        problems = validate_cross_manifest_answer(manifest, answer_key, answer_bytes)
     if problems:
+        if bound is not None:
+            return execution.refuse("; ".join(problems[:30]))
         for problem in problems:
             print(f"track-a adjudication: {problem}", file=sys.stderr)
         return 2
@@ -1124,19 +1143,30 @@ def score(args: argparse.Namespace) -> int:
     blinded: dict[str, tuple[Path, dict[str, Any], str]] = {}
     for raw in args.blinded_verdicts:
         path = Path(raw)
-        sheet, sheet_problems = load_valid_blinded_sheet(path, manifest)
+        if bound is None:
+            sheet, sheet_problems = load_valid_blinded_sheet(path, manifest)
+        else:
+            try:
+                raw_blinded = path.read_bytes()
+                sheet = strict_json_loads_bytes(raw_blinded, str(path))
+            except (OSError, ValueError) as exc:
+                problems.append(f"{path}: input error {exc}")
+                continue
+            sheet_problems = validate_blinded_sheet(sheet, manifest, str(path))
         if sheet_problems:
             problems.extend(sheet_problems)
         elif sheet["reviewer_id"] in blinded:
             problems.append(f"duplicate blinded sheet for reviewer {sheet['reviewer_id']}")
         else:
-            blinded[sheet["reviewer_id"]] = (path, sheet, sha256_file(path))
+            blinded[sheet["reviewer_id"]] = (
+                path, sheet, sha256_bytes(raw_blinded) if bound is not None else sha256_file(path),
+            )
     adjudications: dict[str, tuple[Path, dict[str, Any], str]] = {}
     adjudication_bytes: dict[str, bytes] = {}
-    for raw in args.adjudications:
+    for index, raw in enumerate(args.adjudications):
         path = Path(raw)
         try:
-            raw_sheet_bytes = path.read_bytes()
+            raw_sheet_bytes = bound.sheets[index].raw if bound is not None else path.read_bytes()
         except OSError as exc:
             problems.append(f"{path}: input error {exc}")
             continue
@@ -1166,7 +1196,7 @@ def score(args: argparse.Namespace) -> int:
             problems.append(f"adjudication reviewer {reviewer} does not pin the submitted blinded sheet bytes")
         else:
             problems.extend(validate_adjudication_blinded_carryover(sheet, blinded_entry[1], f"adjudication reviewer {reviewer}"))
-    manifest_digest = sha256_file(coordinator_dir / "manifest.json")
+    manifest_digest = sha256_bytes(manifest_bytes) if bound is not None else sha256_file(manifest_path)
     for reviewer, (_, sheet, _) in adjudications.items():
         if sheet.get("manifest_sha256") != manifest_digest:
             problems.append(f"adjudication reviewer {reviewer} pins a different manifest")
@@ -1189,6 +1219,8 @@ def score(args: argparse.Namespace) -> int:
                 "strict provenance binding requires exactly one --sheet-provenance pair per --adjudications sheet"
             )
     if problems:
+        if bound is not None:
+            return execution.refuse("; ".join(problems[:30]))
         for problem in problems[:30]:
             print(f"track-a adjudication: {problem}", file=sys.stderr)
         if len(problems) > 30:
@@ -1202,15 +1234,16 @@ def score(args: argparse.Namespace) -> int:
     # are upstream inputs to the adjudication sheets (carryover-pinned by
     # byte digest) and are intentionally not bound themselves.
     sheet_bindings: dict[str, dict[str, str | None]] = {}
-    if strict_pairs:
+    if strict_pairs or bound is not None:
         by_path = {entry[0]: reviewer for reviewer, entry in adjudications.items()}
-        for raw in sorted(strict_pairs):
+        sources = args.adjudications if bound is not None else sorted(strict_pairs)
+        for index, raw in enumerate(sources):
             path = Path(raw)
             reviewer = by_path[path]
             # Read-once byte identity closure: the bytes verified here are the
             # exact bytes object already parsed for validation and scored below,
             # so a swapped-on-disk file cannot bind stale verified bytes.
-            verdict = sheet_provenance.verify_sheet_provenance(
+            verdict = bound.sheets[index].verdict if bound is not None else sheet_provenance.verify_sheet_provenance(
                 sheet_bytes=adjudication_bytes[raw],
                 session_dir=Path(strict_pairs[raw]).expanduser(),
             )
@@ -1293,12 +1326,12 @@ def score(args: argparse.Namespace) -> int:
         "inter_rater": inter_rater,
         "digest_pins": {
             "manifest_sha256": manifest_digest,
-            "answer_key_sha256": sha256_file(coordinator_dir / "answer-key.json"),
+            "answer_key_sha256": sha256_bytes(answer_bytes) if bound is not None else sha256_file(answer_path),
             "blinded_verdicts": {reviewer: entry[2] for reviewer, entry in sorted(blinded.items())},
             "finding_adjudications": {reviewer: entry[2] for reviewer, entry in sorted(adjudications.items())},
         },
         "provenance_binding": {
-            "mode": "strict" if strict_pairs else "unbound",
+            "mode": "strict" if strict_pairs or bound is not None else "unbound",
             "sheets": sheet_bindings,
             "boundary": PROVENANCE_BINDING_BOUNDARY,
         },
@@ -1312,6 +1345,11 @@ def score(args: argparse.Namespace) -> int:
     if finding_total != manifest["machine_positive_row_count"]:
         score_doc["status"] = "not-measurable"
         score_doc["not_measurable_reason"] = "adjudicated machine positive row count does not match manifest"
+    if bound is not None:
+        if score_doc["status"] != "measured":
+            return execution.refuse("scorer did not measure the complete plan inventory")
+        score_doc["execution_binding"] = bound.binding()
+        return bound.finish(canonical_bytes(score_doc))
     out = Path(args.output)
     if strict_pairs:
         # Strict provenance-binding mode is write-once evidence: a differing
@@ -1361,6 +1399,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--adjudications sheet; an unbound sheet exits nonzero and no score output is written.",
     )
     sc.add_argument("--output", required=True)
+    execution.add_arguments(sc)
     sc.set_defaults(func=score)
     return parser
 

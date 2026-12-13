@@ -25,9 +25,11 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment as ec  # noqa: E402
+import scored_sheet_execution as execution  # noqa: E402
 import starlette_positive_control_adjudication as adj  # noqa: E402
 import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 from build_starlette_positive_control_adjudication_packet import PACKET_NAME, TEMPLATE_NAME  # noqa: E402
+from positive_control_adjudication_common import InputPermissionError  # noqa: E402
 from validate_starlette_positive_control_adjudication import validate  # noqa: E402
 
 DEFAULT_OUTPUT = Path("docs/analysis/2026-12-12-starlette-positive-control-closeout.md")
@@ -46,13 +48,20 @@ def pin_row_bytes(rel: str, raw: bytes) -> str:
     return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
 
 
+def sheet_read_problems(adjudication_path: Path) -> list[str]:
+    try:
+        return adj.pinned_input_read_problems(adjudication_path)
+    except PermissionError as exc:
+        raise SystemExit(f"adjudication sheet unreadable: {adjudication_path}: {exc}") from None
+
+
 def read_sheet_bytes_once(adjudication_path: Path) -> bytes:
     """The single read of the adjudication sheet bytes for one closeout
     invocation — containment-closed (symlink components and non-regular
     targets rejected before opening) and controlled (no uncaught tracebacks).
     Every consumer — provenance binding, validation, completeness scoring,
     and digest pinning — must use these exact bytes."""
-    problems = adj.pinned_input_read_problems(adjudication_path)
+    problems = sheet_read_problems(adjudication_path)
     if problems:
         raise SystemExit(f"adjudication sheet containment violation: {'; '.join(problems)}") from None
     try:
@@ -89,8 +98,13 @@ def status_line(adjudication_state: str) -> str:
         raise SystemExit(f"unknown adjudication state for status derivation: {adjudication_state!r}") from None
 
 
-def provenance_binding_section(adjudication_path: Path | None, sheet_bytes: bytes | None, session_dir: Path | None) -> str:
-    if session_dir is None:
+def provenance_binding_section(
+    adjudication_path: Path | None,
+    sheet_bytes: bytes | None,
+    session_dir: Path | None,
+    verdict: dict | None = None,
+) -> str:
+    if session_dir is None and verdict is None:
         return """## 3. Provenance binding state
 
 No provenance binding check was performed. Whether the supplied adjudication
@@ -99,9 +113,10 @@ is `not_established`. Opt in with `--sheet-provenance DIR` and `--adjudication`.
 """
     if adjudication_path is None or sheet_bytes is None:
         raise SystemExit("--sheet-provenance requires --adjudication")
-    if adj.path_has_symlink_component(session_dir):
-        raise SystemExit("strict provenance binding unbound: session path has a symlink component")
-    verdict = sheet_provenance.verify_sheet_provenance(sheet_bytes=sheet_bytes, session_dir=session_dir)
+    if verdict is None:
+        if adj.path_has_symlink_component(session_dir):
+            raise SystemExit("strict provenance binding unbound: session path has a symlink component")
+        verdict = sheet_provenance.verify_sheet_provenance(sheet_bytes=sheet_bytes, session_dir=session_dir)
     if verdict["verdict"] != "bound":
         raise SystemExit(f"strict provenance binding unbound for {adjudication_path}: {verdict['failure_reason']}")
     if verdict["workflow"] != "starlette-positive-control":
@@ -135,10 +150,18 @@ def build_closeout(
     adjudication_bytes: bytes | None = None,
     *,
     sheet_provenance_dir: Path | None = None,
+    bound: execution.BoundExecution | None = None,
 ) -> str:
+    if bound is not None:
+        adjudication_bytes = bound.sheets[0].raw
     if sheet_provenance_dir is not None and adjudication_path is not None and adjudication_bytes is None:
         adjudication_bytes = read_sheet_bytes_once(adjudication_path)
-    binding_section = provenance_binding_section(adjudication_path, adjudication_bytes, sheet_provenance_dir)
+    binding_section = provenance_binding_section(
+        adjudication_path, adjudication_bytes, sheet_provenance_dir,
+        verdict=bound.sheets[0].verdict if bound is not None else None,
+    )
+    if bound is not None:
+        binding_section += bound.markdown()
 
     triage_path = evidence_root / "triage_verdicts.json"
     try:
@@ -164,15 +187,22 @@ def build_closeout(
         "the pre-registered independent human adjudication has not been performed"
     )
     if adjudication_path is not None:
-        if adjudication_bytes is None and not adj.pinned_input_read_problems(adjudication_path):
+        if adjudication_bytes is None and not sheet_read_problems(adjudication_path):
             # Direct library callers get the same read-once closure the CLI
             # enforces: one controlled read whose bytes drive validation,
             # completeness scoring, and digest pinning. Sheets failing the
             # containment closure stay unread here so the validator reports
             # its controlled invalid outcome for symlink/absent inputs.
             adjudication_bytes = read_sheet_bytes_once(adjudication_path)
-        result = validate(adjudication_path, evidence_root, sheet_bytes=adjudication_bytes)
+        try:
+            result = validate(
+                adjudication_path, evidence_root, sheet_bytes=adjudication_bytes, fail_on_permission_error=True
+            )
+        except (PermissionError, InputPermissionError) as exc:
+            raise SystemExit(f"input read failure; no report written: {exc}") from None
         if result["outcome"] != "valid":
+            if bound is not None:
+                raise execution.ExecutionBindingError("plan sheet is invalid for Starlette scoring")
             adjudication_note = (
                 f"Supplied adjudication artifact `{adjudication_path}` is invalid and is not scored: "
                 + "; ".join(result["problems"][:5])
@@ -216,7 +246,7 @@ def build_closeout(
             if not path.is_file():
                 raise SystemExit(f"generated artifact missing; run the packet builder first: {path}")
             pins.append(pin_row(f"proofs/starlette_positive_control_adjudication/{name}", path))
-    except ValueError as exc:
+    except (PermissionError, ValueError) as exc:
         raise SystemExit(f"pinned evidence containment violation; no report written: {exc}") from None
     if adjudication_bytes is not None:
         # The raw adjudication sheet bytes this report derives the adjudication
@@ -344,6 +374,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="opt into verify-first binding of the exact --adjudication bytes to a sealed Starlette I1 session in DIR",
     )
     parser.add_argument("--output", type=Path, default=None)
+    execution.add_arguments(parser)
     parser.add_argument("--check", action="store_true", help="verify the committed report matches regeneration without writing")
     return parser
 
@@ -352,17 +383,36 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
     packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
-    output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
+    try:
+        bound = execution.prepare(
+            args, "starlette-positive-control", [args.adjudication] if args.adjudication is not None else [],
+        )
+    except execution.ExecutionBindingError as exc:
+        return execution.refuse(str(exc))
+    output = bound.output if bound is not None else (args.output or (REPO_ROOT / DEFAULT_OUTPUT))
     containment = adj.output_containment_problems(output, evidence_root)
     if containment:
+        if bound is not None:
+            return execution.refuse("; ".join(containment))
         raise SystemExit("output containment violation: " + "; ".join(containment))
 
-    sheet_bytes = read_sheet_bytes_once(args.adjudication) if args.adjudication is not None else None
-    text = build_closeout(
-        REPO_ROOT, evidence_root, packet_dir, args.adjudication,
-        adjudication_bytes=sheet_bytes, sheet_provenance_dir=args.sheet_provenance,
-    )
+    try:
+        sheet_bytes = (
+            read_sheet_bytes_once(args.adjudication) if bound is None and args.adjudication is not None else None
+        )
+        text = build_closeout(
+            REPO_ROOT, evidence_root, packet_dir, args.adjudication,
+            adjudication_bytes=sheet_bytes, sheet_provenance_dir=args.sheet_provenance, bound=bound,
+        )
+    except execution.ExecutionBindingError as exc:
+        return execution.refuse(str(exc))
+    except (SystemExit, OSError, RecursionError):
+        if bound is not None:
+            return execution.refuse("Starlette scoring evidence invalid or unreadable")
+        raise
     payload = text.encode("utf-8")
+    if bound is not None:
+        return bound.finish(payload)
 
     if args.check:
         if not output.is_file():
