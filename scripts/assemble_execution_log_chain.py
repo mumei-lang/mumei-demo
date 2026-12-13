@@ -32,6 +32,87 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _strict_object_pairs(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate object key {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _reject_nonfinite_constant(value):
+    raise ValueError(f"non-finite JSON constant {value!r}")
+
+
+def _strict_float(value):
+    parsed = float(value)
+    if not (parsed == parsed and parsed not in (float("inf"), float("-inf"))):
+        raise ValueError(f"JSON float {value!r} overflows to non-finite")
+    return parsed
+
+
+def strict_json_loads_bytes(raw: bytes, label: str):
+    """Strict JSON input: UTF-8, no duplicate keys, no NaN/Infinity literals,
+    no float overflow to non-finite. Raises ValueError on any violation."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{label}: invalid UTF-8") from exc
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_object_pairs,
+            parse_constant=_reject_nonfinite_constant,
+            parse_float=_strict_float,
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{label}: malformed JSON: {exc}") from exc
+
+
+def load_top_object(path: Path, label: str, warnings: list):
+    """Strict-parse a top-level evidence file into a dict, or degrade fail-closed.
+
+    Absent, containment-refused, unreadable, malformed/non-strict JSON,
+    non-object, or empty-object top-level values never raise: each produces
+    an explicit distinguishing warning and returns None so the file's events
+    are omitted. A present-but-malformed file is never misreported as
+    absent, and a broken symlink is contamination — never absence.
+
+    Read closure runs before any byte is read: a symlink final component or
+    symlinked parent, a non-regular file (FIFO/socket/device — which could
+    otherwise block the read indefinitely), or an unstat-able path is
+    refused with zero bytes read. A present-but-empty object ``{}`` carries
+    no usable declarations, so emitting completion/handoff events from it
+    would fabricate provenance semantics the producer never declared; it is
+    degraded with an explicit warning instead.
+    """
+    problem = ec.read_source_problem(path)
+    if problem is not None:
+        if problem.startswith("missing:"):
+            warnings.append(f"{label} absent")
+        else:
+            warnings.append(f"{label} read refused — containment closure, zero bytes read — events omitted ({problem})")
+        return None
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        warnings.append(f"{label} unreadable — events omitted")
+        return None
+    try:
+        parsed = strict_json_loads_bytes(raw, label)
+    except ValueError as exc:
+        warnings.append(f"{label} is not valid strict json — events omitted ({exc})")
+        return None
+    if not isinstance(parsed, dict):
+        warnings.append(f"{label} top-level is not an object — events omitted")
+        return None
+    if not parsed:
+        warnings.append(f"{label} is present but empty — no usable declarations; events omitted")
+        return None
+    return parsed
+
+
 def resolve(round_dir: Path, ref: str):
     """Classify an artifact reference for byte reverification under containment.
 
@@ -97,22 +178,25 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
             row.update(extra)
         events.append(row)
 
-    gen_path = round_dir / "generation_evidence.json"
-    meas_path = round_dir / "measurement_manifest.json"
-    freeze_path = round_dir / "freeze_handoff.json"
+    # The round directory is caller-specified trusted input, so its own path
+    # is canonicalized once (same as resolve()); containment closure then
+    # applies to the evidence files inside it without false positives from a
+    # legitimately symlinked invocation path.
+    round_root = round_dir.resolve()
+    gen_path = round_root / "generation_evidence.json"
+    meas_path = round_root / "measurement_manifest.json"
+    freeze_path = round_root / "freeze_handoff.json"
 
-    freeze = json.loads(freeze_path.read_text()) if freeze_path.exists() else None
-    if freeze:
+    freeze = load_top_object(freeze_path, "freeze_handoff.json", warnings)
+    if freeze is not None:
         emit("freeze_handoff", freeze.get("provenance_class"), [{
             "artifact_reference": freeze.get("manifest_reference"),
             "artifact_sha256": freeze.get("manifest_digest"),
         }], {"policy_id": freeze.get("policy_id")})
-    else:
-        warnings.append("freeze_handoff.json absent")
 
-    gen = json.loads(gen_path.read_text()) if gen_path.exists() else None
+    gen = load_top_object(gen_path, "generation_evidence.json", warnings)
     chain_rows = []
-    if gen:
+    if gen is not None:
         comp = gen.get("completion_declaration")
         if comp and not isinstance(comp, dict):
             warnings.append("generation_evidence.json completion_declaration is not an object — declaration degraded to null fields")
@@ -143,8 +227,8 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
                 "llm_request_id_status": "never_captured_unrecoverable",
             })
 
-    meas = json.loads(meas_path.read_text()) if meas_path.exists() else None
-    if meas:
+    meas = load_top_object(meas_path, "measurement_manifest.json", warnings)
+    if meas is not None:
         mactor = meas.get("actor_identity")
         comp = meas.get("completion_declaration")
         if comp and not isinstance(comp, dict):
@@ -167,13 +251,11 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
                 "artifact_reference": entry.get("artifact_reference"),
                 "artifact_sha256": entry.get("artifact_sha256"),
             }], {"access_phase": entry.get("access_phase"), "cohort_scope": entry.get("cohort_scope")})
-    else:
-        warnings.append("measurement_manifest.json absent")
 
     # closure: candidate digests from generation must appear in measurement access
     gen_candidate_digests = {r.get("candidate_sha256") for r in chain_rows if r.get("candidate_sha256")}
     meas_digests = set()
-    if meas:
+    if meas is not None:
         closure_access = meas.get("artifact_access_log")
         if isinstance(closure_access, list):
             for entry in closure_access:
