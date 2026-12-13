@@ -145,6 +145,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.easter3-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
     "mumei-demo.payment-ledger-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
     "mumei-demo.iteration2-replay-sidecar/v0": "docs/schemas/iteration2-replay-sidecar-v0.md",
+    "mumei-demo.replay-sidecar-reconstruction/v0": "docs/schemas/replay-sidecar-reconstruction-v0.md",
 }
 
 
