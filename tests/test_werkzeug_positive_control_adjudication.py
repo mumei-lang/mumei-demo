@@ -525,3 +525,37 @@ def test_out_write_refuses_symlink_component_in_parent(tmp_path):
     assert proc.returncode != 0
     assert not out.exists()
     assert not (realdir / "report.json").exists()
+
+
+# ---------- wrong-shape pinned evidence controlled invalid (B1 validator side) ----------
+
+import shutil as shutil  # noqa: E402
+
+
+@pytest.mark.parametrize("content,label,target", [
+    (b"null", "manifest-null", "target_manifest.json"),
+    (b"[]", "manifest-list", "target_manifest.json"),
+    (b"{}", "manifest-empty-object", "target_manifest.json"),
+    (b"null", "audit-null", "werkzeug_multipart_vulnerable.audit.json"),
+    (b"[]", "audit-list", "werkzeug_multipart_patched.audit.json"),
+    (b"null", "triage-null", "triage_verdicts.json"),
+    (b"[]", "triage-list", "triage_verdicts.json"),
+])
+def test_validator_wrong_shape_pinned_evidence_controlled(tmp_path, content, label, target):
+    """Validator-side fail-closed closure: wrong-shape but valid-JSON pinned
+    evidence is a controlled invalid outcome — never an uncaught traceback
+    and never a pass."""
+    ev = tmp_path / f"ev-{label}"
+    shutil.copytree(EVIDENCE, ev)
+    (ev / target).write_bytes(content)
+    sheet = tmp_path / f"sheet-{label}.json"
+    shutil.copy(ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json", sheet)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/validate_werkzeug_positive_control_adjudication.py"),
+         str(sheet), "--evidence-root", str(ev)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 1, label
+    assert "Traceback" not in result.stderr, label
+    doc = json.loads(result.stdout)
+    assert doc["outcome"] == "invalid", label

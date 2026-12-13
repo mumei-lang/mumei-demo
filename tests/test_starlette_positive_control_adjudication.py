@@ -1070,7 +1070,9 @@ def test_producer_join_bool_finding_index_rejected(tmp_path):
     try:
         adj.derive_packet_rows(dest)
     except ValueError as exc:
-        assert "out of range" in str(exc)
+        # rejected fail-closed either at triage shape validation or the join
+        # range check — never silently joined as index 1
+        assert "finding_index" in str(exc)
     else:
         raise AssertionError("bool finding_index must not join as index 1")
 

@@ -244,6 +244,84 @@ def sha256_pinned_file(path: Path) -> str:
     return sha256_bytes(read_pinned_input_bytes(path))
 
 
+def target_manifest_shape_problems(manifest: Any) -> list[str]:
+    """Fail-closed shape validation of the pinned target manifest: wrong-shape
+    but valid-JSON evidence (null/list/`{}`) is a controlled validation problem,
+    never an uncaught AttributeError and never a vacuous zero-pin pass."""
+    if not isinstance(manifest, dict):
+        return ["pinned target manifest is not a JSON object"]
+    targets = manifest.get("targets")
+    if not isinstance(targets, list) or not targets:
+        return ["pinned target manifest targets is not a non-empty array"]
+    problems: list[str] = []
+    for index, target in enumerate(targets):
+        if not isinstance(target, dict):
+            problems.append(f"pinned target manifest target {index} is not an object")
+            continue
+        if not isinstance(target.get("run_id"), str):
+            problems.append(f"pinned target manifest target {index} run_id is not a string")
+        files = target.get("files")
+        if not isinstance(files, list) or not files:
+            problems.append(f"pinned target manifest target {index} files is not a non-empty array")
+            continue
+        for file_index, entry in enumerate(files):
+            if not isinstance(entry, dict):
+                problems.append(f"pinned target manifest target {index} file {file_index} is not an object")
+                continue
+            if not isinstance(entry.get("path"), str) or not entry.get("path"):
+                problems.append(f"pinned target manifest target {index} file {file_index} path is not a non-empty string")
+            sha = entry.get("sha256")
+            if not isinstance(sha, str) or not SHA256_RE.match(sha):
+                problems.append(f"pinned target manifest target {index} file {file_index} sha256 is not a 64-hex string")
+            byte_count = entry.get("bytes")
+            if type(byte_count) is not int or byte_count < 0:
+                problems.append(f"pinned target manifest target {index} file {file_index} bytes is not a non-negative integer")
+    return problems
+
+
+def audit_shape_problems(audit: Any, label: str) -> list[str]:
+    """Fail-closed shape validation of a pinned audit artifact."""
+    if not isinstance(audit, dict):
+        return [f"pinned audit {label} is not a JSON object"]
+    findings = audit.get("findings")
+    if not isinstance(findings, list):
+        return [f"pinned audit {label} findings is not an array"]
+    problems: list[str] = []
+    for index, finding in enumerate(findings):
+        if not isinstance(finding, dict):
+            problems.append(f"pinned audit {label} finding {index} is not an object")
+    return problems
+
+
+def triage_shape_problems(triage: Any) -> list[str]:
+    """Fail-closed shape validation of the pinned triage verdicts artifact."""
+    if not isinstance(triage, dict):
+        return ["pinned triage verdicts is not a JSON object"]
+    problems: list[str] = []
+    if not isinstance(triage.get("positive_control_detection_state"), str):
+        problems.append("pinned triage verdicts positive_control_detection_state is not a string")
+    rows = triage.get("rows")
+    if not isinstance(rows, list):
+        problems.append("pinned triage verdicts rows is not an array")
+        return problems
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            problems.append(f"pinned triage verdicts row {index} is not an object")
+            continue
+        if not isinstance(row.get("run_id"), str):
+            problems.append(f"pinned triage verdicts row {index} run_id is not a string")
+        if type(row.get("finding_index")) is not int:
+            problems.append(f"pinned triage verdicts row {index} finding_index is not an integer")
+        fingerprint = row.get("fingerprint")
+        if not isinstance(fingerprint, str) or not SHA256_RE.match(fingerprint):
+            problems.append(f"pinned triage verdicts row {index} fingerprint is not a 64-hex string")
+        if not isinstance(row.get("bucket"), str):
+            problems.append(f"pinned triage verdicts row {index} bucket is not a string")
+        if type(row.get("candidate_match")) is not bool:
+            problems.append(f"pinned triage verdicts row {index} candidate_match is not a boolean")
+    return problems
+
+
 def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     """Fail-closed check of pinned input bytes against the pre-registered target manifest.
 
@@ -252,6 +330,9 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     """
     problems: list[str] = []
     manifest = strict_load_pinned(evidence_root / "target_manifest.json")
+    shape_problems = target_manifest_shape_problems(manifest)
+    if shape_problems:
+        return shape_problems
     for target in manifest.get("targets", []):
         run_id = target.get("run_id")
         run_side = config.run_side(run_id)
@@ -330,6 +411,11 @@ def derive_packet_rows(config: TargetConfig, evidence_root: Path) -> list[dict[s
         config.run_ids[0]: strict_load_pinned(paths["audit_vulnerable"]),
         config.run_ids[1]: strict_load_pinned(paths["audit_patched"]),
     }
+    shape_problems = triage_shape_problems(triage)
+    for run_id, audit in audits.items():
+        shape_problems.extend(audit_shape_problems(audit, run_id))
+    if shape_problems:
+        raise ValueError("pinned evidence shape invalid: " + "; ".join(shape_problems[:10]))
     inputs = {row["artifact_path"]: row for row in input_file_rows(config, evidence_root)}
 
     rows = []

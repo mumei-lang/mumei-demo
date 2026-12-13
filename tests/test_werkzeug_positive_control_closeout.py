@@ -675,3 +675,214 @@ def test_strict_symlinked_sheet_rejected_no_report(tmp_path, valid_sheet):
     result = closeout_cli("--adjudication", linked, "--sheet-provenance", session, "--output", out)
     assert result.returncode != 0
     assert not out.exists()
+
+
+# ---------- wrong-shape pinned evidence fail-closed closure (B1) ----------
+
+import shutil  # noqa: E402
+
+
+def evidence_copy(tmp_path: Path, tag: str = "ev") -> Path:
+    ev = tmp_path / tag
+    shutil.copytree(EVIDENCE, ev)
+    return ev
+
+
+@pytest.mark.parametrize("content,label", [
+    (b"null", "null"),
+    (b"[]", "list"),
+    (b"{}", "empty-object"),
+    (b'"string"', "string"),
+    (b"42", "number"),
+])
+def test_closeout_wrong_shape_target_manifest_controlled(tmp_path, content, label):
+    """Wrong-shape valid-JSON target manifests are controlled validation failures:
+    nonzero exit, no report, no traceback — never vacuous success."""
+    ev = evidence_copy(tmp_path, f"ev-{label}")
+    (ev / "target_manifest.json").write_bytes(content)
+    out = tmp_path / f"report-{label}.md"
+    result = closeout_cli("--evidence-root", ev, "--out", out)
+    assert result.returncode != 0, label
+    assert not out.exists(), label
+    assert "Traceback" not in result.stderr, label
+
+
+@pytest.mark.parametrize("content,label", [(b"null", "null"), (b"[]", "list")])
+def test_closeout_wrong_shape_audit_controlled(tmp_path, content, label):
+    ev = evidence_copy(tmp_path, f"ev-audit-{label}")
+    (ev / "werkzeug_multipart_vulnerable.audit.json").write_bytes(content)
+    out = tmp_path / f"report-audit-{label}.md"
+    result = closeout_cli("--evidence-root", ev, "--out", out)
+    assert result.returncode != 0, label
+    assert not out.exists(), label
+    assert "Traceback" not in result.stderr, label
+
+
+@pytest.mark.parametrize("content,label", [(b"null", "null"), (b"[]", "list"), (b"{}", "empty-object")])
+def test_closeout_wrong_shape_triage_controlled(tmp_path, content, label):
+    ev = evidence_copy(tmp_path, f"ev-triage-{label}")
+    (ev / "triage_verdicts.json").write_bytes(content)
+    out = tmp_path / f"report-triage-{label}.md"
+    result = closeout_cli("--evidence-root", ev, "--out", out)
+    assert result.returncode != 0, label
+    assert not out.exists(), label
+    assert "Traceback" not in result.stderr, label
+
+
+def test_closeout_empty_manifest_vacuity_decisive_control(tmp_path):
+    """Decisive nonvacuity control: a one-byte mutation of a pinned input is
+    rejected both with a valid manifest AND with an empty-object manifest —
+    the empty object must never silently remove every pin obligation."""
+    victim_rel = "inputs/vulnerable/werkzeug/sansio/multipart.py"
+
+    def mutate_and_run(ev: Path, tag: str) -> tuple[int, bool]:
+        victim = ev / victim_rel
+        data = victim.read_bytes()
+        victim.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+        out = tmp_path / f"report-{tag}.md"
+        result = closeout_cli("--evidence-root", ev, "--out", out)
+        return result.returncode, out.exists()
+
+    ev_valid = evidence_copy(tmp_path, "ev-valid")
+    rc_valid, written_valid = mutate_and_run(ev_valid, "valid")
+    assert rc_valid != 0 and not written_valid
+
+    ev_empty = evidence_copy(tmp_path, "ev-empty")
+    (ev_empty / "target_manifest.json").write_bytes(b"{}")
+    rc_empty, written_empty = mutate_and_run(ev_empty, "empty")
+    assert rc_empty != 0 and not written_empty  # vacuous success forbidden
+
+
+def test_shape_helpers_accept_committed_evidence():
+    """Nonvacuity regression: the shape validators accept the real pinned evidence
+    for both targets with zero problems."""
+    import positive_control_adjudication_common as common
+
+    for root_rel, audit_names in (
+        ("proofs/oss_positive_control_werkzeug_multipart_limit",
+         ["werkzeug_multipart_vulnerable.audit.json", "werkzeug_multipart_patched.audit.json"]),
+        ("proofs/oss_positive_control_starlette_form_limit",
+         ["starlette_form_vulnerable.audit.json", "starlette_form_patched.audit.json"]),
+    ):
+        root = ROOT / root_rel
+        manifest = adj.strict_loads((root / "target_manifest.json").read_bytes())
+        assert common.target_manifest_shape_problems(manifest) == [], root_rel
+        triage = adj.strict_loads((root / "triage_verdicts.json").read_bytes())
+        assert common.triage_shape_problems(triage) == [], root_rel
+        for name in audit_names:
+            audit = adj.strict_loads((root / name).read_bytes())
+            assert common.audit_shape_problems(audit, name) == [], name
+
+
+def test_shape_helpers_reject_nested_member_defects():
+    """Shape validation is load-bearing below the top level: member type
+    confusions are controlled problems, not consumed blindly."""
+    import positive_control_adjudication_common as common
+
+    manifest = adj.strict_loads((EVIDENCE / "target_manifest.json").read_bytes())
+    broken = json.loads(json.dumps(manifest))
+    broken["targets"][0]["files"] = []
+    assert common.target_manifest_shape_problems(broken)
+    broken2 = json.loads(json.dumps(manifest))
+    broken2["targets"][0]["files"][0]["bytes"] = "not-an-int"
+    assert common.target_manifest_shape_problems(broken2)
+    triage = adj.strict_loads((EVIDENCE / "triage_verdicts.json").read_bytes())
+    broken3 = json.loads(json.dumps(triage))
+    broken3["rows"][0]["candidate_match"] = "yes"
+    assert common.triage_shape_problems(broken3)
+    broken4 = json.loads(json.dumps(triage))
+    broken4["rows"][0]["finding_index"] = True  # bool is not an int index
+    assert common.triage_shape_problems(broken4)
+
+
+# ---------- sheet zero-read containment in default mode (B2) ----------
+
+def test_default_mode_sheet_behind_symlinked_parent_never_read(tmp_path, monkeypatch):
+    """Default mode zero-read invariant: a sheet path with a symlinked parent
+    component is rejected before opening — victim bytes are never read."""
+    realdir = tmp_path / "real"
+    realdir.mkdir()
+    victim = realdir / "sheet.json"
+    sheet_bytes = (ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json").read_bytes()
+    victim.write_bytes(sheet_bytes)
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(realdir)
+    linkpath = linkdir / "sheet.json"
+
+    reads = []
+    original = Path.read_bytes
+
+    def spy(self, *args, **kwargs):
+        data = original(self, *args, **kwargs)
+        reads.append(str(self))
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", spy)
+    # in-process invocation: the read tracer must observe the same process
+    text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, linkpath)
+    assert not any("linkdir" in entry or str(realdir) in entry for entry in reads), reads[:5]
+    assert "is invalid and is not scored" in text
+    # nonvacuity: the tracer is live — pinned evidence reads were observed
+    assert any("triage_verdicts" in entry for entry in reads)
+
+
+def test_validate_sheet_symlink_zero_read_matrix(tmp_path, monkeypatch):
+    """Validator-side zero-read: final symlink and symlinked parent both
+    controlled invalid without ever opening victim bytes."""
+    import validate_werkzeug_positive_control_adjudication as validator
+
+    realdir = tmp_path / "real"
+    realdir.mkdir()
+    victim = realdir / "victim.json"
+    victim.write_bytes(b'{"schema": "anything"}')
+    linkdir = tmp_path / "linkdir"
+    linkdir.symlink_to(realdir)
+    final_link = tmp_path / "final.json"
+    final_link.symlink_to(victim)
+
+    reads = []
+    original = Path.read_bytes
+
+    def spy(self, *args, **kwargs):
+        data = original(self, *args, **kwargs)
+        reads.append(str(self))
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", spy)
+    for probe in (linkdir / "victim.json", final_link):
+        reads.clear()
+        result = validator.validate(probe, EVIDENCE)
+        assert result["outcome"] == "invalid", probe
+        assert any("containment" in problem for problem in result["problems"]), probe
+        assert not any("victim" in entry for entry in reads), (probe, reads)
+
+
+def test_validate_sheet_fifo_nonregular_no_hang(tmp_path):
+    """Non-regular sheet paths are controlled invalid without blocking."""
+    import validate_werkzeug_positive_control_adjudication as validator
+    import os
+    import threading
+
+    fifo = tmp_path / "fifo-sheet.json"
+    os.mkfifo(fifo)
+    outcome = {}
+
+    def run():
+        outcome["result"] = validator.validate(fifo, EVIDENCE)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(timeout=15)
+    assert not thread.is_alive(), "FIFO read hung — zero-read containment broken"
+    assert outcome["result"]["outcome"] == "invalid"
+
+
+def test_validate_valid_template_regression(tmp_path):
+    """Regression: a real valid-shape sheet in a regular location still validates."""
+    import validate_werkzeug_positive_control_adjudication as validator
+
+    sheet = tmp_path / "sheet.json"
+    shutil.copy(ROOT / "proofs/werkzeug_positive_control_adjudication/adjudication-template.v0.json", sheet)
+    result = validator.validate(sheet, EVIDENCE)
+    assert result["outcome"] == "valid"
+    assert result["completeness"] == "pending_independent_human"

@@ -114,6 +114,10 @@ adjudicator_is_automated = _common.adjudicator_is_automated
 adjudication_completeness = _common.adjudication_completeness
 
 
+def triage_shape_problems(triage: Any) -> list[str]:
+    return _common.triage_shape_problems(triage)
+
+
 def evidence_paths(evidence_root: Path) -> dict[str, Path]:
     return _common.evidence_paths(CONFIG, evidence_root)
 

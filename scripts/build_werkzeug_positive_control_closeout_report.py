@@ -118,6 +118,9 @@ def build_closeout(
     triage_path = evidence_root / "triage_verdicts.json"
     try:
         triage = adj.strict_load_pinned(triage_path)
+        triage_shape = adj.triage_shape_problems(triage)
+        if triage_shape:
+            raise ValueError("pinned triage verdicts shape invalid: " + "; ".join(triage_shape[:5]))
         detection_state = triage["positive_control_detection_state"]
         packet_rows = adj.derive_packet_rows(evidence_root)
     except (ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:

@@ -30,11 +30,12 @@ def validate(path: Path, evidence_root: Path, sheet_bytes: bytes | None = None) 
     so a caller can close the byte-identity invariant across provenance
     binding, validation, and completeness scoring (read-once closure)."""
     problems: list[str] = []
-    if path.is_symlink():
-        problems.append(f"adjudication artifact is a symlink: {path}")
-        return report(path, problems, "invalid")
-    if not path.is_file():
-        problems.append(f"adjudication artifact absent: {path}")
+    # Zero-read containment closure for the sheet itself: a final symlink or
+    # any symlinked parent component is rejected before the path is ever
+    # opened, so victim bytes behind a symlink are never read in any mode.
+    containment = adj.pinned_input_read_problems(path)
+    if containment:
+        problems.extend(f"adjudication artifact containment violation: {problem}" for problem in containment)
         return report(path, problems, "invalid")
     try:
         raw = sheet_bytes if sheet_bytes is not None else path.read_bytes()
