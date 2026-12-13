@@ -89,7 +89,6 @@ CONFIG = _common.TargetConfig(
         ("patched", "inputs/patched/starlette/formparsers.py"),
         ("patched", "inputs/patched/starlette/requests.py"),
     ),
-    input_subdir="starlette",
     packet_boundary=PACKET_BOUNDARY,
     adjudication_boundary=ADJUDICATION_BOUNDARY,
 )

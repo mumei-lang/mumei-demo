@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import math
 import json
 import os
 import re
@@ -95,7 +96,6 @@ class TargetConfig:
         run_ids: tuple[str, ...],
         vulnerable_run_id: str,
         input_rel_paths: tuple[tuple[str, str], ...],
-        input_subdir: str,
         packet_boundary: str,
         adjudication_boundary: str,
     ):
@@ -106,7 +106,6 @@ class TargetConfig:
         self.run_ids = run_ids
         self.vulnerable_run_id = vulnerable_run_id
         self.input_rel_paths = input_rel_paths
-        self.input_subdir = input_subdir
         self.packet_boundary = packet_boundary
         self.adjudication_boundary = adjudication_boundary
 
@@ -185,10 +184,17 @@ def strict_loads(raw: bytes) -> Any:
     def reject_constant(value):
         raise ValueError(f"non-finite JSON constant {value!r}")
 
+    def strict_float(value):
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(f"numeric literal overflows to non-finite: {value!r}")
+        return result
+
     return json.loads(
         raw.decode("utf-8"),
         object_pairs_hook=strict_object,
         parse_constant=reject_constant,
+        parse_float=strict_float,
     )
 
 
@@ -206,6 +212,25 @@ def evidence_paths(config: TargetConfig, evidence_root: Path) -> dict[str, Path]
     }
 
 
+def pinned_input_read_problems(path: Path) -> list[str]:
+    """Fail-closed containment for pinned input reads: no symlink component
+    anywhere in the path (a byte-identical victim behind a symlink is still
+    untrusted producer output), and the target must be a regular file."""
+    problems: list[str] = []
+    if path_has_symlink_component(path):
+        problems.append(f"pinned input path has a symlink component: {path}")
+    elif not path.is_file():
+        problems.append(f"pinned input is not a regular file: {path}")
+    return problems
+
+
+def read_pinned_input_bytes(path: Path) -> bytes:
+    problems = pinned_input_read_problems(path)
+    if problems:
+        raise ValueError("pinned input containment violation: " + "; ".join(problems))
+    return path.read_bytes()
+
+
 def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     """Fail-closed check of pinned input bytes against the pre-registered target manifest.
 
@@ -218,11 +243,14 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
         run_id = target.get("run_id")
         run_side = config.run_side(run_id)
         for entry in target.get("files", []):
-            name = str(entry.get("path", "")).split("/")[-1]
-            rel = f"inputs/{run_side}/{config.input_subdir}/{name}"
+            rel = f"inputs/{run_side}/" + str(entry.get("path", ""))
             path = evidence_root / rel
             if not path.is_file():
                 problems.append(f"pinned input missing: {rel}")
+                continue
+            closure = pinned_input_read_problems(path)
+            if closure:
+                problems.extend(closure)
                 continue
             raw = path.read_bytes()
             if sha256_bytes(raw) != entry.get("sha256") or len(raw) != entry.get("bytes"):
@@ -235,7 +263,7 @@ def input_file_rows(config: TargetConfig, evidence_root: Path) -> list[dict[str,
     rows = []
     for run_side, rel in config.input_rel_paths:
         path = evidence_root / rel
-        raw = path.read_bytes()
+        raw = read_pinned_input_bytes(path)
         rows.append(
             {
                 "artifact_path": rel,
@@ -364,7 +392,7 @@ def build_packet(config: TargetConfig, evidence_root: Path) -> dict[str, Any]:
         },
         "boundary": config.packet_boundary,
         "adjudication_protocol": {
-            "amendment": config.amendment_doc,
+            **({"amendment": config.amendment_doc} if config.amendment_doc is not None else {}),
             "independence_requirements": [
                 "the adjudicator is a real human, never an automated reviewer, LLM-simulated identity, producer self-review, rehearsal verdict, or synthetic verdict sheet",
                 "the adjudicator did not produce the machine output",
@@ -401,7 +429,7 @@ def build_empty_template(config: TargetConfig, evidence_root: Path) -> dict[str,
     return {
         "schema": config.schema_adjudication,
         "cohort": config.cohort,
-        "amendment": config.amendment_doc,
+        **({"amendment": config.amendment_doc} if config.amendment_doc is not None else {}),
         "target_manifest_sha256": sha256_file(paths["target_manifest"]),
         "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
         "adjudicator": None,
