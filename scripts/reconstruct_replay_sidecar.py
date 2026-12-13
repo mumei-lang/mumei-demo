@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence_containment as ec  # noqa: E402
+from validate_iteration2_v2_schemas import BASELINE_OUTCOMES  # noqa: E402
 
 SCHEMA = "mumei-demo.replay-sidecar-reconstruction/v0"
 BOUNDARY = "replay exactness evidence only"
@@ -422,6 +423,9 @@ def _load_recorded_rows(round_dir: Path) -> tuple[list[dict], list[str]]:
                 continue
             if not isinstance(reference.get("buggy_outcome"), str) or not isinstance(reference.get("fixed_outcome"), str):
                 problems.append(f"recorded report {rf.name} row {index} outcomes are not strings")
+                continue
+            if reference["buggy_outcome"] not in BASELINE_OUTCOMES or reference["fixed_outcome"] not in BASELINE_OUTCOMES:
+                problems.append(f"recorded report {rf.name} row {index} outcomes are outside the measurement outcome vocabulary")
                 continue
             recorded_rows.append(row)
     return recorded_rows, problems

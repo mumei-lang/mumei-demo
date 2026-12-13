@@ -15,6 +15,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import reconstruct_replay_sidecar as rrs
+import validate_iteration2_v2_schemas as v2schemas
 
 
 def write(path: Path, data: bytes):
@@ -895,3 +896,111 @@ def test_cli_ghost_recorded_row_controlled_invalid_no_traceback(tmp_path, capsys
     assert stdout["status"] == "invalid"
     assert "Traceback" not in captured.out + captured.err
     assert strict_report(out)["status"] == "invalid"
+
+
+# ---------- recorded measurement outcome vocabulary closure ----------
+
+UNKNOWN_STATUS_EXECUTOR_SOURCE = (
+    "#!/usr/bin/env python3\n"
+    "import json\n"
+    "print(json.dumps({\"status\":\"other\"}))\n"
+)
+
+
+def rewrite_recorded_outcomes(round_dir: Path, buggy_outcome, fixed_outcome):
+    report_path = round_dir / "report.training.json"
+    report = json.loads(report_path.read_text())
+    for row in report["rows"]:
+        row["baseline_label_reference"]["buggy_outcome"] = buggy_outcome
+        row["baseline_label_reference"]["fixed_outcome"] = fixed_outcome
+    report_path.write_text(json.dumps(report))
+
+
+def test_reconstruction_outcome_vocabulary_is_exactly_iteration2_baseline_vocabulary():
+    assert rrs.BASELINE_OUTCOMES is v2schemas.BASELINE_OUTCOMES
+    assert rrs.BASELINE_OUTCOMES == {"proven", "refuted", "inconclusive"}
+
+
+@pytest.mark.parametrize("value,expected_problem", [
+    ("not_established", "outside the measurement outcome vocabulary"),
+    ("zzz", "outside the measurement outcome vocabulary"),
+    ("", "outside the measurement outcome vocabulary"),
+    ("Proven", "outside the measurement outcome vocabulary"),
+    (None, "outcomes are not strings"),
+    (1, "outcomes are not strings"),
+    (True, "outcomes are not strings"),
+])
+def test_recorded_outcome_type_and_vocabulary_closure_controlled_invalid(tmp_path, capsys, value, expected_problem):
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rewrite_recorded_outcomes(round_dir, value, "proven")
+    rc = rrs.close_round(root, round_dir, tmp_path / "missing-executor", out, [], 1)
+    stdout = strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    assert stdout["status"] == "invalid"
+    assert report["status"] == "invalid"
+    assert report["closure_status"] == "fail_closed"
+    assert any(expected_problem in problem for problem in report["problems"])
+    assert "replay_rows" not in report
+
+
+@pytest.mark.parametrize("buggy_outcome", sorted(v2schemas.BASELINE_OUTCOMES))
+@pytest.mark.parametrize("fixed_outcome", sorted(v2schemas.BASELINE_OUTCOMES))
+def test_all_measurement_outcome_vocabulary_values_accepted_as_recorded_input(tmp_path, buggy_outcome, fixed_outcome):
+    root, round_dir, _out = make_hardening_case(tmp_path)
+    rewrite_recorded_outcomes(round_dir, buggy_outcome, fixed_outcome)
+    rows, problems = rrs._load_recorded_rows(round_dir)
+    assert problems == []
+    assert len(rows) == 1
+
+
+@pytest.mark.parametrize("outcome", sorted(v2schemas.BASELINE_OUTCOMES))
+@pytest.mark.parametrize("executor_source", [
+    "#!/usr/bin/env python3\nimport time\ntime.sleep(3)\n",
+    UNKNOWN_STATUS_EXECUTOR_SOURCE,
+])
+def test_replay_not_established_never_reproduces_valid_measurement_outcome(tmp_path, capsys, outcome, executor_source):
+    executor = write_executable(tmp_path / "executor", executor_source)
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rewrite_recorded_outcomes(round_dir, outcome, outcome)
+    rc = rrs.close_round(root, round_dir, executor, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 1
+    row = report["replay_rows"]["X/run1"]
+    assert row["status"] == "not_established"
+    assert report["replay_summary"] == {"reproduced": 0, "diverged": 0, "not_established": 1}
+    assert report["closure_status"] == "not_established"
+    assert all(variant["verdict"] == "not_established" for variant in row["variants"].values())
+
+
+def test_real_rounds_4_5_6_recorded_rows_have_zero_vocabulary_problems():
+    root = Path(__file__).resolve().parents[1]
+    observed = {}
+    for round_number in (4, 5, 6):
+        rows, problems = rrs._load_recorded_rows(root / "evidence/iteration2" / f"round{round_number}")
+        vocabulary_problems = [problem for problem in problems if "measurement outcome vocabulary" in problem]
+        assert problems == []
+        assert vocabulary_problems == []
+        observed[round_number] = {
+            row["baseline_label_reference"][key]
+            for row in rows
+            for key in ("buggy_outcome", "fixed_outcome")
+        }
+    assert observed[4] == {"proven", "refuted"}
+    assert observed[5] == {"proven", "refuted"}
+    assert observed[6] == {"proven", "refuted", "inconclusive"}
+
+
+def test_vocabulary_closure_mutation_control_reproduces_vacuous_success(tmp_path, capsys, monkeypatch):
+    sleeper = write_executable(tmp_path / "sleep-executor", "#!/usr/bin/env python3\nimport time\ntime.sleep(3)\n")
+    root, round_dir, out = make_hardening_case(tmp_path)
+    rewrite_recorded_outcomes(round_dir, "not_established", "not_established")
+    monkeypatch.setattr(rrs, "BASELINE_OUTCOMES", rrs.BASELINE_OUTCOMES | {"not_established"})
+    rc = rrs.close_round(root, round_dir, sleeper, out, [], 1)
+    strict_stdout(capsys)
+    report = strict_report(out)
+    assert rc == 0
+    assert report["closure_status"] == "compared"
+    assert report["replay_rows"]["X/run1"]["status"] == "reproduced"
+    assert report["replay_summary"] == {"reproduced": 1, "diverged": 0, "not_established": 0}
