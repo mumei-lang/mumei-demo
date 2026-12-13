@@ -29,6 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment  # noqa: E402
+import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 from typing import Any
 
 SCHEMA_MANIFEST = "mumei-demo.track-a-oss-adjudication-manifest/v0"
@@ -39,6 +40,7 @@ SCHEMA_FINDING_ADJUDICATIONS = "mumei-demo.track-a-oss-finding-adjudications/v0"
 SCHEMA_SCORE = "mumei-demo.track-a-oss-adjudication-score/v0"
 
 PREREGISTRATION_DOC = "docs/analysis/2026-12-10-track-a-human-adjudication-preregistration.md"
+PROVENANCE_BINDING_BOUNDARY = sheet_provenance.VERDICT_BOUNDARY
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 REPO_RE = re.compile(r"^[^\s/]+/[^\s/]+$")
@@ -1130,11 +1132,17 @@ def score(args: argparse.Namespace) -> int:
         else:
             blinded[sheet["reviewer_id"]] = (path, sheet, sha256_file(path))
     adjudications: dict[str, tuple[Path, dict[str, Any], str]] = {}
+    adjudication_bytes: dict[str, bytes] = {}
     for raw in args.adjudications:
         path = Path(raw)
         try:
-            sheet = load_json(path)
-        except (OSError, ValueError) as exc:
+            raw_sheet_bytes = path.read_bytes()
+        except OSError as exc:
+            problems.append(f"{path}: input error {exc}")
+            continue
+        try:
+            sheet = strict_json_loads_bytes(raw_sheet_bytes, str(path))
+        except ValueError as exc:
             problems.append(f"{path}: input error {exc}")
             continue
         sheet_problems = validate_adjudication_sheet(sheet, manifest, answer_key, str(path))
@@ -1143,7 +1151,8 @@ def score(args: argparse.Namespace) -> int:
         elif sheet["reviewer_id"] in adjudications:
             problems.append(f"duplicate adjudication sheet for reviewer {sheet['reviewer_id']}")
         else:
-            adjudications[sheet["reviewer_id"]] = (path, sheet, sha256_file(path))
+            adjudications[sheet["reviewer_id"]] = (path, sheet, hashlib.sha256(raw_sheet_bytes).hexdigest())
+            adjudication_bytes[raw] = raw_sheet_bytes
     primary = args.primary_reviewer
     if primary not in blinded:
         problems.append("primary reviewer lacks a valid blinded verdict sheet")
@@ -1161,12 +1170,60 @@ def score(args: argparse.Namespace) -> int:
     for reviewer, (_, sheet, _) in adjudications.items():
         if sheet.get("manifest_sha256") != manifest_digest:
             problems.append(f"adjudication reviewer {reviewer} pins a different manifest")
+    strict_pairs: dict[str, str] = {}
+    if args.sheet_provenance:
+        for item in args.sheet_provenance:
+            sheet_key, sep, session_dir = item.partition("=")
+            if not sep or not sheet_key or not session_dir:
+                problems.append(f"malformed --sheet-provenance pair (expected SHEET=DIR): {item!r}")
+                continue
+            if sheet_key in strict_pairs:
+                problems.append(f"duplicate --sheet-provenance sheet path: {sheet_key!r}")
+                continue
+            strict_pairs[sheet_key] = session_dir
+        sheet_paths = list(args.adjudications)
+        if len(set(sheet_paths)) != len(sheet_paths):
+            problems.append("strict provenance binding rejects duplicate --adjudications sheet paths")
+        elif strict_pairs and set(strict_pairs) != set(sheet_paths):
+            problems.append(
+                "strict provenance binding requires exactly one --sheet-provenance pair per --adjudications sheet"
+            )
     if problems:
         for problem in problems[:30]:
             print(f"track-a adjudication: {problem}", file=sys.stderr)
         if len(problems) > 30:
             print(f"track-a adjudication: {len(problems) - 30} additional problem(s) omitted", file=sys.stderr)
         return 2
+
+    # Verify-first strict provenance binding: every adjudication sheet's exact
+    # bytes must be the terminal artifact of a sealed I1 intake session before
+    # any score output is written. An unbound sheet exits nonzero and no report
+    # is written or modified — never write-then-delete. Blinded-stage sheets
+    # are upstream inputs to the adjudication sheets (carryover-pinned by
+    # byte digest) and are intentionally not bound themselves.
+    sheet_bindings: dict[str, dict[str, str | None]] = {}
+    if strict_pairs:
+        by_path = {entry[0]: reviewer for reviewer, entry in adjudications.items()}
+        for raw in sorted(strict_pairs):
+            path = Path(raw)
+            reviewer = by_path[path]
+            # Read-once byte identity closure: the bytes verified here are the
+            # exact bytes object already parsed for validation and scored below,
+            # so a swapped-on-disk file cannot bind stale verified bytes.
+            verdict = sheet_provenance.verify_sheet_provenance(
+                sheet_bytes=adjudication_bytes[raw],
+                session_dir=Path(strict_pairs[raw]).expanduser(),
+            )
+            if verdict["verdict"] != "bound":
+                print(
+                    f"track-a adjudication: strict provenance binding unbound for {path}: {verdict['failure_reason']}",
+                    file=sys.stderr,
+                )
+                return 2
+            sheet_bindings[reviewer] = {
+                "verdict_artifact_sha256": hashlib.sha256(sheet_provenance.verdict_canonical_bytes(verdict)).hexdigest(),
+                "intake_session_id": verdict["intake_session_id"],
+            }
 
     primary_adjudication = adjudications[primary][1]
     finding_counts = {label: 0 for label in sorted(VALID_FINDING_ADJUDICATION)}
@@ -1240,6 +1297,11 @@ def score(args: argparse.Namespace) -> int:
             "blinded_verdicts": {reviewer: entry[2] for reviewer, entry in sorted(blinded.items())},
             "finding_adjudications": {reviewer: entry[2] for reviewer, entry in sorted(adjudications.items())},
         },
+        "provenance_binding": {
+            "mode": "strict" if strict_pairs else "unbound",
+            "sheets": sheet_bindings,
+            "boundary": PROVENANCE_BINDING_BOUNDARY,
+        },
         "boundary": (
             "Measured means only that the pre-registered human adjudication protocol was completed for this finite pinned cohort. "
             "Rates are human-attested finite-cohort measurements, not universal detector accuracy, proof of upstream correctness, "
@@ -1251,7 +1313,18 @@ def score(args: argparse.Namespace) -> int:
         score_doc["status"] = "not-measurable"
         score_doc["not_measurable_reason"] = "adjudicated machine positive row count does not match manifest"
     out = Path(args.output)
-    write_private_json(out, score_doc)
+    if strict_pairs:
+        # Strict provenance-binding mode is write-once evidence: a differing
+        # pre-existing score output is never overwritten; only a byte-identical
+        # collision is tolerated. No write-then-delete.
+        out.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            evidence_containment.write_bytes_once_or_identical(out, canonical_bytes(score_doc), private=True)
+        except (evidence_containment.OverwriteConflict, evidence_containment.SymlinkTargetRefused, OSError) as exc:
+            print(f"track-a adjudication: cannot write score output: {exc}", file=sys.stderr)
+            return 2
+    else:
+        write_private_json(out, score_doc)
     print(json.dumps({"status": score_doc["status"], "output": str(out)}, sort_keys=True))
     return 0 if score_doc["status"] == "measured" else 1
 
@@ -1278,6 +1351,15 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--primary-reviewer", required=True)
     sc.add_argument("--blinded-verdicts", action="append", required=True)
     sc.add_argument("--adjudications", action="append", required=True)
+    sc.add_argument(
+        "--sheet-provenance",
+        action="append",
+        default=None,
+        metavar="SHEET=DIR",
+        help="Opt-in strict provenance binding: bind each adjudication sheet path (exactly as passed to "
+        "--adjudications) to a sealed I1 intake session directory. Requires exactly one pair per "
+        "--adjudications sheet; an unbound sheet exits nonzero and no score output is written.",
+    )
     sc.add_argument("--output", required=True)
     sc.set_defaults(func=score)
     return parser
