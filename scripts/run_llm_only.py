@@ -131,11 +131,12 @@ class Provider:
 
     def __init__(self, api_key: str, base_url: str, model: str, timeout: int = 600,
                  retries: int = 4, opener: Callable | None = None,
-                 sleep: Callable[[float], None] = time.sleep):
+                 sleep: Callable[[float], None] = time.sleep, *, strict_temperature: bool = False):
         self.api_key, self.model, self.timeout, self.retries = api_key, model, timeout, retries
         self.base_url = base_url.rstrip("/")
         self.opener = opener or urllib.request.urlopen
         self.sleep = sleep
+        self.strict_temperature = strict_temperature
 
     @property
     def openrouter(self) -> bool:
@@ -154,6 +155,8 @@ class Provider:
         last = ""
         compat_dropped: set[str] = set()
         for attempt in range(self.retries + 1):
+            if self.strict_temperature and not is_zero_temperature(body.get("temperature")):
+                raise RuntimeError("LLM request failed: strict generation requires numeric temperature 0")
             req = urllib.request.Request(
                 f"{self.base_url}/chat/completions", data=data, method="POST",
                 headers={"Content-Type": "application/json",
@@ -182,6 +185,8 @@ class Provider:
                         data = json.dumps(body).encode("utf-8")
                         continue
                     if param == "temperature" and "temperature" not in compat_dropped:
+                        if self.strict_temperature:
+                            raise RuntimeError("LLM request failed: HTTP 400 rejected required temperature") from None
                         compat_dropped.add("temperature")
                         body.pop("temperature", None)
                         data = json.dumps(body).encode("utf-8")
@@ -208,8 +213,14 @@ class Provider:
                      "seconds": round(seconds, 2), "attempts": attempt + 1,
                      "llm_response_id": doc.get("id") if isinstance(doc.get("id"), str) else None,
                      "llm_request_id": request_id if isinstance(request_id, str) else None}
+            if self.strict_temperature:
+                usage["request_temperature"] = body["temperature"]
             return text, usage
         raise RuntimeError(f"LLM request failed: {last}")
+
+
+def is_zero_temperature(value) -> bool:
+    return type(value) in (int, float) and value == 0
 
 
 def parse_reply(text: str) -> list | None:
@@ -471,12 +482,13 @@ def load_reviews(root: Path) -> list[dict]:
     return rsa.load_finding_reviews(root, REVIEWS_FILE)
 
 
-def provider_from_env(timeout: int) -> Provider:
+def provider_from_env(timeout: int, *, strict_temperature: bool = False) -> Provider:
     key = os.environ.get("LLM_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
     if not key:
         raise SystemExit("LLM_API_KEY (or OPENAI_API_KEY) is not set")
     return Provider(key, os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL,
-                    os.environ.get("LLM_MODEL") or DEFAULT_MODEL, timeout=timeout)
+                    os.environ.get("LLM_MODEL") or DEFAULT_MODEL, timeout=timeout,
+                    strict_temperature=strict_temperature)
 
 
 def build_parser() -> argparse.ArgumentParser:

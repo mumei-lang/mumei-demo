@@ -34,6 +34,8 @@ retried artifact.
 - `model` — `openai/gpt-6-luna`
 - `endpoint_host` — endpoint hostname only
 - `temperature` — `0`
+- `strict_generation_temperature` — `true` for runs with the strict generation
+  client; absent in historical round-3 evidence
 - `llm_api_key_set`, `openai_api_key_set` — boolean presence only, never key
   values
 - `configuration` — mumei-demo commit, tracked dirty bit, fixed case count,
@@ -66,6 +68,12 @@ outcomes.
 Missing/unparseable/nonconformant artifacts, nonzero runner exits, missing
 generation usage evidence, verifier startup failures, or missing case result
 objects are operational failures.
+
+For strict runs, the client sends numeric temperature `0` on every generation
+attempt, including retries, and reports an operational error if the provider
+rejects the parameter rather than resending without it. A measured case must
+carry numeric `usage.request_temperature: 0` in the arm artifact. This is
+client-side request evidence, not a provider wire capture.
 
 ## Confidentiality boundary
 
