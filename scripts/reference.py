@@ -47,6 +47,7 @@ CLI_SCRIPTS = (
     ("scripts/measure_negative_domain_mutation.py", "measure_negative_domain_mutation"),
     ("scripts/extract_guarddrop_audit_input.py", "extract_guarddrop_audit_input"),
     ("scripts/validate_decision_record.py", "validate_decision_record"),
+    ("scripts/release_decision_sheet.py", "release_decision_sheet"),
     ("scripts/run_decision_rehearsal.py", "run_decision_rehearsal"),
     ("scripts/ingest_human_decision.py", "ingest_human_decision"),
     ("scripts/human_intake.py", "human_intake"),

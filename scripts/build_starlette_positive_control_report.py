@@ -141,9 +141,12 @@ def enumerate_pinned_artifacts(root: Path) -> list[Path]:
                     + entry.relative_to(root).as_posix()
                 )
 
-    if root.is_symlink() or not root.is_dir():
-        raise ValueError("evidence enumeration containment violation: artifact root is not a real directory")
-    walk(root)
+    try:
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("evidence enumeration containment violation: artifact root is not a real directory")
+        walk(root)
+    except PermissionError as exc:
+        raise adj_common.InputPermissionError(f"artifact tree unreadable: {exc}") from exc
     return rows
 
 
@@ -263,7 +266,10 @@ def build_report(repo_root: Path) -> str:
             "of the target manifest toolchain the report narrates"
         )
     preregistration_doc = repo_root / "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md"
-    preregistration_doc_sha256 = sha256_path(preregistration_doc) if preregistration_doc.is_file() else "not-present-in-report-build-checkout"
+    try:
+        preregistration_doc_sha256 = sha256_path(preregistration_doc) if preregistration_doc.is_file() else "not-present-in-report-build-checkout"
+    except PermissionError as exc:
+        raise adj_common.InputPermissionError(f"pre-registration document unreadable: {exc}") from exc
 
     artifact_rows = []
     for path in enumerate_pinned_artifacts(root):
