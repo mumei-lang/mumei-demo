@@ -409,19 +409,37 @@ read-once bytes (verify bytes == scoring bytes == pinned bytes), and the
 sheet's sha256 and byte count are pinned in the report whenever a sheet is
 supplied.
 
-The execution report builder applies the same closure to the nested
-evidence members it consumes: non-object entries in audit `findings`,
-triage `rows`, or run-manifest `runs`, and missing or wrong-typed
+The execution report builder applies a shape closure limited to an
+explicit enumerated member set — this is not a closure of every
+wrong-shape valid JSON input. Exactly these are controlled shape
+violations with no report written (never an uncaught
+AttributeError/TypeError traceback): wrong-top-level-shape audits,
+manifests, or triage inputs (non-object, or missing/wrong-typed required
+top-level members); non-object entries in audit `findings`, triage
+`rows`, or run-manifest `runs`; missing or wrong-typed
 `extraction_summary` (object with string `status` and integer
 `full_count`/`partial_count`/`failed_count`), `errors` (list), or
-`file_results` (list of objects) are controlled shape violations with no
-report written — never an uncaught AttributeError/TypeError traceback,
-and wrong-shape valid JSON never produces an rc0 measurement-complete
-narrative. Only members the report actually consumes are validated; no
-broader schema normativity is imposed.
+`file_results` (list of objects) in either audit; and a run-manifest
+toolchain object that is not the exact echo of the target-manifest
+toolchain object.
+
+Residual boundary, stated honestly: canonical evidence-shape violations
+outside that enumerated set can still produce an rc0 builder output
+carrying the measurement-complete header claim. As of this binding,
+examples verified by independent probe include audit
+`verification_status` null or absent, `file_results` row
+`verification_status` null or `function_verification` wrong-typed,
+triage row `bucket`/`candidate_match` null or wrong-typed, and run row
+`exit_code` null or `duration_seconds` wrong-typed. Such evidence is
+rejected by the canonical evidence validator
+(`scripts/validate_starlette_positive_control_evidence.py`) as invalid
+or not-established, and the report builder does not duplicate that full
+schema validation — an rc0 report is not evidence of canonical evidence
+validity, and the evidence gate remains the validator, not the report.
 
 ## 8. Changelog
 
+- 2026-12-13: narrowed to exact current behavior — the execution-report shape closure is an enumerated member set, not a closure of all wrong-shape valid JSON; canonical-invalid evidence outside that set (audit/file-result `verification_status`, triage `bucket`/`candidate_match`, run `exit_code`/`duration_seconds` wrong types) can still produce rc0 builder output and is rejected by the canonical evidence validator instead. The earlier phrasing implying a universal wrong-shape closure is withdrawn.
 - 2026-12-13: updated to final exact behavior — execution-report nested member-level shape closure (audit findings entries, extraction_summary/errors/file_results member types, triage/run row object validation) controlled with no traceback and no vacuous measurement-complete report recorded.
 - 2026-12-13: updated to post-hardening exact behavior — member-level nested shape closure (triage row/audit finding typed members, shared with werkzeug via the common module), exact pin-set closure (run-set equality, partial/run-level omission and unexpected entries controlled; duplicate entries exact semantics documented), and execution-report input shape closure with exact-echo verification (wrong-shape audits/manifests never produce a measurement-complete report) recorded.
 - 2026-12-13: updated to post-hardening exact behavior — pinned-evidence shape closure (wrong-top-level-shape controlled violation, vacuous pin obligation refusal, triage rows shape validation) and execution-report enumeration containment (symlinked parent/final/broken/non-regular tree entries controlled, never silent digest-pin row omission) recorded.
