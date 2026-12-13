@@ -993,7 +993,8 @@ def test_t7c2_strict_json_unicode_and_overflow_boundary_behavior():
         t7._loads_json_strict('{"x":1,"x":2}')
     with pytest.raises(ValueError, match="non-standard JSON numeric constant"):
         t7._loads_json_strict('{"x":NaN}')
-    assert math.isinf(t7._loads_json_strict('{"x":1e999}')["x"])
+    with pytest.raises(ValueError, match="overflows to non-finite"):
+        t7._loads_json_strict('{"x":1e999}')
     assert t7._loads_json_strict('{"x":1234567890123456789012345678901234567890}')["x"] == 1234567890123456789012345678901234567890
     assert t7._loads_json_strict('{"x":"\\ud800"}')["x"] == "\ud800"
     assert t7._loads_json_strict('{"x":"\\ud83d\\ude00"}')["x"] == "\U0001f600"
@@ -1007,7 +1008,7 @@ def test_t7c2_strict_json_unicode_and_overflow_boundary_behavior():
         pkg.strict_json_object(b'{"x":"\\ud800"}', "probe")
 
     compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
-    assert "currently parse to non-finite Python floats" in compact
+    assert "The packager loader does not install the hook" in compact
     assert "arbitrary-precision Python integers" in compact
 
 
@@ -1133,7 +1134,8 @@ def test_t7c2_wizard_shape_validation_is_stricter_than_scorer_and_behaviorally_p
 
     with pytest.raises(ValueError, match="overflowing numeric literal"):
         hi.strict_json_loads('{"x":1e999}')
-    assert t7._loads_json_strict('{"x":1e999}')["x"] == float("inf")
+    with pytest.raises(ValueError, match="overflows to non-finite"):
+        t7._loads_json_strict('{"x":1e999}')
 
     compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
     assert "local_shape_only_authoritative_validation_deferred" in compact

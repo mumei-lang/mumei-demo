@@ -50,6 +50,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import evidence_containment  # noqa: E402
+import verify_scored_sheet_provenance as sheet_provenance  # noqa: E402
 from typing import Any
 
 SCHEMA_PACKET = "mumei-demo.t7c2-blinded-packet/v0"
@@ -456,11 +457,19 @@ def _reject_nonstandard_json_constant(value: str) -> Any:
     raise ValueError(f"non-standard JSON numeric constant {value!r}")
 
 
+def _reject_overflow_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"JSON numeric literal overflows to non-finite: {value!r}")
+    return result
+
+
 def _loads_json_strict(text: str) -> Any:
     return json.loads(
         text,
         object_pairs_hook=_object_without_duplicate_keys,
         parse_constant=_reject_nonstandard_json_constant,
+        parse_float=_reject_overflow_float,
     )
 
 
@@ -1466,6 +1475,13 @@ def _is_untouched_template_row(row: dict[str, Any]) -> bool:
     )
 
 
+PROVENANCE_BINDING_BOUNDARY = (
+    "provenance binding verdict — channel attribution and process evidence only, "
+    "never proof of humanity, independence, verdict truth, approval, correctness, "
+    "adequacy, or production acceptance"
+)
+
+
 def score_reviewer_verdicts(
     *,
     manifest: dict[str, Any],
@@ -1736,6 +1752,11 @@ def score_reviewer_verdicts(
         "schema": SCHEMA_SCORE_REPORT,
         "preregistration": PREREGISTRATION_DOC,
         "t7_c2_status": t7_c2_status,
+        "provenance_binding": {
+            "mode": "unbound",
+            "verdict_artifact_sha256s": [],
+            "boundary": PROVENANCE_BINDING_BOUNDARY,
+        },
         "problems": problems,
         "digest_pins": digest_pins,
         "reviewer_count": len(valid_sheets),
@@ -1860,6 +1881,15 @@ def build_parser() -> argparse.ArgumentParser:
     score.add_argument("--answer-key", required=True, help="Path to answer key JSON")
     score.add_argument("--verdicts", required=True, nargs="+", help="One or more human reviewer verdict sheet JSON files")
     score.add_argument("--output", default=None, help="Optional output path for score report JSON")
+    score.add_argument(
+        "--sheet-provenance",
+        action="append",
+        default=[],
+        metavar="SHEET=DIR",
+        help="Opt-in strict provenance binding: bind each verdict sheet path (exactly as passed to --verdicts) "
+        "to its sealed I1 session directory; repeat once per sheet. When present, every sheet must bind "
+        "or the scorer exits nonzero without writing any report",
+    )
     return parser
 
 
@@ -2021,6 +2051,40 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Error: cannot read input JSON: {exc}", file=sys.stderr)
             return 1
 
+        strict_pairs: dict[str, str] = {}
+        if args.sheet_provenance:
+            for item in args.sheet_provenance:
+                sheet_key, sep, session_dir = item.partition("=")
+                if not sep or not sheet_key or not session_dir:
+                    print(f"Error: malformed --sheet-provenance pair (expected SHEET=DIR): {item!r}", file=sys.stderr)
+                    return 1
+                if sheet_key in strict_pairs:
+                    print(f"Error: duplicate --sheet-provenance sheet path: {sheet_key!r}", file=sys.stderr)
+                    return 1
+                strict_pairs[sheet_key] = session_dir
+            sheet_paths = list(args.verdicts)
+            if len(set(sheet_paths)) != len(sheet_paths) or set(strict_pairs) != set(sheet_paths):
+                print(
+                    "Error: strict provenance binding requires exactly one --sheet-provenance pair per --verdicts sheet",
+                    file=sys.stderr,
+                )
+                return 1
+
+        verdict_artifact_sha256s: list[str] = []
+        if strict_pairs:
+            for sheet_path, sheet_bytes in zip(args.verdicts, verdict_bytes_list):
+                verdict = sheet_provenance.verify_sheet_provenance(
+                    sheet_bytes=sheet_bytes,
+                    session_dir=Path(strict_pairs[sheet_path]).expanduser(),
+                )
+                if verdict["verdict"] != "bound":
+                    print(
+                        f"Error: strict provenance binding unbound for {sheet_path!r}: {verdict['failure_reason']}",
+                        file=sys.stderr,
+                    )
+                    return 1
+                verdict_artifact_sha256s.append(_sha256_bytes(sheet_provenance.verdict_canonical_bytes(verdict)))
+
         report = score_reviewer_verdicts(
             manifest=manifest,
             answer_key=answer_key,
@@ -2029,6 +2093,12 @@ def main(argv: list[str] | None = None) -> int:
             answer_key_sha256=_sha256_bytes(answer_key_bytes),
             verdict_sheet_sha256s=[_sha256_bytes(b) for b in verdict_bytes_list],
         )
+        if strict_pairs:
+            report["provenance_binding"] = {
+                "mode": "strict",
+                "verdict_artifact_sha256s": verdict_artifact_sha256s,
+                "boundary": PROVENANCE_BINDING_BOUNDARY,
+            }
         rendered = _canonical_json_bytes(report).decode("utf-8")
         if args.output:
             out_path = Path(args.output).expanduser()

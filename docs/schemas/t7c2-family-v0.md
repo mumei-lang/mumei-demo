@@ -441,9 +441,12 @@ Completed verdict sheets likewise may use noncanonical strict JSON formatting;
 the CLI pins their exact input bytes rather than reformatting them.
 
 The T7 scorer and packager strict JSON loaders reject duplicate object keys
-and the nonstandard constants `NaN`, `Infinity`, and `-Infinity`. Neither
-installs a `parse_float` overflow rejection hook: numeric literals such as
-`1e999` are valid JSON tokens and currently parse to non-finite Python floats.
+and the nonstandard constants `NaN`, `Infinity`, and `-Infinity`. The scorer
+loader additionally installs a `parse_float` overflow rejection hook: numeric
+literals such as `1e999` are valid JSON tokens but are rejected as parser
+errors rather than parsing to non-finite Python floats. The packager loader
+does not install the hook, and such literals currently parse to non-finite
+Python floats there.
 Downstream typed numeric validation rejects non-finite `duration_seconds`, and
 exact integer fields reject non-integers, but those transport parsers are not
 numeric-range schemas. Integer literals parse as arbitrary-precision Python
