@@ -303,17 +303,13 @@ entry an object; each manifest file entry must carry a non-empty string
 `path`, a 64-hex `sha256`, and a non-negative int `bytes` — nested
 malformed typed content is a controlled shape violation on every surface,
 never an uncaught `KeyError`/`TypeError`/`AttributeError`. The pin
-obligation is an exact set: the manifest run set must equal the
-pre-registered runs exactly (a whole-run omission or an unexpected run is
-rejected), and within each run the pinned file paths must equal the target
-config's input files exactly — a partial omission (one file entry dropped)
-is a missing pin obligation failure even with no input mutation, so
-mutation detection can never be erased entry-by-entry; unexpected entries
-outside the pre-registered input set are controlled rejections. Duplicate
-file entries collapse in the path-set comparison: a digest-identical
-duplicate is redundant but harmless (no obligation erased), while a
-duplicate carrying a divergent digest still fails closed through
-byte-mismatch detection.
+obligation requires each pre-registered run ID exactly once, and within each
+run, each pre-registered input file path exactly once. The shared pin check
+does not depend on entry order and compares IDs and paths as case-sensitive
+strings without path normalization. Missing, unexpected, and duplicate
+run IDs or file paths are controlled failures. A duplicate is
+rejected even if every field, including its digest, is identical. A partial
+omission fails even when no input bytes were mutated.
 After successful parsing, the machine-artifact aliasing checks run regardless
 of any validation problems already collected: the artifact's resolved path
 must not equal any pinned evidence artifact or any pinned input file —

@@ -690,17 +690,12 @@ def test_unexpected_extra_pin_entry_controlled_reject(tmp_path):
 
 
 def test_duplicate_pin_entry_exact_semantics(tmp_path):
-    """Exact pin-set semantics under duplication: a digest-identical duplicate entry is
-    redundant but harmless (same file, same pin — no obligation erased); a duplicate
-    carrying a DIFFERENT digest fails closed through byte-mismatch detection. The
-    exact-set comparison itself is unaffected because it operates on path sets."""
+    """A duplicate pin path fails regardless of whether its digest differs."""
     ev = _copy_evidence_tree(tmp_path)
     m = json.loads((ev / "target_manifest.json").read_text())
-    # same-digest duplicate: redundant, closure neither weakened nor false-positive
     m["targets"][0]["files"].append(dict(m["targets"][0]["files"][0]))
     (ev / "target_manifest.json").write_text(json.dumps(m))
-    assert adj.verify_input_pins(ev) == []
-    # divergent-digest duplicate: fail-closed through mismatch
+    assert any("duplicate pin entries" in p for p in adj.verify_input_pins(ev))
     ev2 = _copy_evidence_tree(tmp_path / "second")
     m2 = json.loads((ev2 / "target_manifest.json").read_text())
     bad = dict(m2["targets"][0]["files"][0])
@@ -708,7 +703,7 @@ def test_duplicate_pin_entry_exact_semantics(tmp_path):
     m2["targets"][0]["files"].append(bad)
     (ev2 / "target_manifest.json").write_text(json.dumps(m2))
     problems = adj.verify_input_pins(ev2)
-    assert any("bytes differ" in p for p in problems)
+    assert any("duplicate pin entries" in p for p in problems)
 
 
 def test_valid_manifest_exact_set_passes(tmp_path):
