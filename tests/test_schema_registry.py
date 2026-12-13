@@ -1243,23 +1243,104 @@ def test_starlette_adjudication_spec_honestly_disclaims_provenance_and_packet_va
     assert "not constrained in this branch" in text
 
 
+STARLETTE_REPORT_SENTENCES = {
+    "limited-closure": (
+        "The execution report builder applies a shape closure limited to an explicit enumerated "
+        "member set — this is not a closure of every wrong-shape valid JSON input."
+    ),
+    "controlled-shapes": (
+        "Exactly these are controlled shape violations with no report written (never an uncaught "
+        "AttributeError/TypeError traceback): wrong-top-level-shape audits, manifests, or triage "
+        "inputs (non-object, or missing/wrong-typed required top-level members); non-object entries "
+        "in audit `findings`, triage `rows`, or run-manifest `runs`; missing or wrong-typed "
+        "`extraction_summary` (object with string `status` and integer "
+        "`full_count`/`partial_count`/`failed_count`), `errors` (list), or `file_results` (list of "
+        "objects) in either audit; and a run-manifest toolchain object that is not the exact echo "
+        "of the target-manifest toolchain object."
+    ),
+    "residual-boundary": (
+        "Residual boundary, stated honestly: canonical evidence-shape violations outside that "
+        "enumerated set can still produce an rc0 builder output carrying the measurement-complete "
+        "header claim."
+    ),
+    "probe-examples": (
+        "As of this binding, examples verified by independent probe include audit "
+        "`verification_status` null or absent, `file_results` row `verification_status` null or "
+        "`function_verification` wrong-typed, triage row `bucket`/`candidate_match` null or "
+        "wrong-typed, and run row `exit_code` null or `duration_seconds` wrong-typed."
+    ),
+    "validator-boundary": (
+        "Such evidence is rejected by the canonical evidence validator "
+        "(`scripts/validate_starlette_positive_control_evidence.py`) as invalid or not-established, "
+        "and the report builder does not duplicate that full schema validation — an rc0 report is "
+        "not evidence of canonical evidence validity, and the evidence gate remains the "
+        "validator, not the report."
+    ),
+}
+
+
+def _assert_starlette_report_builder_disclosure(spec):
+    compact = " ".join(spec.split())
+    assert "wrong-shape valid JSON never produces an rc0 measurement-complete" not in compact
+    section = re.split(r"^## (?:\d+\. )?Write and containment boundary[ \t]*$", spec, maxsplit=1, flags=re.MULTILINE)
+    assert len(section) == 2, "missing write and containment boundary section"
+    boundary = re.split(r"^#{1,2} ", section[1], maxsplit=1, flags=re.MULTILINE)[0]
+    paragraphs = [" ".join(paragraph.split()) for paragraph in re.split(r"\n[ \t]*\n", boundary)]
+    for label, sentence in STARLETTE_REPORT_SENTENCES.items():
+        assert any(
+            re.search(r"(?:^|\. )" + re.escape(sentence) + r"(?= |$)", paragraph)
+            for paragraph in paragraphs
+        ), f"missing report-builder sentence: {label}"
+
+
 def test_starlette_report_builder_closure_disclosure_is_enumerated_not_universal():
-    """Registry-bound spec must not overclaim the execution report builder's
-    wrong-shape closure: it is an enumerated member set, and canonical-invalid
-    evidence outside it can still yield rc0 builder output (rejected instead by
-    the canonical evidence validator). Pin overclaim absence + residual boundary
-    presence."""
-    text = _starlette_spec_text()
-    # overclaim phrases withdrawn — must not reappear
-    assert "wrong-shape valid JSON never produces an rc0 measurement-complete" not in text
-    assert "not a closure of every" in text.replace("  ", " ") or "enumerated member set" in text
-    # residual boundary honestly disclosed
-    assert "Residual boundary" in text
-    assert "verification_status" in text
-    assert "candidate_match" in text
-    assert "exit_code" in text
-    assert "validate_starlette_positive_control_evidence.py" in text
-    assert "an rc0 report is not evidence of canonical evidence" in text
+    _assert_starlette_report_builder_disclosure((ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(("label", "removed"), [
+    *(pytest.param(label, sentence, id=label) for label, sentence in STARLETTE_REPORT_SENTENCES.items()),
+    pytest.param("probe-examples", "audit `verification_status` null or absent, ", id="audit-example"),
+    pytest.param(
+        "probe-examples",
+        "`file_results` row `verification_status` null or `function_verification` wrong-typed, ",
+        id="file-result-example",
+    ),
+    pytest.param("probe-examples", "triage row `bucket`/`candidate_match` null or wrong-typed, ", id="triage-example"),
+    pytest.param(
+        "probe-examples",
+        ", and run row `exit_code` null or `duration_seconds` wrong-typed",
+        id="run-example",
+    ),
+])
+def test_starlette_report_builder_disclosure_rejects_each_deletion(label, removed):
+    spec = (ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8")
+    _assert_starlette_report_builder_disclosure(spec)
+    whitespace = r"(?:[ \t]+|[ \t]*\n[ \t]*)"
+    pattern = whitespace.join(re.escape(word) for word in removed.split())
+    if removed.endswith(" "):
+        pattern += whitespace
+    mutated, count = re.subn(pattern, "", spec)
+    assert count == 1
+    with pytest.raises(AssertionError, match=f"missing report-builder sentence: {label}"):
+        _assert_starlette_report_builder_disclosure(mutated)
+
+
+def test_starlette_report_builder_disclosure_tolerates_renumbered_sections():
+    spec = (ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8")
+    spec = spec.replace("## 7. Write and containment boundary", "## 9. Write and containment boundary")
+    _assert_starlette_report_builder_disclosure(spec.replace("## 8. Changelog", "## 10. Revision history"))
+
+
+@pytest.mark.parametrize("replacement", [
+    "A draft sentence to delete reads: The execution report builder applies",
+    "The execution report builder\n\napplies",
+], ids=["sentence-fragment", "paragraph-break"])
+def test_starlette_report_builder_disclosure_requires_an_exact_prose_sentence(replacement):
+    spec = (ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8")
+    sentence = "The execution report builder applies"
+    assert spec.count(sentence) == 1
+    with pytest.raises(AssertionError, match="missing report-builder sentence: limited-closure"):
+        _assert_starlette_report_builder_disclosure(spec.replace(sentence, replacement, 1))
 
 
 def test_starlette_spec_top_level_key_enumeration_matches_validator_constant():
