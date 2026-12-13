@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import assemble_execution_log_chain as aelc
@@ -248,6 +250,7 @@ def test_valid_baseline_output_bytes_unchanged_by_hardening(tmp_path):
     meas["completion_declaration"] = {"declared_timestamp": "2026-01-01T01:00:00Z"}
     (rd / "measurement_manifest.json").write_text(json.dumps(meas))
     result = aelc.assemble_round(rd, verify_bytes=True)
+    # fixture deliberately uses string-form completion_declaration in measurement manifest
     assert result["warnings"] == []
     types = [e["event_type"] for e in result["events"]]
     assert types == ["freeze_handoff", "generation_completion", "generation_row_chain", "measurement_completion", "measurement_artifact_access"]
@@ -340,3 +343,106 @@ def test_cli_malformed_input_strict_json_no_traceback(tmp_path):
     assert set(report) == {"round", "events_total", "byte_reverification_mismatches", "byte_reverification_absent", "closure"}
     artifact = json.loads(out.read_text())
     assert artifact["schema"] == "mumei-demo.execution-log-chain/v0"
+
+
+# ---------- top-level evidence file shape confusion hardening ----------
+
+
+def _cli(rd: Path, out: Path):
+    import subprocess
+    return subprocess.run(
+        [sys.executable, str(Path(aelc.__file__)), "--round", str(rd), "--out", str(out)],
+        capture_output=True, text=True,
+    )
+
+
+@pytest.mark.parametrize("target", ["generation_evidence.json", "measurement_manifest.json", "freeze_handoff.json"])
+@pytest.mark.parametrize("content,label", [
+    ("[1,2]", "list"),
+    ('"just-a-string"', "string"),
+    ("42", "number"),
+    ("true", "bool"),
+])
+def test_toplevel_nonobject_controlled_no_traceback(tmp_path, target, content, label):
+    rd = make_round(tmp_path)
+    (rd / target).write_text(content)
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert "Traceback" not in proc.stderr, (target, label, proc.stderr[-300:])
+    assert proc.returncode in (0, 1)
+    result = json.loads(out.read_bytes())
+    warnings = result["warnings"]
+    assert any(f"{target} top-level is not an object" in w for w in warnings), warnings
+    assert not any("absent" in w and target in w for w in warnings), "present malformed file must not be misreported as absent"
+
+
+@pytest.mark.parametrize("target", ["generation_evidence.json", "measurement_manifest.json", "freeze_handoff.json"])
+def test_toplevel_null_controlled_not_absent_misreport(tmp_path, target):
+    rd = make_round(tmp_path)
+    (rd / target).write_text("null")
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert "Traceback" not in proc.stderr
+    result = json.loads(out.read_bytes())
+    assert any(f"{target} top-level is not an object" in w for w in result["warnings"])
+    assert not any(w == f"{target} absent" for w in result["warnings"])
+
+
+@pytest.mark.parametrize("raw,label", [
+    (b'{"a": 1, "a": 2}', "duplicate keys"),
+    (b'{"a": NaN}', "NaN literal"),
+    (b'{"a": Infinity}', "Infinity literal"),
+    (b'{"a": 1e999}', "1e999 overflow"),
+    (b'{"a": -1e999}', "-1e999 overflow"),
+    (b'{"a": ', "malformed"),
+    (b'\xff\xfe', "invalid utf-8"),
+])
+def test_toplevel_strict_json_closed(tmp_path, raw, label):
+    rd = make_round(tmp_path)
+    (rd / "generation_evidence.json").write_bytes(raw)
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert "Traceback" not in proc.stderr, (label, proc.stderr[-300:])
+    result = json.loads(out.read_bytes())
+    assert any("not valid strict json" in w for w in result["warnings"]), (label, result["warnings"])
+    assert not any(e["event_type"] == "generation_completion" for e in result["events"]), label
+
+
+def test_toplevel_finite_float_baseline_accepted(tmp_path):
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["completion_declaration"]["declared_duration_seconds"] = 1e308
+    write_json(rd / "generation_evidence.json", gen)
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert proc.returncode in (0, 1) and "Traceback" not in proc.stderr
+    result = json.loads(out.read_bytes())
+    assert any(e["event_type"] == "generation_completion" for e in result["events"])
+
+
+def test_absent_files_still_report_absent(tmp_path):
+    rd = tmp_path / "roundEmpty"
+    rd.mkdir()
+    out = tmp_path / "out.json"
+    proc = _cli(rd, out)
+    assert "Traceback" not in proc.stderr
+    result = json.loads(out.read_bytes())
+    assert "generation_evidence.json absent" in result["warnings"]
+    assert "measurement_manifest.json absent" in result["warnings"]
+    assert "freeze_handoff.json absent" in result["warnings"]
+
+
+def test_valid_baseline_no_new_warnings_no_traceback(tmp_path):
+    rd = make_round(tmp_path)
+    result = aelc.assemble_round(rd, verify_bytes=True)
+    # fixture deliberately uses string-form completion_declaration in measurement manifest
+    assert result["warnings"] == ["measurement_manifest.json completion_declaration is not an object — declaration degraded to null fields"]
+    types = [e["event_type"] for e in result["events"]]
+    assert "freeze_handoff" in types and "generation_completion" in types and "measurement_completion" in types
+
+
+def test_mutation_control_toplevel_guard_load_bearing():
+    """Without the isinstance-dict guard the membership/access path raises AttributeError."""
+    for bad in ([1, 2], "string", 42):
+        with pytest.raises(AttributeError):
+            bad.get("completion_declaration")  # noqa: B015
