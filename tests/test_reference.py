@@ -403,6 +403,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/human_intake_channel.py": [],
         "scripts/human_intake_github_adapter.py": [],
         "scripts/verify_scored_sheet_provenance.py": [],
+        "scripts/validate_scored_sheet_evaluation_plan.py": ["--plan-sha256"],
         "scripts/track_a_adjudication.py": [],
         "scripts/package_blinded_reviewer_distribution.py": [],
         "scripts/run_starlette_positive_control.py": [
