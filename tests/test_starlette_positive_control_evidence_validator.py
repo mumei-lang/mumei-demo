@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts.validate_starlette_positive_control_evidence import validate
 
 RUN_IDS = ["starlette_form_vulnerable", "starlette_form_patched"]
@@ -856,12 +858,13 @@ def test_solver_timeout_text_is_deterministically_environment_failure(tmp_path: 
     assert result["outcome"] == "verified"
 
 
-def test_nonzero_vulnerable_exit_is_process_failure_surface_not_missed(tmp_path: Path) -> None:
+@pytest.mark.parametrize("exit_code", [2, -9])
+def test_nonzero_vulnerable_exit_is_process_failure_surface_not_missed(tmp_path: Path, exit_code: int) -> None:
     root = make_fixture(tmp_path)
     make_empty_surface_fixture(root, "inconclusive_environment_or_extraction")
     path = root / "run_manifest.json"
     data = json.loads(path.read_text(encoding="utf-8"))
-    data["runs"][0]["exit_code"] = 2
+    data["runs"][0]["exit_code"] = exit_code
     write_json(path, data)
     result = validate_fixture(root)
     assert result["outcome"] == "verified"

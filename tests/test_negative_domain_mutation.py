@@ -1,8 +1,7 @@
-"""Unit tests for the negative-domain mutation operator family (#747).
-
-Structural operator behavior only — no outcome labels anywhere near these
-tests, matching the pre-registration."""
+"""Structural operator and report-layout tests for negative-domain mutation (#747)."""
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -108,6 +107,70 @@ def test_report_shape_fail_closed_on_malformed(tmp_path):
     report = nd.build_report(bad, [], "mumei", 1, 1)
     assert report["status"] == "not_established"
     assert "malformed" in report["reason"]
+
+
+def test_report_layout_matches_canonical_spec(tmp_path, monkeypatch):
+    spec = (Path(__file__).resolve().parents[1] / "docs/schemas/negative-domain-mutation-sensitivity-v0.md").read_text(encoding="utf-8")
+
+    def fields(label):
+        line = next(line for line in spec.splitlines() if line.startswith(f"{label} fields: "))
+        return set(re.findall(r"`([^`]+)`", line))
+
+    signature = "atom f(qty: int) -> int"
+    inputs = tmp_path / "outcomes.json"
+
+    def outcome(case_id, contract):
+        return {"id": case_id, "contract": contract, "buggy": {"outcome": "proven"}, "fixed": {"outcome": "proven"}}
+
+    def port(case_id, body):
+        return {"id": case_id, "atom": "f", "prelude": "", "header": signature,
+                "ports": {"fixed": f"{signature}\n{body}"}}
+
+    contract = {"requires": "qty >= 0", "ensures": "result >= 0"}
+    inputs.write_text(json.dumps({"runs": [[
+        outcome("MEASURED", contract), outcome("INVALID", contract), outcome("INAPPLICABLE", contract),
+        outcome("NO-CONTRACT", {}), outcome("NO-PORT", contract),
+    ]]}), encoding="utf-8")
+
+    def verifier(_binary, _text, _timeout, workdir):
+        return {"outcome": "invalid", "reason": "timeout"} if workdir.name.startswith("INVALID-") else {"outcome": "killed"}
+
+    monkeypatch.setattr(nd.dd, "verify_text_correct", verifier)
+    report = nd.build_report(inputs, [
+        port("MEASURED", LOWER_BODY), port("INVALID", LOWER_BODY), port("INAPPLICABLE", PLAIN_BODY),
+        port("NO-CONTRACT", PLAIN_BODY),
+    ], "unused", 7, 1)
+    assert f"`{report['schema']}`" in spec and report["schema"] == nd.SCHEMA
+    assert report.keys() == fields("Measured report")
+    assert report["status"] == "measured" and report["report_only"] is True
+    assert report["benchmark_digest"] == hashlib.sha256(inputs.read_bytes()).hexdigest()
+    assert f"> {report['trust_boundary']}" in spec
+    assert report["limits"].keys() == fields("Limits")
+    assert report["limits"] == {"max_mutants_per_case": 1, "verify_timeout_seconds": 7, "parallel_workers": 8}
+    assert all(row.keys() == fields("Cohort coverage row") for row in report["cohort_coverage"].values())
+    assert all(row.keys() == fields("Bucket separation row") for row in report["bucket_separation"].values())
+    assert report["hypothesis_evaluation"].keys() == fields("Hypothesis evaluation")
+    assert all(row.keys() == fields("Hypothesis group") for row in report["hypothesis_evaluation"].values())
+    cases = {row["id"]: row for row in report["cases"]}
+    measured = cases["MEASURED"]
+    assert measured.keys() == fields("Measured case") | fields("Truncation")
+    assert measured["truncated"] is True and measured["mutation_score"] == 1
+    assert measured["rows"] and all(row.keys() == fields("Mutant row") for row in measured["rows"])
+    assert all(row.keys() == fields("Per-operator count") for row in measured["per_operator"].values())
+    invalid = cases["INVALID"]
+    assert invalid.keys() == measured.keys() | {"reason"}
+    assert invalid["status"] == "not_established" and invalid["mutation_score"] is None and invalid["timeouts"] == 1
+    assert cases["INAPPLICABLE"].keys() == fields("Inapplicable case")
+    assert cases["INAPPLICABLE"]["status"] == "inapplicable"
+    assert cases["NO-PORT"].keys() == fields("Missing reference")
+    assert cases["NO-CONTRACT"].keys() == fields("Missing contract")
+    assert cases["NO-PORT"]["status"] == cases["NO-CONTRACT"]["status"] == "not_established"
+
+    inputs.write_text("invalid JSON", encoding="utf-8")
+    unavailable = nd.build_report(inputs, [], "unused", 7, 1)
+    assert unavailable.keys() == fields("Unavailable report")
+    assert unavailable["schema"] == report["schema"] and unavailable["status"] == "not_established"
+    assert unavailable["reason"]
 
 
 def _body(inner: str) -> str:

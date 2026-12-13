@@ -113,7 +113,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.lean-dual-check-recheck/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.llm-contract-mutation-survival/v0": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.defect-directed-mutation-sensitivity/v0": "docs/schemas/measurement-machinery-family.md",
-    "mumei-demo.negative-domain-mutation-sensitivity/v0": "docs/schemas/measurement-machinery-family.md",
+    "mumei-demo.negative-domain-mutation-sensitivity/v0": "docs/schemas/negative-domain-mutation-sensitivity-v0.md",
     "mumei-demo.openrouter-preflight/v0": "docs/schemas/openrouter-preflight-v0.md",
     "mumei-demo.oss-positive-control-target-manifest/v0": "docs/schemas/oss-positive-control-target-manifest-v0.md",
     "mumei-demo.oss-positive-control-target-manifest/v1": "docs/schemas/oss-positive-control-target-manifest-v1.md",

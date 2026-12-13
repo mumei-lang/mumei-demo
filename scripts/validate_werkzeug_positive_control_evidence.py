@@ -657,18 +657,21 @@ def validate_audit_output(
     if not zero_llm_usage(audit.get("llm_usage")):
         problems.append(f"unacceptable recorded LLM usage for {run_id}")
     file_results = audit.get("file_results")
+    path_rows = []
+    if isinstance(file_results, list):
+        for index, row in enumerate(file_results):
+            if isinstance(row, dict):
+                if not isinstance(row.get("source_file"), str):
+                    problems.append(f"file_results[{index}].source_file is not a path string for {run_id}")
+                else:
+                    path_rows.append(row)
     if not isinstance(file_results, list) or len(file_results) != 2:
         problems.append(f"file_results does not cover exactly two files for {run_id}")
     else:
-        path_rows = []
-        for index, row in enumerate(file_results):
+        for row in file_results:
             if not isinstance(row, dict):
                 problems.append(f"file_results row is not an object for {run_id}")
                 continue
-            if not isinstance(row.get("source_file"), str):
-                problems.append(f"file_results[{index}].source_file is not a path string for {run_id}")
-            else:
-                path_rows.append(row)
             if row.get("extraction_status") not in {"full", "partial", "failed"}:
                 problems.append(f"file extraction status is not recognized for {run_id}")
             if string_list(row.get("errors")) is None:
@@ -881,7 +884,10 @@ def _validate(root: Path, repo_root: Path) -> dict:
             problems.append("run_manifest runs is not an array")
             rows = []
         object_rows = [row for row in rows if isinstance(row, dict)]
-        if [row.get("run_id") for row in object_rows] != RUN_IDS or [row.get("order") for row in object_rows] != [1, 2]:
+        orders = [row.get("order") for row in object_rows]
+        if [row.get("run_id") for row in object_rows] != RUN_IDS or orders != [1, 2] or any(
+            type(order) is not int for order in orders
+        ):
             problems.append("run rows are not exactly vulnerable order 1 then patched order 2")
         starts: dict[str, float] = {}
         workdirs: list[str] = []
@@ -902,7 +908,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
             for filename_key, suffix in (("audit_json", ".audit.json"), ("sarif_json", ".sarif.json"), ("stdout", ".stdout.txt"), ("stderr", ".stderr.txt")):
                 if row[filename_key] != f"{run_id}{suffix}":
                     problems.append(f"run row {filename_key} is not the exact artifact filename for {run_id}")
-            if type(row["external_timeout_seconds"]) is not int or row["external_timeout_seconds"] != 600:
+            timeout = row["external_timeout_seconds"]
+            if type(timeout) is not int or timeout != 600:
                 problems.append(f"external timeout is not exactly integer 600 for {run_id}")
             # Per the merged pre-registration, a nonzero audit exit code is
             # operational failure surface that degrades the evidence to
@@ -913,9 +920,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
             if type(row["exit_code"]) is not int:
                 problems.append(f"run row exit code is not an integer for {run_id}")
             duration = row["duration_seconds"]
-            if type(duration) not in {int, float} or isinstance(duration, bool) or not math.isfinite(duration):
+            if type(duration) not in {int, float} or (type(duration) is float and not math.isfinite(duration)):
                 problems.append(f"run row duration is not a finite number for {run_id}")
-            elif duration < 0 or duration > row["external_timeout_seconds"]:
+            elif duration < 0 or (type(timeout) is int and duration > timeout):
                 problems.append(f"run duration negative or exceeding the external timeout for {run_id}")
             start_epoch = validate_epoch(row["started_at_utc"])
             if start_epoch is None:
