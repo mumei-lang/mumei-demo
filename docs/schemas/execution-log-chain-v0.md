@@ -226,13 +226,24 @@ symmetrically:
   all — the pre-hardening producer layout genuinely declared timestamps
   at the top level, so the fallback is a truthful copy in exactly the
   no-declaration case. Neither case crashes
-- a non-list `row_artifact_chain` produces
-  `generation_evidence.json row_artifact_chain is not a list — row chain
-  events omitted` and no row events; a non-dict chain entry produces
-  `generation_evidence.json row_artifact_chain entry is not an object —
-  entry omitted` and is skipped per-entry
+- `row_artifact_chain` degrades under a **truthiness guard**, exactly: the
+  guard is `if raw_chain and not isinstance(raw_chain, list)`, so a
+  *truthy* non-list value (e.g. a non-empty string, a non-empty object, a
+  nonzero number, `1.5`) produces `generation_evidence.json
+  row_artifact_chain is not a list — row chain events omitted` and no row
+  events, while a *falsy* malformed value (`null`, `0`, `false`, `""`,
+  `{}`, `0.0`) is silently treated as absent — no warning, no row events,
+  indistinguishable from a key that was never present. This asymmetry is
+  exact current behavior, not a presence/type distinction: the artifact
+  cannot tell `0`/`false`/`""`/`{}`/`null` apart from absent. A valid list
+  (`[]` included) produces no warning. A non-dict chain *entry* inside a
+  list produces `generation_evidence.json row_artifact_chain entry is not
+  an object — entry omitted` and is skipped per-entry (probe matrix
+  cross-checked and pinned in
+  `tests/test_assemble_execution_log_chain.py`; falsy: absent/null/0/false/
+  ""/{}/0.0 silent, truthy non-list: warning)
 - `measurement_manifest.json` `artifact_access_log` degrades with the
-  analogous warnings
+  analogous warnings under the identical truthiness boundary
 
 Missing input files do **not** crash and do not fabricate: each absent
 file produces its `<file> absent` warning (all three symmetrically) and

@@ -834,3 +834,83 @@ def test_mutation_control_presence_semantics_load_bearing(tmp_path):
     assert ev["actor"] == ""
     # mutation mirror: the old `or`-fallback would have produced the manifest actor
     assert ("" or "meas-actor") == "meas-actor"
+
+
+@pytest.mark.parametrize("value", [None, 0, False, "", {}, 0.0])
+def test_row_chain_falsy_non_list_silent_no_warning(tmp_path, value):
+    """Spec-pinned truthiness boundary: falsy malformed row_artifact_chain values are
+    silently treated as absent — no warning, no row chain events, indistinguishable
+    from a key never present."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"] = value
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert not any("row_artifact_chain is not a list" in w for w in result["warnings"])
+    assert not any(e["event_type"] == "generation_row_chain" for e in result["events"])
+
+
+@pytest.mark.parametrize("value", ["x", {"a": 1}, 3, 1.5, True])
+def test_row_chain_truthy_non_list_warns(tmp_path, value):
+    """Spec-pinned: truthy non-list row_artifact_chain produces the warning and no row events."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"] = value
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert any("row_artifact_chain is not a list" in w for w in result["warnings"])
+    assert not any(e["event_type"] == "generation_row_chain" for e in result["events"])
+
+
+@pytest.mark.parametrize("value", [None, 0, False, "", {}, 0.0])
+def test_access_log_falsy_non_list_silent_no_warning(tmp_path, value):
+    """Spec-pinned truthiness boundary: falsy malformed artifact_access_log values are
+    silently treated as absent — no warning, no access events."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["artifact_access_log"] = value
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert not any("artifact_access_log is not a list" in w for w in result["warnings"])
+    assert not any(e["event_type"] == "measurement_artifact_access" for e in result["events"])
+
+
+@pytest.mark.parametrize("value", ["x", {"a": 1}, 3, 1.5, True])
+def test_access_log_truthy_non_list_warns(tmp_path, value):
+    """Spec-pinned: truthy non-list artifact_access_log produces the warning and no access events."""
+    rd = make_round(tmp_path)
+    meas = json.loads((rd / "measurement_manifest.json").read_text())
+    meas["artifact_access_log"] = value
+    write_json(rd / "measurement_manifest.json", meas)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert any("artifact_access_log is not a list" in w for w in result["warnings"])
+    assert not any(e["event_type"] == "measurement_artifact_access" for e in result["events"])
+
+
+def test_row_chain_absent_key_matches_falsy_silence(tmp_path):
+    """Nonvacuity pin: absent key and falsy values produce identical warning/event shape —
+    the truthiness guard genuinely cannot distinguish them."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    del gen["row_artifact_chain"]
+    write_json(rd / "generation_evidence.json", gen)
+    absent_result = aelc.assemble_round(rd, verify_bytes=False)
+
+    rd2 = make_round(tmp_path / "second")
+    gen2 = json.loads((rd2 / "generation_evidence.json").read_text())
+    gen2["row_artifact_chain"] = 0
+    write_json(rd2 / "generation_evidence.json", gen2)
+    falsy_result = aelc.assemble_round(rd2, verify_bytes=False)
+
+    assert absent_result["warnings"] == falsy_result["warnings"]
+    assert [e["event_type"] for e in absent_result["events"]] == [e["event_type"] for e in falsy_result["events"]]
+
+
+def test_row_chain_valid_empty_list_no_warning(tmp_path):
+    """A valid empty list is ordinary valid input — no warning on either side of the boundary."""
+    rd = make_round(tmp_path)
+    gen = json.loads((rd / "generation_evidence.json").read_text())
+    gen["row_artifact_chain"] = []
+    write_json(rd / "generation_evidence.json", gen)
+    result = aelc.assemble_round(rd, verify_bytes=False)
+    assert not any("row_artifact_chain" in w for w in result["warnings"])
