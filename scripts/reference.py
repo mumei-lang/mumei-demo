@@ -54,6 +54,7 @@ CLI_SCRIPTS = (
     ("scripts/human_intake_channel.py", "human_intake_channel"),
     ("scripts/human_intake_github_adapter.py", "human_intake_github_adapter"),
     ("scripts/verify_scored_sheet_provenance.py", "verify_scored_sheet_provenance"),
+    ("scripts/validate_scored_sheet_evaluation_plan.py", "validate_scored_sheet_evaluation_plan"),
     ("scripts/apply_ingested_decision.py", "apply_ingested_decision"),
     ("scripts/retrieve_decision_event.py", "retrieve_decision_event"),
     ("scripts/build_intent_traceability.py", "build_intent_traceability"),

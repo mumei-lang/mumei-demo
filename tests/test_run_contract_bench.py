@@ -2204,7 +2204,8 @@ class TestDomainShrinkingEvidence:
 
 # --- prompt-round-3 runner ----------------------------------------------------
 
-def _round3_artifact_rows(case_ids, *, buggy_outcome="refuted", fixed_outcome="proven", usage=True):
+def _round3_artifact_rows(case_ids, *, buggy_outcome="refuted", fixed_outcome="proven", usage=True,
+                          strict_temperature=False):
     rows = []
     for case_id in case_ids:
         row = {
@@ -2214,6 +2215,8 @@ def _round3_artifact_rows(case_ids, *, buggy_outcome="refuted", fixed_outcome="p
         }
         if usage:
             row["usage"] = {"llm_response_id": None, "llm_request_id": None}
+            if strict_temperature:
+                row["usage"]["request_temperature"] = 0
         rows.append(row)
     return rows
 
@@ -2234,6 +2237,19 @@ def test_round3_validate_artifact_accepts_complete_pinned_artifact(tmp_path):
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids)
     assert round3.validate_artifact(path, "A", case_ids) == []
+
+
+@pytest.mark.parametrize("usage_fields", [{}, {"request_temperature": False}, {"request_temperature": "0"},
+                                          {"request_temperature": 0.1}, {"request_temperature": None}])
+def test_round3_strict_artifact_rejects_missing_or_invalid_request_temperature(tmp_path, usage_fields):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids, strict_temperature=True)
+    doc = json.loads(path.read_text())
+    del doc["runs"][0][0]["usage"]["request_temperature"]
+    doc["runs"][0][0]["usage"].update(usage_fields)
+    path.write_text(json.dumps(doc))
+    problems = round3.validate_artifact(path, "A", case_ids, strict_temperature=True)
+    assert problems == ["C00: usage lacks evidence of required numeric request temperature 0"]
 
 
 def test_round3_validate_artifact_flags_hash_model_count_and_missing_id_fields(tmp_path):
@@ -2477,7 +2493,7 @@ def test_round3_run_arm_vendors_exact_artifact_and_process_bytes(tmp_path, monke
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     worktree = tmp_path / "worktree"
     produced = worktree / round3.RESULT_RELATIVE_PATH
-    _write_round3_artifact(produced, "A", case_ids)
+    _write_round3_artifact(produced, "A", case_ids, strict_temperature=True)
     exact = produced.read_bytes()
     monkeypatch.setattr(
         round3, "run_generated_bench",
@@ -2569,6 +2585,14 @@ class _FixtureChatHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, _format, *args):
         return
 
+    def do_GET(self):
+        self.server.fixture_redirect_targets.append(self.path)
+        payload = b'{"choices":[{"message":{"content":"{}"}}]}'
+        self.send_response(200)
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_POST(self):
         if self.path != "/v1/chat/completions":
             self.send_error(404)
@@ -2582,8 +2606,15 @@ class _FixtureChatHandler(http.server.BaseHTTPRequestHandler):
         self.server.fixture_requests.append({"body": body, "headers": dict(self.headers)})
         mode = self.server.fixture_mode
         request_number = len(self.server.fixture_requests)
-        if mode == "http400":
-            payload = json.dumps({"error": {"message": "fixture rejection", "param": "unknown"}}).encode()
+        if mode == "redirect":
+            self.send_response(302)
+            self.send_header("location", "/redirected")
+            self.end_headers()
+            return
+        if (mode in ("http400", "reject-temperature")
+                or (mode == "reject-generation-temperature" and request_number > 1)):
+            param = "unknown" if mode == "http400" else "temperature"
+            payload = json.dumps({"error": {"message": "fixture rejection", "param": param}}).encode()
             self.send_response(400)
             self.send_header("content-type", "application/json")
             self.send_header("content-length", str(len(payload)))
@@ -2617,6 +2648,7 @@ def _fixture_openai_server(mode="valid"):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _FixtureChatHandler)
     server.fixture_mode = mode
     server.fixture_requests = []
+    server.fixture_redirect_targets = []
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -2725,6 +2757,7 @@ def test_round3_fixture_transport_end_to_end_prompt_binding_and_vending(tmp_path
     assert row["usage"]["llm_response_id"] == "gen-fixture-1"
     assert row["usage"]["llm_request_id"] == "req-fixture-1"
     assert row["usage"]["attempts"] == 1
+    assert type(row["usage"]["request_temperature"]) is int and row["usage"]["request_temperature"] == 0
     assert SENTINEL_KEY not in vendored.read_text(errors="replace")
 
     assert len(server.fixture_requests) == 1
@@ -2768,6 +2801,49 @@ def test_round3_fixture_transport_http_error_is_operational_not_measurement(tmp_
     assert SENTINEL_KEY not in row["buggy"]["status"]
 
 
+@pytest.mark.parametrize("arm", ["A", "B"])
+def test_round3_fixture_rejected_temperature_is_operational_without_resending(tmp_path, monkeypatch, arm):
+    result, server, out, _fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, arm, "reject-temperature")
+    assert result["operational_failure"] is True and result["returncode"] == 0
+    assert len(server.fixture_requests) == 1
+    assert json.loads(server.fixture_requests[0]["body"])["temperature"] == 0
+    row = json.loads((out / result["artifact"]["path"]).read_text())["runs"][0][0]
+    assert row["usage"] is None
+    for variant in ("buggy", "fixed"):
+        assert row[variant] == {"outcome": "inconclusive",
+                                "status": "LLM request failed: HTTP 400 rejected required temperature"}
+
+
+def test_round3_fixture_does_not_follow_redirect_that_would_drop_temperature(tmp_path, monkeypatch):
+    result, server, out, _fixture_repo = _run_round3_fixture_arm(tmp_path, monkeypatch, "A", "redirect")
+    assert result["operational_failure"] is True
+    assert len(server.fixture_requests) == 1 and server.fixture_redirect_targets == []
+    row = json.loads((out / result["artifact"]["path"]).read_text())["runs"][0][0]
+    assert row["buggy"]["status"] == "LLM request failed: HTTP 302"
+
+
+def test_round3_execute_loopback_generation_refusal_uses_only_whole_round_retry(tmp_path, monkeypatch):
+    fixture_repo = tmp_path / "fixture-repo"
+    fake_mumei = _write_round3_transport_fixture_repo(fixture_repo)
+    _init_fixture_git_repo(fixture_repo)
+    _patch_round3_fixture_source(monkeypatch, fixture_repo)
+    monkeypatch.setenv("LLM_API_KEY", SENTINEL_KEY)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    out = tmp_path / "evidence"
+    with _fixture_openai_server("reject-generation-temperature") as (server, base_url):
+        monkeypatch.setattr(round3, "BASE_URL", base_url)
+        assert round3.execute(out, mumei_bin=str(fake_mumei), jobs=1, timeout=10) == 0
+
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["preflight"]["ok"] is True and manifest["metrics"]["paired_rounds"] == 0
+    entry = manifest["rounds"][0]
+    assert entry["status"] == "not_measured" and len(entry["attempts"]) == 2
+    assert all(attempt["arm_operational_failure"] == {"A": True, "B": True} for attempt in entry["attempts"])
+    assert len(server.fixture_requests) == 5  # one preflight, two pairs, no per-case fallback
+    assert all(type(json.loads(req["body"])["temperature"]) is int
+               and json.loads(req["body"])["temperature"] == 0 for req in server.fixture_requests)
+
+
 def test_round3_execute_end_to_end_loopback_fixture_transport(tmp_path, monkeypatch):
     fixture_repo = tmp_path / "fixture-repo"
     fake_mumei = _write_round3_transport_fixture_repo(fixture_repo)
@@ -2782,6 +2858,7 @@ def test_round3_execute_end_to_end_loopback_fixture_transport(tmp_path, monkeypa
 
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["status"] == "completed"
+    assert manifest["strict_generation_temperature"] is True
     assert manifest["endpoint_host"] == "127.0.0.1"
     assert manifest["configuration"]["mumei_demo_commit"] == commit
     assert manifest["configuration"]["mumei_demo_tracked_dirty"] is False
@@ -2874,7 +2951,8 @@ def test_round3_preflight_secret_echo_withholds_loopback_body(tmp_path):
 
 # --- prompt-round-3 analysis/report ------------------------------------------
 
-def _write_round3_measurement_evidence(root, *, rounds=10, arm_a_fa=2, arm_b_fa=0, positive_guarded_b=1):
+def _write_round3_measurement_evidence(root, *, rounds=10, arm_a_fa=2, arm_b_fa=0, positive_guarded_b=1,
+                                       strict_temperature=False):
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     root.mkdir(parents=True, exist_ok=True)
     (root / "preflight").mkdir()
@@ -2886,7 +2964,7 @@ def _write_round3_measurement_evidence(root, *, rounds=10, arm_a_fa=2, arm_b_fa=
         arm_results = {}
         for arm, fa_count in (("A", arm_a_fa), ("B", arm_b_fa)):
             artifact = root / relbase / f"arm{arm}" / "artifact.json"
-            _write_round3_artifact(artifact, arm, case_ids)
+            _write_round3_artifact(artifact, arm, case_ids, strict_temperature=strict_temperature)
             doc = json.loads(artifact.read_text())
             for index, row in enumerate(doc["runs"][0]):
                 row["buggy"]["outcome"] = "proven" if index < fa_count else "refuted"
@@ -2929,6 +3007,8 @@ def _write_round3_measurement_evidence(root, *, rounds=10, arm_a_fa=2, arm_b_fa=
         "rounds": entries,
         "metrics": None,
     }
+    if strict_temperature:
+        manifest["strict_generation_temperature"] = True
     (root / "manifest.json").write_text(json.dumps(manifest))
     return root
 
@@ -2983,6 +3063,53 @@ def test_round3_analysis_recomputes_primary_metrics_and_digest_pins(tmp_path):
     assert first_pin["analysis_copy_path"].startswith("measurement/rounds/")
     copied = output / first_pin["analysis_copy_path"]
     assert copied.read_bytes() == (evidence / first_pin["path"]).read_bytes()
+
+
+def test_round3_analysis_reports_strict_temperature_as_client_evidence(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence", strict_temperature=True)
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin="mumei", timeout=1, run_mutation=False) == 0
+    assert json.loads((output / "analysis.json").read_text())["strict_generation_temperature"] is True
+    report = (output / "2026-12-10-prompt-round3-results.md").read_text()
+    assert "strict generation client" in report and "not retained raw provider wire bytes" in report
+
+
+def test_round3_analysis_distinguishes_strict_configuration_from_unmeasured_temperature(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence", strict_temperature=True, rounds=0)
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin="mumei", timeout=1, run_mutation=False) == 0
+    report = (output / "2026-12-10-prompt-round3-results.md").read_text()
+    assert "no measured case rows establishing request temperature" in report
+
+
+@pytest.mark.parametrize("field,value,message", [
+    ("strict_generation_temperature", False, "invalid strict generation temperature declaration"),
+    ("strict_generation_temperature", 1, "invalid strict generation temperature declaration"),
+    ("temperature", False, "strict generation temperature must be numeric 0"),
+])
+def test_round3_analysis_rejects_invalid_strict_manifest(tmp_path, field, value, message):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence", strict_temperature=True)
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest[field] = value
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match=message):
+        round3_report.load_measurement(evidence)
+
+
+def test_round3_analysis_rejects_strict_artifact_without_numeric_temperature_even_when_repinned(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence", strict_temperature=True)
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    pin = manifest["rounds"][0]["attempts"][0]["B"]["artifact"]
+    artifact = evidence / pin["path"]
+    doc = json.loads(artifact.read_text())
+    del doc["runs"][0][0]["usage"]["request_temperature"]
+    artifact.write_text(json.dumps(doc))
+    pin.update(round3.pin_file(artifact))
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="usage lacks evidence of required numeric request temperature 0"):
+        round3_report.load_measurement(evidence)
 
 
 def test_round3_analysis_marks_incomplete_measurement_without_inferential_claim(tmp_path):

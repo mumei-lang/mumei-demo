@@ -374,6 +374,62 @@ def test_provider_gives_up_after_retries():
     assert sleeps == [1, 2] and SENTINEL_KEY not in str(e.value)
 
 
+def test_provider_default_still_adapts_temperature():
+    opener = Opener(_param_error("temperature"), _reply())
+    provider, sleeps = _provider(opener)
+    _, usage = provider.complete([], seed=1)
+    requests = [json.loads(req.data) for req in opener.requests]
+    assert requests[0]["temperature"] == 0
+    assert "temperature" not in requests[1]
+    assert "request_temperature" not in usage
+    assert sleeps == []
+
+
+@pytest.mark.parametrize("adapt_max_tokens", [False, True])
+def test_provider_strict_temperature_rejects_fallback(adapt_max_tokens):
+    responses = [_param_error("max_tokens")] if adapt_max_tokens else []
+    opener = Opener(*responses, _param_error("temperature"), _reply())
+    provider, sleeps = _provider(opener, strict_temperature=True)
+    with pytest.raises(RuntimeError, match="LLM request failed: HTTP 400 rejected required temperature"):
+        provider.complete([], seed=1)
+    assert len(opener.requests) == 1 + adapt_max_tokens
+    assert all(type(json.loads(req.data)["temperature"]) is int
+               and json.loads(req.data)["temperature"] == 0 for req in opener.requests)
+    assert sleeps == []
+
+
+def test_provider_strict_temperature_records_value_through_compatibility_and_transient_retries():
+    opener = Opener(_param_error("max_tokens"), _http_error(429), _reply())
+    provider, sleeps = _provider(opener, strict_temperature=True)
+    _, usage = provider.complete([], seed=1)
+    requests = [json.loads(req.data) for req in opener.requests]
+    assert [req["temperature"] for req in requests] == [0, 0, 0]
+    assert all(type(req["temperature"]) is int for req in requests)
+    assert ["max_completion_tokens" in req for req in requests] == [False, True, True]
+    assert usage["request_temperature"] == 0 and usage["attempts"] == 3
+    assert sleeps == [2]
+
+
+@pytest.mark.parametrize("response", [b"[]", b'{"error":"temperature rejected"}'])
+def test_provider_strict_temperature_reports_nonobject_http_error(response):
+    error = urllib.error.HTTPError("https://example.invalid", 400, "err", {}, io.BytesIO(response))
+    opener = Opener(error)
+    provider, sleeps = _provider(opener, strict_temperature=True)
+    with pytest.raises(RuntimeError, match=r"LLM request failed: HTTP 400$"):
+        provider.complete([], seed=1)
+    assert len(opener.requests) == 1 and sleeps == []
+
+
+@pytest.mark.parametrize("temperature", [None, False, "0", 1, float("nan")])
+def test_provider_strict_temperature_checks_numeric_value_before_sending(monkeypatch, temperature):
+    opener = Opener()
+    provider, _ = _provider(opener, strict_temperature=True)
+    monkeypatch.setattr(provider, "body", lambda *_: {} if temperature is None else {"temperature": temperature})
+    with pytest.raises(RuntimeError, match="strict generation requires numeric temperature 0"):
+        provider.complete([], seed=1)
+    assert opener.requests == []
+
+
 @pytest.mark.parametrize("doc", [{}, {"choices": []}, {"choices": [{}]}])
 def test_provider_rejects_reply_without_content(doc):
     p, _ = _provider(Opener(FakeResponse(json.dumps(doc).encode())))
