@@ -1280,9 +1280,15 @@ STARLETTE_REPORT_SENTENCES = {
 def _assert_starlette_report_builder_disclosure(spec):
     compact = " ".join(spec.split())
     assert "wrong-shape valid JSON never produces an rc0 measurement-complete" not in compact
-    boundary = compact.partition("## 7. Write and containment boundary ")[2].partition(" ## 8. Changelog")[0]
+    section = re.split(r"^## (?:\d+\. )?Write and containment boundary[ \t]*$", spec, maxsplit=1, flags=re.MULTILINE)
+    assert len(section) == 2, "missing write and containment boundary section"
+    boundary = re.split(r"^#{1,2} ", section[1], maxsplit=1, flags=re.MULTILINE)[0]
+    paragraphs = [" ".join(paragraph.split()) for paragraph in re.split(r"\n[ \t]*\n", boundary)]
     for label, sentence in STARLETTE_REPORT_SENTENCES.items():
-        assert sentence in boundary, f"missing report-builder sentence: {label}"
+        assert any(
+            re.search(r"(?:^|\. )" + re.escape(sentence) + r"(?= |$)", paragraph)
+            for paragraph in paragraphs
+        ), f"missing report-builder sentence: {label}"
 
 
 def test_starlette_report_builder_closure_disclosure_is_enumerated_not_universal():
@@ -1305,11 +1311,34 @@ def test_starlette_report_builder_closure_disclosure_is_enumerated_not_universal
     ),
 ])
 def test_starlette_report_builder_disclosure_rejects_each_deletion(label, removed):
-    spec = _starlette_spec_text()
+    spec = (ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8")
     _assert_starlette_report_builder_disclosure(spec)
-    assert spec.count(removed) == 1
+    whitespace = r"(?:[ \t]+|[ \t]*\n[ \t]*)"
+    pattern = whitespace.join(re.escape(word) for word in removed.split())
+    if removed.endswith(" "):
+        pattern += whitespace
+    mutated, count = re.subn(pattern, "", spec)
+    assert count == 1
     with pytest.raises(AssertionError, match=f"missing report-builder sentence: {label}"):
-        _assert_starlette_report_builder_disclosure(spec.replace(removed, "", 1))
+        _assert_starlette_report_builder_disclosure(mutated)
+
+
+def test_starlette_report_builder_disclosure_tolerates_renumbered_sections():
+    spec = (ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8")
+    spec = spec.replace("## 7. Write and containment boundary", "## 9. Write and containment boundary")
+    _assert_starlette_report_builder_disclosure(spec.replace("## 8. Changelog", "## 10. Revision history"))
+
+
+@pytest.mark.parametrize("replacement", [
+    "A draft sentence to delete reads: The execution report builder applies",
+    "The execution report builder\n\napplies",
+], ids=["sentence-fragment", "paragraph-break"])
+def test_starlette_report_builder_disclosure_requires_an_exact_prose_sentence(replacement):
+    spec = (ROOT / STARLETTE_ADJ_SPEC).read_text(encoding="utf-8")
+    sentence = "The execution report builder applies"
+    assert spec.count(sentence) == 1
+    with pytest.raises(AssertionError, match="missing report-builder sentence: limited-closure"):
+        _assert_starlette_report_builder_disclosure(spec.replace(sentence, replacement, 1))
 
 
 def test_starlette_spec_top_level_key_enumeration_matches_validator_constant():
