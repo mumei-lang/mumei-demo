@@ -2293,15 +2293,25 @@ def _exelog_round(td: str, gen=None, meas=None, freeze=None) -> Path:
     return rd
 
 
-def test_exelog_crash_hazard_generation_string_completion_pinned():
-    """Documented exact hazard: non-dict completion_declaration crashes generation path."""
+def test_exelog_hardened_generation_string_completion_degraded_pinned():
+    """Post-#886 exact behavior: truthy non-dict completion_declaration degrades with a warning, no crash."""
     with _tempfile.TemporaryDirectory() as td:
         rd = _exelog_round(td, gen={"completion_declaration": "string-not-dict"})
-        try:
-            aelc.assemble_round(rd, False)
-            raise AssertionError("documented crash hazard did not fire — behavior changed, update the spec")
-        except AttributeError as exc:
-            assert "'str' object has no attribute 'get'" in str(exc)
+        result = aelc.assemble_round(rd, False)
+        assert "generation_evidence.json completion_declaration is not an object — declaration degraded to null fields" in result["warnings"]
+        ev = [e for e in result["events"] if e["event_type"] == "generation_completion"]
+        assert len(ev) == 1
+        assert ev[0]["declared_timestamp"] is None
+
+
+def test_exelog_falsy_completion_declaration_degrades_silently_pinned():
+    """Truthiness asymmetry in warnings (exact): falsy non-dict degrades with no warning."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, gen={"completion_declaration": None})
+        result = aelc.assemble_round(rd, False)
+        assert not any("completion_declaration" in w for w in result["warnings"])
+        ev = [e for e in result["events"] if e["event_type"] == "generation_completion"]
+        assert len(ev) == 1
 
 
 def test_exelog_measurement_path_isinstance_guard_asymmetry_pinned():
@@ -2314,15 +2324,20 @@ def test_exelog_measurement_path_isinstance_guard_asymmetry_pinned():
         assert ev[0]["declared_timestamp"] is None
 
 
-def test_exelog_type_confusion_crashes_pinned():
-    for bad_chain in ("not-a-list", [42], [{"x": 1}, 7]):
+def test_exelog_type_confusion_degraded_controlled_pinned():
+    """Post-#886: non-list chain / non-dict entries degrade with explicit warnings, never crash."""
+    with _tempfile.TemporaryDirectory() as td:
+        rd = _exelog_round(td, gen={"completion_declaration": {"actor_identity": "a"}, "row_artifact_chain": "not-a-list"})
+        result = aelc.assemble_round(rd, False)
+        assert "generation_evidence.json row_artifact_chain is not a list — row chain events omitted" in result["warnings"]
+        assert not any(e["event_type"] == "generation_row_chain" for e in result["events"])
+    for bad_chain in ([42], [{"x": 1}, 7]):
         with _tempfile.TemporaryDirectory() as td:
             rd = _exelog_round(td, gen={"completion_declaration": {"actor_identity": "a"}, "row_artifact_chain": bad_chain})
-            try:
-                aelc.assemble_round(rd, False)
-                raise AssertionError(f"documented crash hazard did not fire for {bad_chain!r}")
-            except (AttributeError, TypeError):
-                pass
+            result = aelc.assemble_round(rd, False)
+            assert "generation_evidence.json row_artifact_chain entry is not an object — entry omitted" in result["warnings"]
+            row_events = [e for e in result["events"] if e["event_type"] == "generation_row_chain"]
+            assert len(row_events) == sum(1 for entry in bad_chain if isinstance(entry, dict))
 
 
 def test_exelog_input_strict_json_absence_pinned():
@@ -2338,41 +2353,50 @@ def test_exelog_input_strict_json_absence_pinned():
         assert ev[0]["actor"] == "second"
 
 
-def test_exelog_read_containment_gap_traversal_pinned():
-    """Documented containment gap: ../ traversal reads outside the round dir and matches."""
+def test_exelog_read_containment_traversal_rejected_pinned():
+    """Post-#886 closure: ../ traversal is refused before any read — byte-identical victim never read."""
     with _tempfile.TemporaryDirectory() as td:
         rd = _exelog_round(td)
         secret = Path(td) / "secret.txt"
         secret.write_bytes(b"secret-bytes")
         digest = hashlib.sha256(b"secret-bytes").hexdigest()
+        before = secret.stat()
         (rd / "generation_evidence.json").write_text(json.dumps({
             "completion_declaration": {"actor_identity": "a"},
             "row_artifact_chain": [{"prompt_reference": "../secret.txt", "prompt_sha256": digest, "cohort_key": {}}],
         }))
         result = aelc.assemble_round(rd, True)
         ref = result["events"][1]["references"][0]
-        assert ref["byte_reverification"] == "match"
+        assert ref["byte_reverification"] == "reference_containment_rejected"
+        after = secret.stat()
+        assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 
-def test_exelog_artifact_scheme_global_replace_pinned():
-    assert aelc.resolve(Path("/nonexistent-round"), "artifact://x/artifact://y") is None
-    # the resolution rel path is x/y — global replace, not prefix stripping
-    assert "artifact://x/artifact://y".replace("artifact://", "") == "x/y"
+def test_exelog_artifact_scheme_prefix_only_pinned():
+    """Post-#886: artifact:// is stripped as a leading prefix only; embedded occurrences reject."""
+    path, status = aelc.resolve(Path("/nonexistent-round"), "artifact://x/artifact://y")
+    assert (path, status) == (None, "rejected")
+    path2, status2 = aelc.resolve(Path("/nonexistent-round"), "artifact://x/y")
+    assert status2 == "absent" and path2 is None  # strict relpath x/y, simply missing
 
 
-def test_exelog_symlink_reverification_followed_pinned():
+def test_exelog_symlink_reverification_rejected_pinned():
+    """Post-#886 closure: symlinked reference target refused before read, even byte-identical."""
     with _tempfile.TemporaryDirectory() as td:
         rd = _exelog_round(td)
         target = Path(td) / "target.bin"
         target.write_bytes(b"target-bytes")
         (rd / "link.bin").symlink_to(target)
         digest = hashlib.sha256(b"target-bytes").hexdigest()
+        before = target.stat()
         (rd / "generation_evidence.json").write_text(json.dumps({
             "completion_declaration": {"actor_identity": "a"},
             "row_artifact_chain": [{"prompt_reference": "link.bin", "prompt_sha256": digest, "cohort_key": {}}],
         }))
         result = aelc.assemble_round(rd, True)
-        assert result["events"][1]["references"][0]["byte_reverification"] == "match"
+        assert result["events"][1]["references"][0]["byte_reverification"] == "reference_containment_rejected"
+        after = target.stat()
+        assert (after.st_mtime_ns, after.st_ctime_ns) == (before.st_mtime_ns, before.st_ctime_ns)
 
 
 def test_exelog_output_encoding_noncanonical_pinned():

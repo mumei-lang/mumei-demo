@@ -47,11 +47,19 @@ Top level has exactly these keys, in this insertion order (the output is
   `candidate_digests_total` (int), `referenced_in_measurement` (int),
   `rows` (list), `note` (exact constant string:
   `closure is at candidate-manifest granularity when measurement access logs reference the manifest rather than per-row candidates; per-row absence here does not alone prove chain breakage — see event references`)
-- `warnings` — list of strings; the only two producible warnings are
-  `freeze_handoff.json absent` and `measurement_manifest.json absent`
+- `warnings` — list of strings. The producible warnings are exactly:
+  `freeze_handoff.json absent`, `measurement_manifest.json absent`
   (note: a missing `generation_evidence.json` produces **no warning** —
   generation events are simply absent. This asymmetry is exact current
-  behavior)
+  behavior), plus the input-degradation warnings added by the execution-log
+  hardening (#886): `<file> completion_declaration is not an object —
+  declaration degraded to null fields` (both generation and measurement
+  files), `generation_evidence.json row_artifact_chain is not a list — row
+  chain events omitted`, `generation_evidence.json row_artifact_chain entry
+  is not an object — entry omitted`, `measurement_manifest.json
+  artifact_access_log is not a list — access events omitted` and
+  `measurement_manifest.json artifact_access_log entry is not an object —
+  entry omitted`
 - `summary` — object with exactly the keys `events_total` (int),
   `byte_reverification_mismatches` (int), `byte_reverification_absent` (int)
 
@@ -82,7 +90,13 @@ non-null `artifact_sha256`, each entry additionally carries
   digest
 - `MISMATCH` — the resolved file exists but hashes differently (also the
   CLI's exit-1 trigger, aggregated in `summary`)
-- `bytes_absent_from_round_dir` — no file resolves at the reference path
+- `bytes_absent_from_round_dir` — the reference is contained but no file
+  exists at the resolved path
+- `reference_containment_rejected` — the reference failed closed-read
+  containment (added by #886): a traversal or absolute escape, a
+  non-strict relpath, a symlink target or symlinked parent component, a
+  non-regular file, or a non-string reference value. In this case zero
+  bytes are read — the reference is refused before any filesystem read
 
 Without `--verify-bytes`, or when `artifact_sha256` is null, no
 `byte_reverification` key is emitted at all.
@@ -115,32 +129,46 @@ collapse to one closure row.
 
 The input documents (`generation_evidence.json`, `measurement_manifest.json`,
 `freeze_handoff.json`) are parsed with plain `json.loads` — **no strict
-JSON closure of any kind on input**:
+JSON closure of any kind on input** (this remains true after the #886
+hardening; the strict-input closure is pending as
+[mumei-demo#891](https://github.com/mumei-lang/mumei-demo/pull/891), not
+yet merged at the time of writing):
 
 - duplicate object keys are tolerated, last-wins (probe: two
   `actor_identity` keys yield the second value)
 - `NaN`/`Infinity`/`-Infinity` literals parse successfully to non-finite
   floats; there is no `parse_constant` rejection
-- there is no depth, size, or type validation of any input field
+- malformed JSON bytes crash the assembly with an uncaught
+  `json.JSONDecodeError` traceback (probe-confirmed)
+- a top-level non-object document (list, string, number) crashes the
+  assembly with an uncaught `AttributeError` naming the type
+  (probe-confirmed: `'list' object has no attribute 'get'`)
+- a top-level `null` document is silently misclassified as file-absent:
+  `null` parses to `None`, which the truthiness check treats identically
+  to a missing file. A present-but-null `generation_evidence.json`
+  therefore produces no generation events and no warning, exactly as if
+  the file were missing (probe-confirmed)
+- there is no depth, size, or type validation of any other input field
 
-Type-confusion crash hazards, probe-confirmed:
+Nested type confusion (post-#886 hardened, probe-confirmed): neither path
+crashes anymore. The generation and measurement paths now guard
+symmetrically — the pre-#886 guard asymmetry is closed:
 
-- a truthy non-dict `completion_declaration` in `generation_evidence.json`
-  crashes the assembly with an uncaught `AttributeError` naming the type
-  (probe: a string value crashes with `'str' object has no attribute
-  'get'`; integer chain entries and non-list `row_artifact_chain` values
-  crash identically) — the generation path has **no** isinstance guard.
-  Note the `or {}` fallback: falsy values (`null`, `0`, `""`, `[]`) do
-  **not** crash — they are silently treated as an empty declaration.
-  This truthy/falsy asymmetry is exact current behavior
-- the measurement path **does** guard: a string-form
-  `completion_declaration` in `measurement_manifest.json` is handled
-  (`isinstance(comp, dict)` check) and yields `declared_timestamp: null`
-  with no crash. This guard asymmetry between the two paths is exact
-  current behavior
-- a non-list `row_artifact_chain` crashes with `AttributeError` — a
-  string value iterates character-wise into per-character `.get` crashes;
-  a non-dict chain entry (integer) crashes identically
+- a truthy non-dict `completion_declaration` in either file produces the
+  warning `<file> completion_declaration is not an object — declaration
+  degraded to null fields` and the completion event is still emitted with
+  `declared_timestamp: null`. A truthiness asymmetry remains in the
+  *warning* behavior, exactly: falsy non-dict values (`null`, `0`, `""`)
+  degrade to the same null-field declaration **silently** — no warning is
+  emitted — because the guard is `if comp and not isinstance(comp, dict)`.
+  Neither case crashes; only the warning emission differs
+- a non-list `row_artifact_chain` produces
+  `generation_evidence.json row_artifact_chain is not a list — row chain
+  events omitted` and no row events; a non-dict chain entry produces
+  `generation_evidence.json row_artifact_chain entry is not an object —
+  entry omitted` and is skipped per-entry
+- `measurement_manifest.json` `artifact_access_log` degrades with the
+  analogous warnings
 
 Missing input files do **not** crash: absent `freeze_handoff.json` or
 `measurement_manifest.json` produce warnings; absent
@@ -168,23 +196,34 @@ refusal, differing-overwrite refusal, identical-regeneration tolerance.
 The script passes no containment root argument; containment of the output
 location itself is the caller's responsibility, not the script's.
 
-**Read side has no containment** — probe-confirmed exact behavior:
+**Read side is closed under containment** (hardened by #886,
+probe-confirmed exact behavior):
 
-- reference resolution is `round_dir / ref` with no traversal check: a
-  reference of `../secret.txt` resolves outside the round directory and
-  the file is read and re-hashed, producing `byte_reverification: match`
-  (probe-confirmed). Only the digest comparison result is exposed — file
-  bytes never enter the artifact — but the read itself crosses the round
-  boundary. This is a containment gap in the current implementation, not
-  a schema guarantee
-- `artifact://` stripping is a **global string replace**, not prefix
-  removal: `artifact://x/artifact://y` resolves to relative path `x/y`
-  (probe-confirmed). Embedded occurrences are stripped too
-- symlinks in the round directory are followed silently for
-  reverification reads (probe-confirmed: a symlinked file re-hashes to
-  `match`)
-- resolution uses `Path.exists()`, so dangling symlinks and unreadable
-  files degrade to `bytes_absent_from_round_dir` rather than errors
+- reference resolution classifies each reference **before any byte is
+  read**. A reference is refused — zero bytes read, `byte_reverification:
+  reference_containment_rejected` — when it is a `../` traversal or
+  absolute escape from the round directory, a non-strict relpath
+  (`evidence_containment.strict_relpath` rejection), a symlink target or
+  a path under a symlinked parent component, or a non-regular file.
+  Non-string reference values (`null` handled by the absent path,
+  integers/objects/lists) are rejected without any filesystem access.
+  Only the digest comparison result is ever exposed — file bytes never
+  enter the artifact
+- `artifact://` stripping is **leading prefix removal only** (hardened
+  from the pre-#886 global string replace): `artifact://x/y` resolves to
+  relative path `x/y`, while an embedded occurrence such as
+  `artifact://x/artifact://y` keeps the inner `artifact://` in the path
+  and is then rejected as a non-strict relpath
+  (`reference_containment_rejected`)
+- symlinks are never followed: a symlinked file or symlinked parent
+  component is refused before reading (`reference_containment_rejected`),
+  even when the victim bytes would be identical
+- a reference that is contained but simply missing degrades to
+  `bytes_absent_from_round_dir` — ordinary absent-bytes semantics, not a
+  rejection
+- the round directory argument itself is caller-specified trusted input;
+  its path is canonicalized once so containment closure applies to
+  reference components inside it
 
 ## 6. CLI behavior exact
 
@@ -202,3 +241,8 @@ reverifications do **not** affect the exit code.
 ## 7. Changelog
 
 - 2026-12-13: initial binding for the execution-log-chain schema family.
+- 2026-12-13: amended in place, same day, before first merge: updated to
+  the post-#886 hardened behavior (read-side containment closure, nested
+  type-confusion guards, `artifact://` prefix-only stripping,
+  `reference_containment_rejected` vocabulary) with the remaining input
+  strict-JSON gaps disclosed exactly (closure pending as #891).
