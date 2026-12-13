@@ -1943,3 +1943,279 @@ def test_replay_sidecar_outcome_vocabulary_and_inconclusive_boundary_cross_check
     text = " ".join(_replay_spec_text().split())
     assert "can never be `reproduced`" in text
     assert "honest fail-closed boundary" in text
+
+
+# ---------- scored-sheet provenance verdict layout spec (phase-2 tail slice) ----------
+
+SCORED_VERDICT_SCHEMA = "mumei-demo.scored-sheet-provenance-verdict/v0"
+SCORED_VERDICT_SPEC = "docs/schemas/scored-sheet-provenance-verdict-v0.md"
+SCORED_VERDICT_SPEC_PATH = ROOT / SCORED_VERDICT_SPEC
+SCORED_VERDICT_TOP_KEYS = [
+    "schema", "verdict", "failure_reason", "sheet_sha256", "sheet_byte_count",
+    "session_dir_sha256_closure", "intake_session_id", "workflow", "sheet_kind",
+    "review_stage", "reviewer_pseudonym", "terminal_at_utc", "channel_closure", "boundary",
+]
+SCORED_VERDICT_CLOSURE_KEYS = [
+    "challenge_artifact_sha256", "provenance_artifact_sha256",
+    "selected_answer_capture_sha256", "attestation_capture_artifact_sha256",
+    "validation_artifact_sha256s",
+]
+SCORED_VERDICT_CHANNEL_KEYS = [
+    "channel_evidence_sha256s", "channel_capture_link_sha256s", "selected_capture_link_sha256s",
+]
+
+
+def _scored_entry():
+    return _registry_entries()[SCORED_VERDICT_SCHEMA]
+
+
+def _scored_spec_text():
+    return SCORED_VERDICT_SPEC_PATH.read_text(encoding="utf-8")
+
+
+def _scored_shape_problems(obj):
+    problems = []
+    _expect_exact_keys(obj, SCORED_VERDICT_TOP_KEYS, "verdict", problems)
+    if not isinstance(obj, dict):
+        return problems
+    _expect_exact_keys(obj.get("session_dir_sha256_closure"), SCORED_VERDICT_CLOSURE_KEYS, "session_dir_sha256_closure", problems)
+    channel = obj.get("channel_closure")
+    if channel is not None:
+        _expect_exact_keys(channel, SCORED_VERDICT_CHANNEL_KEYS, "channel_closure", problems)
+    return problems
+
+
+def _scored_sealed_session(tmp_path):
+    """Drive the real I1 CLI into one sealed synthetic session, mirroring the
+    verifier family's own fixture without network/LLM/measurement/target code."""
+    import subprocess
+
+    sys.path.insert(0, str(ROOT / "tests"))
+    import test_verify_scored_sheet_provenance as tv  # noqa: E402
+
+    sd = tmp_path / "session"
+    sd.mkdir()
+    r = tv.i1("init", "--session-dir", sd, "--workflow", "t7c2", "--sheet-kind", "reviewer-verdicts",
+              "--review-stage", "single-stage", "--reviewer-pseudonym", "reviewer-one",
+              "--cohort-binding-sha256", tv.binding_digest())
+    assert r.returncode == 0, r.stderr
+    sheet_input = tv.make_sheet_file(tmp_path)
+    r = tv.i1("capture", "--session-dir", sd, "--purpose", "judgment-answer",
+              "--channel", "manual-terminal", "--capture-method", "direct-entry", "--raw-file", sheet_input)
+    assert r.returncode == 0, r.stderr
+    r = tv.i1("materialize", "--session-dir", sd, "--capture-index", "1", "--out", "draft-sheet.json")
+    assert r.returncode == 0, r.stderr
+    report = tmp_path / "validation-report.json"
+    report.write_text(json.dumps({"outcome": "valid", "problems": []}))
+    r = tv.i1("record-validation", "--session-dir", sd, "--sheet", "draft-sheet.json",
+              "--validator-name", "test-validator", "--validator-report", report)
+    assert r.returncode == 0, r.stderr
+    r = tv.i1("present", "--session-dir", sd, "--sheet", "draft-sheet.json", "--out-attestation", "att-draft.json")
+    assert r.returncode == 0, r.stderr
+    r = tv.i1("capture", "--session-dir", sd, "--purpose", "attestation",
+              "--channel", "manual-terminal", "--capture-method", "copy-paste-human",
+              "--raw-file", sd / "att-draft.json")
+    assert r.returncode == 0, r.stderr
+    r = tv.i1("seal", "--session-dir", sd, "--sheet", "draft-sheet.json",
+              "--answer-capture-index", "1", "--validation-index", "1", "--attestation-capture-index", "2")
+    assert r.returncode == 0, r.stderr
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/verify_scored_sheet_provenance.py"), "verify",
+         "--sheet-file", str(sd / "sealed-sheet.json"), "--session-dir", str(sd)],
+        capture_output=True,
+    )
+    assert proc.returncode == 0, proc.stdout.decode() + proc.stderr.decode()
+    return proc.stdout, json.loads(proc.stdout.decode("utf-8")), sd
+
+
+def test_scored_sheet_verdict_entry_exactly_registered():
+    entry = _scored_entry()
+    assert entry["layout_spec"] == SCORED_VERDICT_SPEC
+    assert entry["layout_spec_sha256"] == hashlib.sha256(SCORED_VERDICT_SPEC_PATH.read_bytes()).hexdigest()
+    assert entry["status"] == "active"
+    assert entry["registered_at_commit"] == "3dcc5273363481bf75273e7bd103455d59a7edb4"
+    assert "scripts/verify_scored_sheet_provenance.py" in entry["owner"]
+
+
+def test_scored_sheet_verdict_spec_digest_drift_detection_nonvacuous():
+    digest = _scored_entry()["layout_spec_sha256"]
+    raw = SCORED_VERDICT_SPEC_PATH.read_bytes()
+    assert digest == hashlib.sha256(raw).hexdigest()
+    assert digest != hashlib.sha256(raw + b"x").hexdigest()
+    assert digest != hashlib.sha256(bytes([raw[0] ^ 1]) + raw[1:]).hexdigest()
+
+
+def test_scored_sheet_verdict_schema_inventory_exactly_one_literal():
+    source = (ROOT / "scripts/verify_scored_sheet_provenance.py").read_text(encoding="utf-8")
+    literals = sorted(set(re.findall(r'mumei-demo\.[A-Za-z0-9_-]+/v[0-9]+', source)))
+    assert literals == [SCORED_VERDICT_SCHEMA]
+    assert SCORED_VERDICT_SCHEMA in _scored_spec_text()
+
+
+def test_scored_sheet_verdict_spec_documents_required_semantics():
+    text = " ".join(_scored_spec_text().split())
+    phrases = [
+        "no standalone runtime validator",
+        "exactly these top-level keys",
+        "byte identity only",
+        "never parses, canonicalizes, or re-encodes the sheet",
+        "exact, ordered, and fail-closed",
+        "the first failure wins",
+        "exactly one bound capture with purpose `attestation`",
+        "Reordering a two-entry digest list is a mismatch",
+        "duplicate object keys at any depth", "1e999", "1e308",
+        "write-once-or-identical", "private output mode is owner-only `0600`",
+        "byte-identical pre-existing bytes are accepted as identical without rewriting",
+        "never proof of humanity, independence, verdict truth",
+        "Absence of channel artifacts is not a failure",
+        "terminal-not-sealed:unknown`, but that branch is currently unreachable",
+        "no consumer-side exact-key enforcement",
+        "does not control core artifact validation",
+        "This asymmetry is current behavior",
+    ]
+    for phrase in phrases:
+        assert phrase in text, phrase
+
+
+def test_scored_sheet_verdict_spec_covers_exact_key_sets():
+    text = _scored_spec_text()
+    for key in SCORED_VERDICT_TOP_KEYS + SCORED_VERDICT_CLOSURE_KEYS + SCORED_VERDICT_CHANNEL_KEYS:
+        assert f"`{key}`" in text, key
+
+
+def test_scored_sheet_verdict_valid_accept_and_exact_order_cross_check(tmp_path):
+    raw, verdict, _session_dir = _scored_sealed_session(tmp_path)
+    assert verdict["schema"] == SCORED_VERDICT_SCHEMA
+    assert verdict["verdict"] == "bound"
+    assert verdict["failure_reason"] == ""
+    assert _scored_shape_problems(verdict) == []
+    assert list(verdict.keys()) == SCORED_VERDICT_TOP_KEYS
+    assert list(verdict["session_dir_sha256_closure"].keys()) == SCORED_VERDICT_CLOSURE_KEYS
+    assert verdict["channel_closure"] is None
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import verify_scored_sheet_provenance as vsp  # noqa: E402
+    assert raw == vsp.verdict_canonical_bytes(verdict)
+    assert raw.endswith(b"\n") and not raw.endswith(b"\n\n")
+    assert b"\r" not in raw
+
+
+def test_scored_sheet_verdict_documented_missing_and_undocumented_key_reject(tmp_path):
+    """Documentation-test closed-world cross-check; the spec explicitly says no
+    runtime verdict-artifact validator enforces this key set."""
+    import copy
+
+    _raw, verdict, _session_dir = _scored_sealed_session(tmp_path)
+    assert _scored_shape_problems(verdict) == []
+    for key in SCORED_VERDICT_TOP_KEYS:
+        mutated = copy.deepcopy(verdict)
+        del mutated[key]
+        assert _scored_shape_problems(mutated), key
+    for key in SCORED_VERDICT_CLOSURE_KEYS:
+        mutated = copy.deepcopy(verdict)
+        del mutated["session_dir_sha256_closure"][key]
+        assert _scored_shape_problems(mutated), key
+    for label, mutate in (
+        ("top", lambda obj: obj.__setitem__("undocumented_future_key", 1)),
+        ("closure", lambda obj: obj["session_dir_sha256_closure"].__setitem__("undocumented_future_key", 1)),
+    ):
+        mutated = copy.deepcopy(verdict)
+        mutate(mutated)
+        assert _scored_shape_problems(mutated), label
+
+
+def test_scored_sheet_verdict_failure_precedence_cross_check(tmp_path):
+    """When sheet bytes and challenge-chain digest both diverge, byte identity
+    is evaluated before chain integrity exactly as the spec documents."""
+    import subprocess
+
+    _raw, _verdict, session_dir = _scored_sealed_session(tmp_path)
+    challenge = session_dir / "challenge.json"
+    challenge.write_bytes(challenge.read_bytes() + b"\n")
+    mutated_sheet = tmp_path / "mutated-sheet.json"
+    mutated_sheet.write_bytes((session_dir / "sealed-sheet.json").read_bytes() + b" ")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/verify_scored_sheet_provenance.py"), "verify",
+         "--sheet-file", str(mutated_sheet), "--session-dir", str(session_dir)],
+        capture_output=True,
+    )
+    assert proc.returncode == 1
+    verdict = json.loads(proc.stdout.decode("utf-8"))
+    assert verdict["failure_reason"] == "sheet-bytes-mismatch"
+    assert verdict["session_dir_sha256_closure"]["challenge_artifact_sha256"] is not None
+
+
+def test_scored_sheet_verdict_channel_closure_keyset_cross_check():
+    channelful = {
+        "schema": SCORED_VERDICT_SCHEMA,
+        "verdict": "bound",
+        "failure_reason": "",
+        "sheet_sha256": "ab" * 32,
+        "sheet_byte_count": 1,
+        "session_dir_sha256_closure": {
+            "challenge_artifact_sha256": "ab" * 32,
+            "provenance_artifact_sha256": "ab" * 32,
+            "selected_answer_capture_sha256": "ab" * 32,
+            "attestation_capture_artifact_sha256": "ab" * 32,
+            "validation_artifact_sha256s": ["ab" * 32],
+        },
+        "intake_session_id": "cd" * 16,
+        "workflow": "t7c2",
+        "sheet_kind": "reviewer-verdicts",
+        "review_stage": "single-stage",
+        "reviewer_pseudonym": "reviewer-one",
+        "terminal_at_utc": "2026-01-01T00:00:00Z",
+        "channel_closure": {
+            "channel_evidence_sha256s": [],
+            "channel_capture_link_sha256s": [],
+            "selected_capture_link_sha256s": [],
+        },
+        "boundary": "provenance binding verdict — channel attribution and process evidence only, never proof of humanity, independence, verdict truth, approval, correctness, adequacy, or production acceptance",
+    }
+    assert _scored_shape_problems(channelful) == []
+    for key in SCORED_VERDICT_CHANNEL_KEYS:
+        missing = json.loads(json.dumps(channelful))
+        del missing["channel_closure"][key]
+        assert _scored_shape_problems(missing), key
+    channelful["channel_closure"]["undocumented_future_key"] = True
+    assert _scored_shape_problems(channelful)
+
+
+def test_scored_sheet_verdict_strict_json_closure_cross_check():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import human_intake as hi  # noqa: E402
+    import pytest as _pytest  # noqa: E402
+
+    rejects = [
+        b'{"outer":{"x":1,"x":2}}',
+        b'{"x":NaN}',
+        b'{"x":Infinity}',
+        b'{"x":-Infinity}',
+        b'{"x":1e999}',
+        b'{"x":-1e999}',
+        b'{',
+        b'\xff',
+    ]
+    for raw in rejects:
+        with _pytest.raises((ValueError, json.JSONDecodeError)):
+            hi.strict_json_bytes(raw)
+    assert hi.strict_json_bytes(b'{"x":1e308}') == {"x": 1e308}
+
+
+def test_scored_sheet_verdict_failure_vocabulary_documented_exactly():
+    text = _scored_spec_text()
+    expected = {
+        "session-unreadable", "session-artifact-invalid", "session-binding-inconsistency",
+        "terminal-not-sealed:validation_failed", "terminal-not-sealed:rejected_ineligible",
+        "terminal-not-sealed:quarantined", "terminal-not-sealed:unknown",
+        "sheet-bytes-mismatch", "sheet-byte-count-mismatch",
+        "chain-digest-mismatch:challenge", "chain-digest-mismatch:capture",
+        "chain-digest-mismatch:validation", "chain-digest-mismatch:attestation",
+        "attestation-invalid", "attestation-sheet-mismatch", "attestation-identity-mismatch",
+        "channel-link-invalid",
+    }
+    for reason in expected:
+        assert f"`{reason}`" in text, reason
+    source = (ROOT / "scripts/verify_scored_sheet_provenance.py").read_text(encoding="utf-8")
+    for reason in expected - {"terminal-not-sealed:validation_failed", "terminal-not-sealed:rejected_ineligible", "terminal-not-sealed:quarantined"}:
+        assert reason in source, reason
