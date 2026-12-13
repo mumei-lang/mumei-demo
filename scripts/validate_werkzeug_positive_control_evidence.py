@@ -200,7 +200,7 @@ def validate_command_array(
 
 def extract_env_assignments(row: dict) -> dict[str, str] | None:
     command = row.get("command") if isinstance(row, dict) else None
-    if not isinstance(command, list) or len(command) != 28:
+    if not isinstance(command, list) or len(command) != 28 or any(not isinstance(token, str) for token in command):
         return None
     assignments: dict[str, str] = {}
     for index, key in ((3, "HOME"), (4, "TMPDIR"), (9, "MUMEI_BIN"), (10, "PYTHONPATH")):
@@ -449,8 +449,7 @@ def validate_harness_provenance(
             problems.append("base_interpreter.path is not byte-identical to the construction --python token")
         if not isinstance(base["realpath"], str) or not base["realpath"].startswith("/"):
             problems.append("base_interpreter.realpath is not an absolute path")
-        expected_root = os.path.dirname(os.path.dirname(base["realpath"]))
-        if base["installation_root"] != expected_root:
+        elif base["installation_root"] != os.path.dirname(os.path.dirname(base["realpath"])):
             problems.append("base_interpreter.installation_root is not dirname(dirname(realpath))")
 
     # python executable binding
@@ -658,7 +657,10 @@ def validate_audit_output(
         problems.append(f"audit source_dir mismatch for {run_id}")
     if audit.get("language") != "python":
         problems.append(f"audit language mismatch for {run_id}")
-    if audit.get("total_files") != 2:
+    total_files = audit.get("total_files")
+    if type(total_files) is not int:
+        problems.append(f"audit total_files is not an integer for {run_id}")
+    elif total_files != 2:
         problems.append(f"audit did not cover exactly two files for {run_id}")
     if string_list(audit.get("errors")) is None:
         problems.append(f"audit errors is not a string array for {run_id}")
@@ -667,32 +669,42 @@ def validate_audit_output(
     if not zero_llm_usage(audit.get("llm_usage")):
         problems.append(f"unacceptable recorded LLM usage for {run_id}")
     file_results = audit.get("file_results")
+    path_rows = []
+    if isinstance(file_results, list):
+        for index, row in enumerate(file_results):
+            if isinstance(row, dict):
+                if not isinstance(row.get("source_file"), str):
+                    problems.append(f"file_results[{index}].source_file is not a path string for {run_id}")
+                else:
+                    path_rows.append(row)
+                status = row.get("extraction_status")
+                if not isinstance(status, str) or status not in {"full", "partial", "failed"}:
+                    problems.append(f"file extraction status is not recognized for {run_id}")
     if not isinstance(file_results, list) or len(file_results) != 2:
         problems.append(f"file_results does not cover exactly two files for {run_id}")
     else:
-        actual_sources = sorted(row.get("source_file") for row in file_results if isinstance(row, dict))
-        if actual_sources != expected_sources:
-            problems.append(f"file_results source coverage mismatch for {run_id}")
         for row in file_results:
             if not isinstance(row, dict):
                 problems.append(f"file_results row is not an object for {run_id}")
                 continue
-            status = row.get("extraction_status")
-            if not isinstance(status, str) or status not in {"full", "partial", "failed"}:
-                problems.append(f"file extraction status is not recognized for {run_id}")
             if string_list(row.get("errors")) is None:
                 problems.append(f"file errors is not a string array for {run_id}")
             if not zero_llm_usage(row.get("llm_usage")):
                 problems.append(f"unacceptable per-file recorded LLM usage for {run_id}")
             if row.get("spec_extraction_llm") is not False:
                 problems.append(f"spec_extraction_llm is not exactly false for {run_id}")
+        if sorted(row["source_file"] for row in path_rows) != expected_sources:
+            problems.append(f"file_results source coverage mismatch for {run_id}")
         extraction = audit.get("extraction_summary")
         if not isinstance(extraction, dict):
             problems.append(f"extraction summary missing for {run_id}")
         else:
-            expected_summary = extraction_totals(file_results)
+            expected_summary = extraction_totals(path_rows)
             for key, expected in expected_summary.items():
-                if extraction.get(key) != expected:
+                actual = extraction.get(key)
+                if type(expected) is int and type(actual) is not int:
+                    problems.append(f"extraction summary {key} is not an integer for {run_id}")
+                elif actual != expected:
                     problems.append(f"extraction summary {key} mismatch for {run_id}")
     if hidden_operational_errors(audit):
         problems.append(f"operational errors are not surfaced as environment findings for {run_id}")
@@ -706,6 +718,8 @@ def validate_audit_output(
             if not isinstance(finding, dict):
                 problems.append(f"finding is not an object for {run_id}")
                 continue
+            if not isinstance(finding.get("source_file"), str):
+                problems.append(f"findings[{index}].source_file is not a path string for {run_id}")
             for key in ("fingerprint", "rule_id", "evidence_tier", "triage_bucket"):
                 if key in finding and not isinstance(finding[key], str):
                     problems.append(f"finding {key} is not a string for {run_id}[{index}]")
@@ -850,6 +864,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
                     "bytes": pin["bytes"],
                     "sha256": pin["sha256"],
                 }
+                for key in ("artifact_path", "source_path"):
+                    if not isinstance(row[key], str):
+                        problems.append(f"input snapshot {key} is not a path string for {artifact_path}")
                 if row != expected_row:
                     problems.append(f"input snapshot row mismatch for {artifact_path}")
                 data = files.get(artifact_path)
@@ -893,6 +910,7 @@ def _validate(root: Path, repo_root: Path) -> dict:
         ):
             problems.append("run rows are not exactly vulnerable order 1 then patched order 2")
         starts: dict[str, float] = {}
+        workdirs: list[str] = []
         pythonpath_values: set[str] = set()
         for row in rows:
             if not isinstance(row, dict):
@@ -937,6 +955,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 if merge_epoch is not None and start_epoch <= merge_epoch:
                     problems.append(f"audit process did not start strictly after the merge commit timestamp for {run_id}")
             workdir = row["workdir"]
+            if isinstance(workdir, str):
+                workdirs.append(workdir)
             if not isinstance(workdir, str) or not workdir.startswith("/"):
                 problems.append(f"run workdir is not an absolute path for {run_id}")
             else:
@@ -955,7 +975,7 @@ def _validate(root: Path, repo_root: Path) -> dict:
                     problems.append(f"MUMEI_BIN inside the artifact root for {run_id}")
         if len(starts) == 2 and starts.get(RUN_IDS[0], 0) >= starts.get(RUN_IDS[1], 1):
             problems.append("vulnerable audit did not start before the patched audit")
-        if len({row.get("workdir") for row in run_rows}) != len(run_rows):
+        if len(set(workdirs)) != len(workdirs):
             problems.append("run workdirs are not distinct across runs")
 
         pinned_values: dict[str, set] = {"MUMEI_BIN": set(), "PYTHONPATH": set()}
@@ -1049,6 +1069,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                     problems.append("triage row keys mismatch")
                     continue
+                if not isinstance(row["file"], str):
+                    problems.append("triage file is not a path string")
                 if not isinstance(row["run_id"], str):
                     problems.append("triage run_id is not a string")
                 if not isinstance(row["fingerprint"], str):
@@ -1068,7 +1090,11 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                     continue
                 for key in ("run_id", "file", "finding_index", "fingerprint", "bucket", "candidate_match"):
-                    if row.get(key) != expected[key]:
+                    actual = row[key]
+                    if key == "finding_index" and type(actual) is not int:
+                        problems.append(f"triage finding_index is not an integer for {expected['run_id']}[{expected[key]}]")
+                        break
+                    if actual != expected[key]:
                         problems.append(f"triage row does not match deterministic recomputation: {key} for finding {expected['finding_index']} of {expected['run_id']}")
                         break
 

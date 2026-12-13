@@ -428,6 +428,9 @@ def _validate(
                 "bytes": pin["bytes"],
                 "sha256": pin["sha256"],
             }
+            for key in ("artifact_path", "source_path"):
+                if not isinstance(row[key], str):
+                    problems.append(f"input snapshot {key} is not a path string for {artifact_path}")
             if row != expected_row:
                 problems.append(f"input snapshot row mismatch for {artifact_path}")
             if data is None or len(data) != pin["bytes"] or sha256_bytes(data) != pin["sha256"]:
@@ -483,6 +486,8 @@ def _validate(
             expected_input_dir = policy_input_dirs.get(run_id)
             if not isinstance(expected_input_dir, str) or row["input_dir"] != expected_input_dir:
                 problems.append(f"run input_dir is not the artifact-relative pinned input directory for {run_id}")
+            if not isinstance(row["workdir"], str):
+                problems.append(f"run workdir is not a path string for {run_id}")
             timeout = row["external_timeout_seconds"]
             if type(timeout) is not int or timeout != 600:
                 problems.append(f"external timeout is not exactly integer 600 for {run_id}")
@@ -599,11 +604,14 @@ def _validate(
             problems.append(f"unacceptable recorded LLM usage in {run_id}")
         input_prefix = run_input_paths.get(run_id, "")
         expected_sources = sorted(input_prefix.rstrip("/") + "/" + name for name in ["formparsers.py", "requests.py"]) if input_prefix else []
-        if input_prefix and audit.get("source_dir") != input_prefix:
+        if not isinstance(audit.get("source_dir"), str) or (input_prefix and audit["source_dir"] != input_prefix):
             problems.append(f"audit source_dir does not match pinned input directory in {run_id}")
         if audit.get("language") != "python":
             problems.append(f"audit language is not python in {run_id}")
-        if audit.get("total_files") != 2:
+        total_files = audit.get("total_files")
+        if type(total_files) is not int:
+            problems.append(f"audit total_files is not an integer in {run_id}")
+        elif total_files != 2:
             problems.append(f"audit does not cover exactly two files in {run_id}")
         if string_list(audit.get("errors")) is None:
             problems.append(f"audit errors is not a string array in {run_id}")
@@ -615,10 +623,13 @@ def _validate(
             file_results = []
         if len(file_results) != 2:
             problems.append(f"file_results does not cover exactly two files in {run_id}")
-        actual_sources = sorted(row.get("source_file") for row in file_results if isinstance(row, dict))
-        if expected_sources and actual_sources != expected_sources:
-            problems.append(f"file_results source coverage mismatch in {run_id}")
-        for file_result in file_results:
+        path_rows = []
+        for index, file_result in enumerate(file_results):
+            if isinstance(file_result, dict):
+                if not isinstance(file_result.get("source_file"), str):
+                    problems.append(f"file_results[{index}].source_file is not a path string for {run_id}")
+                else:
+                    path_rows.append(file_result)
             if not isinstance(file_result, dict) or file_result.get("spec_extraction_llm") is not False:
                 problems.append(f"spec_extraction_llm is not exactly false in {run_id}")
             if not isinstance(file_result, dict) or not zero_llm_usage(file_result.get("llm_usage")):
@@ -628,14 +639,18 @@ def _validate(
                 problems.append(f"file extraction status is not recognized in {run_id}")
             if not isinstance(file_result, dict) or string_list(file_result.get("errors")) is None:
                 problems.append(f"file errors is not a string array in {run_id}")
+        if expected_sources and sorted(row["source_file"] for row in path_rows) != expected_sources:
+            problems.append(f"file_results source coverage mismatch in {run_id}")
         extraction = audit.get("extraction_summary")
-        object_file_results = [row for row in file_results if isinstance(row, dict)]
         if not isinstance(extraction, dict):
             problems.append(f"extraction summary missing in {run_id}")
         else:
-            expected_summary = extraction_totals(object_file_results)
+            expected_summary = extraction_totals(path_rows)
             for key, expected in expected_summary.items():
-                if extraction.get(key) != expected:
+                actual = extraction.get(key)
+                if type(expected) is int and type(actual) is not int:
+                    problems.append(f"extraction summary {key} is not an integer in {run_id}")
+                elif actual != expected:
                     problems.append(f"extraction summary {key} mismatch in {run_id}")
         if hidden_operational_errors(audit):
             problems.append(f"operational errors are not surfaced as environment findings in {run_id}")
@@ -656,7 +671,9 @@ def _validate(
             operational_root = isinstance(finding, dict) and (
                 finding.get("evidence_tier") == "environment" or finding.get("triage_bucket") == "operational"
             ) and source_file == input_prefix.rstrip("/")
-            if isinstance(source_file, str) and input_prefix and not source_file.startswith(input_prefix.rstrip("/") + "/") and not operational_root:
+            if isinstance(finding, dict) and not isinstance(source_file, str):
+                problems.append(f"findings[{index}].source_file is not a path string for {run_id}")
+            elif isinstance(source_file, str) and input_prefix and not source_file.startswith(input_prefix.rstrip("/") + "/") and not operational_root:
                 problems.append(f"finding source_file escapes pinned input directory for {run_id}[{index}]")
         total_findings += len(findings)
         if run_id == "starlette_form_patched":
@@ -696,8 +713,12 @@ def _validate(
                 problems.append(f"triage run_id is not a string for {run_id}[{index}]")
             if not isinstance(row["fingerprint"], str):
                 problems.append(f"triage fingerprint is not a string for {run_id}[{index}]")
-            if row["run_id"] != run_id or row["finding_index"] != index:
+            if type(row["finding_index"]) is not int:
+                problems.append(f"triage finding_index is not an integer for {run_id}[{index}]")
+            elif row["run_id"] != run_id or row["finding_index"] != index:
                 problems.append(f"triage row ordering mismatch for {run_id}[{index}]")
+            if not isinstance(row["file"], str):
+                problems.append(f"triage file is not a path string for {run_id}[{index}]")
             if not isinstance(finding, dict):
                 problems.append(f"finding is not an object for {run_id}[{index}]")
                 continue

@@ -175,6 +175,94 @@ def test_every_execution_json_is_strict(name, rel, raw, tmp_path):
     assert_refused(invoke(name, bundle), f"{rel}: {message}")
 
 
+PATH_FIELDS = [
+    ("run", ("runs", 0, "workdir"), "run workdir"),
+    ("run", ("runs", 0, "input_dir"), "run input_dir"),
+    ("run", ("runs", 0, "audit_json"), "audit_json"),
+    ("run", ("runs", 0, "sarif_json"), "sarif_json"),
+    ("run", ("runs", 0, "stdout"), "stdout"),
+    ("run", ("runs", 0, "stderr"), "stderr"),
+    ("audit", ("source_dir",), "audit source_dir"),
+    ("audit", ("file_results", 0, "source_file"), "file_results[0].source_file is not a path string"),
+    ("audit", ("findings", 0, "source_file"), "findings[0].source_file is not a path string"),
+    ("audit", ("extraction_summary", "full_files", 0), "extraction summary full_files mismatch"),
+    ("audit", ("skipped_rate_limited_files",), "skipped_rate_limited_files is not a string array"),
+    ("triage", ("rows", 0, "file"), "triage file is not a path string"),
+    ("snapshot", ("files", 0, "artifact_path"), "input snapshot artifact_path is not a path string"),
+    ("snapshot", ("files", 0, "source_path"), "input snapshot source_path is not a path string"),
+]
+STARLETTE_PATH_FIELDS = [
+    ("run", ("runs", 0, "command"), "run command is not a string"),
+]
+WERKZEUG_PATH_FIELDS = [
+    ("run", ("runs", 0, "command", 9), "run command is not a JSON argv array of strings"),
+    ("run", ("harness_provenance", "base_interpreter", "realpath"), "base_interpreter.realpath is not an absolute path"),
+    ("run", ("harness_provenance", "base_interpreter", "path"), "base_interpreter.path"),
+    ("run", ("harness_provenance", "base_interpreter", "installation_root"), "base_interpreter.installation_root"),
+    ("run", ("harness_provenance", "environment_construction_cwd"), "environment_construction_cwd is not an absolute path"),
+    ("run", ("harness_provenance", "python_executable"), "python_executable is not an absolute path"),
+    ("run", ("harness_provenance", "uv_binary_path"), "uv_binary_path is not an absolute path"),
+    ("run", ("harness_provenance", "venv_probe_cwd"), "venv_probe_cwd is not the build root"),
+    ("run", ("harness_provenance", "environment_construction_env_values", "HOME"), "ephemeral directory value is not an absolute path: construction HOME"),
+    ("run", ("harness_provenance", "venv_probe_runs", 0, "env", "PYTHONPATH"), "venv probe env PYTHONPATH is not an absolute pinned path"),
+    ("run", ("harness_provenance", "venv_probe_runs", 0, "stdout_json", "executable"), "venv probe sys.executable"),
+]
+
+
+@pytest.mark.parametrize(("name", "artifact", "keys", "diagnostic"), [
+    pytest.param(name, artifact, keys, diagnostic, id=f"{name}-{artifact}-" + ".".join(map(str, keys)))
+    for name in FILES
+    for artifact, keys, diagnostic in PATH_FIELDS + (WERKZEUG_PATH_FIELDS if name == "werkzeug" else STARLETTE_PATH_FIELDS)
+])
+@pytest.mark.parametrize("value", [None, [None], {}, True, 1], ids=["null", "array", "object", "bool", "int"])
+def test_evidence_path_fields_reject_wrong_types(name, artifact, keys, diagnostic, value, tmp_path):
+    bundle = build_candidate_bundle(tmp_path) if name == "werkzeug" else make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
+    paths = {
+        "run": "run_manifest.json",
+        "audit": f"{run_ids[0]}.audit.json",
+        "triage": "triage_verdicts.json",
+        "snapshot": "input_snapshot_manifest.json",
+    }
+    path = bundle / paths[artifact]
+    data = json.loads(path.read_bytes())
+    container = data
+    for key in keys[:-1]:
+        container = container[key]
+    container[keys[-1]] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    assert not any("validator internal error" in problem for problem in result["problems"])
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
+def test_werkzeug_reports_bad_source_path_even_with_wrong_file_count(tmp_path):
+    bundle = make_bundle("werkzeug", tmp_path)
+    assert invoke("werkzeug", bundle)["outcome"] == "valid"
+    path = bundle / f"{werkzeug.RUN_IDS[0]}.audit.json"
+    data = json.loads(path.read_bytes())
+    data["file_results"].pop()
+    data["file_results"][0]["source_file"] = []
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    result = invoke("werkzeug", bundle)
+    assert_refused(result, "file_results does not cover exactly two files")
+    assert_refused(result, "file_results[0].source_file is not a path string")
+
+
 @pytest.mark.parametrize("name", FILES)
 @pytest.mark.parametrize("duration", [0, 600.0], ids=["zero", "exact-timeout"])
 def test_run_manifest_duration_bounds_are_inclusive(name, duration, tmp_path):
@@ -328,6 +416,19 @@ def test_starlette_report_with_wrong_typed_bucket_fails_closed(tmp_path):
     assert_refused_cli_and_library("starlette", bundle, "triage bucket is not a string", report=REPORT)
 
 
+@pytest.mark.parametrize("name", FILES)
+def test_reports_wrong_extraction_status_even_with_wrong_file_count(name, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    run_id = (starlette if name == "starlette" else werkzeug).RUN_IDS[0]
+    path = bundle / f"{run_id}.audit.json"
+    data = json.loads(path.read_bytes())
+    data["file_results"].pop()
+    data["file_results"][0]["extraction_status"] = []
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert_refused(invoke(name, bundle), "file_results does not cover exactly two files")
+    assert_refused_cli_and_library(name, bundle, "file extraction status is not recognized")
+
+
 def test_werkzeug_probe_with_wrong_typed_phase_fails_closed(tmp_path):
     bundle = make_bundle("werkzeug", tmp_path)
     path = bundle / "run_manifest.json"
@@ -427,3 +528,64 @@ def test_werkzeug_manifest_paths_cannot_open_files_outside_inventory(tmp_path, t
     assert_refused(invoke("werkzeug", bundle), "not the exact artifact filename")
     assert len(track_open) == len(FILES["werkzeug"])
     assert all(path.is_relative_to(bundle) for path in track_open)
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("keys", [
+    ("total_files",),
+    ("extraction_summary", "total_files"),
+    ("extraction_summary", "full_count"),
+    ("extraction_summary", "partial_count"),
+    ("extraction_summary", "failed_count"),
+    ("rows", 0, "finding_index"),
+], ids=["audit-total", "extraction-total", "full-count", "partial-count", "failed-count", "finding-index"])
+@pytest.mark.parametrize("kind", ["integral-float", "bool", "negative", "null", "string", "wrong-int"])
+def test_audit_counts_and_finding_index_require_exact_integers(name, keys, kind, tmp_path):
+    bundle = build_candidate_bundle(tmp_path) if name == "werkzeug" else make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    wrong_type = kind in {"integral-float", "bool", "null", "string"}
+    if keys[0] == "rows":
+        path = bundle / "triage_verdicts.json"
+        if wrong_type:
+            diagnostic = "triage finding_index is not an integer"
+        else:
+            diagnostic = "triage row ordering mismatch" if name == "starlette" else "recomputation: finding_index"
+    else:
+        run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
+        path = bundle / f"{run_ids[0]}.audit.json"
+        if keys[0] == "extraction_summary":
+            diagnostic = f"extraction summary {keys[-1]} " + ("is not an integer" if wrong_type else "mismatch")
+        else:
+            diagnostic = "audit total_files is not an integer" if wrong_type else "cover exactly two files"
+    data = json.loads(path.read_bytes())
+    container = data
+    for key in keys[:-1]:
+        container = container[key]
+    expected = container[keys[-1]]
+    assert type(expected) is int and expected >= 0
+    container[keys[-1]] = {
+        "integral-float": float(expected),
+        "bool": bool(expected),
+        "negative": -1,
+        "null": None,
+        "string": str(expected),
+        "wrong-int": expected + 1,
+    }[kind]
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    assert not any("validator internal error" in problem for problem in result["problems"])
+
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
