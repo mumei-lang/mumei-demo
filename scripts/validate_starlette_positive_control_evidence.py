@@ -595,7 +595,9 @@ def _validate(
         if audit.get("language") != "python":
             problems.append(f"audit language is not python in {run_id}")
         total_files = audit.get("total_files")
-        if type(total_files) is not int or total_files != 2:
+        if type(total_files) is not int:
+            problems.append(f"audit total_files is not an integer in {run_id}")
+        elif total_files != 2:
             problems.append(f"audit does not cover exactly two files in {run_id}")
         if string_list(audit.get("errors")) is None:
             problems.append(f"audit errors is not a string array in {run_id}")
@@ -627,7 +629,9 @@ def _validate(
             expected_summary = extraction_totals(object_file_results)
             for key, expected in expected_summary.items():
                 actual = extraction.get(key)
-                if actual != expected or (type(expected) is int and type(actual) is not int):
+                if type(expected) is int and type(actual) is not int:
+                    problems.append(f"extraction summary {key} is not an integer in {run_id}")
+                elif actual != expected:
                     problems.append(f"extraction summary {key} mismatch in {run_id}")
         if hidden_operational_errors(audit):
             problems.append(f"operational errors are not surfaced as environment findings in {run_id}")
@@ -680,7 +684,9 @@ def _validate(
             if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                 problems.append(f"triage row keys mismatch for {run_id}[{index}]")
                 continue
-            if row["run_id"] != run_id or type(row["finding_index"]) is not int or row["finding_index"] != index:
+            if type(row["finding_index"]) is not int:
+                problems.append(f"triage finding_index is not an integer for {run_id}[{index}]")
+            elif row["run_id"] != run_id or row["finding_index"] != index:
                 problems.append(f"triage row ordering mismatch for {run_id}[{index}]")
             if not isinstance(finding, dict):
                 problems.append(f"finding is not an object for {run_id}[{index}]")

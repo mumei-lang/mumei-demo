@@ -650,7 +650,9 @@ def validate_audit_output(
     if audit.get("language") != "python":
         problems.append(f"audit language mismatch for {run_id}")
     total_files = audit.get("total_files")
-    if type(total_files) is not int or total_files != 2:
+    if type(total_files) is not int:
+        problems.append(f"audit total_files is not an integer for {run_id}")
+    elif total_files != 2:
         problems.append(f"audit did not cover exactly two files for {run_id}")
     if string_list(audit.get("errors")) is None:
         problems.append(f"audit errors is not a string array for {run_id}")
@@ -684,7 +686,9 @@ def validate_audit_output(
             expected_summary = extraction_totals(file_results)
             for key, expected in expected_summary.items():
                 actual = extraction.get(key)
-                if actual != expected or (type(expected) is int and type(actual) is not int):
+                if type(expected) is int and type(actual) is not int:
+                    problems.append(f"extraction summary {key} is not an integer for {run_id}")
+                elif actual != expected:
                     problems.append(f"extraction summary {key} mismatch for {run_id}")
     if hidden_operational_errors(audit):
         problems.append(f"operational errors are not surfaced as environment findings for {run_id}")
@@ -1046,7 +1050,10 @@ def _validate(root: Path, repo_root: Path) -> dict:
                     continue
                 for key in ("run_id", "file", "finding_index", "fingerprint", "bucket", "candidate_match"):
                     actual = row[key]
-                    if actual != expected[key] or (key == "finding_index" and type(actual) is not int):
+                    if key == "finding_index" and type(actual) is not int:
+                        problems.append(f"triage finding_index is not an integer for {expected['run_id']}[{expected[key]}]")
+                        break
+                    if actual != expected[key]:
                         problems.append(f"triage row does not match deterministic recomputation: {key} for finding {expected['finding_index']} of {expected['run_id']}")
                         break
 

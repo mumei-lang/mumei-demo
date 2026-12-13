@@ -357,16 +357,20 @@ def test_audit_counts_and_finding_index_require_exact_integers(name, keys, kind,
     bundle = build_candidate_bundle(tmp_path) if name == "werkzeug" else make_bundle(name, tmp_path)
     baseline = invoke(name, bundle)
     assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    wrong_type = kind in {"integral-float", "bool", "null", "string"}
     if keys[0] == "rows":
         path = bundle / "triage_verdicts.json"
-        diagnostic = "triage row ordering mismatch" if name == "starlette" else "recomputation: finding_index"
+        if wrong_type:
+            diagnostic = "triage finding_index is not an integer"
+        else:
+            diagnostic = "triage row ordering mismatch" if name == "starlette" else "recomputation: finding_index"
     else:
         run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
         path = bundle / f"{run_ids[0]}.audit.json"
-        diagnostic = (
-            f"extraction summary {keys[-1]} mismatch" if keys[0] == "extraction_summary"
-            else "cover exactly two files"
-        )
+        if keys[0] == "extraction_summary":
+            diagnostic = f"extraction summary {keys[-1]} " + ("is not an integer" if wrong_type else "mismatch")
+        else:
+            diagnostic = "audit total_files is not an integer" if wrong_type else "cover exactly two files"
     data = json.loads(path.read_bytes())
     container = data
     for key in keys[:-1]:
