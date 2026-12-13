@@ -283,6 +283,118 @@ def _rewrite_json_file(path, mutate):
     path.write_text(json.dumps(obj))
 
 
+def test_strict_sheet_bytes_mismatch_same_length(score_setup):
+    """Same length, different content: distinct sheet-bytes-mismatch vocabulary."""
+    session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
+    mutated = bytearray(score_setup["sheet_bytes"])
+    digit_positions = [i for i, b in enumerate(mutated) if b == ord("0")]
+    assert digit_positions, "fixture sheet must contain a '0' digit to flip"
+    mutated[digit_positions[len(digit_positions) // 2]] = ord("1")
+    score_setup["sheet"].write_bytes(bytes(mutated))
+    out = score_setup["tmp"] / "out-report.json"
+    result = scorer(*base_args(score_setup), "--output", out, "--sheet-provenance", f"{score_setup['sheet']}={session}")
+    _assert_no_report(result, out)
+    assert "sheet-bytes-mismatch" in result.stderr
+
+
+def test_strict_sheet_byte_count_mismatch_vocabulary(score_setup):
+    """Tampered declared byte count in provenance: distinct sheet-byte-count-mismatch vocabulary."""
+    session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
+    prov_path = session / "provenance.json"
+    provenance = json.loads(prov_path.read_text())
+    provenance["canonical_sheet_byte_count"] = provenance["canonical_sheet_byte_count"] + 1
+    prov_path.write_text(json.dumps(provenance))
+    out = score_setup["tmp"] / "out-report.json"
+    result = scorer(*base_args(score_setup), "--output", out, "--sheet-provenance", f"{score_setup['sheet']}={session}")
+    _assert_no_report(result, out)
+    assert "sheet-byte-count-mismatch" in result.stderr
+
+
+def _seal_session_two_entries(tmp_path, sheet_bytes, tag="session-two"):
+    """Sealed session whose answer/validation provenance lists have two entries each."""
+    sd = tmp_path / tag
+    sd.mkdir()
+    binding = hashlib.sha256(b"cohort-binding").hexdigest()
+    r = i1("init", "--session-dir", sd, "--workflow", "t7c2", "--sheet-kind", "reviewer-verdicts",
+           "--review-stage", "single-stage", "--reviewer-pseudonym", "reviewer-one",
+           "--cohort-binding-sha256", binding)
+    assert r.returncode == 0, r.stderr
+    sheet_input = tmp_path / f"{tag}-input.json"
+    sheet_input.write_bytes(sheet_bytes)
+    for _ in range(2):
+        r = i1("capture", "--session-dir", sd, "--purpose", "judgment-answer",
+               "--channel", "manual-terminal", "--capture-method", "direct-entry", "--raw-file", sheet_input)
+        assert r.returncode == 0, r.stderr
+    r = i1("materialize", "--session-dir", sd, "--capture-index", "1", "--out", "draft-sheet.json")
+    assert r.returncode == 0, r.stderr
+    report = tmp_path / f"{tag}-report.json"
+    report.write_text(json.dumps({"outcome": "valid", "problems": []}))
+    for _ in range(2):
+        r = i1("record-validation", "--session-dir", sd, "--sheet", "draft-sheet.json",
+               "--validator-name", "test-validator", "--validator-report", report)
+        assert r.returncode == 0, r.stderr
+    r = i1("present", "--session-dir", sd, "--sheet", "draft-sheet.json", "--out-attestation", "att-draft.json")
+    assert r.returncode == 0, r.stderr
+    r = i1("capture", "--session-dir", sd, "--purpose", "attestation",
+           "--channel", "manual-terminal", "--capture-method", "copy-paste-human",
+           "--raw-file", sd / "att-draft.json")
+    assert r.returncode == 0, r.stderr
+    r = i1("seal", "--session-dir", sd, "--sheet", "draft-sheet.json",
+           "--answer-capture-index", "1", "--validation-index", "1", "--attestation-capture-index", "3")
+    assert r.returncode == 0, r.stderr
+    return sd
+
+
+def test_strict_chain_order_reversed_unbound(score_setup):
+    session = _seal_session_two_entries(score_setup["tmp"], score_setup["sheet_bytes"])
+    provenance = json.loads((session / "provenance.json").read_text())
+    assert len(provenance["validation_artifact_sha256s"]) == 2
+    provenance["validation_artifact_sha256s"].reverse()
+    (session / "provenance.json").write_text(json.dumps(provenance))
+    result = scorer(*base_args(score_setup), "--sheet-provenance", f"{score_setup['sheet']}={session}")
+    _assert_no_report(result)
+    assert "chain-digest-mismatch" in result.stderr
+
+
+def _copy_capture(session_dir, source_index, target_index):
+    src = json.loads((session_dir / f"capture-{source_index:06d}.json").read_text())
+    src["capture_index"] = target_index
+    (session_dir / f"capture-{target_index:06d}.json").write_bytes(
+        (json.dumps(src, indent=2, ensure_ascii=False) + "\n").encode()
+    )
+
+
+def test_strict_chain_extra_capture_unbound(score_setup):
+    session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
+    _copy_capture(session, 1, 3)
+    result = scorer(*base_args(score_setup), "--sheet-provenance", f"{score_setup['sheet']}={session}")
+    _assert_no_report(result)
+    assert "chain-digest-mismatch" in result.stderr
+
+
+def _attestation_capture_index(session_dir):
+    for capture in sorted(session_dir.glob("capture-*.json")):
+        if json.loads(capture.read_text())["purpose"] == "attestation":
+            return capture
+    raise AssertionError("no attestation capture found")
+
+
+def test_strict_attestation_zero_unbound(score_setup):
+    session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
+    _attestation_capture_index(session).unlink()
+    result = scorer(*base_args(score_setup), "--sheet-provenance", f"{score_setup['sheet']}={session}")
+    _assert_no_report(result)
+
+
+def test_strict_attestation_multiple_unbound(score_setup):
+    session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
+    attestation = _attestation_capture_index(session)
+    source_index = int(attestation.stem.split("-")[1])
+    _copy_capture(session, source_index, 9)
+    result = scorer(*base_args(score_setup), "--sheet-provenance", f"{score_setup['sheet']}={session}")
+    _assert_no_report(result)
+
+
 def test_strict_chain_validation_list_mutated(score_setup):
     session = seal_session(score_setup["tmp"], score_setup["sheet_bytes"])
     provenance = json.loads((session / "provenance.json").read_text())
