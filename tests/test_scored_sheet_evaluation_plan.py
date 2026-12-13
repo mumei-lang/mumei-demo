@@ -15,6 +15,19 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import validate_scored_sheet_evaluation_plan as evaluation  # noqa: E402
 import verify_scored_sheet_provenance as verifier  # noqa: E402
+import build_starlette_positive_control_closeout_report as starlette  # noqa: E402
+import build_werkzeug_positive_control_closeout_report as werkzeug  # noqa: E402
+import t7c2_blinded_packets as t7c2  # noqa: E402
+import track_a_adjudication as track_a  # noqa: E402
+from test_starlette_positive_control_adjudication import EVIDENCE as STARLETTE_EVIDENCE, decided_template  # noqa: E402
+from test_t7c2_strict_provenance_binding import valid_score_inputs  # noqa: E402
+from test_track_a_adjudication import (  # noqa: E402
+    _adjudication_template,
+    _complete_adjudication,
+    _complete_blinded,
+    _generate,
+)
+from test_werkzeug_positive_control_closeout import EVIDENCE as WERKZEUG_EVIDENCE  # noqa: E402
 from test_i1_human_intake import full_attestation_flow, seal as finish_seal  # noqa: E402
 from test_starlette_strict_provenance_binding import i1, seal  # noqa: E402
 from test_t7c2_strict_provenance_binding import seal_session as seal_t7c2  # noqa: E402
@@ -139,6 +152,188 @@ def test_multisheet_order_and_all_or_nothing(tmp_path, bound_row):
     ]
     (tmp_path / bound_row["session_dir"] / "capture-000002.json").unlink()
     assert check_failure(path, pin, "plan.sheets[1]: chain-digest-mismatch:attestation")[REQUIRED] is True
+
+
+@pytest.fixture(params=list(evaluation.STAGES))
+def score_execution(request, tmp_path):
+    workflow = request.param
+    sheet = tmp_path / "sheet.json"
+    output = tmp_path / "report"
+    if workflow == "t7c2":
+        scorer = t7c2
+        manifest, key, doc = valid_score_inputs()
+        for name, value in [("manifest.json", manifest), ("key.json", key), (sheet.name, doc)]:
+            (tmp_path / name).write_bytes(t7c2._canonical_json_bytes(value))
+        intake = seal_t7c2(tmp_path, sheet.read_bytes())
+        args = ["score", "--manifest", tmp_path / "manifest.json", "--answer-key", tmp_path / "key.json",
+                "--verdicts", sheet]
+    elif workflow == "track-a":
+        scorer = track_a
+        packet_output, _, _ = _generate(tmp_path, positive_rows=2)
+        blinded = _complete_blinded(packet_output)
+        finished = _complete_adjudication(_adjudication_template(packet_output, blinded), label="not_a_defect")
+        sheet.write_bytes(finished.read_bytes())
+        intake = seal_track_a(tmp_path, sheet.read_bytes())
+        args = ["score", "--coordinator-dir", packet_output / "coordinator", "--primary-reviewer", "alice",
+                "--blinded-verdicts", blinded, "--adjudications", sheet]
+    else:
+        if workflow == "starlette-positive-control":
+            scorer = starlette
+            doc = decided_template(STARLETTE_EVIDENCE)
+        else:
+            scorer = werkzeug
+            doc = werkzeug.adj.build_empty_template(WERKZEUG_EVIDENCE)
+        sheet.write_bytes(scorer.adj.canonical_bytes(doc))
+        intake = seal(sheet, tmp_path / "session", workflow)
+        args = ["--adjudication", sheet]
+    raw = sheet.read_bytes()
+    row = {
+        "sheet": sheet.name, "session_dir": intake.name,
+        "sheet_sha256": digest(raw), "sheet_byte_count": len(raw),
+        "provenance_sha256": digest((intake / "provenance.json").read_bytes()),
+    }
+    path, pin = write_plan(tmp_path, plan(workflow, [row], **{REQUIRED: True}))
+    return scorer, list(map(str, [*args, "--output", output, "--evaluation-plan", path, "--plan-sha256", pin])), path, sheet, output
+
+
+def test_plan_bound_execution_and_independent_replay(score_execution, capsys):
+    scorer, args, path, sheet, output = score_execution
+    assert scorer.main(args) == 0
+    written = json.loads(capsys.readouterr().out)
+    original = output.read_bytes()
+    assert written == {"outcome": "written", "report_sha256": digest(original)}
+    if scorer in (starlette, werkzeug):
+        binding = json.loads(original.split(b"```json\n")[-1].split(b"```")[0])
+    else:
+        binding = json.loads(original)["execution_binding"]
+    assert binding["plan_sha256"] == digest(path.read_bytes())
+    assert binding["sheet_order"] == [sheet.name]
+    assert binding["sheets"][sheet.name]["sheet_sha256"] == digest(sheet.read_bytes())
+    assert binding["sheets"][sheet.name]["intake_session_id"]
+    assert scorer.main(args) == 0
+    assert json.loads(capsys.readouterr().out)["outcome"] == "identical"
+    assert scorer.main([*args, "--verify-report-sha256", digest(original)]) == 0
+    assert json.loads(capsys.readouterr().out)["outcome"] == "verified"
+
+    output.unlink()
+    assert scorer.main(args[:-4]) == 0
+    capsys.readouterr()
+    unbound = output.read_bytes()
+    if scorer in (starlette, werkzeug):
+        patched = unbound + b"\n```json\n" + json.dumps(binding).encode() + b"\n```\n"
+    else:
+        default_report = json.loads(unbound)
+        default_report["execution_binding"] = binding
+        patched = scorer.canonical_bytes(default_report) if scorer is track_a else scorer._canonical_json_bytes(default_report)
+    output.write_bytes(patched)
+    assert scorer.main([*args, "--verify-report-sha256", digest(patched)]) != 0
+    assert "independent replay" in capsys.readouterr().err
+    assert output.read_bytes() == patched
+
+    # Leave both binding sections intact, but forge material outside them.
+    if scorer in (starlette, werkzeug):
+        forged = b"forged\n" + original
+    else:
+        report = json.loads(original)
+        report["digest_pins"] = {}
+        forged = json.dumps(report).encode()
+    output.write_bytes(forged)
+    for pin, reason in [(digest(original), "report SHA-256"), (digest(forged), "independent replay")]:
+        assert scorer.main([*args, "--verify-report-sha256", pin]) != 0
+        failure = json.loads(capsys.readouterr().err)
+        assert failure["outcome"] == "not_established"
+        assert reason in failure["problem"]
+        assert output.read_bytes() == forged
+    assert scorer.main(args) != 0
+    assert "immutable score report" in capsys.readouterr().err
+    assert output.read_bytes() == forged
+
+
+def test_plan_bound_scoring_never_rereads_plan_or_sheet(score_execution, monkeypatch, capsys):
+    scorer, args, plan_path, sheet, output = score_execution
+    read_bytes = Path.read_bytes
+    reads = {plan_path: 0, sheet: 0}
+
+    def read(path):
+        raw = read_bytes(path)
+        if path in reads:
+            reads[path] += 1
+            path.write_bytes(b"{}")
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", read)
+    assert scorer.main(args) == 0
+    assert output.is_file()
+    assert reads == {plan_path: 1, sheet: 1}
+    assert json.loads(capsys.readouterr().out)["outcome"] == "written"
+
+
+def test_plan_opt_in_rejects_bad_pin_and_disabled_policy(score_execution, capsys):
+    scorer, args, path, _, output = score_execution
+    assert scorer.main([*args[:-1], "a" * 64]) != 0
+    assert "plan SHA-256 does not match" in capsys.readouterr().err
+    assert not output.exists()
+    doc = json.loads(path.read_bytes())
+    doc[REQUIRED] = False
+    path.write_text(json.dumps(doc))
+    assert scorer.main([*args[:-1], digest(path.read_bytes())]) != 0
+    assert "plan must require provenance" in capsys.readouterr().err
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("mutation", ["drop", "add", "reorder", "swap-bytes", "alias"])
+def test_scorer_inventory_rejects_changed_order_membership_or_bytes(tmp_path, mutation, capsys):
+    rows = [fake_row("one"), fake_row("two")]
+    path, pin = write_plan(tmp_path, plan(sheets=rows, **{REQUIRED: True}))
+    one, two = [tmp_path / row["sheet"] for row in rows]
+    one.write_bytes(b"two")
+    two.write_bytes(b"one")
+    alias = tmp_path / "alias"
+    alias.symlink_to(one)
+    sheets = {
+        "drop": [one], "add": [one, two, tmp_path / "extra"], "reorder": [two, one],
+        "swap-bytes": [one, two], "alias": [alias, two],
+    }[mutation]
+    output = tmp_path / "untouched"
+    output.write_bytes(b"prior bytes")
+    args = ["score", "--manifest", "unread", "--answer-key", "unread", "--verdicts", *sheets,
+            "--evaluation-plan", path, "--plan-sha256", pin, "--output", output]
+    assert t7c2.main(list(map(str, args))) != 0
+    failure = json.loads(capsys.readouterr().err)
+    assert failure["outcome"] == "not_established"
+    assert ("sheet SHA-256" if mutation == "swap-bytes" else "inventory in plan order") in failure["problem"]
+    assert output.read_bytes() == b"prior bytes"
+
+
+def test_t7c2_scores_two_sheets_and_pins_plan_order(tmp_path, capsys):
+    manifest, key, doc = valid_score_inputs()
+    manifest_path = tmp_path / "manifest.json"
+    key_path = tmp_path / "key.json"
+    manifest_path.write_bytes(t7c2._canonical_json_bytes(manifest))
+    key_path.write_bytes(t7c2._canonical_json_bytes(key))
+    rows = []
+    for name in ("zoe", "alice"):
+        sheet = tmp_path / f"{name}.json"
+        raw = t7c2._canonical_json_bytes({**doc, "reviewer_id": name})
+        sheet.write_bytes(raw)
+        intake = seal_t7c2(tmp_path, raw, tag=f"intake-{name}")
+        rows.append({
+            "sheet": sheet.name, "session_dir": intake.name,
+            "sheet_sha256": digest(raw), "sheet_byte_count": len(raw),
+            "provenance_sha256": digest((intake / "provenance.json").read_bytes()),
+        })
+    path, pin = write_plan(tmp_path, plan(sheets=rows, **{REQUIRED: True}))
+    output = tmp_path / "report.json"
+    args = ["score", "--manifest", manifest_path, "--answer-key", key_path,
+            "--verdicts", *(tmp_path / row["sheet"] for row in rows),
+            "--evaluation-plan", path, "--plan-sha256", pin, "--output", output]
+    assert t7c2.main(list(map(str, args))) == 0, capsys.readouterr().err
+    report = json.loads(output.read_bytes())
+    assert report["reviewer_count"] == 2
+    assert report["execution_binding"]["sheet_order"] == ["zoe.json", "alice.json"]
+    assert [pin["sha256"] for pin in report["digest_pins"]["verdict_sheets"]] == [
+        row["sheet_sha256"] for row in rows
+    ]
 
 
 def test_track_a_blinded_session_is_not_adjudication_provenance(tmp_path):

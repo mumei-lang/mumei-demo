@@ -435,6 +435,9 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--adjudication",
             "--sheet-provenance",
             "--output",
+            "--evaluation-plan",
+            "--plan-sha256",
+            "--verify-report-sha256",
             "--check",
         ],
         "scripts/build_werkzeug_positive_control_closeout_report.py": [
@@ -443,6 +446,9 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--adjudication",
             "--sheet-provenance",
             "--output",
+            "--evaluation-plan",
+            "--plan-sha256",
+            "--verify-report-sha256",
             "--check",
         ],
     }

@@ -405,6 +405,8 @@ Producer-generated score report top level has exactly these keys:
   shared with the provenance verifier: the verdict is channel attribution and
   process evidence only, never proof of humanity, independence, verdict truth,
   approval, correctness, adequacy, or production acceptance
+- `execution_binding` — present only for plan-bound execution, as specified
+  in [Scored-sheet evaluation plan](scored-sheet-evaluation-plan-v0.md#score-execution)
 
 `digest_pins` contains:
 
