@@ -263,6 +263,57 @@ def test_werkzeug_reports_bad_source_path_even_with_wrong_file_count(tmp_path):
     assert_refused(result, "file_results[0].source_file is not a path string")
 
 
+UTC_TIMESTAMP_FIELDS = [
+    ("run_manifest.json", "started_at_utc", "run manifest"),
+    ("run_manifest.json", "completed_at_utc", "run manifest"),
+    ("input_snapshot_manifest.json", "extracted_at_utc", "input snapshot"),
+]
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize(("artifact", "field", "label"), UTC_TIMESTAMP_FIELDS)
+@pytest.mark.parametrize("value", [
+    None, [], {}, False, 1797176482, "", "2026-12-12", "2026-12-12T08:00:00",
+    "2026-12-12T08:00:00+00:00", "2026-12-12T08:00:00+09:00",
+    "2026-12-12 08:00:00Z", "2026-02-29T08:00:00Z", "2026-12-12T08:00:60Z",
+    "2026-12-12T08:00:00Z\n",
+])
+def test_top_level_timestamp_requires_utc_string(name, artifact, field, label, value, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    path = bundle / artifact
+    data = json.loads(path.read_bytes())
+    data[field] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    result = invoke(name, bundle)
+    assert_refused(result, f"{label} {field} is malformed or non-UTC")
+    assert not any("validator internal error" in problem for problem in result["problems"])
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_top_level_timestamps_accept_fractional_seconds(name, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    for artifact, field, _ in UTC_TIMESTAMP_FIELDS:
+        path = bundle / artifact
+        data = json.loads(path.read_bytes())
+        data[field] = data[field].split(".", 1)[0].removesuffix("Z") + ".123456Z"
+        path.write_text(json.dumps(data), encoding="utf-8")
+    assert invoke(name, bundle) == baseline
+
+
 @pytest.mark.parametrize("name", FILES)
 @pytest.mark.parametrize("duration", [0, 600.0], ids=["zero", "exact-timeout"])
 def test_run_manifest_duration_bounds_are_inclusive(name, duration, tmp_path):

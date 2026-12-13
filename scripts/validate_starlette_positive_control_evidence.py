@@ -19,6 +19,7 @@ from positive_control_evidence_inputs import (  # noqa: E402
     EvidenceReadError,
     check_input,
     json_object,
+    parse_utc_timestamp,
     read_input,
     scan_execution_tree,
 )
@@ -386,6 +387,8 @@ def _validate(
     if input_manifest is not None:
         if set(input_manifest) != {"target_manifest_sha256", "extracted_at_utc", "extraction_method", "files"}:
             problems.append("input_snapshot_manifest top-level keys mismatch")
+        if parse_utc_timestamp(input_manifest.get("extracted_at_utc")) is None:
+            problems.append("input snapshot extracted_at_utc is malformed or non-UTC")
         if input_manifest.get("target_manifest_sha256") != target_digest:
             problems.append("input snapshot target manifest sha256 mismatch")
         if input_manifest.get("extraction_method") != "git-show-read-only":
@@ -445,6 +448,9 @@ def _validate(
             "runs",
         }:
             problems.append("run_manifest top-level keys mismatch")
+        for field in ("started_at_utc", "completed_at_utc"):
+            if parse_utc_timestamp(run_manifest.get(field)) is None:
+                problems.append(f"run manifest {field} is malformed or non-UTC")
         if run_manifest.get("target_manifest_sha256") != target_digest:
             problems.append("run manifest target manifest sha256 mismatch")
         if run_manifest.get("toolchain") != manifest.get("toolchain"):

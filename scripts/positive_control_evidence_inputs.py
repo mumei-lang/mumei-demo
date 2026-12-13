@@ -1,12 +1,17 @@
-"""Read-side containment for closed positive-control execution bundles."""
+"""Read and parse inputs for closed positive-control execution bundles."""
 
 from __future__ import annotations
 
 import os
+import re
 import stat
+from datetime import datetime
 from pathlib import Path
 
 import positive_control_adjudication_common as common
+
+
+UTC_Z_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z")
 
 
 class EvidenceReadError(ValueError):
@@ -81,3 +86,12 @@ def json_object(raw: bytes, label: str, problems: list[str]) -> dict | None:
         problems.append(f"{label}: root must be an object")
         return None
     return value
+
+
+def parse_utc_timestamp(value: object) -> datetime | None:
+    if not isinstance(value, str) or UTC_Z_RE.fullmatch(value) is None:
+        return None
+    try:
+        return datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError:
+        return None
