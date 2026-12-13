@@ -32,8 +32,27 @@ AMENDMENT = "docs/analysis/2026-12-12-starlette-positive-control-adjudication-am
 
 
 def pin_row(rel: str, path: Path) -> str:
-    raw = path.read_bytes()
+    raw = adj.read_pinned_input_bytes(path)
     return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
+
+
+def pin_row_bytes(rel: str, raw: bytes) -> str:
+    return f"| `{rel}` | {len(raw)} | `{adj.sha256_bytes(raw)}` |"
+
+
+def read_sheet_bytes_once(adjudication_path: Path) -> bytes:
+    """The single read of the adjudication sheet bytes for one closeout
+    invocation — containment-closed (symlink components and non-regular
+    targets rejected before opening) and controlled (no uncaught tracebacks).
+    Every consumer — validation, completeness scoring, and digest pinning —
+    must use these exact bytes."""
+    problems = adj.pinned_input_read_problems(adjudication_path)
+    if problems:
+        raise SystemExit(f"adjudication sheet containment violation: {'; '.join(problems)}") from None
+    try:
+        return adjudication_path.read_bytes()
+    except OSError as exc:
+        raise SystemExit(f"adjudication sheet unreadable: {adjudication_path}: {exc}") from None
 
 
 STATUS_BY_ADJUDICATION_STATE = {
@@ -69,11 +88,19 @@ def build_closeout(
     evidence_root: Path,
     packet_dir: Path,
     adjudication_path: Path | None,
+    adjudication_bytes: bytes | None = None,
 ) -> str:
     triage_path = evidence_root / "triage_verdicts.json"
-    triage = adj.strict_load(triage_path)
-    detection_state = triage["positive_control_detection_state"]
-    packet_rows = adj.derive_packet_rows(evidence_root)
+    try:
+        triage = adj.strict_load_pinned(triage_path)
+        detection_state = triage["positive_control_detection_state"]
+        packet_rows = adj.derive_packet_rows(evidence_root)
+    except (ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:
+        # Pinned machine-evidence reads are containment-closed strict JSON:
+        # a symlinked, non-regular, malformed, or pin-diverging artifact is a
+        # controlled failure with no report — never an uncaught traceback and
+        # never victim bytes silently scored as evidence.
+        raise SystemExit(f"pinned evidence read/parse failure; no report written: {exc}") from None
     required = [row for row in packet_rows if row["adjudication_scope"] == "required"]
     optional = [row for row in packet_rows if row["adjudication_scope"] == "optional"]
     candidates = [row for row in packet_rows if row["candidate_match"]]
@@ -87,14 +114,29 @@ def build_closeout(
         "the pre-registered independent human adjudication has not been performed"
     )
     if adjudication_path is not None:
-        result = validate(adjudication_path, evidence_root)
+        if adjudication_bytes is None and not adj.pinned_input_read_problems(adjudication_path):
+            # Direct library callers get the same read-once closure the CLI
+            # enforces: one controlled read whose bytes drive validation,
+            # completeness scoring, and digest pinning. Sheets failing the
+            # containment closure stay unread here so the validator reports
+            # its controlled invalid outcome for symlink/absent inputs.
+            adjudication_bytes = read_sheet_bytes_once(adjudication_path)
+        result = validate(adjudication_path, evidence_root, sheet_bytes=adjudication_bytes)
         if result["outcome"] != "valid":
             adjudication_note = (
                 f"Supplied adjudication artifact `{adjudication_path}` is invalid and is not scored: "
                 + "; ".join(result["problems"][:5])
             )
+        elif adjudication_bytes is None:
+            raise SystemExit(
+                "adjudication sheet byte-identity invariant violated: valid sheet without read-once bytes; "
+                "no report written"
+            )
         else:
-            doc = adj.strict_load(adjudication_path)
+            # The exact read-once bytes — never a re-read of the mutable path —
+            # drive completeness scoring, so the bytes whose decisions determine
+            # the reported state are the same bytes that were validated.
+            doc = adj.strict_loads(adjudication_bytes)
             completeness = adj.adjudication_completeness(doc, packet_rows)
             if completeness == "pending_independent_human":
                 adjudication_note = "The supplied adjudication artifact is valid but carries no non-pending decisions"
@@ -117,12 +159,21 @@ def build_closeout(
         ("inputs/patched/starlette/formparsers.py", evidence_root / "inputs/patched/starlette/formparsers.py"),
         ("inputs/patched/starlette/requests.py", evidence_root / "inputs/patched/starlette/requests.py"),
     ]
-    for rel, path in pin_inputs:
-        pins.append(pin_row(f"proofs/oss_positive_control_starlette_form_limit/{rel}", path))
-    for path, name in ((packet_path, PACKET_NAME), (template_path, TEMPLATE_NAME)):
-        if not path.is_file():
-            raise SystemExit(f"generated artifact missing; run the packet builder first: {path}")
-        pins.append(pin_row(f"proofs/starlette_positive_control_adjudication/{name}", path))
+    try:
+        for rel, path in pin_inputs:
+            pins.append(pin_row(f"proofs/oss_positive_control_starlette_form_limit/{rel}", path))
+        for path, name in ((packet_path, PACKET_NAME), (template_path, TEMPLATE_NAME)):
+            if not path.is_file():
+                raise SystemExit(f"generated artifact missing; run the packet builder first: {path}")
+            pins.append(pin_row(f"proofs/starlette_positive_control_adjudication/{name}", path))
+    except ValueError as exc:
+        raise SystemExit(f"pinned evidence containment violation; no report written: {exc}") from None
+    if adjudication_bytes is not None:
+        # The raw adjudication sheet bytes this report derives the adjudication
+        # state from are pinned exactly as consumed (read-once closure): a
+        # consumer can re-verify which sheet bytes produced the reported state
+        # without producer cooperation.
+        pins.append(pin_row_bytes(f"supplied adjudication sheet ({adjudication_path})", adjudication_bytes))
 
     pin_table = "\n".join(pins)
 
@@ -249,7 +300,8 @@ def main(argv=None) -> int:
     if containment:
         raise SystemExit("output containment violation: " + "; ".join(containment))
 
-    text = build_closeout(REPO_ROOT, evidence_root, packet_dir, args.adjudication)
+    sheet_bytes = read_sheet_bytes_once(args.adjudication) if args.adjudication is not None else None
+    text = build_closeout(REPO_ROOT, evidence_root, packet_dir, args.adjudication, adjudication_bytes=sheet_bytes)
     payload = text.encode("utf-8")
 
     if args.check:

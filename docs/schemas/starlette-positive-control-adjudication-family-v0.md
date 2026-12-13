@@ -270,9 +270,50 @@ The validator's output object has exactly these keys:
 
 The validator CLI prints this object as JSON with sorted keys and exits 0
 exactly when the outcome is `valid`, 1 otherwise. Early exits bypassing
-document validation: a symlink artifact path is invalid with the symlink
-problem only; an absent or non-file path is invalid with the absent problem
-only; a strict-JSON parse failure is invalid with the parse problem only.
+document validation, under the zero-read input closure hardened post-merge:
+a path with a symlink component anywhere — final or parent, alive or
+broken — is invalid with the symlink-component problem only and is never
+opened (a broken symlink is contamination, never misclassified as absent);
+a genuinely absent path is invalid with the absent problem only; a present
+non-regular path (FIFO, socket, device, directory) is invalid with the
+not-a-regular-file problem only, distinct from absent, and is never opened
+so a FIFO cannot block the read; a strict-JSON parse failure is invalid
+with the parse problem only. The validator also accepts optional read-once
+sheet bytes: when supplied, those exact bytes — never a re-read of the
+mutable path — are parsed and scored, so a caller can close the
+byte-identity invariant across validation and completeness scoring.
+Validation-time reads of the pinned machine evidence are themselves
+containment-closed: a symlinked, non-regular, or pin-diverging machine
+artifact degrades to a controlled `pinned evidence read failure` invalid
+outcome — never an uncaught traceback and never a pass. Pinned evidence
+shape is closed the same way: a valid-JSON artifact of the wrong top-level
+shape (`target_manifest.json`, triage verdicts, or audit objects as `null`,
+list, string, or number) is a controlled shape violation — never an
+uncaught `AttributeError` — and a target manifest whose pin obligations are
+empty (missing/empty `targets`, or targets with no file entries) is refused
+as a vacuous pin obligation, so an empty-object manifest can never erase
+mutation detection: input mutation fails identically whether the manifest
+is valid or empty. Triage `rows` missing, null, non-list, or containing
+non-object entries is likewise a controlled shape violation. Member-level
+type closure is exact (shared with werkzeug via the common module, merged
+in #898): within a triage row, `run_id` must be a string, `finding_index`
+an int (bool excluded), `fingerprint` a 64-hex string, `bucket` a string,
+and `candidate_match` a boolean; audit `findings` must be a list and each
+entry an object; each manifest file entry must carry a non-empty string
+`path`, a 64-hex `sha256`, and a non-negative int `bytes` — nested
+malformed typed content is a controlled shape violation on every surface,
+never an uncaught `KeyError`/`TypeError`/`AttributeError`. The pin
+obligation is an exact set: the manifest run set must equal the
+pre-registered runs exactly (a whole-run omission or an unexpected run is
+rejected), and within each run the pinned file paths must equal the target
+config's input files exactly — a partial omission (one file entry dropped)
+is a missing pin obligation failure even with no input mutation, so
+mutation detection can never be erased entry-by-entry; unexpected entries
+outside the pre-registered input set are controlled rejections. Duplicate
+file entries collapse in the path-set comparison: a digest-identical
+duplicate is redundant but harmless (no obligation erased), while a
+duplicate carrying a divergent digest still fails closed through
+byte-mismatch detection.
 After successful parsing, the machine-artifact aliasing checks run regardless
 of any validation problems already collected: the artifact's resolved path
 must not equal any pinned evidence artifact or any pinned input file —
@@ -354,13 +395,25 @@ missing or a symlink. The closed evidence root is never modified by any
 tool in this family — packet generation, validation, and closeout read it
 but write only outside it.
 
-The validator performs ordinary filesystem reads of the adjudication
-artifact after rejecting symlink paths; it has no input byte-size cap. Once
-generated, packet and template integrity inside the closeout flow is pinned
-by digest recomputation, not by write protection.
+The validator reads the adjudication artifact only after the zero-read
+closure passes (symlink components and non-regular targets rejected before
+open); it has no input byte-size cap. Once generated, packet and template
+integrity inside the closeout flow is pinned by digest recomputation, not
+by write protection. The closeout builder reads every pinned evidence
+artifact through the same containment closure — symlinked, non-regular,
+malformed, duplicate-key, or pin-diverging machine evidence is a controlled
+failure with no report written, never an uncaught traceback — and reads the
+supplied adjudication sheet exactly once per invocation: validation,
+completeness scoring, and the report's digest pin all consume those same
+read-once bytes (verify bytes == scoring bytes == pinned bytes), and the
+sheet's sha256 and byte count are pinned in the report whenever a sheet is
+supplied.
 
 ## 8. Changelog
 
+- 2026-12-13: updated to post-hardening exact behavior — member-level nested shape closure (triage row/audit finding typed members, shared with werkzeug via the common module), exact pin-set closure (run-set equality, partial/run-level omission and unexpected entries controlled; duplicate entries exact semantics documented), and execution-report input shape closure with exact-echo verification (wrong-shape audits/manifests never produce a measurement-complete report) recorded.
+- 2026-12-13: updated to post-hardening exact behavior — pinned-evidence shape closure (wrong-top-level-shape controlled violation, vacuous pin obligation refusal, triage rows shape validation) and execution-report enumeration containment (symlinked parent/final/broken/non-regular tree entries controlled, never silent digest-pin row omission) recorded.
+- 2026-12-13: updated to post-hardening exact behavior — validator zero-read input closure (final/parent/broken symlink and non-regular refusal before open, absent distinct), read-once sheet byte identity, containment-closed pinned-evidence reads in validation and closeout, controlled strict-JSON/containment failures without tracebacks, and closeout adjudication-sheet sha256/byte-count pinning recorded.
 - 2026-12-13: updated to post-hardening exact behavior — strict JSON float-overflow rejection and pending-row `source_lines` positive-integer constraint recorded.
 - 2026-12-13: initial binding for the adjudication packet, adjudication
   sheet, and validation report family.

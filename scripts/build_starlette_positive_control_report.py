@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 import evidence_containment as ec
+import positive_control_adjudication_common as adj_common
 
 ARTIFACT_ROOT = Path("proofs/oss_positive_control_starlette_form_limit")
 REPORT_PATH = Path("docs/analysis/2026-12-11-starlette-positive-control-execution.md")
@@ -24,11 +25,15 @@ CANONICAL_PRE_ADJUDICATION_BUCKETS = [
 
 
 def sha256_path(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(adj_common.read_pinned_input_bytes(path)).hexdigest()
 
 
 def load_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    """Strict JSON load of a pinned evidence artifact through the zero-read
+    containment closure: symlink components and non-regular targets are
+    rejected before the file is ever opened, and duplicate keys/non-finite
+    literals are controlled parse failures — never silent acceptance."""
+    return adj_common.strict_loads(adj_common.read_pinned_input_bytes(path))
 
 
 def count_key(findings: list[dict], key: str) -> Counter:
@@ -105,19 +110,108 @@ def operational_surface_complete(audit: dict, run_row: dict) -> bool:
     )
 
 
+def enumerate_pinned_artifacts(root: Path) -> list[Path]:
+    """Enumerate digest-pin artifacts under the evidence root with a containment
+    closure over the enumeration itself.
+
+    ``Path.rglob`` silently does not recurse into symlinked directories, so a
+    symlinked parent (e.g. ``inputs/vulnerable/starlette``) would drop every
+    pinned input row from the digest-pin section without any error — a silent
+    omission of pin obligations. Here every tree entry is inspected explicitly:
+    any symlink (final or parent component, alive or broken) or non-regular
+    file inside the evidence tree is a controlled failure, never a silent row
+    drop and never a victim-byte read.
+    """
+    rows: list[Path] = []
+
+    def walk(dirpath: Path) -> None:
+        for entry in sorted(dirpath.iterdir()):
+            if entry.is_symlink():
+                raise ValueError(
+                    "evidence enumeration containment violation: symlink in artifact tree: "
+                    + entry.relative_to(root).as_posix()
+                )
+            if entry.is_dir():
+                walk(entry)
+            elif entry.is_file():
+                rows.append(entry)
+            else:
+                raise ValueError(
+                    "evidence enumeration containment violation: non-regular artifact in tree: "
+                    + entry.relative_to(root).as_posix()
+                )
+
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("evidence enumeration containment violation: artifact root is not a real directory")
+    walk(root)
+    return rows
+
+
+def require_object_shape(obj: object, label: str, required: dict[str, type]) -> dict:
+    """Fail-closed shape closure for report-builder evidence inputs.
+
+    The report narrates a measurement-complete surface; a valid-JSON artifact of
+    the wrong shape (null, list, or an object missing required members) must
+    never produce an rc0 report — empty-object audits are not zero-finding
+    measurements, and malformed evidence is a controlled failure. An empty
+    *list* value for a list-typed member remains legitimate measurement data
+    (a run may genuinely have zero findings); only absence or wrong type fails.
+    """
+    if not isinstance(obj, dict):
+        raise ValueError(f"pinned evidence shape violation: {label} is not a JSON object")
+    for key, kind in required.items():
+        value = obj.get(key)
+        if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+            raise ValueError(
+                f"pinned evidence shape violation: {label} member {key!r} missing or not a {kind.__name__}"
+            )
+    return obj
+
+
 def build_report(repo_root: Path) -> str:
     root = repo_root / ARTIFACT_ROOT
-    manifest = load_json(root / "target_manifest.json")
-    run_manifest = load_json(root / "run_manifest.json")
-    triage = load_json(root / "triage_verdicts.json")
-    audits = {run_id: load_json(root / f"{run_id}.audit.json") for run_id in RUN_IDS}
+    manifest = require_object_shape(
+        load_json(root / "target_manifest.json"), "target_manifest.json", {"toolchain": dict, "targets": list}
+    )
+    run_manifest = require_object_shape(
+        load_json(root / "run_manifest.json"),
+        "run_manifest.json",
+        {
+            "mumei_demo_commit": str,
+            "started_at_utc": str,
+            "completed_at_utc": str,
+            "runs": list,
+            "environment_checks": dict,
+            "toolchain": dict,
+        },
+    )
+    triage = require_object_shape(
+        load_json(root / "triage_verdicts.json"),
+        "triage_verdicts.json",
+        {"rows": list, "positive_control_detection_state": str, "adjudication_state": str},
+    )
+    audits = {
+        run_id: require_object_shape(
+            load_json(root / f"{run_id}.audit.json"), f"{run_id}.audit.json", {"findings": list}
+        )
+        for run_id in RUN_IDS
+    }
+    # False exact-echo narrative prevention: the report claims the run_manifest
+    # toolchain object is an exact echo of the pre-registered target manifest
+    # toolchain object — verify the claim or fail closed rather than narrate it.
+    if run_manifest["toolchain"] != manifest["toolchain"]:
+        raise ValueError(
+            "pinned evidence shape violation: run_manifest toolchain is not the exact echo "
+            "of the target manifest toolchain the report narrates"
+        )
     preregistration_doc = repo_root / "docs/analysis/2026-12-11-starlette-positive-control-preregistration.md"
     preregistration_doc_sha256 = sha256_path(preregistration_doc) if preregistration_doc.is_file() else "not-present-in-report-build-checkout"
 
     artifact_rows = []
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+    for path in enumerate_pinned_artifacts(root):
         rel = path.relative_to(root).as_posix()
-        artifact_rows.append((rel, len(path.read_bytes()), sha256_path(path)))
+        raw = adj_common.read_pinned_input_bytes(path)
+        artifact_rows.append((rel, len(raw), hashlib.sha256(raw).hexdigest()))
 
     lines = [
         "# Starlette Form-Limit Positive-Control Audit Execution",
@@ -341,7 +435,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    report = build_report(args.repo_root)
+    try:
+        report = build_report(args.repo_root)
+    except (ValueError, UnicodeDecodeError, KeyError, TypeError) as exc:
+        # Malformed, wrong-shape, symlinked or non-regular pinned evidence is a
+        # controlled failure with no report written — never an uncaught traceback,
+        # never a silently shrunk digest-pin section.
+        raise SystemExit(f"pinned evidence read/parse failure; no report written: {exc}") from None
     output = args.repo_root / args.output
     # Immutable evidence: the digest-pinned measurement report is written
     # once. Identical byte regeneration is tolerated (deterministic rebuild),
