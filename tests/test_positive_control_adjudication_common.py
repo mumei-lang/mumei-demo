@@ -131,7 +131,6 @@ def test_target_config_carries_starlette_literals():
     assert cfg.amendment_doc == adj.AMENDMENT_DOC
     assert cfg.run_ids == adj.RUN_IDS
     assert cfg.vulnerable_run_id == "starlette_form_vulnerable"
-    assert cfg.input_subdir == "starlette"
     assert len(cfg.input_rel_paths) == 4
     assert cfg.packet_boundary == adj.PACKET_BOUNDARY
     assert cfg.adjudication_boundary == adj.ADJUDICATION_BOUNDARY
@@ -148,7 +147,6 @@ def test_config_actually_flows_into_packet_schema():
         run_ids=adj.RUN_IDS,
         vulnerable_run_id="starlette_form_vulnerable",
         input_rel_paths=adj.CONFIG.input_rel_paths,
-        input_subdir="starlette",
         packet_boundary=adj.PACKET_BOUNDARY,
         adjudication_boundary=adj.ADJUDICATION_BOUNDARY,
     )
@@ -171,7 +169,6 @@ def test_config_actually_flows_into_validation_schema_check():
         run_ids=adj.RUN_IDS,
         vulnerable_run_id="starlette_form_vulnerable",
         input_rel_paths=adj.CONFIG.input_rel_paths,
-        input_subdir="starlette",
         packet_boundary=adj.PACKET_BOUNDARY,
         adjudication_boundary=adj.ADJUDICATION_BOUNDARY,
     )

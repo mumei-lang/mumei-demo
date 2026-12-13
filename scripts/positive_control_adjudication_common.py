@@ -95,7 +95,6 @@ class TargetConfig:
         run_ids: tuple[str, ...],
         vulnerable_run_id: str,
         input_rel_paths: tuple[tuple[str, str], ...],
-        input_subdir: str,
         packet_boundary: str,
         adjudication_boundary: str,
     ):
@@ -106,7 +105,6 @@ class TargetConfig:
         self.run_ids = run_ids
         self.vulnerable_run_id = vulnerable_run_id
         self.input_rel_paths = input_rel_paths
-        self.input_subdir = input_subdir
         self.packet_boundary = packet_boundary
         self.adjudication_boundary = adjudication_boundary
 
@@ -218,8 +216,7 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
         run_id = target.get("run_id")
         run_side = config.run_side(run_id)
         for entry in target.get("files", []):
-            name = str(entry.get("path", "")).split("/")[-1]
-            rel = f"inputs/{run_side}/{config.input_subdir}/{name}"
+            rel = f"inputs/{run_side}/" + str(entry.get("path", ""))
             path = evidence_root / rel
             if not path.is_file():
                 problems.append(f"pinned input missing: {rel}")
@@ -364,7 +361,7 @@ def build_packet(config: TargetConfig, evidence_root: Path) -> dict[str, Any]:
         },
         "boundary": config.packet_boundary,
         "adjudication_protocol": {
-            "amendment": config.amendment_doc,
+            **({"amendment": config.amendment_doc} if config.amendment_doc is not None else {}),
             "independence_requirements": [
                 "the adjudicator is a real human, never an automated reviewer, LLM-simulated identity, producer self-review, rehearsal verdict, or synthetic verdict sheet",
                 "the adjudicator did not produce the machine output",
@@ -401,7 +398,7 @@ def build_empty_template(config: TargetConfig, evidence_root: Path) -> dict[str,
     return {
         "schema": config.schema_adjudication,
         "cohort": config.cohort,
-        "amendment": config.amendment_doc,
+        **({"amendment": config.amendment_doc} if config.amendment_doc is not None else {}),
         "target_manifest_sha256": sha256_file(paths["target_manifest"]),
         "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
         "adjudicator": None,
