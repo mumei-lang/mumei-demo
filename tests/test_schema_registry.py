@@ -630,3 +630,536 @@ def test_channel_scan_capture_absent_contamination_is_unconditional_and_behavior
 
     text = " ".join((ROOT / HUMAN_INTAKE_SPEC).read_text().split())
     assert "this check is unconditional, so when the scan is run without capture entries every valid link is contamination" in text
+
+
+# ---------- T7 C2 blinded-review family layout spec (phase-2 tail) ----------
+
+T7C2_FAMILY_SCHEMAS = (
+    "mumei-demo.t7c2-answer-key/v0",
+    "mumei-demo.t7c2-blinded-packet/v0",
+    "mumei-demo.t7c2-packets-manifest/v0",
+    "mumei-demo.t7c2-reviewer-verdicts/v0",
+    "mumei-demo.t7c2-score-report/v0",
+)
+T7C2_FAMILY_SPEC = "docs/schemas/t7c2-family-v0.md"
+
+
+def _t7c2_modules():
+    import package_blinded_reviewer_distribution as pkg  # noqa: E402
+    import t7c2_blinded_packets as t7  # noqa: E402
+
+    return t7, pkg
+
+
+def _t7c2_z3_backed_cohort():
+    import dataclasses
+
+    t7, _pkg = _t7c2_modules()
+    out = []
+    for case in t7.DEFAULT_COHORT:
+        relation = "weakening" if case.strength_relation == "vacuous" else case.strength_relation
+        vacuous = case.strength_relation == "vacuous"
+        out.append(
+            dataclasses.replace(
+                case,
+                strength_relation=relation,
+                z3_strength_report={
+                    "solver_engine": "z3",
+                    "z3_version": "5.4.1-test",
+                    "comparison_schema": "mumei-agent.spec-strength/v1",
+                    "relation": relation,
+                    "weakening_detected": relation in ("weakening", "incomparable"),
+                    "vacuity_detected": vacuous,
+                    "before_requires_satisfiable": True,
+                    "after_requires_satisfiable": not vacuous,
+                    "contract_satisfiable": not vacuous,
+                    "before_spec_sha256": hashlib.sha256(case.before_contract.encode()).hexdigest(),
+                    "after_spec_sha256": hashlib.sha256(case.after_contract.encode()).hexdigest(),
+                    "raw_report_sha256": hashlib.sha256((case.case_key + ":raw").encode()).hexdigest(),
+                    "reasons": ["unit-test Z3-shaped fixture"],
+                    "checks": {
+                        "after_requires_satisfiable": not vacuous,
+                        "after_contract_satisfiable": not vacuous,
+                        "after_contract_realizable": not vacuous,
+                        "before_requires_satisfiable": True,
+                        "before_ensures_tautological": False,
+                        "after_ensures_tautological": False,
+                        "req_before_implies_after": False,
+                        "req_after_implies_before": True,
+                        "ens_after_implies_before_on_after_req": True,
+                        "ens_before_implies_after_on_after_req": True,
+                    },
+                    "interpretation_ceiling": "unit-test fixture",
+                },
+            )
+        )
+    return tuple(out)
+
+
+def _t7c2_valid_score_inputs():
+    t7, _pkg = _t7c2_modules()
+    manifest, _packets, answer_key, _template = t7.build_blinded_bundle(
+        cohort=_t7c2_z3_backed_cohort(),
+        rehearsal_only=False,
+    )
+    sheet = {
+        "schema": t7.SCHEMA_VERDICT_SHEET,
+        "reviewer_id": "human-alice",
+        "reviewer_is_independent_human": True,
+        "not_packet_author_attestation": True,
+        "verdicts": [
+            {
+                "packet_id": entry["packet_id"],
+                "verdict": entry["expected_verdict"],
+                "duration_seconds": 20.0,
+                "rationale": "Checked the contract transition.",
+            }
+            for entry in answer_key["entries"]
+        ],
+    }
+    return manifest, answer_key, sheet
+
+
+def _write_t7c2_valid_bundle(tmp_path):
+    t7, _pkg = _t7c2_modules()
+    out_dir = tmp_path / "bundle"
+    key_path = tmp_path / "private" / "answer_key.json"
+    t7.write_blinded_bundle(
+        out_dir,
+        answer_key_path=key_path,
+        cohort=_t7c2_z3_backed_cohort(),
+        salt="0" * 32,
+        rehearsal_only=False,
+        cohort_sha256="1" * 64,
+    )
+    return out_dir, key_path
+
+
+def _rewrite_json(path, mutate):
+    obj = json.loads(path.read_text(encoding="utf-8"))
+    mutate(obj)
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    return obj
+
+
+def test_t7c2_family_registry_binding_exact():
+    registry = json.loads((ROOT / "schemas" / "registry.json").read_text())
+    entries = {entry["id"]: entry for entry in registry["entries"]}
+    expected_sha = hashlib.sha256((ROOT / T7C2_FAMILY_SPEC).read_bytes()).hexdigest()
+    for schema_id in T7C2_FAMILY_SCHEMAS:
+        entry = entries[schema_id]
+        assert entry["layout_spec"] == T7C2_FAMILY_SPEC
+        assert entry["layout_spec_sha256"] == expected_sha
+        assert entry["registered_at_commit"] == "f4ac170c5a71ef73551928f6a4caf2e8c79c8ac5"
+        assert entry["owner"] == ["scripts/t7c2_blinded_packets.py"]
+        assert entry["status"] == "active"
+
+
+def test_t7c2_family_spec_documents_schemas_enums_and_validation_surface_split():
+    text = (ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8")
+    compact = " ".join(text.split())
+    for schema_id in T7C2_FAMILY_SCHEMAS:
+        assert schema_id in text
+    for token in (
+        "approve_spec_change", "reject_spec_change", "fix_implementation", "needs_more_context",
+        "builtin_rehearsal_fixture", "external_cohort_file",
+        "z3_compare_spec_strength", "rehearsal_handwritten",
+        "monotone_strengthening", "domain_narrowing_with_guard", "equivalent", "weakening", "incomparable",
+        "missing_assumption", "implementation_bug",
+        "measured", "not-measurable",
+    ):
+        assert f"`{token}`" in text
+    for phrase in (
+        "does **not** enforce exact object key sets",
+        "does not read packet files",
+        "no standalone validator",
+        "None of the five schemas has a timestamp field",
+        "not a validation acceptance requirement",
+        "does not require I1 provenance at all",
+        "never scored human approval",
+        "not proof that the reviewer was human",
+        "The current scorer requires at least one valid sheet, not two or more",
+    ):
+        assert phrase in compact
+
+
+def test_t7c2_packager_accepts_valid_production_bundle(tmp_path):
+    _t7, pkg = _t7c2_modules()
+    out_dir, key_path = _write_t7c2_valid_bundle(tmp_path)
+    distribution = pkg.discover_t7c2(out_dir, key_path, 1_000_000, False)
+    assert distribution.workflow == "t7c2"
+    assert distribution.details["packet_count"] == len(distribution.artifacts) - 1
+    assert distribution.details["rehearsal_only"] is False
+    assert distribution.details["z3_strength_reports_verified"] is True
+
+
+def test_t7c2_packager_private_substring_scan_exact_threshold(tmp_path):
+    import pytest
+
+    _t7, pkg = _t7c2_modules()
+
+    def mutate_packet_text(out_dir, needle):
+        manifest_path = out_dir / "packets_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entry = manifest["packets"][0]
+        packet_path = out_dir / entry["file"]
+        packet = json.loads(packet_path.read_text(encoding="utf-8"))
+        packet["source_snippet"] = f"prefix {needle} suffix"
+        packet_bytes = (json.dumps(packet, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+        packet_path.write_bytes(packet_bytes)
+        entry["sha256"] = hashlib.sha256(packet_bytes).hexdigest()
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+
+    out_dir, key_path = _write_t7c2_valid_bundle(tmp_path / "long-private")
+    answer_key = json.loads(key_path.read_text(encoding="utf-8"))
+    long_case_key = answer_key["entries"][0]["case_key"]
+    assert len(long_case_key) >= 8
+    mutate_packet_text(out_dir, long_case_key)
+    with pytest.raises(pkg.PackagingError, match="private case_key"):
+        pkg.discover_t7c2(out_dir, key_path, 1_000_000, False)
+
+    out_dir, key_path = _write_t7c2_valid_bundle(tmp_path / "short-private")
+    answer_key = json.loads(key_path.read_text(encoding="utf-8"))
+    short_case_key = answer_key["entries"][0]["case_key"][:7]
+    answer_key["entries"][0]["case_key"] = short_case_key
+    answer_bytes = (json.dumps(answer_key, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+    key_path.write_bytes(answer_bytes)
+    manifest_path = out_dir / "packets_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["answer_key_sha256"] = hashlib.sha256(answer_bytes).hexdigest()
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    mutate_packet_text(out_dir, short_case_key)
+    distribution = pkg.discover_t7c2(out_dir, key_path, 1_000_000, False)
+    assert distribution.workflow == "t7c2"
+
+
+def test_t7c2_packager_rejects_missing_and_undocumented_closed_schema_keys(tmp_path):
+    import pytest
+
+    _t7, pkg = _t7c2_modules()
+
+    def assert_mutation_rejected(label, mutate, needle):
+        case_dir = tmp_path / label
+        out_dir, key_path = _write_t7c2_valid_bundle(case_dir)
+        mutate(out_dir, key_path)
+        with pytest.raises(pkg.PackagingError, match=needle):
+            pkg.discover_t7c2(out_dir, key_path, 1_000_000, False)
+
+    assert_mutation_rejected(
+        "manifest-missing",
+        lambda out, key: _rewrite_json(out / "packets_manifest.json", lambda obj: obj.pop("status_note")),
+        "missing required keys",
+    )
+    assert_mutation_rejected(
+        "manifest-extra",
+        lambda out, key: _rewrite_json(out / "packets_manifest.json", lambda obj: obj.__setitem__("timestamp", "2026-01-01T00:00:00Z")),
+        "unexpected keys",
+    )
+    assert_mutation_rejected(
+        "answer-missing",
+        lambda out, key: _rewrite_json(key, lambda obj: obj.pop("salt")),
+        "keys differ",
+    )
+    assert_mutation_rejected(
+        "answer-entry-extra",
+        lambda out, key: _rewrite_json(key, lambda obj: obj["entries"][0].__setitem__("undocumented", True)),
+        "keys differ",
+    )
+
+    def mutate_packet(out, _key):
+        manifest = json.loads((out / "packets_manifest.json").read_text(encoding="utf-8"))
+        _rewrite_json(out / manifest["packets"][0]["file"], lambda obj: obj.__setitem__("timestamp", "2026-01-01T00:00:00Z"))
+
+    assert_mutation_rejected("packet-extra", mutate_packet, "packet keys differ")
+
+    def mutate_template(out, _key):
+        _rewrite_json(out / "verdict_sheet_template.json", lambda obj: obj["verdicts"][0].__setitem__("timestamp", "2026-01-01T00:00:00Z"))
+
+    assert_mutation_rejected("template-row-extra", mutate_template, "keys differ")
+
+
+def test_t7c2_scorer_valid_object_accepts_and_one_sheet_can_measure():
+    t7, _pkg = _t7c2_modules()
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    report = t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+    assert report["schema"] == t7.SCHEMA_SCORE_REPORT
+    assert report["t7_c2_status"] == "measured"
+    assert report["problems"] == []
+    assert report["reviewer_count"] == 1
+    assert "provenance" not in sheet
+    assert report["overall_agreement_rate"] == 1.0
+
+
+def test_t7c2_scorer_ignores_extra_keys_and_many_documented_keys_are_not_enforced():
+    t7, _pkg = _t7c2_modules()
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    for key in ("preregistration", "t7_c2_status", "status_note", "cohort_size", "minimum_required_cohort_size"):
+        manifest.pop(key)
+    for packet in manifest["packets"]:
+        packet.pop("file")
+    answer_key.pop("preregistration")
+    answer_key.pop("cohort_source")
+    answer_key.pop("salt")
+    for entry in answer_key["entries"]:
+        entry.pop("case_key")
+        entry.pop("auto_provisional_eligible")
+        entry.pop("reference_rationale")
+    manifest["timestamp"] = "not-a-schema-timestamp"
+    answer_key["undocumented"] = {"ignored": True}
+    sheet["timestamp"] = "not-a-schema-timestamp"
+    sheet["verdicts"][0]["undocumented"] = "ignored"
+    manifest["answer_key_sha256"] = t7._sha256_bytes(t7._canonical_json_bytes(answer_key))
+
+    report = t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+    assert report["t7_c2_status"] == "measured"
+    assert report["problems"] == []
+    empty_digest_fallback = t7.score_reviewer_verdicts(
+        manifest=manifest,
+        answer_key=answer_key,
+        verdict_sheets=[sheet],
+        answer_key_sha256="",
+    )
+    assert empty_digest_fallback["t7_c2_status"] == "measured"
+
+    import pytest
+
+    with pytest.raises(AttributeError):
+        t7.score_reviewer_verdicts(manifest=[], answer_key=answer_key, verdict_sheets=[sheet])
+    nonobject_sheet_report = t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[[]])
+    assert nonobject_sheet_report["t7_c2_status"] == "not-measurable"
+    assert any("invalid schema" in problem for problem in nonobject_sheet_report["problems"])
+
+    compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
+    assert "Extra keys are ignored by the scorer" in compact
+    assert "An undocumented timestamp field is rejected by the packager's exact-key validation" in compact
+
+
+def test_t7c2_answer_key_byte_identity_binding_rejects_reformatted_same_object(tmp_path):
+    import pytest
+
+    _t7, pkg = _t7c2_modules()
+    out_dir, key_path = _write_t7c2_valid_bundle(tmp_path)
+    original = key_path.read_bytes()
+    obj = json.loads(original.decode("utf-8"))
+    compact = json.dumps(obj, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    assert compact != original
+    key_path.write_bytes(compact)
+    with pytest.raises(pkg.PackagingError, match="answer key bytes do not match"):
+        pkg.discover_t7c2(out_dir, key_path, 1_000_000, False)
+
+
+def test_t7c2_packager_accepts_noncanonical_bytes_when_digest_pins_match_actual_bytes(tmp_path):
+    t7, pkg = _t7c2_modules()
+    out_dir, key_path = _write_t7c2_valid_bundle(tmp_path)
+
+    def compact_bytes(obj):
+        return json.dumps(obj, separators=(",", ":"), sort_keys=True).encode("utf-8")
+
+    manifest_path = out_dir / "packets_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    answer_key = json.loads(key_path.read_text(encoding="utf-8"))
+    template = json.loads((out_dir / "verdict_sheet_template.json").read_text(encoding="utf-8"))
+
+    for entry in manifest["packets"]:
+        packet_path = out_dir / entry["file"]
+        packet = json.loads(packet_path.read_text(encoding="utf-8"))
+        packet_bytes = compact_bytes(packet)
+        packet_path.write_bytes(packet_bytes)
+        entry["sha256"] = hashlib.sha256(packet_bytes).hexdigest()
+
+    answer_bytes = compact_bytes(answer_key)
+    key_path.write_bytes(answer_bytes)
+    manifest["answer_key_sha256"] = hashlib.sha256(answer_bytes).hexdigest()
+    (out_dir / "verdict_sheet_template.json").write_bytes(compact_bytes(template))
+    manifest_bytes = compact_bytes(manifest)
+    manifest_path.write_bytes(manifest_bytes)
+
+    assert manifest_bytes != t7._canonical_json_bytes(manifest)
+    assert not manifest_bytes.endswith(b"\n")
+    distribution = pkg.discover_t7c2(out_dir, key_path, 1_000_000, False)
+    assert distribution.workflow == "t7c2"
+
+    compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
+    assert "Canonical encoding is producer-write behavior, not a validation acceptance requirement" in compact
+
+
+def test_t7c2_strict_json_unicode_and_overflow_boundary_behavior():
+    import math
+
+    import pytest
+
+    t7, pkg = _t7c2_modules()
+    with pytest.raises(ValueError, match="duplicate JSON object key"):
+        t7._loads_json_strict('{"x":1,"x":2}')
+    with pytest.raises(ValueError, match="non-standard JSON numeric constant"):
+        t7._loads_json_strict('{"x":NaN}')
+    assert math.isinf(t7._loads_json_strict('{"x":1e999}')["x"])
+    assert t7._loads_json_strict('{"x":1234567890123456789012345678901234567890}')["x"] == 1234567890123456789012345678901234567890
+    assert t7._loads_json_strict('{"x":"\\ud800"}')["x"] == "\ud800"
+    assert t7._loads_json_strict('{"x":"\\ud83d\\ude00"}')["x"] == "\U0001f600"
+    canonical_astral = t7._canonical_json_bytes({"x": "\U0001f600"})
+    assert "\U0001f600".encode("utf-8") in canonical_astral
+    assert b"\\ud83d" not in canonical_astral
+    assert t7._loads_json_strict(canonical_astral.decode("utf-8")) == {"x": "\U0001f600"}
+    with pytest.raises(ValueError, match="Exceeds the limit"):
+        t7._loads_json_strict('{"x":' + "1" * 4301 + "}")
+    with pytest.raises(pkg.PackagingError, match="lone Unicode surrogate"):
+        pkg.strict_json_object(b'{"x":"\\ud800"}', "probe")
+
+    compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
+    assert "currently parse to non-finite Python floats" in compact
+    assert "arbitrary-precision Python integers" in compact
+
+
+def test_t7c2_scorer_rejects_nonfinite_duration_and_needs_more_context_rate_semantics():
+    t7, _pkg = _t7c2_modules()
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    sheet["verdicts"][0]["duration_seconds"] = float("inf")
+    report = t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+    assert report["t7_c2_status"] == "not-measurable"
+    assert any("invalid duration_seconds" in problem for problem in report["problems"])
+
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    sheet["verdicts"][0]["verdict"] = "needs_more_context"
+    report = t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+    total = report["total_judgments"]
+    assert report["t7_c2_status"] == "measured"
+    assert report["needs_more_context_rate"] == round(1 / total, 4)
+    assert report["overall_agreement_rate"] == round((total - 1) / total, 4)
+
+    import pytest
+
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    sheet["verdicts"][0]["duration_seconds"] = 10**309
+    with pytest.raises(OverflowError, match="int too large to convert"):
+        t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    answer_key["entries"][0]["category"] = ["bad"]
+    with pytest.raises(TypeError, match="unhashable type"):
+        t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+
+
+def test_t7c2_z3_report_closed_shape_and_rehearsal_relation_behavior_pin():
+    import copy
+
+    t7, pkg = _t7c2_modules()
+    valid = _t7c2_z3_backed_cohort()[0].z3_strength_report
+    assert t7._is_valid_z3_strength_report(valid)
+    mutations = []
+    missing_reasons = copy.deepcopy(valid)
+    missing_reasons.pop("reasons")
+    mutations.append(missing_reasons)
+    extra_key = copy.deepcopy(valid)
+    extra_key["auto_provisional_eligible"] = False
+    mutations.append(extra_key)
+    bad_digest = copy.deepcopy(valid)
+    bad_digest["before_spec_sha256"] = bad_digest["before_spec_sha256"].upper()
+    mutations.append(bad_digest)
+    bad_check = copy.deepcopy(valid)
+    bad_check["checks"]["before_requires_satisfiable"] = 1
+    mutations.append(bad_check)
+    spoiler = copy.deepcopy(valid)
+    spoiler["reasons"] = ["right answer: approve spec change"]
+    mutations.append(spoiler)
+    assert all(not t7._is_valid_z3_strength_report(report) for report in mutations)
+
+    rehearsal_manifest, rehearsal_packets, _key, _template = t7.build_blinded_bundle()
+    packet = copy.deepcopy(rehearsal_packets[0])
+    packet["strength_report"]["strength_relation"] = None
+    assert pkg.validate_t7_packet(packet, rehearsal_manifest["packets"][0], "probe", require_z3=False) == []
+    assert pkg.validate_t7_packet(packet, rehearsal_manifest["packets"][0], "probe", require_z3=True) != []
+
+    compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
+    assert "the current packager does not validate the type or value of `strength_relation`" in compact
+
+
+def test_t7c2_wizard_shape_validation_is_stricter_than_scorer_and_behaviorally_pinned():
+    import copy
+
+    import human_intake as hi  # noqa: E402
+    import human_intake_wizard as wiz  # noqa: E402
+    import pytest
+
+    t7, _pkg = _t7c2_modules()
+    _manifest, _packets, _answer_key, template = t7.build_blinded_bundle()
+    driver = wiz.DRIVERS[t7.SCHEMA_VERDICT_SHEET]
+
+    def validate(sheet):
+        return wiz.validate_generated_sheet(driver, sheet, {"template_obj": template})[0]
+
+    sheet = copy.deepcopy(template)
+    sheet["reviewer_id"] = "human-alice"
+    sheet["reviewer_is_independent_human"] = True
+    sheet["not_packet_author_attestation"] = True
+    row = sheet["verdicts"][0]
+    row["verdict"] = "approve_spec_change"
+    row["duration_seconds"] = 1.0
+    row["rationale"] = "checked"
+    assert validate(sheet) == []
+
+    added_key = copy.deepcopy(sheet)
+    added_key["timestamp"] = "2026-01-01T00:00:00Z"
+    assert any("immutable key added" in problem for problem in validate(added_key))
+
+    padded = copy.deepcopy(sheet)
+    padded["reviewer_id"] = " human-alice"
+    assert any("leading/trailing whitespace" in problem for problem in validate(padded))
+
+    partial_blank = copy.deepcopy(sheet)
+    blank_row = partial_blank["verdicts"][1]
+    assert blank_row["verdict"] == ""
+    blank_row["external_reference"] = "https://example.invalid/ref"
+    assert any("partially filled blank row" in problem for problem in validate(partial_blank))
+
+    whitespace_rationale = copy.deepcopy(sheet)
+    whitespace_rationale["verdicts"][0]["rationale"] = "   "
+    assert validate(whitespace_rationale) == []
+
+    oversized_duration = copy.deepcopy(sheet)
+    oversized_duration["verdicts"][0]["duration_seconds"] = 10**309
+    with pytest.raises(OverflowError, match="int too large to convert"):
+        validate(oversized_duration)
+
+    nonobject_row = copy.deepcopy(sheet)
+    nonobject_row["verdicts"][0] = "not-an-object"
+    with pytest.raises(AttributeError):
+        validate(nonobject_row)
+
+    manifest, answer_key, scorer_sheet = _t7c2_valid_score_inputs()
+    scorer_sheet["verdicts"][0]["rationale"] = "   "
+    scorer_report = t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[scorer_sheet])
+    assert any("omitted rationale" in problem for problem in scorer_report["problems"])
+
+    with pytest.raises(ValueError, match="overflowing numeric literal"):
+        hi.strict_json_loads('{"x":1e999}')
+    assert t7._loads_json_strict('{"x":1e999}')["x"] == float("inf")
+
+    compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
+    assert "local_shape_only_authoritative_validation_deferred" in compact
+    assert "whitespace-only rationale passes wizard shape validation while the scorer rejects it" in compact
+
+
+def test_t7c2_lone_surrogate_report_rendering_failure_is_behaviorally_pinned():
+    import pytest
+
+    t7, _pkg = _t7c2_modules()
+    manifest, answer_key, sheet = _t7c2_valid_score_inputs()
+    sheet["reviewer_id"] = "human-\ud800"
+    with pytest.raises(UnicodeEncodeError):
+        t7.score_reviewer_verdicts(manifest=manifest, answer_key=answer_key, verdict_sheets=[sheet])
+
+    explicit = t7.score_reviewer_verdicts(
+        manifest=manifest,
+        answer_key=answer_key,
+        verdict_sheets=[sheet],
+        manifest_sha256="1" * 64,
+        answer_key_sha256=manifest["answer_key_sha256"],
+        verdict_sheet_sha256s=["2" * 64],
+    )
+    assert explicit["t7_c2_status"] == "measured"
+    with pytest.raises(UnicodeEncodeError):
+        t7._canonical_json_bytes(explicit)
+
+    compact = " ".join((ROOT / T7C2_FAMILY_SPEC).read_text(encoding="utf-8").split())
+    assert "canonical output generation can therefore make UTF-8 rendering fail with `UnicodeEncodeError`" in compact
