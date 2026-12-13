@@ -268,6 +268,29 @@ def test_plan_bound_scoring_never_rereads_plan_or_sheet(score_execution, monkeyp
     assert json.loads(capsys.readouterr().out)["outcome"] == "written"
 
 
+@pytest.mark.parametrize("scorer,workflow", [
+    (starlette, "starlette-positive-control"),
+    (werkzeug, "werkzeug-positive-control"),
+])
+def test_plan_bound_closeout_checks_expanded_output(scorer, workflow, tmp_path, monkeypatch, capsys):
+    row = seal_row(tmp_path, workflow)
+    path, pin = write_plan(tmp_path, plan(workflow, [row], **{REQUIRED: True}))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    evidence_root = tmp_path / "evidence"
+    evidence_root.mkdir()
+
+    def unexpected_closeout(*args, **kwargs):
+        pytest.fail("output containment must reject a report inside the closed evidence root")
+
+    monkeypatch.setattr(scorer, "build_closeout", unexpected_closeout)
+    args = ["--evidence-root", evidence_root, "--adjudication", tmp_path / row["sheet"],
+            "--output", "~/evidence/report.md", "--evaluation-plan", path, "--plan-sha256", pin]
+    assert scorer.main(list(map(str, args))) == 1
+    assert "output path is inside the closed evidence root" in capsys.readouterr().err
+    assert not (evidence_root / "report.md").exists()
+
+
 def test_plan_opt_in_rejects_bad_pin_and_disabled_policy(score_execution, capsys):
     scorer, args, path, _, output = score_execution
     assert scorer.main([*args[:-1], "a" * 64]) != 0

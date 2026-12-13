@@ -386,20 +386,20 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     evidence_root = args.evidence_root or (REPO_ROOT / adj.EVIDENCE_ROOT)
     packet_dir = args.packet_dir or (REPO_ROOT / DEFAULT_PACKET_DIR)
-    output = args.output or (REPO_ROOT / DEFAULT_OUTPUT)
-    containment = adj.output_containment_problems(output, evidence_root)
-    if containment:
-        if args.evaluation_plan is not None:
-            return execution.refuse("; ".join(containment))
-        raise SystemExit("output containment violation: " + "; ".join(containment))
-
-    strict_mode = args.sheet_provenance is not None
     try:
         bound = execution.prepare(
             args, "werkzeug-positive-control", [args.adjudication] if args.adjudication is not None else [],
         )
     except execution.ExecutionBindingError as exc:
         return execution.refuse(str(exc))
+    output = bound.output if bound is not None else (args.output or (REPO_ROOT / DEFAULT_OUTPUT))
+    containment = adj.output_containment_problems(output, evidence_root)
+    if containment:
+        if bound is not None:
+            return execution.refuse("; ".join(containment))
+        raise SystemExit("output containment violation: " + "; ".join(containment))
+
+    strict_mode = args.sheet_provenance is not None
     provenance_verdict = None
     sheet_bytes: bytes | None = None
     sheet_containment: list[str] = []
