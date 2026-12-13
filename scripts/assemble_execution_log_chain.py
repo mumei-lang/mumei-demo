@@ -21,8 +21,6 @@ import json
 import sys
 from pathlib import Path
 
-import evidence_containment as ec
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence_containment as ec  # noqa: E402
