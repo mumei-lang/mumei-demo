@@ -459,7 +459,10 @@ def _validate(
         if any(not isinstance(row, dict) for row in rows):
             problems.append("run rows contain a non-object row")
         object_rows = [row for row in rows if isinstance(row, dict)]
-        if [row.get("run_id") for row in object_rows] != RUN_IDS or [row.get("order") for row in object_rows] != [1, 2]:
+        orders = [row.get("order") for row in object_rows]
+        if [row.get("run_id") for row in object_rows] != RUN_IDS or orders != [1, 2] or any(
+            type(order) is not int for order in orders
+        ):
             problems.append("run rows are not exactly vulnerable order 1 then patched order 2")
         for row in rows:
             if not isinstance(row, dict):
@@ -471,13 +474,17 @@ def _validate(
             expected_input_dir = policy_input_dirs.get(run_id)
             if not isinstance(expected_input_dir, str) or row["input_dir"] != expected_input_dir:
                 problems.append(f"run input_dir is not the artifact-relative pinned input directory for {run_id}")
-            if type(row["external_timeout_seconds"]) is not int or row["external_timeout_seconds"] != 600:
+            timeout = row["external_timeout_seconds"]
+            if type(timeout) is not int or timeout != 600:
                 problems.append(f"external timeout is not exactly integer 600 for {run_id}")
-            if type(row["exit_code"]) is not int or type(row["duration_seconds"]) not in {int, float} or not math.isfinite(row["duration_seconds"]):
-                problems.append(f"run row exit/duration types invalid for {run_id}")
-            elif type(row["external_timeout_seconds"]) in {int, float} and (
-                row["duration_seconds"] < 0 or row["duration_seconds"] > row["external_timeout_seconds"]
+            duration = row["duration_seconds"]
+            if (
+                type(row["exit_code"]) is not int
+                or type(duration) not in {int, float}
+                or (type(duration) is float and not math.isfinite(duration))
             ):
+                problems.append(f"run row exit/duration types invalid for {run_id}")
+            elif duration < 0 or (type(timeout) is int and duration > timeout):
                 problems.append(f"run duration violates the external wall-clock bound for {run_id}")
             command = row["command"]
             if not isinstance(command, str):
