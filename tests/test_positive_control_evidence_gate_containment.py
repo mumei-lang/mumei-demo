@@ -175,6 +175,82 @@ def test_every_execution_json_is_strict(name, rel, raw, tmp_path):
     assert_refused(invoke(name, bundle), f"{rel}: {message}")
 
 
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("duration", [0, 600.0], ids=["zero", "exact-timeout"])
+def test_run_manifest_duration_bounds_are_inclusive(name, duration, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    run_manifest = bundle / "run_manifest.json"
+    data = json.loads(run_manifest.read_bytes())
+    data["runs"][0]["duration_seconds"] = duration
+    run_manifest.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    assert invoke(name, bundle) == baseline
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize(("field", "value"), [
+    ("external_timeout_seconds", None),
+    ("external_timeout_seconds", "600"),
+    ("external_timeout_seconds", True),
+    ("external_timeout_seconds", -1),
+    ("external_timeout_seconds", 600.0),
+    ("duration_seconds", None),
+    ("duration_seconds", "12.5"),
+    ("duration_seconds", False),
+    ("duration_seconds", -1),
+    ("duration_seconds", 600.001),
+    pytest.param("duration_seconds", 10**400, id="large-integer-duration"),
+    ("exit_code", None),
+    ("exit_code", "0"),
+    ("exit_code", False),
+    ("exit_code", 0.0),
+    ("order", None),
+    ("order", "1"),
+    ("order", True),
+    ("order", -1),
+    ("order", 1.0),
+])
+def test_run_manifest_numeric_fields_fail_closed(name, field, value, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    run_manifest = bundle / "run_manifest.json"
+    data = json.loads(run_manifest.read_bytes())
+    data["runs"][0][field] = value
+    run_manifest.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+    if field == "duration_seconds" and type(value) in {int, float}:
+        diagnostic = (
+            "run duration violates the external wall-clock bound" if name == "starlette"
+            else "run duration negative or exceeding the external timeout"
+        )
+    elif field in {"duration_seconds", "exit_code"} and name == "starlette":
+        diagnostic = "run row exit/duration types invalid"
+    else:
+        diagnostic = {
+            "external_timeout_seconds": "external timeout is not exactly integer 600",
+            "duration_seconds": "run row duration is not a finite number",
+            "exit_code": "run row exit code is not an integer",
+            "order": "run rows are not exactly vulnerable order 1 then patched order 2",
+        }[field]
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    assert not any("validator internal error" in problem for problem in result["problems"])
+
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
 @pytest.mark.parametrize(("name", "rel"), CASES)
 def test_evidence_open_refusal_is_controlled(name, rel, tmp_path, monkeypatch, capsys):
     bundle = make_bundle(name, tmp_path)

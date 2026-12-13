@@ -545,13 +545,14 @@ def test_mutation_duration_negative(bundle: Path) -> None:
     assert_problem(bundle, "negative or exceeding the external timeout")
 
 
-def test_nonzero_vulnerable_exit_degrades_to_inconclusive_not_invalid(bundle: Path) -> None:
+@pytest.mark.parametrize("exit_code", [1, -9])
+def test_nonzero_vulnerable_exit_degrades_to_inconclusive_not_invalid(bundle: Path, exit_code: int) -> None:
     """Per the merged pre-registration, a nonzero audit exit code is
     operational failure surface: the evidence stays valid but degraded to
     inconclusive_environment_or_extraction when output artifacts are complete.
     It is never a fail-closed void surface."""
     def mut(rm):
-        rm["runs"][0]["exit_code"] = 1
+        rm["runs"][0]["exit_code"] = exit_code
     mutate_json(bundle, "run_manifest.json", mut)
     mutate_json(
         bundle,

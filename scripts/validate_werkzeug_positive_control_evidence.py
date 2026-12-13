@@ -873,7 +873,10 @@ def _validate(root: Path, repo_root: Path) -> dict:
             problems.append("run_manifest runs is not an array")
             rows = []
         object_rows = [row for row in rows if isinstance(row, dict)]
-        if [row.get("run_id") for row in object_rows] != RUN_IDS or [row.get("order") for row in object_rows] != [1, 2]:
+        orders = [row.get("order") for row in object_rows]
+        if [row.get("run_id") for row in object_rows] != RUN_IDS or orders != [1, 2] or any(
+            type(order) is not int for order in orders
+        ):
             problems.append("run rows are not exactly vulnerable order 1 then patched order 2")
         starts: dict[str, float] = {}
         pythonpath_values: set[str] = set()
@@ -893,7 +896,8 @@ def _validate(root: Path, repo_root: Path) -> dict:
             for filename_key, suffix in (("audit_json", ".audit.json"), ("sarif_json", ".sarif.json"), ("stdout", ".stdout.txt"), ("stderr", ".stderr.txt")):
                 if row[filename_key] != f"{run_id}{suffix}":
                     problems.append(f"run row {filename_key} is not the exact artifact filename for {run_id}")
-            if type(row["external_timeout_seconds"]) is not int or row["external_timeout_seconds"] != 600:
+            timeout = row["external_timeout_seconds"]
+            if type(timeout) is not int or timeout != 600:
                 problems.append(f"external timeout is not exactly integer 600 for {run_id}")
             # Per the merged pre-registration, a nonzero audit exit code is
             # operational failure surface that degrades the evidence to
@@ -904,9 +908,9 @@ def _validate(root: Path, repo_root: Path) -> dict:
             if type(row["exit_code"]) is not int:
                 problems.append(f"run row exit code is not an integer for {run_id}")
             duration = row["duration_seconds"]
-            if type(duration) not in {int, float} or isinstance(duration, bool) or not math.isfinite(duration):
+            if type(duration) not in {int, float} or (type(duration) is float and not math.isfinite(duration)):
                 problems.append(f"run row duration is not a finite number for {run_id}")
-            elif duration < 0 or duration > row["external_timeout_seconds"]:
+            elif duration < 0 or (type(timeout) is int and duration > timeout):
                 problems.append(f"run duration negative or exceeding the external timeout for {run_id}")
             start_epoch = validate_epoch(row["started_at_utc"])
             if start_epoch is None:
