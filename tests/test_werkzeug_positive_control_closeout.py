@@ -397,3 +397,281 @@ def test_mutation_control_strict_closure_load_bearing(tmp_path, valid_sheet, mon
     rc = closeout_mod.main(["--adjudication", str(valid_sheet), "--sheet-provenance", str(session), "--output", str(out)])
     assert rc == 0, "mutation must convert outcome — gate is load-bearing"
     assert out.exists()
+
+
+# ---------- strict byte identity: read-once closure, sheet digest pin ----------
+
+import shutil  # noqa: E402
+
+import build_werkzeug_positive_control_closeout_report as closeout_mod  # noqa: E402
+
+
+def copy_evidence(tmp_path: Path) -> tuple[Path, Path]:
+    ev = tmp_path / "evidence"
+    pk = tmp_path / "packet"
+    shutil.copytree(EVIDENCE, ev)
+    shutil.copytree(PACKET_DIR, pk)
+    return ev, pk
+
+
+def sheet_pin_digest(text: str) -> str | None:
+    for line in text.splitlines():
+        if line.startswith("| `supplied adjudication sheet"):
+            parts = [part.strip() for part in line.split("|")]
+            return parts[3].strip("`")
+    return None
+
+
+def test_strict_report_pins_sheet_sha256_and_byte_count(tmp_path, valid_sheet):
+    sheet_bytes = valid_sheet.read_bytes()
+    session = seal_session(tmp_path, sheet_bytes)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--adjudication", valid_sheet, "--sheet-provenance", session, "--output", out)
+    assert result.returncode == 0, result.stderr
+    text = out.read_text()
+    digest = adj.sha256_bytes(sheet_bytes)
+    assert sheet_pin_digest(text) == digest
+    assert f"| `supplied adjudication sheet ({valid_sheet})` | {len(sheet_bytes)} | `{digest}` |" in text
+
+
+def test_default_mode_also_pins_sheet_digest(tmp_path, valid_sheet):
+    sheet_bytes = valid_sheet.read_bytes()
+    out = tmp_path / "report.md"
+    result = closeout_cli("--adjudication", valid_sheet, "--output", out)
+    assert result.returncode == 0, result.stderr
+    text = out.read_text()
+    assert sheet_pin_digest(text) == adj.sha256_bytes(sheet_bytes)
+
+
+
+def decide_first_row(doc: dict) -> dict:
+    """Test-only partial sheet: exactly one decided row with valid adjudicator metadata."""
+    row = doc["rows"][0]
+    row["decision"] = "false_positive"
+    row["rationale"] = "test-only rationale referencing pinned source lines"
+    row["source_lines"] = [1]
+    doc["adjudicator"] = "reviewer-test-pseudonym-1"
+    doc["adjudicated_at_utc"] = "2026-12-12T00:00:00Z"
+    doc["independence_declarations"] = {
+        "not_machine_output_producer": True,
+        "not_target_selector": True,
+        "not_audit_implementation_author": True,
+    }
+    doc["conflict_of_interest"] = None
+    return doc
+
+def test_partial_sheet_digest_appears_in_report(tmp_path, valid_sheet):
+    """The reviewer probe case: a valid partial sheet's digest must reach the report."""
+    doc = decide_first_row(adj.strict_loads(valid_sheet.read_bytes()))
+    partial = write_json(tmp_path / "partial.json", doc)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--adjudication", partial, "--output", out)
+    assert result.returncode == 0, result.stderr
+    text = out.read_text()
+    assert sheet_pin_digest(text) == adj.sha256_bytes(partial.read_bytes())
+
+
+def test_strict_toctou_replacement_after_verification_cannot_leak(tmp_path, valid_sheet, monkeypatch):
+    """Read-once closure: even if the sheet path is replaced after verification
+    begins, validation/scoring/pinning consume exactly the verified bytes."""
+    sheet_bytes = valid_sheet.read_bytes()  # valid empty template -> pending state
+    session = seal_session(tmp_path, sheet_bytes)
+    garbage = tmp_path / "garbage-bytes-sentinel"
+    replacement = b'{"schema": "sentinel-replacement-not-even-parseable",'
+    real_verify = vsp.verify_sheet_provenance
+    captured = {}
+
+    def swapping_verify(*, sheet_bytes: bytes, session_dir, channel_evidence=False, now=None):
+        captured["verified_bytes"] = sheet_bytes
+        # attacker/accident: swap the path content mid-verification
+        valid_sheet.write_bytes(replacement)
+        garbage.write_bytes(b"mutation happened")
+        return real_verify(sheet_bytes=sheet_bytes, session_dir=session_dir)
+
+    monkeypatch.setattr(closeout_mod.sheet_provenance, "verify_sheet_provenance", swapping_verify)
+    out = tmp_path / "report.md"
+    rc = closeout_mod.main(
+        [
+            "--adjudication",
+            str(valid_sheet),
+            "--sheet-provenance",
+            str(session),
+            "--output",
+            str(out),
+        ]
+    )
+    assert rc == 0
+    text = out.read_text()
+    # the verified (original) bytes — not the replacement — drive scoring and pinning
+    assert captured["verified_bytes"] == sheet_bytes
+    assert sheet_pin_digest(text) == adj.sha256_bytes(sheet_bytes)
+    assert "carries no non-pending decisions" in text  # original empty-template scoring
+    assert "is invalid and is not scored" not in text  # replacement bytes never reached validation
+    assert adj.sha256_bytes(replacement) not in text
+
+
+def test_read_once_bytes_not_path_content_drive_scoring(tmp_path, valid_sheet):
+    """Load-bearing pin of the read-once closure: when the read-once bytes and
+    the current path content diverge, scoring/pinning follow the read-once
+    bytes — a re-reading implementation cannot produce this result."""
+    sheet_bytes = valid_sheet.read_bytes()
+    # path now carries byte-different content after the conceptual read
+    write_json(valid_sheet, decide_first_row(adj.strict_loads(sheet_bytes)))
+    assert valid_sheet.read_bytes() != sheet_bytes, "nonvacuity: path bytes must diverge"
+    text = build_closeout(ROOT, EVIDENCE, PACKET_DIR, valid_sheet, adjudication_bytes=sheet_bytes)
+    # scoring used the read-once empty-template bytes: still pending
+    assert "carries no non-pending decisions" in text
+    assert sheet_pin_digest(text) == adj.sha256_bytes(sheet_bytes)
+    assert adj.sha256_bytes(valid_sheet.read_bytes()) not in text
+
+
+# ---------- pinned evidence read containment ----------
+
+def test_closeout_symlinked_triage_controlled_no_report(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    victim = tmp_path / "victim.json"
+    victim.write_bytes((EVIDENCE / "triage_verdicts.json").read_bytes().replace(b"inconclusive_environment_or_extraction", b"missed_no_machine_candidate"))
+    (ev / "triage_verdicts.json").unlink()
+    (ev / "triage_verdicts.json").symlink_to(victim)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists(), "zero-read closure: no report written"
+    assert "Traceback" not in result.stderr
+    assert "missed_no_machine_candidate" not in result.stdout
+
+
+def test_closeout_symlinked_audit_controlled_no_report(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    victim = tmp_path / "victim-audit.json"
+    victim.write_bytes((ev / "werkzeug_multipart_vulnerable.audit.json").read_bytes())
+    (ev / "werkzeug_multipart_vulnerable.audit.json").unlink()
+    (ev / "werkzeug_multipart_vulnerable.audit.json").symlink_to(victim)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_symlinked_target_manifest_controlled_no_report(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    victim = tmp_path / "victim-manifest.json"
+    victim.write_bytes((ev / "target_manifest.json").read_bytes())
+    (ev / "target_manifest.json").unlink()
+    (ev / "target_manifest.json").symlink_to(victim)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_broken_symlink_triage_controlled(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    (ev / "triage_verdicts.json").unlink()
+    (ev / "triage_verdicts.json").symlink_to(tmp_path / "nonexistent-victim")
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_nonregular_triage_controlled(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    (ev / "triage_verdicts.json").unlink()
+    (ev / "triage_verdicts.json").mkdir()
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_symlinked_packet_controlled_no_report(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    victim = tmp_path / "victim-packet.json"
+    victim.write_bytes((pk / "adjudication-packet.v0.json").read_bytes())
+    (pk / "adjudication-packet.v0.json").unlink()
+    (pk / "adjudication-packet.v0.json").symlink_to(victim)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_symlinked_input_source_controlled_no_report(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    victim = tmp_path / "victim.py"
+    victim.write_text("def victim():\n    return 1\n")
+    target = ev / "inputs/vulnerable/werkzeug/sansio/multipart.py"
+    target.unlink()
+    target.symlink_to(victim)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_malformed_pinned_triage_controlled_no_traceback(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    (ev / "triage_verdicts.json").write_bytes(b'{"a": 1, "a": 2}')
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_closeout_nonfinite_pinned_triage_controlled(tmp_path):
+    ev, pk = copy_evidence(tmp_path)
+    raw = (EVIDENCE / "triage_verdicts.json").read_bytes()
+    (ev / "triage_verdicts.json").write_bytes(raw.replace(b"[", b"[NaN,", 1) if b"NaN" not in raw else b"NaN")
+    out = tmp_path / "report.md"
+    result = closeout_cli("--evidence-root", ev, "--packet-dir", pk, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()
+    assert "Traceback" not in result.stderr
+
+
+def test_validator_symlinked_evidence_controlled_invalid(tmp_path, valid_sheet):
+    ev, _pk = copy_evidence(tmp_path)
+    victim = tmp_path / "victim.json"
+    victim.write_bytes((ev / "triage_verdicts.json").read_bytes())
+    (ev / "triage_verdicts.json").unlink()
+    (ev / "triage_verdicts.json").symlink_to(victim)
+    validator = ROOT / "scripts/validate_werkzeug_positive_control_adjudication.py"
+    result = subprocess.run(
+        [sys.executable, str(validator), str(valid_sheet), "--evidence-root", str(ev)],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "Traceback" not in result.stderr
+    report = json.loads(result.stdout)
+    assert report["outcome"] == "invalid"
+    assert any("pinned evidence" in p or "containment" in p for p in report["problems"])
+
+
+def test_default_mode_symlinked_sheet_invalid_not_scored_regression(tmp_path, valid_sheet):
+    """Default-mode regression pin: a symlinked sheet is a controlled invalid
+    input (report still written, sheet not scored), never a fatal error."""
+    ev, pk = copy_evidence(tmp_path)
+    linked = tmp_path / "linked-sheet.json"
+    linked.symlink_to(valid_sheet)
+    text = build_closeout(ROOT, ev, pk, linked)
+    assert "not scored" in text
+    assert "`pending_independent_human`" in text
+
+
+def test_strict_symlinked_sheet_rejected_no_report(tmp_path, valid_sheet):
+    session = seal_session(tmp_path, valid_sheet.read_bytes())
+    linked = tmp_path / "linked-sheet.json"
+    linked.symlink_to(valid_sheet)
+    out = tmp_path / "report.md"
+    result = closeout_cli("--adjudication", linked, "--sheet-provenance", session, "--output", out)
+    assert result.returncode != 0
+    assert not out.exists()

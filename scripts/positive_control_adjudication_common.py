@@ -231,6 +231,19 @@ def read_pinned_input_bytes(path: Path) -> bytes:
     return path.read_bytes()
 
 
+def strict_load_pinned(path: Path) -> Any:
+    """Strict JSON load of a closed pinned artifact through the zero-read
+    containment closure: symlink components and non-regular targets are
+    rejected before the file is ever opened, so a symlinked artifact is never
+    followed even when its victim bytes would parse cleanly."""
+    return strict_loads(read_pinned_input_bytes(path))
+
+
+def sha256_pinned_file(path: Path) -> str:
+    """SHA-256 of a closed pinned artifact read through the zero-read closure."""
+    return sha256_bytes(read_pinned_input_bytes(path))
+
+
 def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     """Fail-closed check of pinned input bytes against the pre-registered target manifest.
 
@@ -238,7 +251,7 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     from the pre-registered input pins.
     """
     problems: list[str] = []
-    manifest = strict_load(evidence_root / "target_manifest.json")
+    manifest = strict_load_pinned(evidence_root / "target_manifest.json")
     for target in manifest.get("targets", []):
         run_id = target.get("run_id")
         run_side = config.run_side(run_id)
@@ -312,10 +325,10 @@ def derive_packet_rows(config: TargetConfig, evidence_root: Path) -> list[dict[s
     if pin_problems:
         raise ValueError("pinned input verification failed: " + "; ".join(pin_problems))
     paths = evidence_paths(config, evidence_root)
-    triage = strict_load(paths["triage_verdicts"])
+    triage = strict_load_pinned(paths["triage_verdicts"])
     audits = {
-        config.run_ids[0]: strict_load(paths["audit_vulnerable"]),
-        config.run_ids[1]: strict_load(paths["audit_patched"]),
+        config.run_ids[0]: strict_load_pinned(paths["audit_vulnerable"]),
+        config.run_ids[1]: strict_load_pinned(paths["audit_patched"]),
     }
     inputs = {row["artifact_path"]: row for row in input_file_rows(config, evidence_root)}
 
@@ -382,12 +395,12 @@ def build_packet(config: TargetConfig, evidence_root: Path) -> dict[str, Any]:
         "schema": config.schema_packet,
         "cohort": config.cohort,
         "generated_from": {
-            "target_manifest_sha256": sha256_file(paths["target_manifest"]),
-            "run_manifest_sha256": sha256_file(paths["run_manifest"]),
-            "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
+            "target_manifest_sha256": sha256_pinned_file(paths["target_manifest"]),
+            "run_manifest_sha256": sha256_pinned_file(paths["run_manifest"]),
+            "triage_verdicts_sha256": sha256_pinned_file(paths["triage_verdicts"]),
             "audit_json_sha256": {
-                config.run_ids[0]: sha256_file(paths["audit_vulnerable"]),
-                config.run_ids[1]: sha256_file(paths["audit_patched"]),
+                config.run_ids[0]: sha256_pinned_file(paths["audit_vulnerable"]),
+                config.run_ids[1]: sha256_pinned_file(paths["audit_patched"]),
             },
         },
         "boundary": config.packet_boundary,
@@ -430,8 +443,8 @@ def build_empty_template(config: TargetConfig, evidence_root: Path) -> dict[str,
         "schema": config.schema_adjudication,
         "cohort": config.cohort,
         **({"amendment": config.amendment_doc} if config.amendment_doc is not None else {}),
-        "target_manifest_sha256": sha256_file(paths["target_manifest"]),
-        "triage_verdicts_sha256": sha256_file(paths["triage_verdicts"]),
+        "target_manifest_sha256": sha256_pinned_file(paths["target_manifest"]),
+        "triage_verdicts_sha256": sha256_pinned_file(paths["triage_verdicts"]),
         "adjudicator": None,
         "adjudicated_at_utc": None,
         "independence_declarations": {
@@ -498,8 +511,8 @@ def validate_adjudication_document(
         problems.append("amendment reference mismatch")
 
     paths = evidence_paths(config, evidence_root)
-    expected_target = sha256_file(paths["target_manifest"])
-    expected_triage = sha256_file(paths["triage_verdicts"])
+    expected_target = sha256_pinned_file(paths["target_manifest"])
+    expected_triage = sha256_pinned_file(paths["triage_verdicts"])
     if doc["target_manifest_sha256"] != expected_target:
         problems.append("target_manifest_sha256 does not match the pinned evidence bytes")
     if doc["triage_verdicts_sha256"] != expected_triage:
