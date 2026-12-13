@@ -390,6 +390,105 @@ def test_run_manifest_numeric_fields_fail_closed(name, field, value, tmp_path):
         ]
 
 
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("value", [None, [], {}, True, 1], ids=["null", "array", "object", "bool", "int"])
+@pytest.mark.parametrize(("artifact", "keys", "diagnostic"), [
+    ("run", ("runs", 0, "run_id"), "run row run_id is not a string"),
+    ("run", ("mumei_demo_commit",), "mumei_demo_commit is not a full lowercase commit sha"),
+    ("audit", ("file_results", 0, "extraction_status"), "file extraction status is not recognized"),
+    ("audit", ("verification_status",), "verification status"),
+    ("patched_audit", ("verification_status",), "verification status"),
+    ("audit", ("file_results", 0, "verification_status"), "verification status"),
+    ("audit", ("file_results", 0, "function_verification"), "verification status"),
+    ("audit", ("function_verification",), "verification status"),
+    ("audit", ("findings", 0, "rule_id"), "finding rule_id is not a string"),
+    ("audit", ("findings", 0, "evidence_tier"), "finding evidence_tier is not a string"),
+    ("audit", ("findings", 0, "triage_bucket"), "finding triage_bucket is not a string"),
+    ("audit", ("findings", 0, "fingerprint"), "finding fingerprint is not a string"),
+    ("triage", ("rows", 0, "run_id"), "triage run_id is not a string"),
+    ("triage", ("rows", 0, "fingerprint"), "triage fingerprint is not a string"),
+    ("triage", ("rows", 0, "bucket"), "triage bucket is not a string"),
+    ("triage", ("adjudication_state",), "adjudication state"),
+    ("triage", ("positive_control_detection_state",), "detection state"),
+])
+def test_identifier_and_enum_types_fail_closed(name, value, artifact, keys, diagnostic, tmp_path):
+    bundle = make_bundle(name, tmp_path) if name == "starlette" else build_candidate_bundle(tmp_path)
+    assert invoke(name, bundle)["outcome"] == ("verified" if name == "starlette" else "valid")
+    run_ids = (starlette if name == "starlette" else werkzeug).RUN_IDS
+    path = bundle / {
+        "run": "run_manifest.json",
+        "audit": f"{run_ids[0]}.audit.json",
+        "patched_audit": f"{run_ids[1]}.audit.json",
+        "triage": "triage_verdicts.json",
+    }[artifact]
+    data = json.loads(path.read_bytes())
+    row = data
+    for key in keys[:-1]:
+        row = row[key]
+    if keys[-1] == "function_verification":
+        value = {"probe": value}
+        if len(keys) == 1:
+            value = {"file": value}
+    row[keys[-1]] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    if name == "starlette":
+        diagnostic = {
+            ("adjudication_state",): "adjudication_state is not pending_independent_human",
+            ("positive_control_detection_state",): "positive_control_detection_state",
+        }.get(keys, diagnostic)
+    assert_refused_cli_and_library(name, bundle, diagnostic)
+
+
+def assert_refused_cli_and_library(name, bundle, diagnostic, *, report=None):
+    result = invoke(name, bundle, report=report)
+    assert_refused(result, diagnostic)
+    assert not any("validator internal error" in problem for problem in result["problems"]), result
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    if report is not None:
+        command.extend(["--report", str(report)])
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
+def test_starlette_report_with_wrong_typed_bucket_fails_closed(tmp_path):
+    bundle = make_bundle("starlette", tmp_path)
+    path = bundle / "triage_verdicts.json"
+    data = json.loads(path.read_bytes())
+    data["rows"][0]["bucket"] = []
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert_refused_cli_and_library("starlette", bundle, "triage bucket is not a string", report=REPORT)
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_reports_wrong_extraction_status_even_with_wrong_file_count(name, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    run_id = (starlette if name == "starlette" else werkzeug).RUN_IDS[0]
+    path = bundle / f"{run_id}.audit.json"
+    data = json.loads(path.read_bytes())
+    data["file_results"].pop()
+    data["file_results"][0]["extraction_status"] = []
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert_refused(invoke(name, bundle), "file_results does not cover exactly two files")
+    assert_refused_cli_and_library(name, bundle, "file extraction status is not recognized")
+
+
+def test_werkzeug_probe_with_wrong_typed_phase_fails_closed(tmp_path):
+    bundle = make_bundle("werkzeug", tmp_path)
+    path = bundle / "run_manifest.json"
+    data = json.loads(path.read_bytes())
+    data["harness_provenance"]["venv_probe_runs"][0]["phase"] = []
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert_refused_cli_and_library("werkzeug", bundle, "venv probe phase is not a string")
+
+
 @pytest.mark.parametrize(("name", "rel"), CASES)
 def test_evidence_open_refusal_is_controlled(name, rel, tmp_path, monkeypatch, capsys):
     bundle = make_bundle(name, tmp_path)
@@ -480,6 +579,70 @@ def test_werkzeug_manifest_paths_cannot_open_files_outside_inventory(tmp_path, t
     assert_refused(invoke("werkzeug", bundle), "not the exact artifact filename")
     assert len(track_open) == len(FILES["werkzeug"])
     assert all(path.is_relative_to(bundle) for path in track_open)
+
+
+def assert_scalar_rejected(name, bundle, diagnostic):
+    result = invoke(name, bundle)
+    assert_refused(result, diagnostic)
+    command = [sys.executable, str(ROOT / f"scripts/validate_{name}_positive_control_evidence.py"), str(bundle)]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 1
+    assert proc.stderr == ""
+    if name == "starlette":
+        assert json.loads(proc.stdout) == result
+    else:
+        assert proc.stdout.splitlines() == [
+            *(f"problem: {problem}" for problem in result["problems"]),
+            "outcome: not_established",
+        ]
+
+
+@pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("transform", [float, bool, str, lambda _: None, lambda _: [], lambda _: {}],
+                         ids=["equal-float", "bool", "string", "null", "array", "object"])
+def test_snapshot_bytes_requires_exact_integer(name, transform, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    assert invoke(name, bundle)["outcome"] == ("verified" if name == "starlette" else "valid")
+    path = bundle / "input_snapshot_manifest.json"
+    data = json.loads(path.read_bytes())
+    row = data["files"][0]
+    row["bytes"] = transform(row["bytes"])
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    assert_scalar_rejected(name, bundle, "input snapshot bytes is not an integer")
+
+
+@pytest.mark.parametrize(("expected", "value"), [
+    (True, 1), (True, 1.0), (True, "true"), (True, None), (True, []), (True, {}),
+    (False, 0), (False, 0.0),
+])
+def test_werkzeug_candidate_match_requires_exact_boolean(expected, value, tmp_path):
+    bundle = build_candidate_bundle(tmp_path)
+    path = bundle / "triage_verdicts.json"
+    data = json.loads(path.read_bytes())
+    if not expected:
+        audit_path = bundle / f"{werkzeug.RUN_IDS[0]}.audit.json"
+        audit = json.loads(audit_path.read_bytes())
+        audit["findings"][0]["message"] = "Unrelated machine finding"
+        audit_path.write_text(json.dumps(audit), encoding="utf-8")
+        data["positive_control_detection_state"] = "missed_no_machine_candidate"
+        data["rows"][0]["bucket"] = "unadjudicated_machine_finding"
+        data["rows"][0]["candidate_match"] = False
+        path.write_text(json.dumps(data), encoding="utf-8")
+    assert invoke("werkzeug", bundle)["outcome"] == "valid"
+    assert data["rows"][0]["candidate_match"] is expected
+    data["rows"][0]["candidate_match"] = value
+    path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    assert_scalar_rejected("werkzeug", bundle, "triage candidate_match is not a boolean")
+
+
+def test_werkzeug_reports_wrong_candidate_type_in_extra_triage_row(tmp_path):
+    bundle = build_candidate_bundle(tmp_path)
+    path = bundle / "triage_verdicts.json"
+    data = json.loads(path.read_bytes())
+    data["rows"].append(dict(data["rows"][0], candidate_match=1))
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert_refused(invoke("werkzeug", bundle), "triage row count does not match machine finding count")
+    assert_scalar_rejected("werkzeug", bundle, "triage candidate_match is not a boolean at row 1")
 
 
 @pytest.mark.parametrize("name", FILES)
