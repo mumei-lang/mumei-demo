@@ -21,6 +21,7 @@ import math
 import json
 import os
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -345,17 +346,19 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
     shape_problems = target_manifest_shape_problems(manifest)
     if shape_problems:
         return shape_problems
-    # Exact pin-set closure: the manifest must pin exactly the pre-registered
-    # input surface — neither totally empty nor partially omitting any pin
-    # obligation. A dropped pin entry is a controlled problem, so a mutation
-    # of the omitted input can never pass vacuously.
     targets = manifest["targets"]
-    manifest_run_ids = {target["run_id"] for target in targets}
-    if manifest_run_ids != set(config.run_ids):
+    run_counts = Counter(target["run_id"] for target in targets)
+    manifest_run_ids = set(run_counts)
+    expected_run_ids = set(config.run_ids)
+    if manifest_run_ids != expected_run_ids:
         problems.append(
             "pinned target manifest run set differs from the pre-registered runs: "
-            f"missing {sorted(set(config.run_ids) - manifest_run_ids)} unexpected {sorted(manifest_run_ids - set(config.run_ids))}"
+            f"missing {sorted(expected_run_ids - manifest_run_ids)} unexpected {sorted(manifest_run_ids - expected_run_ids)}"
         )
+    duplicate_runs = sorted(run_id for run_id, count in run_counts.items() if count > 1)
+    if duplicate_runs:
+        problems.append(f"pinned target manifest carries duplicate run targets: {duplicate_runs}")
+    if problems:
         return problems
     expected_by_side: dict[str, set[str]] = {}
     for side, rel in config.input_rel_paths:
@@ -366,14 +369,18 @@ def verify_input_pins(config: TargetConfig, evidence_root: Path) -> list[str]:
         run_id = target["run_id"]
         run_side = config.run_side(run_id)
         expected_files = expected_by_side.get(run_side, set())
-        pinned_files = {entry["path"] for entry in target["files"]}
+        file_counts = Counter(entry["path"] for entry in target["files"])
+        pinned_files = set(file_counts)
         missing = sorted(expected_files - pinned_files)
         extra = sorted(pinned_files - expected_files)
         if missing:
             problems.append(f"pinned target manifest target {run_id} omits pre-registered pin entries: {missing}")
         if extra:
             problems.append(f"pinned target manifest target {run_id} carries unexpected pin entries: {extra}")
-        if missing or extra:
+        duplicate_files = sorted(path for path, count in file_counts.items() if count > 1)
+        if duplicate_files:
+            problems.append(f"pinned target manifest target {run_id} carries duplicate pin entries: {duplicate_files}")
+        if missing or extra or duplicate_files:
             continue
         for entry in target["files"]:
             rel = f"inputs/{run_side}/" + str(entry["path"])
