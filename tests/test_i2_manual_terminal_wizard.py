@@ -25,6 +25,7 @@ import evidence_containment as ec  # noqa: E402
 import human_intake as hi  # noqa: E402
 import human_intake_wizard as wiz  # noqa: E402
 import starlette_positive_control_adjudication as starlette_adj  # noqa: E402
+import werkzeug_positive_control_adjudication as werkzeug_adj  # noqa: E402
 
 FIXED_NOW = "2026-01-01T00:00:00Z"
 PSEUDONYM = "reviewer-hana"
@@ -309,6 +310,86 @@ def starlette_packet_and_template(evidence_root: Path):
     return packet, template
 
 
+WERKZEUG_INPUT_TEXT_VULN = "multipart one\nmultipart two\nmultipart three\nmultipart four\n"
+WERKZEUG_INPUT_TEXT_PATCH = "patched multipart one\npatched multipart two\n"
+
+
+def build_werkzeug_evidence_root(root: Path):
+    """Minimal synthetic pinned werkzeug evidence tree — nested input layout
+    (inputs/<side>/werkzeug/sansio/multipart.py + formparser.py), two runs,
+    one finding each. Mirrors the starlette synthetic fixture shape exactly;
+    only target-specific literals differ."""
+    rows_spec = []
+    for run_side in ("vulnerable", "patched"):
+        for rel_name, text in (
+            ("sansio/multipart.py", WERKZEUG_INPUT_TEXT_VULN if run_side == "vulnerable" else WERKZEUG_INPUT_TEXT_PATCH),
+            ("formparser.py", "formparser line one\nformparser two\n"),
+        ):
+            rel = Path("inputs") / run_side / "werkzeug" / rel_name
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(text.encode("utf-8"))
+            rows_spec.append((run_side, rel_name, text))
+    targets = []
+    for run_id, run_side in (("werkzeug_multipart_vulnerable", "vulnerable"), ("werkzeug_multipart_patched", "patched")):
+        files = []
+        for side, rel_name, text in rows_spec:
+            if side == run_side:
+                raw = text.encode("utf-8")
+                files.append({"path": f"werkzeug/{rel_name}", "sha256": sha(raw), "bytes": len(raw)})
+        targets.append({"run_id": run_id, "files": files})
+    write_json(root / "target_manifest.json", {"schema": "synthetic-target-manifest", "targets": targets})
+    write_json(root / "run_manifest.json", {"schema": "synthetic-run-manifest", "runs": list(werkzeug_adj.RUN_IDS)})
+
+    def finding(run_side, index):
+        return {
+            "fingerprint": hashlib.sha256(f"fp-wz-{run_side}-{index}".encode()).hexdigest(),
+            "source_file": f"/pinned/inputs/{run_side}/werkzeug/sansio/multipart.py",
+            "line": 2,
+            "category": "input-validation",
+            "severity": "medium",
+            "confidence": "uncertain",
+            "evidence_tier": "static_warning",
+            "verification_basis": "pattern",
+            "triage_bucket": "unadjudicated_machine_finding",
+            "message": f"synthetic werkzeug finding {run_side} {index}",
+        }
+
+    vuln_finding = finding("vulnerable", 0)
+    patch_finding = finding("patched", 0)
+    write_json(root / "werkzeug_multipart_vulnerable.audit.json", {"schema": "synthetic-audit", "findings": [vuln_finding]})
+    write_json(root / "werkzeug_multipart_patched.audit.json", {"schema": "synthetic-audit", "findings": [patch_finding]})
+    write_json(
+        root / "triage_verdicts.json",
+        {
+            "schema": "synthetic-triage",
+            "rows": [
+                {
+                    "run_id": "werkzeug_multipart_vulnerable",
+                    "finding_index": 0,
+                    "fingerprint": vuln_finding["fingerprint"],
+                    "bucket": "unadjudicated_machine_finding",
+                    "candidate_match": True,
+                },
+                {
+                    "run_id": "werkzeug_multipart_patched",
+                    "finding_index": 0,
+                    "fingerprint": patch_finding["fingerprint"],
+                    "bucket": "unadjudicated_machine_finding",
+                    "candidate_match": False,
+                },
+            ],
+        },
+    )
+    return root
+
+
+def werkzeug_packet_and_template(evidence_root: Path):
+    packet = werkzeug_adj.build_packet(evidence_root)
+    template = werkzeug_adj.build_empty_template(evidence_root)
+    return packet, template
+
+
 # ---------- session builder ----------
 
 
@@ -335,6 +416,11 @@ def setup_session(tmp_path: Path, driver_schema: str, *, with_inputs=True):
     elif driver_schema == wiz.SCHEMA_STARLETTE:
         evidence_root = build_starlette_evidence_root(tmp_path / "evidence")
         packet, template = starlette_packet_and_template(evidence_root)
+        inputs = [packet]
+        extra["evidence_root"] = evidence_root
+    elif driver_schema == wiz.SCHEMA_WERKZEUG:
+        evidence_root = build_werkzeug_evidence_root(tmp_path / "evidence")
+        packet, template = werkzeug_packet_and_template(evidence_root)
         inputs = [packet]
         extra["evidence_root"] = evidence_root
     else:
@@ -454,6 +540,22 @@ def fill_starlette_answers(fixture, capsys, decision="positive_control_true_posi
     rows = fixture["template"]["rows"]
     for index, row in enumerate(rows):
         use_decision = decision if row["row_id"].endswith("/0") and index == 0 else "pending"
+        assert answer(fixture, capsys, f"rows.{index}.decision", use_decision)[0] == 0
+        rationale = "synthetic row rationale" if use_decision != "pending" else ""
+        lines = "[1, 2]" if use_decision != "pending" else "[]"
+        assert answer(fixture, capsys, f"rows.{index}.rationale", rationale)[0] == 0
+        assert answer(fixture, capsys, f"rows.{index}.source_lines", lines)[0] == 0
+    assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+    assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+    assert answer(fixture, capsys, "sheet.independence_declarations.not_machine_output_producer", "true")[0] == 0
+    assert answer(fixture, capsys, "sheet.independence_declarations.not_target_selector", "true")[0] == 0
+    assert answer(fixture, capsys, "sheet.independence_declarations.not_audit_implementation_author", "true")[0] == 0
+
+
+def fill_werkzeug_answers(fixture, capsys, decision="positive_control_true_positive"):
+    rows = fixture["template"]["rows"]
+    for index, row in enumerate(rows):
+        use_decision = decision if index == 0 else "pending"
         assert answer(fixture, capsys, f"rows.{index}.decision", use_decision)[0] == 0
         rationale = "synthetic row rationale" if use_decision != "pending" else ""
         lines = "[1, 2]" if use_decision != "pending" else "[]"
@@ -1362,7 +1464,9 @@ class TestPrefillRejection:
 
     def test_unsupported_schema_fails_closed(self, tmp_path, capsys):
         template_path = tmp_path / "template.json"
-        write_json(template_path, {"schema": "mumei-demo.werkzeug-positive-control-adjudication/v0", "rows": []})
+        # a genuinely unknown schema — the werkzeug schema was the canary here before
+        # the werkzeug driver landed and must not be reused as "unsupported"
+        write_json(template_path, {"schema": "mumei-demo.nonexistent-unsupported-workflow/v0", "rows": []})
         input_path = tmp_path / "input.json"
         write_json(input_path, {"packet_id": "x"})
         rc, out, _err = run_cli(
@@ -2183,3 +2287,277 @@ class TestDefectCountResourceContainment:
             for q in oracle_plan:
                 fast = wiz._find_active_question_lazy(driver, template, None, answers, q["question_id"])
                 assert fast == q
+
+
+# ---------- werkzeug positive-control driver ----------
+
+
+class TestWerkzeugDriver:
+    """Werkzeug driver mirror coverage: identical mechanics to the starlette
+    driver through the shared positive-control dispatch, target-specific
+    schema/cohort/evidence literals only. Never proof that any verdict is true."""
+
+    def _fixture(self, tmp_path):
+        return setup_session(tmp_path, wiz.SCHEMA_WERKZEUG)
+
+    def _finish(self, fixture, capsys):
+        fill_werkzeug_answers(fixture, capsys)
+        return finish_session(fixture, capsys)
+
+    def test_driver_registration_exact(self):
+        driver = wiz.DRIVERS[wiz.SCHEMA_WERKZEUG]
+        assert driver["workflow"] == "werkzeug-positive-control"
+        assert driver["sheet_kind"] == "positive-control-adjudication"
+        assert driver["review_stage"] == "single-stage"
+        assert driver["question_plan_version"] == "werkzeug-positive-control-v1"
+        assert driver["driver_id"] == "werkzeug-positive-control-adjudication"
+        assert driver["requires_evidence_root"] is True
+        assert driver["requires_prior_session"] is False
+        assert wiz.SCHEMA_WERKZEUG == "mumei-demo.werkzeug-positive-control-adjudication/v0"
+
+    def test_golden_sequence_finish_confirm(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = self._finish(fixture, capsys)
+        assert rc == 0
+        payload = parse_stdout(out)
+        assert payload["status"] == "draft_generated"
+        assert payload["validation_scope"] == wiz.SCOPE_EVIDENCE_ROOT
+        draft = fixture["session_dir"] / "wizard-draft-sheet.json"
+        rc, out, _err = run_cli(["confirm"] + cli_base(fixture) + ["--sheet-sha256", payload["draft_sha256"]], capsys)
+        assert rc == 0
+        assert parse_stdout(out)["status"] == "final_confirmed"
+
+    def test_sheet_structure_amendment_absent_and_immutable_carryover(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        rc, out, _err = self._finish(fixture, capsys)
+        assert rc == 0
+        raw = (fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes()
+        assert raw == wiz.canonical_sheet_bytes(json.loads(raw.decode("utf-8")))
+        sheet = json.loads(raw.decode("utf-8"))
+        # OQ-1(b) pin: self-contained preregistration — amendment key never materializes
+        assert "amendment" not in sheet
+        assert sheet["schema"] == "mumei-demo.werkzeug-positive-control-adjudication/v0"
+        assert sheet["cohort"] == werkzeug_adj.COHORT
+        assert sheet["adjudicator"] == PSEUDONYM
+        assert sheet["adjudicated_at_utc"] == FIXED_NOW
+        assert sheet["conflict_of_interest"] is None
+        assert sheet["independence_declarations"] == {
+            "not_machine_output_producer": True,
+            "not_target_selector": True,
+            "not_audit_implementation_author": True,
+        }
+        assert sheet["rows"][0]["decision"] == "positive_control_true_positive"
+        assert sheet["rows"][0]["rationale"] == "synthetic row rationale"
+        assert sheet["rows"][0]["source_lines"] == [1, 2]
+        assert sheet["rows"][1]["decision"] == "pending"
+        # immutable binding fields carry the pristine template values exactly
+        template = fixture["template"]
+        for key in ("target_manifest_sha256", "triage_verdicts_sha256", "boundary", "schema", "cohort"):
+            assert sheet[key] == template[key]
+        for index, row in enumerate(template["rows"]):
+            for key in ("row_id", "run_id", "finding_index", "fingerprint"):
+                assert sheet["rows"][index][key] == row[key]
+
+    def test_nonvacuity_answer_change_flips_digest(self, tmp_path, capsys):
+        digests = []
+        for label, rationale in (("one", "synthetic row rationale"), ("two", "a different human rationale")):
+            base = tmp_path / label
+            base.mkdir()
+            fixture = setup_session(base, wiz.SCHEMA_WERKZEUG)
+            assert start_session(fixture, capsys)[0] == 0
+            rows = fixture["template"]["rows"]
+            for index in range(len(rows)):
+                use_decision = "positive_control_true_positive" if index == 0 else "pending"
+                assert answer(fixture, capsys, f"rows.{index}.decision", use_decision)[0] == 0
+                assert answer(fixture, capsys, f"rows.{index}.rationale", rationale if index == 0 else "")[0] == 0
+                assert answer(fixture, capsys, f"rows.{index}.source_lines", "[1, 2]" if index == 0 else "[]")[0] == 0
+            assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+            assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+            assert answer(fixture, capsys, "sheet.independence_declarations.not_machine_output_producer", "true")[0] == 0
+            assert answer(fixture, capsys, "sheet.independence_declarations.not_target_selector", "true")[0] == 0
+            assert answer(fixture, capsys, "sheet.independence_declarations.not_audit_implementation_author", "true")[0] == 0
+            rc, out, _err = finish_session(fixture, capsys)
+            assert rc == 0
+            digests.append(parse_stdout(out)["draft_sha256"])
+        assert digests[0] != digests[1]
+
+    def test_requires_evidence_root_start_finish_confirm(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        argv = ["--session-dir", str(fixture["session_dir"]), "--template", str(fixture["template_path"])]
+        for path in fixture["input_paths"]:
+            argv += ["--input-artifact", str(path)]
+        rc, out, _err = run_cli(["start"] + argv, capsys)
+        assert rc == 1
+        assert "werkzeug positive control requires --evidence-root" in out
+        assert start_session(fixture, capsys)[0] == 0
+        fill_werkzeug_answers(fixture, capsys)
+        rc, out, _err = run_cli(["finish"] + argv, capsys)
+        assert rc == 1
+        assert "werkzeug positive control finish requires --evidence-root" in out
+        rc, out, _err = self._finish(fixture, capsys)
+        assert rc == 0
+        digest = parse_stdout(out)["draft_sha256"]
+        rc, out, _err = run_cli(["confirm"] + argv + ["--sheet-sha256", digest], capsys)
+        assert rc == 1
+        assert "werkzeug positive control confirm requires --evidence-root" in out
+
+    def test_wrong_packet_input_schema_rejects_with_werkzeug_label(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        bad = tmp_path / "bad-input.json"
+        write_json(bad, {"schema": "mumei-demo.starlette-positive-control-adjudication-packet/v0", "rows": []})
+        argv = ["--session-dir", str(fixture["session_dir"]), "--template", str(fixture["template_path"]),
+                "--input-artifact", str(bad), "--evidence-root", str(fixture["evidence_root"])]
+        rc, out, _err = run_cli(["start"] + argv, capsys)
+        assert rc == 1
+        assert "input packet schema mismatch for werkzeug positive control" in out
+
+    def test_two_packet_inputs_rejected(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        second = tmp_path / "second-packet.json"
+        write_json(second, dict(fixture["inputs"][0], note="distinct bytes"))
+        argv = cli_base(fixture) + ["--input-artifact", str(second)]
+        rc, out, _err = run_cli(["start"] + argv, capsys)
+        assert rc == 1
+        assert "werkzeug driver requires exactly one adjudication packet input" in out
+
+    def test_invented_decisions_never_accepted(self, tmp_path, capsys):
+        """needs_more_context/uncertain/arbitrary strings are outside the fixed
+        decision enum — the wizard cannot be driven into a decisive-looking or
+        invented state through them."""
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        for invented in ("needs_more_context", "uncertain", "missing", "malformed", "true", "approved"):
+            rc, out, _err = answer(fixture, capsys, "rows.0.decision", invented)
+            assert rc == 1, invented
+            assert "outside" in out or "enum" in out or "invalid" in out
+
+    def test_all_pending_finish_never_decisive(self, tmp_path, capsys):
+        """All-pending completion is honest non-decisive output: adjudicator,
+        timestamp and declarations stay null, nothing is invented."""
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        rows = fixture["template"]["rows"]
+        for index in range(len(rows)):
+            assert answer(fixture, capsys, f"rows.{index}.decision", "pending")[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.rationale", "")[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.source_lines", "[]")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        sheet = json.loads((fixture["session_dir"] / "wizard-draft-sheet.json").read_bytes().decode("utf-8"))
+        assert sheet["adjudicator"] is None
+        assert sheet["adjudicated_at_utc"] is None
+        assert sheet["independence_declarations"] == {
+            "not_machine_output_producer": None,
+            "not_target_selector": None,
+            "not_audit_implementation_author": None,
+        }
+        assert all(row["decision"] == "pending" for row in sheet["rows"])
+
+    def test_candidate_decision_on_noncandidate_row_fails(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        rows = fixture["template"]["rows"]
+        noncandidate = 1  # synthetic fixture row 1 is candidate_match False
+        assert answer(fixture, capsys, f"rows.{noncandidate}.decision", "positive_control_true_positive")[0] == 0
+        assert answer(fixture, capsys, f"rows.{noncandidate}.rationale", "synthetic")[0] == 0
+        assert answer(fixture, capsys, f"rows.{noncandidate}.source_lines", "[1]")[0] == 0
+        other = 0
+        assert answer(fixture, capsys, f"rows.{other}.decision", "pending")[0] == 0
+        assert answer(fixture, capsys, f"rows.{other}.rationale", "")[0] == 0
+        assert answer(fixture, capsys, f"rows.{other}.source_lines", "[]")[0] == 0
+        assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_machine_output_producer", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_target_selector", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_audit_implementation_author", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "candidate" in out
+
+    def test_prefilled_template_row_rejects_start(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        template = json.loads(fixture["template_path"].read_bytes().decode("utf-8"))
+        template["rows"][0]["decision"] = "false_positive"
+        write_json(fixture["template_path"], template)
+        fixture["template"] = template
+        rc, out = start_session(fixture, capsys)
+        assert rc == 1
+        assert "prefilled" in out
+
+    def test_resume_across_status_and_idempotent_answer(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        assert answer(fixture, capsys, "rows.0.decision", "positive_control_true_positive")[0] == 0
+        rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+        assert rc == 0
+        # idempotent correction path: re-answering the same question succeeds
+        assert answer(fixture, capsys, "rows.0.decision", "positive_control_true_positive")[0] == 0
+        rows = fixture["template"]["rows"]
+        for index in range(len(rows)):
+            if index == 0:
+                continue
+            assert answer(fixture, capsys, f"rows.{index}.decision", "pending")[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.rationale", "")[0] == 0
+            assert answer(fixture, capsys, f"rows.{index}.source_lines", "[]")[0] == 0
+        assert answer(fixture, capsys, "rows.0.rationale", "synthetic row rationale")[0] == 0
+        assert answer(fixture, capsys, "rows.0.source_lines", "[1, 2]")[0] == 0
+        assert answer(fixture, capsys, "sheet.adjudicator", PSEUDONYM)[0] == 0
+        assert answer(fixture, capsys, "sheet.#has_conflict_of_interest", "false")[0] == 0
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_machine_output_producer", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_target_selector", "true")[0] == 0
+        assert answer(fixture, capsys, "sheet.independence_declarations.not_audit_implementation_author", "true")[0] == 0
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+
+    def test_strict_json_state_corruption_fails_closed(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        state_path = fixture["session_dir"] / "wizard-state.json"
+        for corrupt in (b'{"a": NaN}', b'{"a": 1e999}', b'{"a": 1, "a": 2}'):
+            state_path.write_bytes(corrupt)
+            rc, out, _err = run_cli(["status"] + cli_base(fixture), capsys)
+            assert rc == 1, corrupt
+
+    def test_symlink_draft_write_refused_victim_unchanged(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        victim = tmp_path / "victim.json"
+        victim.write_bytes(b"victim-bytes")
+        draft = fixture["session_dir"] / "wizard-draft-sheet.json"
+        os.symlink(victim, draft)
+        fill_werkzeug_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert victim.read_bytes() == b"victim-bytes"
+        assert draft.is_symlink()
+
+    def test_evidence_tamper_fails_closed(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_werkzeug_answers(fixture, capsys)
+        target = fixture["evidence_root"] / "inputs" / "vulnerable" / "werkzeug" / "sansio" / "multipart.py"
+        target.write_bytes(b"tampered\n")
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+
+    def test_missing_evidence_artifact_fails_closed(self, tmp_path, capsys):
+        fixture = self._fixture(tmp_path)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_werkzeug_answers(fixture, capsys)
+        (fixture["evidence_root"] / "triage_verdicts.json").unlink()
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 1
+        assert "evidence root validation failed closed" in out
+
+    def test_starlette_driver_unchanged_alongside(self, tmp_path, capsys):
+        """Both drivers coexist: starlette golden flow still validates with its
+        own evidence root after the werkzeug registration."""
+        fixture = setup_session(tmp_path, wiz.SCHEMA_STARLETTE)
+        assert start_session(fixture, capsys)[0] == 0
+        fill_starlette_answers(fixture, capsys)
+        rc, out, _err = finish_session(fixture, capsys)
+        assert rc == 0
+        assert parse_stdout(out)["validation_scope"] == wiz.SCOPE_EVIDENCE_ROOT
+

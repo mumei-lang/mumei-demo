@@ -29,6 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import evidence_containment as ec  # noqa: E402
 import human_intake as hi  # noqa: E402
 import starlette_positive_control_adjudication as _starlette_adj  # noqa: E402
+import werkzeug_positive_control_adjudication as _werkzeug_adj  # noqa: E402
 import t7c2_blinded_packets as _t7  # noqa: E402
 import track_a_adjudication as _ta  # noqa: E402
 
@@ -61,6 +62,7 @@ SCHEMA_T7 = _t7.SCHEMA_VERDICT_SHEET
 SCHEMA_TRACK_A_BLINDED = _ta.SCHEMA_BLINDED_VERDICTS
 SCHEMA_TRACK_A_UNBLINDED = _ta.SCHEMA_FINDING_ADJUDICATIONS
 SCHEMA_STARLETTE = _starlette_adj.SCHEMA_ADJUDICATION
+SCHEMA_WERKZEUG = _werkzeug_adj.SCHEMA_ADJUDICATION
 
 DRIVERS = {
     SCHEMA_T7: {
@@ -103,7 +105,31 @@ DRIVERS = {
         "requires_prior_session": False,
         "requires_evidence_root": True,
     },
+    SCHEMA_WERKZEUG: {
+        "workflow": "werkzeug-positive-control",
+        "sheet_kind": "positive-control-adjudication",
+        "review_stage": "single-stage",
+        "template_schema": SCHEMA_WERKZEUG,
+        "question_plan_version": "werkzeug-positive-control-v1",
+        "driver_id": "werkzeug-positive-control-adjudication",
+        "requires_prior_session": False,
+        "requires_evidence_root": True,
+    },
 }
+
+# positive-control target modules share identical mechanics through
+# positive_control_adjudication_common; only schema literals, cohort, evidence
+# root and run ids differ per target. The wizard branches on this dispatch so
+# no common validation logic is duplicated per target.
+POSITIVE_CONTROL_MODULES = {
+    SCHEMA_STARLETTE: _starlette_adj,
+    SCHEMA_WERKZEUG: _werkzeug_adj,
+}
+
+
+def _positive_control_label(driver) -> str:
+    # short target label for problem messages — 'starlette' / 'werkzeug'
+    return driver["workflow"].split("-positive-control")[0]
 
 T7_VERDICT_VALUES = ["approve_spec_change", "reject_spec_change", "fix_implementation", "needs_more_context"]
 TRACK_A_CONFIDENCE_VALUES = ["certain", "uncertain"]
@@ -200,14 +226,16 @@ def _packet_ids_of(obj):
 def validate_input_coverage(driver, template_obj, input_objects) -> list[str]:
     problems = []
     schema = driver["template_schema"]
-    if schema == SCHEMA_STARLETTE:
+    if schema in POSITIVE_CONTROL_MODULES:
+        label = _positive_control_label(driver)
+        target = POSITIVE_CONTROL_MODULES[schema]
         if len(input_objects) != 1:
-            return [f"starlette driver requires exactly one adjudication packet input, got {len(input_objects)}"]
+            return [f"{label} driver requires exactly one adjudication packet input, got {len(input_objects)}"]
         packet = input_objects[0]
         if not isinstance(packet, dict):
-            return ["starlette adjudication packet is not an object"]
-        if packet.get("schema") != _starlette_adj.SCHEMA_PACKET:
-            problems.append("input packet schema mismatch for starlette positive control")
+            return [f"{label} adjudication packet is not an object"]
+        if packet.get("schema") != target.SCHEMA_PACKET:
+            problems.append(f"input packet schema mismatch for {label} positive control")
         packet_rows = {row.get("row_id"): row.get("fingerprint") for row in packet.get("rows", []) if isinstance(row, dict)}
         for index, row in enumerate(template_obj.get("rows", [])):
             if not isinstance(row, dict):
@@ -375,7 +403,7 @@ def validate_pristine_template(driver, template_obj) -> list[str]:
                         defect.get("machine_visibility") != "" or defect.get("machine_fingerprint") is not None or defect.get("rationale") != ""
                     ):
                         problems.append(f"packet {index} blinded defect {defect_index} has prefilled adjudication fields")
-    elif schema == SCHEMA_STARLETTE:
+    elif schema in POSITIVE_CONTROL_MODULES:
         if template_obj.get("adjudicator") is not None or template_obj.get("adjudicated_at_utc") is not None or template_obj.get("conflict_of_interest") is not None:
             problems.append("template adjudicator/timestamp/conflict fields are prefilled")
         declarations = template_obj.get("independence_declarations")
@@ -421,7 +449,7 @@ def build_packet_context(driver, input_objects, evidence_root=None):
     problems = []
     context = {"rows": [], "packets": [], "line_counts": {}}
     schema = driver["template_schema"]
-    if schema == SCHEMA_STARLETTE:
+    if schema in POSITIVE_CONTROL_MODULES:
         packet = input_objects[0] if input_objects else {}
         for row in packet.get("rows", []) if isinstance(packet, dict) else []:
             if not isinstance(row, dict):
@@ -792,7 +820,7 @@ def _iter_plan_items(driver, template_obj, packet_context, answers):
             "Declaration: the adjudication is complete (exact true/false).", False,
             None, ("completion_declaration",), [], None,
         )
-    elif schema == SCHEMA_STARLETTE:
+    elif schema in POSITIVE_CONTROL_MODULES:
         rows = template_obj.get("rows", [])
         packet_rows = {row["row_id"]: row for row in packet_context.get("rows", [])}
         for index, row in enumerate(rows):
@@ -1455,7 +1483,7 @@ def build_canonical_sheet(driver, template_obj, answers, now):
         sheet["packets"] = packets
         sheet["completion_declaration"] = value_of("sheet.completion_declaration")
         return sheet, problems
-    if schema == SCHEMA_STARLETTE:
+    if schema in POSITIVE_CONTROL_MODULES:
         sheet = json.loads(json.dumps(template_obj))
         rows = []
         any_decided = False
@@ -1519,7 +1547,7 @@ def _mutable_paths(schema) -> set:
             ("packets", "*", "blinded_defects", "*", "machine_fingerprint"),
             ("packets", "*", "blinded_defects", "*", "rationale"),
         }
-    if schema == SCHEMA_STARLETTE:
+    if schema in POSITIVE_CONTROL_MODULES:
         return {
             ("adjudicator",), ("adjudicated_at_utc",), ("conflict_of_interest",), ("independence_declarations",),
             ("rows", "*", "decision"), ("rows", "*", "rationale"), ("rows", "*", "source_lines"),
@@ -1683,13 +1711,13 @@ def validate_generated_sheet(driver, sheet_obj, packet_context, evidence_root=No
                     problems.append(f"{label}: empty rationale")
         # exact template immutability/carryover checks
         problems.extend(_unblinded_immutability_problems(sheet_obj))
-    elif schema == SCHEMA_STARLETTE:
+    elif schema in POSITIVE_CONTROL_MODULES:
         scope = SCOPE_EVIDENCE_ROOT
         if evidence_root is None:
             problems.append("evidence root unavailable — validation fails closed rather than degrading to shape-only")
         else:
             try:
-                validation = _starlette_adj.validate_adjudication_document(sheet_obj, Path(evidence_root))
+                validation = POSITIVE_CONTROL_MODULES[schema].validate_adjudication_document(sheet_obj, Path(evidence_root))
             except (OSError, ValueError) as exc:
                 validation = [f"evidence root validation failed closed: {exc}"]
             problems.extend(validation)
@@ -1955,7 +1983,7 @@ def cmd_start(args) -> int:
         prior_raw = ec.closed_read_bytes(prior_dir / "provenance.json")
         prior_sha256 = sha256_hex(prior_raw)
     if driver["requires_evidence_root"] and args.evidence_root is None:
-        return _fail("starlette positive control requires --evidence-root")
+        return _fail(f"{_positive_control_label(driver)} positive control requires --evidence-root")
     packet_context, context_problems = build_packet_context(driver, input_objects, evidence_root=args.evidence_root)
     if context_problems:
         return _fail("; ".join(context_problems))
@@ -2130,7 +2158,7 @@ def cmd_finish(args) -> int:
         return _fail("; ".join(failure))
     driver = context["driver"]
     if driver["requires_evidence_root"] and getattr(args, "evidence_root", None) is None:
-        return _fail("starlette positive control finish requires --evidence-root")
+        return _fail(f"{_positive_control_label(driver)} positive control finish requires --evidence-root")
     unanswered = _first_unanswered_lazy(driver, context["template_obj"], context["packet_context"], state["answers"])
     if unanswered is not None:
         return _fail(f"active question {unanswered['question_id']} is unanswered", validation_scope="unfinished")
@@ -2213,7 +2241,7 @@ def cmd_confirm(args) -> int:
         return _fail("; ".join(inconsistencies))
     driver = context["driver"]
     if driver["requires_evidence_root"] and getattr(args, "evidence_root", None) is None:
-        return _fail("starlette positive control confirm requires --evidence-root")
+        return _fail(f"{_positive_control_label(driver)} positive control confirm requires --evidence-root")
     draft_path = Path(args.session_dir) / DRAFT_FILENAME
     sheet_raw, sheet_obj, sheet_problems = load_closed_strict_json(draft_path)
     if sheet_problems:
