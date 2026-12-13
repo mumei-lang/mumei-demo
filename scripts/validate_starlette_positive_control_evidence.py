@@ -178,11 +178,15 @@ def function_verification_mapping_valid(value: object) -> bool:
         return True
     if not isinstance(value, dict):
         return False
-    return all(isinstance(key, str) and status in FUNCTION_VERIFICATION_STATUSES for key, status in value.items())
+    return all(
+        isinstance(key, str) and isinstance(status, str) and status in FUNCTION_VERIFICATION_STATUSES
+        for key, status in value.items()
+    )
 
 
 def verification_surface_valid(audit: dict) -> bool:
-    if audit.get("verification_status") not in VERIFICATION_STATUSES:
+    status = audit.get("verification_status")
+    if not isinstance(status, str) or status not in VERIFICATION_STATUSES:
         return False
     file_results = audit.get("file_results")
     if not isinstance(file_results, list):
@@ -190,7 +194,8 @@ def verification_surface_valid(audit: dict) -> bool:
     for row in file_results:
         if not isinstance(row, dict):
             return False
-        if row.get("verification_status") not in VERIFICATION_STATUSES:
+        status = row.get("verification_status")
+        if not isinstance(status, str) or status not in VERIFICATION_STATUSES:
             return False
         if not function_verification_mapping_valid(row.get("function_verification")):
             return False
@@ -454,7 +459,8 @@ def _validate(
         env_checks = run_manifest.get("environment_checks")
         if not isinstance(env_checks, dict) or set(env_checks) != ENVIRONMENT_CHECK_KEYS or not all(v is True for v in env_checks.values()):
             problems.append("environment checks are not exactly the required true boolean set")
-        if not re.fullmatch(r"[0-9a-f]{40}", str(run_manifest.get("mumei_demo_commit", ""))):
+        demo_commit = run_manifest.get("mumei_demo_commit")
+        if not isinstance(demo_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", demo_commit):
             problems.append("mumei_demo_commit is not a full lowercase commit sha")
         rows = run_manifest.get("runs")
         if not isinstance(rows, list):
@@ -473,6 +479,9 @@ def _validate(
             if not isinstance(row, dict):
                 continue
             run_id = row.get("run_id", "<unknown>")
+            if not isinstance(run_id, str):
+                problems.append("run row run_id is not a string")
+                continue
             if set(row) != RUN_ROW_KEYS:
                 problems.append(f"run row keys mismatch for {run_id}")
                 continue
@@ -627,7 +636,8 @@ def _validate(
                 problems.append(f"spec_extraction_llm is not exactly false in {run_id}")
             if not isinstance(file_result, dict) or not zero_llm_usage(file_result.get("llm_usage")):
                 problems.append(f"per-file LLM usage is not zero/absent/null in {run_id}")
-            if not isinstance(file_result, dict) or file_result.get("extraction_status") not in {"full", "partial", "failed"}:
+            status = file_result.get("extraction_status") if isinstance(file_result, dict) else None
+            if not isinstance(status, str) or status not in {"full", "partial", "failed"}:
                 problems.append(f"file extraction status is not recognized in {run_id}")
             if not isinstance(file_result, dict) or string_list(file_result.get("errors")) is None:
                 problems.append(f"file errors is not a string array in {run_id}")
@@ -653,6 +663,10 @@ def _validate(
             problems.append(f"findings is not an array in {run_id}")
             findings = []
         for index, finding in enumerate(findings):
+            if isinstance(finding, dict):
+                for key in ("fingerprint", "rule_id", "evidence_tier", "triage_bucket"):
+                    if key in finding and not isinstance(finding[key], str):
+                        problems.append(f"finding {key} is not a string in {run_id}[{index}]")
             if isinstance(finding, dict) and finding.get("evidence_tier") == "llm_hypothesis":
                 problems.append(f"llm_hypothesis evidence tier in {run_id}[{index}]")
             source_file = finding.get("source_file") if isinstance(finding, dict) else None
@@ -697,6 +711,10 @@ def _validate(
             if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                 problems.append(f"triage row keys mismatch for {run_id}[{index}]")
                 continue
+            if not isinstance(row["run_id"], str):
+                problems.append(f"triage run_id is not a string for {run_id}[{index}]")
+            if not isinstance(row["fingerprint"], str):
+                problems.append(f"triage fingerprint is not a string for {run_id}[{index}]")
             if type(row["finding_index"]) is not int:
                 problems.append(f"triage finding_index is not an integer for {run_id}[{index}]")
             elif row["run_id"] != run_id or row["finding_index"] != index:
@@ -713,7 +731,9 @@ def _validate(
             expected_bucket = pre_adjudication_bucket(finding, matched)
             if row["bucket"] != expected_bucket:
                 problems.append(f"pending bucket mismatch for {run_id}[{index}]")
-            if row["bucket"] not in ALLOWED_PENDING_BUCKETS:
+            if not isinstance(row["bucket"], str):
+                problems.append(f"triage bucket is not a string for {run_id}[{index}]")
+            elif row["bucket"] not in ALLOWED_PENDING_BUCKETS:
                 problems.append(f"human truth bucket present before adjudication for {run_id}[{index}]")
             if row["adjudicator"] is not None or row["source_lines"] != [] or not isinstance(row["rationale"], str) or "pending" not in row["rationale"]:
                 problems.append(f"pending adjudication boundary mismatch for {run_id}[{index}]")
@@ -721,7 +741,8 @@ def _validate(
         vulnerable_failure_rows = any(
             isinstance(row, dict)
             and row.get("run_id") == "starlette_form_vulnerable"
-            and row.get("bucket") in {"environment_or_budget_failure", "unsupported_or_inconclusive"}
+            and isinstance(row.get("bucket"), str)
+            and row["bucket"] in {"environment_or_budget_failure", "unsupported_or_inconclusive"}
             for row in rows
         )
         vulnerable_audit = audits.get("starlette_form_vulnerable", {})
@@ -735,7 +756,10 @@ def _validate(
             isinstance(row, dict) and row.get("run_id") == "starlette_form_vulnerable" and row.get("exit_code") != 0
             for row in run_rows
         )
-        vulnerable_verification_incomplete = not verification_conclusive_for_miss(vulnerable_audit)
+        vulnerable_verification_incomplete = (
+            not verification_surface_valid(vulnerable_audit)
+            or not verification_conclusive_for_miss(vulnerable_audit)
+        )
         if candidate_count:
             expected_state = "candidate_unadjudicated"
         elif vulnerable_failure_rows or vulnerable_incomplete_surface or vulnerable_process_failure or vulnerable_verification_incomplete:
@@ -755,6 +779,7 @@ def _validate(
             isinstance(row, dict) and row.get("run_id") == "starlette_form_patched" and row.get("exit_code") != 0
             for row in run_rows
         )
+        or not verification_surface_valid(patched_audit)
         or not verification_conclusive_for_miss(patched_audit)
     )
 
@@ -781,8 +806,11 @@ def _validate(
         for run_id in RUN_IDS:
             bucket_counts = dict.fromkeys(CANONICAL_PRE_ADJUDICATION_BUCKETS, 0)
             for row in triage_rows:
-                if isinstance(row, dict) and row.get("run_id") == run_id and row.get("bucket") in bucket_counts:
-                    bucket_counts[row["bucket"]] += 1
+                if not isinstance(row, dict) or row.get("run_id") != run_id:
+                    continue
+                bucket = row.get("bucket")
+                if isinstance(bucket, str) and bucket in bucket_counts:
+                    bucket_counts[bucket] += 1
             expected_bucket_line = (
                 f"| `{run_id}` | {bucket_counts['positive_control_candidate_unconfirmed']} | "
                 f"{bucket_counts['unadjudicated_machine_finding']} | {bucket_counts['unsupported_or_inconclusive']} | "
