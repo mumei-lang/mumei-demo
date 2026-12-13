@@ -38,6 +38,7 @@ def deny_read(path):
     return read_bytes(path)
 
 Path.read_bytes = deny_read
+sys.path.insert(0, str(Path(script).parent))
 sys.argv = [script, *args]
 runpy.run_path(script, run_name="__main__")
 """
@@ -155,6 +156,10 @@ def test_permission_denied_is_controlled(name, surface, artifact, interface, tmp
     else:
         script = str(SCRIPTS / f"{module}.py")
         command = [sys.executable, script, *args]
+        if surface == "execution" and artifact == "target_manifest.json":
+            # Exercise the fallback even on workers where chmod denies the read.
+            victim.chmod(0o600)
+            injected = True
         if injected:
             command = [sys.executable, "-c", DENY_READ_AND_RUN, str(victim), script, *args]
         proc = subprocess.run(command, capture_output=True, text=True, timeout=30)
@@ -193,6 +198,38 @@ def test_closeout_refuses_permission_denied_during_sheet_validation(name, copied
     with pytest.raises(SystemExit, match="no report written"):
         closeout.build_closeout(tmp_path, evidence, packet_dir, sheet)
     assert reads == 2
+
+
+def test_werkzeug_strict_closeout_refuses_permission_denied_after_sheet_read(copied_inputs, monkeypatch, tmp_path):
+    _, evidence, packet_dir, sheet = copied_inputs("werkzeug")
+    output = tmp_path / "output"
+    sheet_read = False
+    read_bytes = Path.read_bytes
+    is_file = Path.is_file
+
+    def read(path):
+        nonlocal sheet_read
+        data = read_bytes(path)
+        if path == sheet:
+            sheet_read = True
+        return data
+
+    def stat_file(path):
+        if path == sheet and sheet_read:
+            raise_permission_error(path)
+        return is_file(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read)
+    monkeypatch.setattr(Path, "is_file", stat_file)
+    closeout = importlib.import_module("build_werkzeug_positive_control_closeout_report")
+    with pytest.raises(SystemExit, match="adjudication sheet unreadable"):
+        closeout.main([
+            "--evidence-root", str(evidence), "--packet-dir", str(packet_dir),
+            "--adjudication", str(sheet), "--sheet-provenance", str(tmp_path),
+            "--output", str(output),
+        ])
+    assert sheet_read
+    assert not output.exists()
 
 
 @pytest.mark.parametrize("name", ["starlette", "werkzeug"])

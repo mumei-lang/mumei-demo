@@ -408,7 +408,11 @@ def main(argv=None) -> int:
             print("Error: --sheet-provenance requires --adjudication", file=sys.stderr)
             return 1
         # verify-first: binding failure writes nothing, not even a failure report
-        if not args.adjudication.is_file() or args.adjudication.is_symlink():
+        try:
+            sheet_is_regular = args.adjudication.is_file() and not args.adjudication.is_symlink()
+        except PermissionError as exc:
+            raise SystemExit(f"adjudication sheet unreadable: {args.adjudication}: {exc}") from None
+        if not sheet_is_regular:
             print(f"Error: strict provenance binding sheet absent or non-regular: {args.adjudication}", file=sys.stderr)
             return 1
         if sheet_containment:
