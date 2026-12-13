@@ -2992,6 +2992,34 @@ def test_werkzeug_adjudication_spec_completeness_matches_classifier():
     assert set(outcomes) == _werkzeug_spec_fields("Completeness")
 
 
+def test_negative_domain_mutation_spec_pin_rejects_one_byte_change(tmp_path, monkeypatch, capsys):
+    schema_id = "mumei-demo.negative-domain-mutation-sensitivity/v0"
+    spec_path = "docs/schemas/negative-domain-mutation-sensitivity-v0.md"
+    entry = _registry_entries()[schema_id]
+    raw = (ROOT / spec_path).read_bytes()
+    assert entry["layout_spec"] == spec_path
+    assert entry["layout_spec_sha256"] == hashlib.sha256(raw).hexdigest()
+
+    registry = json.loads((ROOT / "schemas/registry.json").read_bytes())
+    registry["entries"] = [entry]
+    registry_path = tmp_path / "schemas/registry.json"
+    registry_path.parent.mkdir()
+    registry_path.write_text(json.dumps(registry, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    spec = tmp_path / spec_path
+    spec.parent.mkdir(parents=True)
+    spec.write_bytes(raw)
+
+    monkeypatch.setattr(bsr, "ROOT", tmp_path)
+    monkeypatch.setattr(bsr, "scan_schemas", lambda: {schema_id: entry["owner"]})
+    monkeypatch.setattr(sys, "argv", ["build_schema_registry.py", "--check"])
+    assert bsr.main() == 0
+    assert "schema registry current: 1 entries" in capsys.readouterr().out
+    assert raw.startswith(b"#")
+    spec.write_bytes(b"!" + raw[1:])
+    assert bsr.main() == 1
+    assert "schema registry drift" in capsys.readouterr().err
+
+
 YMD2ORD_VACUITY_ID = "mumei-demo.ymd2ord-vacuity-witnesses/v0"
 YMD2ORD_VACUITY_SPEC = "docs/schemas/ymd2ord-vacuity-witnesses-v0.md"
 
