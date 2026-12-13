@@ -304,8 +304,10 @@ entry an object; each manifest file entry must carry a non-empty string
 malformed typed content is a controlled shape violation on every surface,
 never an uncaught `KeyError`/`TypeError`/`AttributeError`. The pin
 obligation requires each pre-registered run ID exactly once, and within each
-run, each pre-registered input file path exactly once. Missing, unexpected,
-and duplicate run IDs or file paths are controlled failures. A duplicate is
+run, each pre-registered input file path exactly once. The shared pin check
+does not depend on entry order and compares IDs and paths as case-sensitive
+strings without path normalization. Missing, unexpected, and duplicate
+run IDs or file paths are controlled failures. A duplicate is
 rejected even if every field, including its digest, is identical. A partial
 omission fails even when no input bytes were mutated.
 After successful parsing, the machine-artifact aliasing checks run regardless

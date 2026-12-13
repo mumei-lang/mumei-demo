@@ -65,6 +65,49 @@ def test_duplicate_identifiers_fail_shared_pin_check(bundle, kind, side):
         assert any(missing in problem for problem in problems), problems
 
 
+def test_pin_check_does_not_depend_on_entry_order(bundle):
+    _, adj, evidence = bundle
+    manifest = evidence / "target_manifest.json"
+    doc = json.loads(manifest.read_bytes())
+    doc["targets"].reverse()
+    for target in doc["targets"]:
+        target["files"].reverse()
+    manifest.write_bytes(common.canonical_bytes(doc))
+    assert adj.verify_input_pins(evidence) == []
+
+
+@pytest.mark.parametrize("alias", ["case", "dot", "dot-dot", "double-slash", "backslash", "run-case"])
+def test_pin_check_rejects_aliases_as_unexpected(bundle, alias):
+    _, adj, evidence = bundle
+    manifest = evidence / "target_manifest.json"
+    doc = json.loads(manifest.read_bytes())
+    target = doc["targets"][0]
+    if alias == "run-case":
+        original = target["run_id"]
+        replacement = original.upper()
+        target["run_id"] = replacement
+    else:
+        pin = target["files"][0]
+        original = pin["path"]
+        replacement = {
+            "case": original.upper(),
+            "dot": "./" + original,
+            "dot-dot": original.split("/", 1)[0] + "/../" + original,
+            "double-slash": original.replace("/", "//", 1),
+            "backslash": original.replace("/", "\\"),
+        }[alias]
+        pin["path"] = replacement
+    assert replacement != original
+    manifest.write_bytes(common.canonical_bytes(doc))
+
+    problems = adj.verify_input_pins(evidence)
+    if alias == "run-case":
+        assert any(f"missing {[original]} unexpected {[replacement]}" in problem for problem in problems), problems
+    else:
+        assert any(f"omits pre-registered pin entries: {[original]}" in problem for problem in problems), problems
+        assert any(f"carries unexpected pin entries: {[replacement]}" in problem for problem in problems), problems
+
+
 @pytest.mark.parametrize("kind", ["file", "run"])
 @pytest.mark.parametrize("surface", ["packet", "validator", "closeout"])
 def test_duplicate_reaches_controlled_cli_failure(bundle, kind, surface, tmp_path):
