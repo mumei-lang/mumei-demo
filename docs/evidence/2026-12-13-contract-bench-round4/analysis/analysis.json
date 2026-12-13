@@ -1,0 +1,1048 @@
+{
+  "boundaries": {
+    "generation_quality_only": true,
+    "mutation_reports_mechanistic_only": true,
+    "syntactic_incidence_not_vacuity_proof": true
+  },
+  "configuration": {
+    "case_count": 71,
+    "case_ids": [
+      "GO01-D02",
+      "GO01-D03",
+      "GO01-D04",
+      "GO01-D05",
+      "GO01-D06",
+      "GO01-D07",
+      "GO02-D01",
+      "GO02-D02",
+      "GO02-D03",
+      "GO03-D06",
+      "GO03-D07",
+      "PY01-D03",
+      "PY01-D05",
+      "PY01-D08",
+      "PY01-D10",
+      "PY02-D02",
+      "PY02-D04",
+      "PY02-D05",
+      "PY02-D08",
+      "PY03-D01",
+      "PY03-D02",
+      "PY03-D03",
+      "PY03-D05",
+      "PY03-D06",
+      "PY04-D10",
+      "PY04-D11",
+      "RS01-D02",
+      "RS01-D03",
+      "RS01-D04",
+      "RS01-D05",
+      "RS01-D06",
+      "RS01-D07",
+      "RS01-D12",
+      "RS02-D01",
+      "RS02-D05",
+      "RS03-D01",
+      "RS03-D02",
+      "RS03-D03",
+      "RS03-D04",
+      "RS03-D08",
+      "SOL01-D01",
+      "SOL01-D02",
+      "SOL01-D03",
+      "SOL01-D05",
+      "SOL01-D06",
+      "SOL01-D07",
+      "SOL01-D08",
+      "SOL02-D02",
+      "SOL02-D03",
+      "SOL02-D06",
+      "SOL02-D07",
+      "SOL02-D08",
+      "SOL02-D11",
+      "SOL03-D01",
+      "SOL03-D02",
+      "SOL03-D03",
+      "SOL03-D05",
+      "SOL03-D07",
+      "SOL03-D08",
+      "TS01-D01",
+      "TS01-D03",
+      "TS01-D04",
+      "TS01-D07",
+      "TS01-D12",
+      "TS02-D05",
+      "TS02-D08",
+      "TS02-D11",
+      "TS03-D03",
+      "TS03-D04",
+      "TS03-D05",
+      "TS03-D09"
+    ],
+    "corpus_sha256": "a6454f5f430e8c0e4902038e9dc4c5c30e2a896e4144a8b1225e8dbec8415737",
+    "mumei_demo_commit": "27e6cb1acb2defa95d2b1a93bc6461490c55e0cb",
+    "mumei_demo_tracked_dirty": false
+  },
+  "endpoint_host": "openrouter.ai",
+  "expected_prompt_hashes": {
+    "A": "2c7a4b1d1b47d493",
+    "B": "ae9f64c97089b8f0"
+  },
+  "generated_at": "2026-12-13T12:06:26Z",
+  "input_pins": {
+    "manifest": {
+      "analysis_copy_path": "measurement/manifest.json",
+      "bytes": 22068,
+      "path": "manifest.json",
+      "sha256": "fb746fe749a33973e0a99d49ba644ff83560790a24efcdc8805b3c8d7ebcb858"
+    },
+    "preflight_metadata": {
+      "analysis_copy_path": "measurement/preflight/metadata.json",
+      "bytes": 713,
+      "path": "preflight/metadata.json",
+      "sha256": "f7e87e90fba510be013e66c18c05d1d85577f9526ebd57a391107bdc35e15608"
+    },
+    "preflight_response_body": {
+      "analysis_copy_path": "measurement/preflight/response-body.bin",
+      "bytes": 3760,
+      "path": "preflight/response-body.bin",
+      "sha256": "4635cf74016c9bd39c9562c86b9f214aeaef5bbcf27a40ac348a3d3dba46d875"
+    },
+    "round01-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round01/attempt1/armA/artifact.json",
+      "bytes": 189488,
+      "path": "rounds/round01/attempt1/armA/artifact.json",
+      "sha256": "255445fa672fdcde0557b3f7fb2e79f1755efa15a27daacd81a5f40a8d797fad"
+    },
+    "round01-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round01/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round01/attempt1/armA/stdout.bin",
+      "sha256": "161bb0a86c903eb41818ccc83fca967fc35b03a5d91f0ee3a5bd74871b26b2f5"
+    },
+    "round01-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round01/attempt1/armB/artifact.json",
+      "bytes": 193105,
+      "path": "rounds/round01/attempt1/armB/artifact.json",
+      "sha256": "ce89e12d65fad67b93c5e60e5a983abf189abc90b3b0966fcda44b27ba75cabf"
+    },
+    "round01-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round01/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round01/attempt1/armB/stdout.bin",
+      "sha256": "1d24688e2cce12c0cf16aa5386337634b4b79df32d895cf70708a03f24d485b4"
+    },
+    "round02-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round02/attempt1/armA/artifact.json",
+      "bytes": 190158,
+      "path": "rounds/round02/attempt1/armA/artifact.json",
+      "sha256": "608a205451804c307742a2703a4e83e3566c43e41d87be62ca457d73e9748c55"
+    },
+    "round02-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round02/attempt1/armA/stdout.bin",
+      "bytes": 357,
+      "path": "rounds/round02/attempt1/armA/stdout.bin",
+      "sha256": "503fbaba7cbbfd45a0f1dd64503c3f812d0a9db3b2e9aa0a5461c673f0995800"
+    },
+    "round02-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round02/attempt1/armB/artifact.json",
+      "bytes": 191292,
+      "path": "rounds/round02/attempt1/armB/artifact.json",
+      "sha256": "497a1d1f56c4593792e426a68d5cced8df67508abbed563a103718aa574ba8ca"
+    },
+    "round02-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round02/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round02/attempt1/armB/stdout.bin",
+      "sha256": "28a35647729ee2a92ac8bb7ec2d61fe7fdfcc0dc8714bf64f32efa17d22eefea"
+    },
+    "round03-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round03/attempt1/armA/artifact.json",
+      "bytes": 188493,
+      "path": "rounds/round03/attempt1/armA/artifact.json",
+      "sha256": "fcb820432f13b2d163b61493d1c82c16a2522359d3753fb6d8980c612314c1cb"
+    },
+    "round03-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round03/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round03/attempt1/armA/stdout.bin",
+      "sha256": "c23ea6b4f5cda8f6764d5eab1430de35f5376796a9cd5a4882c50f21ae78f505"
+    },
+    "round03-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round03/attempt1/armB/artifact.json",
+      "bytes": 189068,
+      "path": "rounds/round03/attempt1/armB/artifact.json",
+      "sha256": "10c12d9adb328ccae936a5b9b3731a22010154c850927cfc45f7d3d57e1b48e9"
+    },
+    "round03-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round03/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round03/attempt1/armB/stdout.bin",
+      "sha256": "e610c8215df2a073c7922f203d2a731eb7496ce3b5a7fcb02f3269ff27ac3f58"
+    },
+    "round04-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round04/attempt1/armA/artifact.json",
+      "bytes": 187237,
+      "path": "rounds/round04/attempt1/armA/artifact.json",
+      "sha256": "1827337a4996ac34c114edaf9832f240109112bc1397b0527ee9c3aad0b59282"
+    },
+    "round04-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round04/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round04/attempt1/armA/stdout.bin",
+      "sha256": "1f6c3c715b0524ff1975b0119b8575dccf810d92860fa04cc3ff0508cff7beb2"
+    },
+    "round04-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round04/attempt1/armB/artifact.json",
+      "bytes": 190225,
+      "path": "rounds/round04/attempt1/armB/artifact.json",
+      "sha256": "f1a4ebb73036a557c93ad3149032cc0b0bc59e4810bdd7a2a2e46d7f5a801577"
+    },
+    "round04-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round04/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round04/attempt1/armB/stdout.bin",
+      "sha256": "df752fa352f79c4e48240ef3fc95a44fcb1f8f33d850bfa50d105bdc0fbac458"
+    },
+    "round05-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round05/attempt1/armA/artifact.json",
+      "bytes": 181094,
+      "path": "rounds/round05/attempt1/armA/artifact.json",
+      "sha256": "6ce6bb4c6f1a9ec917291ebeecc9c54b897a3b6ac7ecd50614beef1f45048510"
+    },
+    "round05-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round05/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round05/attempt1/armA/stdout.bin",
+      "sha256": "50ddbda50e7ed3fcd3050705c06aa28a659f1947f3d56d6fd6e12461a7e67831"
+    },
+    "round05-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round05/attempt1/armB/artifact.json",
+      "bytes": 192896,
+      "path": "rounds/round05/attempt1/armB/artifact.json",
+      "sha256": "40e1097581b0879f32975ae8f7d30b1ccf97ca69a63a19f4fee1afd0a28b60fe"
+    },
+    "round05-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round05/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round05/attempt1/armB/stdout.bin",
+      "sha256": "7c02aab4ca41893e5a6f60e2e4521453a0267841510b56a4dcb0b48065a04d6e"
+    },
+    "round06-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round06/attempt1/armA/artifact.json",
+      "bytes": 187364,
+      "path": "rounds/round06/attempt1/armA/artifact.json",
+      "sha256": "453407f0ad19b413fb5821a51305c73cb949257bb91fdd148764dbf98a4c00a0"
+    },
+    "round06-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round06/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round06/attempt1/armA/stdout.bin",
+      "sha256": "098144718a7be6c680f01c7129b8c012ce9c589ea9efdc7ca7c21ccbb19595cc"
+    },
+    "round06-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round06/attempt1/armB/artifact.json",
+      "bytes": 189287,
+      "path": "rounds/round06/attempt1/armB/artifact.json",
+      "sha256": "67138bb7268dba3c08a4c0cbf108f581364cf376bd5e7fba61cab15df13acc70"
+    },
+    "round06-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round06/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round06/attempt1/armB/stdout.bin",
+      "sha256": "a34813e0be9f8e1bbc59cbc5eeff8f2b218002868ee2fa64c7a200f72ebee8b5"
+    },
+    "round07-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round07/attempt1/armA/artifact.json",
+      "bytes": 187140,
+      "path": "rounds/round07/attempt1/armA/artifact.json",
+      "sha256": "0018f7726c0d55c82a45aad7e479ea59e31bf3ddcdfe101d3cfa9241e566d0f1"
+    },
+    "round07-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round07/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round07/attempt1/armA/stdout.bin",
+      "sha256": "ca1ddd608cc47755ef198d131b2aeb4fd318e9ce4c88aa11cef23cf6b874bade"
+    },
+    "round07-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round07/attempt1/armB/artifact.json",
+      "bytes": 189154,
+      "path": "rounds/round07/attempt1/armB/artifact.json",
+      "sha256": "6fb6665d2770396c57ea82a88b6d0aa4ed72b556ba9923ca8713a87c5dda5660"
+    },
+    "round07-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round07/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round07/attempt1/armB/stdout.bin",
+      "sha256": "302eb0377c3adf1137a97f90febbeba3e4185ba92fb9363ebf7587db9182576d"
+    },
+    "round08-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round08/attempt1/armA/artifact.json",
+      "bytes": 188117,
+      "path": "rounds/round08/attempt1/armA/artifact.json",
+      "sha256": "270c9d20d0a8454b051dd865b8c24a027e64045d32d9f1a95d080786f9d72dbe"
+    },
+    "round08-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round08/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round08/attempt1/armA/stdout.bin",
+      "sha256": "2e5128e200e06c35339041a8648bcda9f0de5c03a41d2287dff1ad14766564c2"
+    },
+    "round08-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round08/attempt1/armB/artifact.json",
+      "bytes": 187229,
+      "path": "rounds/round08/attempt1/armB/artifact.json",
+      "sha256": "a257ea408ba2b14cb86ed25b2cf7a5c9d400f62bb00b6d74628fb54476f094e5"
+    },
+    "round08-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round08/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round08/attempt1/armB/stdout.bin",
+      "sha256": "717d2bdf7fe968a9e2a45864c30a7218c70c81cb1a06751ddff772d3c299d9d3"
+    },
+    "round09-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round09/attempt1/armA/artifact.json",
+      "bytes": 190735,
+      "path": "rounds/round09/attempt1/armA/artifact.json",
+      "sha256": "da3e334db079456573c75aee806cdd292a31dbc68cb95d8a4d277bd8fdad86a0"
+    },
+    "round09-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round09/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round09/attempt1/armA/stdout.bin",
+      "sha256": "7016fcc09e81026f49dcaea3e878ad7f1187769938cd30db37f9c75ad1836318"
+    },
+    "round09-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round09/attempt1/armB/artifact.json",
+      "bytes": 190028,
+      "path": "rounds/round09/attempt1/armB/artifact.json",
+      "sha256": "714eedb241d136f01e48dec65764e9093b6c65fb2db3c7ed8fc2ba76b6ca7ea0"
+    },
+    "round09-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round09/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round09/attempt1/armB/stdout.bin",
+      "sha256": "67fd846774b84d5e948ca1f805884862d762f6ba421b37b4cc369029f3a87ad3"
+    },
+    "round10-attempt1-armA-artifact": {
+      "analysis_copy_path": "measurement/rounds/round10/attempt1/armA/artifact.json",
+      "bytes": 189060,
+      "path": "rounds/round10/attempt1/armA/artifact.json",
+      "sha256": "8235e321aaaa12756145331a46b64e906360b30871505d0568cf6ed88679ee9d"
+    },
+    "round10-attempt1-armA-stdout": {
+      "analysis_copy_path": "measurement/rounds/round10/attempt1/armA/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round10/attempt1/armA/stdout.bin",
+      "sha256": "68b9420c4689945a8c1e9f1156d4f774351b4257de303c336b7834d9144de6ca"
+    },
+    "round10-attempt1-armB-artifact": {
+      "analysis_copy_path": "measurement/rounds/round10/attempt1/armB/artifact.json",
+      "bytes": 189626,
+      "path": "rounds/round10/attempt1/armB/artifact.json",
+      "sha256": "db092794ed159a86db9bd635ed7a9c33cf259407004d5615eeeac01adc1eec6f"
+    },
+    "round10-attempt1-armB-stdout": {
+      "analysis_copy_path": "measurement/rounds/round10/attempt1/armB/stdout.bin",
+      "bytes": 356,
+      "path": "rounds/round10/attempt1/armB/stdout.bin",
+      "sha256": "e6fe0e1486df44d4c9bc560ba0fc267a5fd29568699b1636624602085a7a0853"
+    }
+  },
+  "measurement_completed_at": "2026-12-13T12:04:05Z",
+  "measurement_completed_date": "2026-12-13",
+  "measurement_round_statuses": [
+    {
+      "attempts": 1,
+      "round": 1,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 2,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 3,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 4,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 5,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 6,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 7,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 8,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 9,
+      "status": "measured"
+    },
+    {
+      "attempts": 1,
+      "round": 10,
+      "status": "measured"
+    }
+  ],
+  "model": "openai/gpt-6-luna",
+  "mutation_pins": {
+    "round01-armA": {
+      "bytes": 28086,
+      "path": "mutation/round01-armA.json",
+      "sha256": "d31baa8b5cd4db34ae5bcb8ced2812248c7cb88dadd6a03eb33d3c15bd6243ee"
+    },
+    "round01-armB": {
+      "bytes": 23850,
+      "path": "mutation/round01-armB.json",
+      "sha256": "45a0c10c6f7808819c791a2a5d47bb376ef161148bf602f309c82ee1fe5e8181"
+    },
+    "round02-armA": {
+      "bytes": 32139,
+      "path": "mutation/round02-armA.json",
+      "sha256": "d3fde04416800a86c68bf75975ce44b84d97a605455762a035740466ce8373cb"
+    },
+    "round02-armB": {
+      "bytes": 21292,
+      "path": "mutation/round02-armB.json",
+      "sha256": "ecd35790b69f43ab3ccf829f99195607a0f1f37f354a3e61d44ad398214f9c01"
+    },
+    "round03-armA": {
+      "bytes": 26897,
+      "path": "mutation/round03-armA.json",
+      "sha256": "15bdb656614bc04b2dd74a62144bf3dca4e7007db90210a33ee95ab80dc90d66"
+    },
+    "round03-armB": {
+      "bytes": 23610,
+      "path": "mutation/round03-armB.json",
+      "sha256": "bcbc6d8ee43ba73e52b2ee7addf7029f4b16b622d964bdf82e57d09ffdea6e98"
+    },
+    "round04-armA": {
+      "bytes": 27668,
+      "path": "mutation/round04-armA.json",
+      "sha256": "59bc2fc8de853a372ee13f3928b6bd29b9300f48f633001a99c0b3df997dee5c"
+    },
+    "round04-armB": {
+      "bytes": 26354,
+      "path": "mutation/round04-armB.json",
+      "sha256": "643b2d8bf497559d9b38feedf15a3ce617b7e49bca52a30493583cc1b3064ad3"
+    },
+    "round05-armA": {
+      "bytes": 24427,
+      "path": "mutation/round05-armA.json",
+      "sha256": "accf3df5ccb24cc46798db562ac8eaa1244a9bb914862ec54ec530c323945eca"
+    },
+    "round05-armB": {
+      "bytes": 26167,
+      "path": "mutation/round05-armB.json",
+      "sha256": "de8ef837cb40a01764de78ea01d20c660a675255b44d3b73ec8a30c4f1cfcbae"
+    },
+    "round06-armA": {
+      "bytes": 29134,
+      "path": "mutation/round06-armA.json",
+      "sha256": "d3b51f8cc3c1aec2c3ade49adb89617f233261fbaadf4f637c75fbb21947c1f2"
+    },
+    "round06-armB": {
+      "bytes": 26925,
+      "path": "mutation/round06-armB.json",
+      "sha256": "9d2310a8ef117b0ff8be71674c318f583f5608a83303b9d0a74f96b99671ac70"
+    },
+    "round07-armA": {
+      "bytes": 27045,
+      "path": "mutation/round07-armA.json",
+      "sha256": "0862499b6f02701690ea4b396df368271157a2dd8f1f069cf5a76e338e79a767"
+    },
+    "round07-armB": {
+      "bytes": 23553,
+      "path": "mutation/round07-armB.json",
+      "sha256": "9abc5b585ab1dc04e9ba5081239a8aad2514d3a86fe38ecd1723890cb0072c4a"
+    },
+    "round08-armA": {
+      "bytes": 28913,
+      "path": "mutation/round08-armA.json",
+      "sha256": "f63ff7dd88f2e938845848a77656cbde5572660fa2df62e4e1493ab9c97c9c2c"
+    },
+    "round08-armB": {
+      "bytes": 24898,
+      "path": "mutation/round08-armB.json",
+      "sha256": "ab0c1a67b4a11e5f5f36a2c6ad103f09c85b306c3279065503a36592479d98ed"
+    },
+    "round09-armA": {
+      "bytes": 25052,
+      "path": "mutation/round09-armA.json",
+      "sha256": "c06c693951996eb3891552225c36b163a9469af970dbee87568eb38e344fa6ce"
+    },
+    "round09-armB": {
+      "bytes": 23225,
+      "path": "mutation/round09-armB.json",
+      "sha256": "658056766688a418cc331615e7c54d3045efc1af682b8e985a07303405d075a1"
+    },
+    "round10-armA": {
+      "bytes": 27669,
+      "path": "mutation/round10-armA.json",
+      "sha256": "25276d57722b84d23e20bc00049ba155be92e3075dba1c8b62a1e1d2e9bc8c17"
+    },
+    "round10-armB": {
+      "bytes": 20977,
+      "path": "mutation/round10-armB.json",
+      "sha256": "941b3d88b6cc9cc8e8452e05ca810b2486f4e048f36c17d664b49a66292a75ae"
+    }
+  },
+  "mutation_report": "performed",
+  "mutation_verifier": {
+    "binary_sha256": "c76e8d084c3c79c7451c8ceeafc85ebf1b20c866240d7ae59a9f2355790dd679",
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "z3": {
+      "path": "/opt/z3-4.14.1/z3-4.14.1-x64-glibc-2.35/bin/libz3.so",
+      "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "version": "4.14.1.0"
+    }
+  },
+  "primary": {
+    "armA_both_right": [
+      46,
+      48,
+      46,
+      53,
+      46,
+      44,
+      51,
+      50,
+      50,
+      53
+    ],
+    "armA_mean_both_right": 48.7,
+    "armA_mean_raw_false_acceptance": 2.5,
+    "armA_raw_false_acceptance": [
+      2,
+      2,
+      4,
+      2,
+      3,
+      3,
+      2,
+      3,
+      2,
+      2
+    ],
+    "armB_both_right": [
+      50,
+      50,
+      53,
+      52,
+      52,
+      52,
+      54,
+      53,
+      53,
+      49
+    ],
+    "armB_mean_both_right": 51.8,
+    "armB_mean_raw_false_acceptance": 0.9,
+    "armB_raw_false_acceptance": [
+      0,
+      2,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      0,
+      2
+    ],
+    "both_right_mean_regression": -3.0999999999999943,
+    "guardrail_holds": true,
+    "paired_difference_bootstrap95": [
+      0.9,
+      2.3
+    ],
+    "paired_difference_mean": 1.6,
+    "paired_differences": [
+      2,
+      0,
+      4,
+      2,
+      2,
+      2,
+      1,
+      1,
+      2,
+      0
+    ],
+    "paired_rounds": 10
+  },
+  "reading_rule": {
+    "code": "exit_target_met_reduction_supported",
+    "exit_target_met": true,
+    "guardrail_holds": true,
+    "increase_established": false,
+    "reduction_supported": true
+  },
+  "rounds": [
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round01/attempt1/armA/artifact.json",
+            "bytes": 189488,
+            "path": "rounds/round01/attempt1/armA/artifact.json",
+            "sha256": "255445fa672fdcde0557b3f7fb2e79f1755efa15a27daacd81a5f40a8d797fad"
+          },
+          "metrics": {
+            "both_right": 46,
+            "positive_guarded_ensures_cases": 15,
+            "raw_false_acceptance": 2
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round01/attempt1/armB/artifact.json",
+            "bytes": 193105,
+            "path": "rounds/round01/attempt1/armB/artifact.json",
+            "sha256": "ce89e12d65fad67b93c5e60e5a983abf189abc90b3b0966fcda44b27ba75cabf"
+          },
+          "metrics": {
+            "both_right": 50,
+            "positive_guarded_ensures_cases": 17,
+            "raw_false_acceptance": 0
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 12,
+          "killed": 6,
+          "survived": 2
+        },
+        "B": {
+          "invalid": 9,
+          "killed": 12,
+          "survived": 2
+        }
+      },
+      "round": 1
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round02/attempt1/armA/artifact.json",
+            "bytes": 190158,
+            "path": "rounds/round02/attempt1/armA/artifact.json",
+            "sha256": "608a205451804c307742a2703a4e83e3566c43e41d87be62ca457d73e9748c55"
+          },
+          "metrics": {
+            "both_right": 48,
+            "positive_guarded_ensures_cases": 20,
+            "raw_false_acceptance": 2
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round02/attempt1/armB/artifact.json",
+            "bytes": 191292,
+            "path": "rounds/round02/attempt1/armB/artifact.json",
+            "sha256": "497a1d1f56c4593792e426a68d5cced8df67508abbed563a103718aa574ba8ca"
+          },
+          "metrics": {
+            "both_right": 50,
+            "positive_guarded_ensures_cases": 21,
+            "raw_false_acceptance": 2
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 8,
+          "killed": 13,
+          "survived": 4
+        },
+        "B": {
+          "invalid": 2,
+          "killed": 11,
+          "survived": 3
+        }
+      },
+      "round": 2
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round03/attempt1/armA/artifact.json",
+            "bytes": 188493,
+            "path": "rounds/round03/attempt1/armA/artifact.json",
+            "sha256": "fcb820432f13b2d163b61493d1c82c16a2522359d3753fb6d8980c612314c1cb"
+          },
+          "metrics": {
+            "both_right": 46,
+            "positive_guarded_ensures_cases": 15,
+            "raw_false_acceptance": 4
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round03/attempt1/armB/artifact.json",
+            "bytes": 189068,
+            "path": "rounds/round03/attempt1/armB/artifact.json",
+            "sha256": "10c12d9adb328ccae936a5b9b3731a22010154c850927cfc45f7d3d57e1b48e9"
+          },
+          "metrics": {
+            "both_right": 53,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 0
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 2,
+          "killed": 15,
+          "survived": 5
+        },
+        "B": {
+          "invalid": 5,
+          "killed": 11,
+          "survived": 3
+        }
+      },
+      "round": 3
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round04/attempt1/armA/artifact.json",
+            "bytes": 187237,
+            "path": "rounds/round04/attempt1/armA/artifact.json",
+            "sha256": "1827337a4996ac34c114edaf9832f240109112bc1397b0527ee9c3aad0b59282"
+          },
+          "metrics": {
+            "both_right": 53,
+            "positive_guarded_ensures_cases": 14,
+            "raw_false_acceptance": 2
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round04/attempt1/armB/artifact.json",
+            "bytes": 190225,
+            "path": "rounds/round04/attempt1/armB/artifact.json",
+            "sha256": "f1a4ebb73036a557c93ad3149032cc0b0bc59e4810bdd7a2a2e46d7f5a801577"
+          },
+          "metrics": {
+            "both_right": 52,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 0
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 7,
+          "killed": 9,
+          "survived": 4
+        },
+        "B": {
+          "invalid": 11,
+          "killed": 13,
+          "survived": 2
+        }
+      },
+      "round": 4
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round05/attempt1/armA/artifact.json",
+            "bytes": 181094,
+            "path": "rounds/round05/attempt1/armA/artifact.json",
+            "sha256": "6ce6bb4c6f1a9ec917291ebeecc9c54b897a3b6ac7ecd50614beef1f45048510"
+          },
+          "metrics": {
+            "both_right": 46,
+            "positive_guarded_ensures_cases": 14,
+            "raw_false_acceptance": 3
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round05/attempt1/armB/artifact.json",
+            "bytes": 192896,
+            "path": "rounds/round05/attempt1/armB/artifact.json",
+            "sha256": "40e1097581b0879f32975ae8f7d30b1ccf97ca69a63a19f4fee1afd0a28b60fe"
+          },
+          "metrics": {
+            "both_right": 52,
+            "positive_guarded_ensures_cases": 18,
+            "raw_false_acceptance": 1
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 3,
+          "killed": 13,
+          "survived": 2
+        },
+        "B": {
+          "invalid": 10,
+          "killed": 14,
+          "survived": 2
+        }
+      },
+      "round": 5
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round06/attempt1/armA/artifact.json",
+            "bytes": 187364,
+            "path": "rounds/round06/attempt1/armA/artifact.json",
+            "sha256": "453407f0ad19b413fb5821a51305c73cb949257bb91fdd148764dbf98a4c00a0"
+          },
+          "metrics": {
+            "both_right": 44,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 3
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round06/attempt1/armB/artifact.json",
+            "bytes": 189287,
+            "path": "rounds/round06/attempt1/armB/artifact.json",
+            "sha256": "67138bb7268dba3c08a4c0cbf108f581364cf376bd5e7fba61cab15df13acc70"
+          },
+          "metrics": {
+            "both_right": 52,
+            "positive_guarded_ensures_cases": 17,
+            "raw_false_acceptance": 1
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 5,
+          "killed": 11,
+          "survived": 5
+        },
+        "B": {
+          "invalid": 4,
+          "killed": 14,
+          "survived": 3
+        }
+      },
+      "round": 6
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round07/attempt1/armA/artifact.json",
+            "bytes": 187140,
+            "path": "rounds/round07/attempt1/armA/artifact.json",
+            "sha256": "0018f7726c0d55c82a45aad7e479ea59e31bf3ddcdfe101d3cfa9241e566d0f1"
+          },
+          "metrics": {
+            "both_right": 51,
+            "positive_guarded_ensures_cases": 13,
+            "raw_false_acceptance": 2
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round07/attempt1/armB/artifact.json",
+            "bytes": 189154,
+            "path": "rounds/round07/attempt1/armB/artifact.json",
+            "sha256": "6fb6665d2770396c57ea82a88b6d0aa4ed72b556ba9923ca8713a87c5dda5660"
+          },
+          "metrics": {
+            "both_right": 54,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 1
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 9,
+          "killed": 10,
+          "survived": 2
+        },
+        "B": {
+          "invalid": 3,
+          "killed": 18,
+          "survived": 4
+        }
+      },
+      "round": 7
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round08/attempt1/armA/artifact.json",
+            "bytes": 188117,
+            "path": "rounds/round08/attempt1/armA/artifact.json",
+            "sha256": "270c9d20d0a8454b051dd865b8c24a027e64045d32d9f1a95d080786f9d72dbe"
+          },
+          "metrics": {
+            "both_right": 50,
+            "positive_guarded_ensures_cases": 14,
+            "raw_false_acceptance": 3
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round08/attempt1/armB/artifact.json",
+            "bytes": 187229,
+            "path": "rounds/round08/attempt1/armB/artifact.json",
+            "sha256": "a257ea408ba2b14cb86ed25b2cf7a5c9d400f62bb00b6d74628fb54476f094e5"
+          },
+          "metrics": {
+            "both_right": 53,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 2
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 4,
+          "killed": 12,
+          "survived": 9
+        },
+        "B": {
+          "invalid": 6,
+          "killed": 10,
+          "survived": 3
+        }
+      },
+      "round": 8
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round09/attempt1/armA/artifact.json",
+            "bytes": 190735,
+            "path": "rounds/round09/attempt1/armA/artifact.json",
+            "sha256": "da3e334db079456573c75aee806cdd292a31dbc68cb95d8a4d277bd8fdad86a0"
+          },
+          "metrics": {
+            "both_right": 50,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 2
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round09/attempt1/armB/artifact.json",
+            "bytes": 190028,
+            "path": "rounds/round09/attempt1/armB/artifact.json",
+            "sha256": "714eedb241d136f01e48dec65764e9093b6c65fb2db3c7ed8fc2ba76b6ca7ea0"
+          },
+          "metrics": {
+            "both_right": 53,
+            "positive_guarded_ensures_cases": 15,
+            "raw_false_acceptance": 0
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 3,
+          "killed": 16,
+          "survived": 1
+        },
+        "B": {
+          "invalid": 10,
+          "killed": 11,
+          "survived": 2
+        }
+      },
+      "round": 9
+    },
+    {
+      "arms": {
+        "A": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round10/attempt1/armA/artifact.json",
+            "bytes": 189060,
+            "path": "rounds/round10/attempt1/armA/artifact.json",
+            "sha256": "8235e321aaaa12756145331a46b64e906360b30871505d0568cf6ed88679ee9d"
+          },
+          "metrics": {
+            "both_right": 53,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 2
+          }
+        },
+        "B": {
+          "artifact": {
+            "analysis_copy_path": "measurement/rounds/round10/attempt1/armB/artifact.json",
+            "bytes": 189626,
+            "path": "rounds/round10/attempt1/armB/artifact.json",
+            "sha256": "db092794ed159a86db9bd635ed7a9c33cf259407004d5615eeeac01adc1eec6f"
+          },
+          "metrics": {
+            "both_right": 49,
+            "positive_guarded_ensures_cases": 16,
+            "raw_false_acceptance": 2
+          }
+        }
+      },
+      "mutation": {
+        "A": {
+          "invalid": 1,
+          "killed": 15,
+          "survived": 7
+        },
+        "B": {
+          "invalid": 3,
+          "killed": 8,
+          "survived": 4
+        }
+      },
+      "round": 10
+    }
+  ],
+  "schema": "mumei-demo.prompt-round3-analysis/v0",
+  "status": "complete",
+  "strict_generation_temperature": true,
+  "temperature": 0,
+  "verifier": {
+    "binary_sha256": "c76e8d084c3c79c7451c8ceeafc85ebf1b20c866240d7ae59a9f2355790dd679",
+    "commit": null,
+    "dirty": null,
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "version": "mumei 0.7.4",
+    "z3": {
+      "path": "/opt/z3-4.14.1/z3-4.14.1-x64-glibc-2.35/bin/libz3.so",
+      "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "version": "4.14.1.0"
+    }
+  }
+}
