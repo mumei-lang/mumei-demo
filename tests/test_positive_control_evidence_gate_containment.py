@@ -176,6 +176,19 @@ def test_every_execution_json_is_strict(name, rel, raw, tmp_path):
 
 
 @pytest.mark.parametrize("name", FILES)
+@pytest.mark.parametrize("duration", [0, 600.0], ids=["zero", "exact-timeout"])
+def test_run_manifest_duration_bounds_are_inclusive(name, duration, tmp_path):
+    bundle = make_bundle(name, tmp_path)
+    baseline = invoke(name, bundle)
+    assert baseline["outcome"] == ("verified" if name == "starlette" else "valid"), baseline
+    run_manifest = bundle / "run_manifest.json"
+    data = json.loads(run_manifest.read_bytes())
+    data["runs"][0]["duration_seconds"] = duration
+    run_manifest.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+    assert invoke(name, bundle) == baseline
+
+
+@pytest.mark.parametrize("name", FILES)
 @pytest.mark.parametrize(("field", "value"), [
     ("external_timeout_seconds", None),
     ("external_timeout_seconds", "600"),
