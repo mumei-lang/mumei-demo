@@ -294,9 +294,11 @@ Written by `scripts/human_intake_channel.py` as
   contamination; two distinct valid link artifacts may not reference the same
   evidence artifact digest or the same capture artifact digest. A valid link
   whose referenced channel evidence artifact is absent or invalid is
-  contamination; when capture entries are supplied (as mutation-state loading
-  does), a valid link whose referenced capture artifact is absent or invalid
-  is likewise contamination. The scan does not require every evidence or
+  contamination. A valid link whose referenced capture artifact is absent or
+  invalid is likewise contamination; this check is unconditional, so when the
+  scan is run without capture entries every valid link is contamination —
+  scan-time capture closure requires callers (as mutation-state loading does)
+  to supply the capture entries. The scan does not require every evidence or
   capture artifact to be linked.
 - The link therefore is not digest-only metadata. It records byte lineage
   only and never upgrades transport attribution into judgment validity.

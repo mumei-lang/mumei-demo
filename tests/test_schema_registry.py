@@ -563,3 +563,70 @@ def test_channel_link_cross_artifact_actor_mediation_metadata_and_time_ordering_
         "capture time not before challenge issuance",
     ]:
         assert phrase in text, phrase
+
+
+def test_channel_scan_capture_absent_contamination_is_unconditional_and_behaviorally_pinned(tmp_path):
+    """Pin the exact scan closure rule: capture-absent contamination is
+    unconditional, so scanning a fully valid evidence/capture/link triple
+    without capture entries is contamination, while supplying the capture
+    entries scans clean."""
+    import base64 as _b64
+    import copy
+    import hashlib as _hl
+    import human_intake as hi  # noqa: E402
+    import human_intake_channel as hic  # noqa: E402
+
+    content = b"sheet bytes"
+    content_b64 = _b64.b64encode(content).decode("ascii")
+    actor = {"claimed_reviewer_pseudonym": "reviewer-hana", "platform_actor": None, "evidence_strength": "direct-human-terminal", "notes": ""}
+    mediation = {"mediated": False, "mediator_type": "none", "mediator_identity": "", "mediation_description": ""}
+    challenge = {
+        "schema": hi.CHALLENGE_SCHEMA, "intake_session_id": "ab" * 16, "workflow": "t7c2",
+        "sheet_kind": "reviewer-verdicts", "review_stage": "single-stage", "reviewer_pseudonym": "reviewer-hana",
+        "cohort_binding_sha256": "cd" * 32, "challenge_nonce": "ef" * 16,
+        "prior_stage_provenance_sha256": None, "issued_at_utc": "2026-01-01T00:00:00Z",
+        "privacy_class": "private", "boundary": hi.BOUNDARY,
+    }
+    evidence = {
+        "schema": hic.CHANNEL_EVIDENCE_SCHEMA, "intake_session_id": "ab" * 16, "channel_evidence_index": 1,
+        "purpose": "judgment-answer", "channel": "manual-terminal", "capture_method": "direct-entry",
+        "challenge_nonce": "ef" * 16, "content_base64": content_b64,
+        "content_sha256": _hl.sha256(content).hexdigest(), "content_byte_count": len(content),
+        "acquired_at_utc": "2026-01-01T00:00:01Z",
+        "source": {"retrieval_method": "operator-file", "channel_locator": "", "platform_object_id": None},
+        "channel_actor": copy.deepcopy(actor), "mediation": copy.deepcopy(mediation),
+        "transport_transcript": {"transcript_base64": None, "transcript_sha256": None, "transcript_byte_count": None, "extraction_rule": "operator-verbatim"},
+        "privacy_class": "private", "boundary": hic.CHANNEL_BOUNDARY,
+    }
+    capture = {
+        "schema": hi.CAPTURE_SCHEMA, "intake_session_id": "ab" * 16, "capture_index": 1,
+        "purpose": "judgment-answer", "channel": "manual-terminal", "raw_content_base64": content_b64,
+        "raw_content_sha256": _hl.sha256(content).hexdigest(), "raw_content_byte_count": len(content),
+        "captured_at_utc": "2026-01-01T00:00:02Z", "capture_method": "direct-entry",
+        "channel_actor": copy.deepcopy(actor), "challenge_nonce": "ef" * 16,
+        "mediation": copy.deepcopy(mediation), "privacy_class": "private", "boundary": hi.BOUNDARY,
+    }
+    evidence_bytes = hi.canonical_bytes(evidence)
+    capture_bytes = hi.canonical_bytes(capture)
+    link = {
+        "schema": hic.CHANNEL_CAPTURE_LINK_SCHEMA, "intake_session_id": "ab" * 16, "link_index": 1,
+        "channel_evidence_sha256": _hl.sha256(evidence_bytes).hexdigest(),
+        "capture_artifact_sha256": _hl.sha256(capture_bytes).hexdigest(),
+        "purpose": "judgment-answer", "channel": "manual-terminal",
+        "content_sha256": evidence["content_sha256"], "content_byte_count": len(content),
+        "linked_at_utc": "2026-01-01T00:00:03Z", "privacy_class": "private", "boundary": hic.CHANNEL_BOUNDARY,
+    }
+    (tmp_path / "challenge.json").write_bytes(hi.canonical_bytes(challenge))
+    (tmp_path / "channel-evidence-000001.json").write_bytes(evidence_bytes)
+    (tmp_path / "capture-000001.json").write_bytes(capture_bytes)
+    (tmp_path / "channel-capture-link-000001.json").write_bytes(hi.canonical_bytes(link))
+
+    scan_without = hic.scan_channel_artifacts(tmp_path, challenge=challenge)
+    assert any("referenced capture artifact absent or invalid" in problem for problem in scan_without["problems"]), scan_without["problems"]
+
+    capture_entry = {"obj": capture, "sha256": _hl.sha256(capture_bytes).hexdigest(), "problems": []}
+    scan_with = hic.scan_channel_artifacts(tmp_path, challenge=challenge, captures=[capture_entry])
+    assert scan_with["problems"] == [], scan_with["problems"]
+
+    text = " ".join((ROOT / HUMAN_INTAKE_SPEC).read_text().split())
+    assert "this check is unconditional, so when the scan is run without capture entries every valid link is contamination" in text
