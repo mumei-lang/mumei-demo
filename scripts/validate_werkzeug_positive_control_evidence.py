@@ -648,7 +648,10 @@ def validate_audit_output(
         problems.append(f"audit source_dir mismatch for {run_id}")
     if audit.get("language") != "python":
         problems.append(f"audit language mismatch for {run_id}")
-    if audit.get("total_files") != 2:
+    total_files = audit.get("total_files")
+    if type(total_files) is not int:
+        problems.append(f"audit total_files is not an integer for {run_id}")
+    elif total_files != 2:
         problems.append(f"audit did not cover exactly two files for {run_id}")
     if string_list(audit.get("errors")) is None:
         problems.append(f"audit errors is not a string array for {run_id}")
@@ -688,7 +691,10 @@ def validate_audit_output(
         else:
             expected_summary = extraction_totals(path_rows)
             for key, expected in expected_summary.items():
-                if extraction.get(key) != expected:
+                actual = extraction.get(key)
+                if type(expected) is int and type(actual) is not int:
+                    problems.append(f"extraction summary {key} is not an integer for {run_id}")
+                elif actual != expected:
                     problems.append(f"extraction summary {key} mismatch for {run_id}")
     if hidden_operational_errors(audit):
         problems.append(f"operational errors are not surfaced as environment findings for {run_id}")
@@ -1059,7 +1065,11 @@ def _validate(root: Path, repo_root: Path) -> dict:
                 if not isinstance(row, dict) or set(row) != TRIAGE_ROW_KEYS:
                     continue
                 for key in ("run_id", "file", "finding_index", "fingerprint", "bucket", "candidate_match"):
-                    if row.get(key) != expected[key]:
+                    actual = row[key]
+                    if key == "finding_index" and type(actual) is not int:
+                        problems.append(f"triage finding_index is not an integer for {expected['run_id']}[{expected[key]}]")
+                        break
+                    if actual != expected[key]:
                         problems.append(f"triage row does not match deterministic recomputation: {key} for finding {expected['finding_index']} of {expected['run_id']}")
                         break
 
