@@ -1,0 +1,27 @@
+{
+  "sources": {
+    "fixed": "4fc1d649fb66b28146c9a26ff1c54b46f96977ff5731938034b72de421b5607d",
+    "buggy": "2a5bd4e1bfe0aa7b54416c5a0a1af0239df9f0f6915e1347002e854ed8a25801"
+  },
+  "cases": [
+    {"input": [1970, 1, 1], "status": "match", "fixed": 0, "buggy": 0},
+    {"input": [1970, true, true], "status": "match", "fixed": 0, "buggy": 0},
+    {"input": [9999, 12, 31], "status": "match", "fixed": 2932896, "buggy": 2932896},
+    {"input": [1971, 2, 28], "status": "match", "fixed": 423, "buggy": 423},
+    {"input": [1972, 2, 29], "status": "difference", "fixed": 789, "buggy": 790},
+    {"input": [1972, 3, 1], "status": "match", "fixed": 790, "buggy": 790},
+    {"input": [2000, 2, 29], "status": "difference", "fixed": 11016, "buggy": 11017},
+    {"input": [2100, 2, 28], "status": "match", "fixed": 47540, "buggy": 47540},
+    {"input": [1969, 12, 31], "status": "unsupported", "reason": "year_out_of_range"},
+    {"input": [10000, 1, 1], "status": "unsupported", "reason": "year_out_of_range"},
+    {"input": [true, 1, 1], "status": "unsupported", "reason": "year_out_of_range"},
+    {"input": [false, 1, 1], "status": "unsupported", "reason": "year_out_of_range"},
+    {"input": [1970, false, 1], "status": "unsupported", "reason": "invalid_gregorian_date"},
+    {"input": [1970, 1, false], "status": "unsupported", "reason": "invalid_gregorian_date"},
+    {"input": [1970, 13, 1], "status": "unsupported", "reason": "invalid_gregorian_date"},
+    {"input": [2100, 2, 29], "status": "unsupported", "reason": "invalid_gregorian_date"},
+    {"input": [1970.0, 1, 1], "status": "unsupported", "reason": "expected_builtin_int_or_bool"},
+    {"input": ["1970", 1, 1], "status": "unsupported", "reason": "expected_builtin_int_or_bool"},
+    {"input": [1970, 1, null], "status": "unsupported", "reason": "expected_builtin_int_or_bool"}
+  ]
+}
