@@ -12,16 +12,16 @@
       "note": "no refuted evidence present"
     },
     "spec_refinement_open_decisions": {
-      "open_decision_count": 1,
+      "open_decision_count": 0,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
         "status": "present"
       },
-      "unformalized_modeling_limitation_count": 2
+      "unformalized_modeling_limitation_count": 1
     },
     "unverifiable_not_established": {
-      "not_established_requirement_rollups": 5,
+      "not_established_requirement_rollups": 3,
       "unknown_atoms": 0,
       "warning_atoms": 0
     },
@@ -40,22 +40,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "34e586260250fff62bf552160b634eae271498b2d861483727e14cd3bc9b41e3"
+      "sha256": "78cd64fc59b4bc73dd9479b874a9fa1ec8bb144007135098bf9ccaebc4e61567"
     },
     "requirements": {
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "resolved": true,
-      "sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9"
+      "sha256": "edee9f99a9c657b83a4a1d8ce7de8921dd24dbdc08e15ec15180c4cb140aa004"
     },
     "traceability": {
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
       "resolved": true,
-      "sha256": "ee37f607dca46a3b59077a2c85e2c81dbba431f49348b8928865ababf0401cb8"
+      "sha256": "5d5e922cfee8db41b851d314943d069cac16b135d9f4013b151b93570f71a90a"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "51d4d8e701ba4248a6d54473b682142ac8524f520062d6e5535bcd8dc4b4be8c"
+      "sha256": "1fc191f4f6e286ded483abeebda8541ec16ac045107f85aaf655048a5abebd73"
     }
   },
   "lane": "real_migration_payment_ledger",
@@ -74,17 +74,7 @@
     "total_controls": 7,
     "unclassified_controls": 0
   },
-  "open_business_decisions": [
-    {
-      "business_decision": "OPEN \u2014 recorded as undistributed for this slice",
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "The host leaves the remainder undistributed; largest-remainder or first-recipient policies are equally valid business choices. A verifier cannot answer this \u2014 requires a human business decision before the contract claims adequacy.",
-      "requirement": "remainder ownership/distribution policy",
-      "requirement_id": "P6"
-    }
-  ],
+  "open_business_decisions": [],
   "readiness": "ready_for_human_review",
   "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
   "requirements": [
@@ -125,7 +115,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "rejected",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "remainder ownership/distribution policy",
       "requirement_id": "P6"
@@ -160,7 +150,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "unformalized",
+      "classification": "rejected",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "accounts exist before transfer",
       "requirement_id": "L3"
@@ -224,15 +214,10 @@
         "linked": 9,
         "unlinked": 2
       },
-      "needs_review": {
+      "unformalized": {
         "count": 1,
         "linked": 0,
         "unlinked": 1
-      },
-      "unformalized": {
-        "count": 2,
-        "linked": 0,
-        "unlinked": 2
       }
     },
     "note": "linked-clause coverage is a structural fact about the curated traceability mirror \u2014 zero linked clauses on an open or unformalized row means there is no clause-level evidence for that requirement; this is never approval, correctness, or adequacy evidence",
@@ -301,13 +286,6 @@
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
-        "requirement_id": "REQ-P6",
-        "status": "needs_review"
-      },
-      {
-        "approval_state": "unreviewed",
-        "linked_clause_count": 0,
-        "linked_clause_refs": [],
         "requirement_id": "REQ-P7",
         "status": "formalized"
       },
@@ -349,13 +327,6 @@
       },
       {
         "approval_state": "unreviewed",
-        "linked_clause_count": 0,
-        "linked_clause_refs": [],
-        "requirement_id": "REQ-L3",
-        "status": "unformalized"
-      },
-      {
-        "approval_state": "unreviewed",
         "linked_clause_count": 1,
         "linked_clause_refs": [
           {
@@ -382,27 +353,16 @@
       }
     ],
     "unlinked_open_or_unformalized": [
-      "REQ-P6",
-      "REQ-L3",
       "REQ-L5"
     ],
-    "unlinked_open_or_unformalized_count": 3
+    "unlinked_open_or_unformalized_count": 1
   },
   "unformalized_modeling_limitations": [
     {
       "business_decision": null,
       "classification": "unformalized",
-      "decision": null,
-      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
-      "rationale": "Host auto-creates any string key silently. String-keyed dynamic account state cannot be honestly modeled in .mm \u2014 outside the bounded domain.",
-      "requirement": "accounts exist before transfer",
-      "requirement_id": "L3"
-    },
-    {
-      "business_decision": null,
-      "classification": "unformalized",
-      "decision": null,
-      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/809#issuecomment-7723025579 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence",
+      "note": "human accept recorded; no formalization or clause-level evidence \u2014 never approval or adequacy evidence",
       "rationale": "Violated by the host (auto-creation); the fixed-account model makes keys impossible to create \u2014 a deliberate model divergence, documented rather than hidden.",
       "requirement": "no account is created or destroyed by a transfer",
       "requirement_id": "L5"

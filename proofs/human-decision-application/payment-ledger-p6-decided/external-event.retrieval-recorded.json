@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/582#issuecomment-7723014243",
+    "actor": "AkiraTamai",
+    "body": "{\"schema\":\"mumei-demo.human-decision-command/v0\",\"lane\":\"real_migration_payment_ledger\",\"requirement_id\":\"P6\",\"decision\":\"reject\",\"rationale\":\"\u6240\u6709\u30fb\u914d\u5206\u306f\u6b8b\u9ad8\u9077\u79fb\u3092\u6301\u305f\u306a\u3044\u96c6\u8a08\u30b9\u30e9\u30a4\u30b9\u306e\u5916\u3067\u3042\u308a\u3001\u7121\u671f\u9650\u306b\u958b\u304f\u3088\u308a\u660e\u793a\u7684\u306b\u5bfe\u8c61\u5916\u3068\u3059\u308b\",\"affected_rows\":[]}",
+    "body_sha256": "c987caea7bec2dcab29d305f0c6b56fd6c4c19546050d5d0ab9eb61cc4b62fdb"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7723014243",
+    "response_sha256": "19013dedb354b7b399e69c9a3eb38e3b8033ef849f8e7226cbe99b7803d8f712",
+    "retrieved_at": "2026-12-15T04:07:31Z",
+    "transport": "github-api-read-only"
+  }
+}

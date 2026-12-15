@@ -22,7 +22,7 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_human_decision_reviewer_kit_packet_digests_are_current() -> None:
+def test_human_decision_reviewer_kit_packet_digests_are_preserved() -> None:
     kit_text = KIT_DOC.read_text(encoding="utf-8")
 
     # Every open packet on disk must be listed in the kit with its exact current SHA-256.
@@ -30,10 +30,12 @@ def test_human_decision_reviewer_kit_packet_digests_are_current() -> None:
         str(p.relative_to(REPO_ROOT))
         for p in REPO_ROOT.glob("scenarios/*/decision_packets/*.json")
     )
-    assert discovered == sorted(OPEN_PACKET_PATHS)
+    assert not discovered, "all five issued review packets were consumed"
 
     for rel_path in OPEN_PACKET_PATHS:
-        full_path = REPO_ROOT / rel_path
+        path = Path(rel_path)
+        slug = path.parts[1].removeprefix("real_migration_").replace("_", "-")
+        full_path = REPO_ROOT / "proofs" / "human-decision-application" / f"{slug}-{path.stem.lower()}-decided" / "decision-packet.consumed.json"
         data = json.loads(full_path.read_text(encoding="utf-8"))
         assert data["schema"] == "mumei-demo.human-decision-packet/v0"
         digest = _sha256(full_path)

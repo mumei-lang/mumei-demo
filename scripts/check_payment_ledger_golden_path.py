@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.producer_edge_metadata import crosscheck_producer_metadata, validate_emitted_taxonomy_version  # noqa: E402
+from run_decision_rehearsal import accepted_without_formalization, is_open_row  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_payment_ledger"
@@ -28,8 +29,9 @@ STATUSES = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
 # (mumei-demo#584) — all retrieval-recorded external events, recorded
 # business/domain decisions, never laundering; their decided states are pinned
 # separately below
-BUSINESS_NEEDS_REVIEW = {"P6"}
-DECIDED_ROWS = {"P1": "formalized", "L2": "formalized", "P7": "formalized", "L6": "formalized"}
+BUSINESS_NEEDS_REVIEW = set()
+DECIDED_ROWS = {"P1": "formalized", "L2": "formalized", "P7": "formalized", "L6": "formalized",
+                "P6": "rejected", "L3": "rejected", "L5": "unformalized"}
 SCHEMA = "mumei-demo.payment-ledger-golden-path-check/v0"
 
 
@@ -76,7 +78,7 @@ EXPECTED_PRODUCER_CLASSES = {
 try:
     _reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     for _row in _reqs.get("requirements", []):
-        if _row.get("status") in ("needs_review", "unformalized"):
+        if is_open_row(_row):
             EXPECTED_PRODUCER_CLASSES[f"decision_packet_{_row['id']}"] = "content_identity"
 except (OSError, json.JSONDecodeError, KeyError):
     pass  # unreadable requirements surface as their own validation errors downstream
@@ -103,6 +105,8 @@ def validate() -> tuple[dict, list[str]]:
     for rid, expected in DECIDED_ROWS.items():
         if statuses.get(rid) != expected:
             errors.append(f"decided row {rid} diverges from decision-recorded status {expected!r} (saw {statuses.get(rid)!r}) — tampering check")
+    if not any(r.get("id") == "L5" and accepted_without_formalization(r) for r in rows):
+        errors.append("L5: recorded accept without formalization is missing")
     for rid in ("X1", "X2", "X3", "X4"):
         if statuses.get(rid) != "rejected":
             errors.append(f"unsupported edge {rid} must stay rejected")

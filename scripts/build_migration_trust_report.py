@@ -39,6 +39,7 @@ import sys
 from pathlib import Path
 
 import evidence_containment as ec
+from run_decision_rehearsal import is_open_row
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -382,7 +383,7 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
             for row in requirements["requirements"]:
                 if isinstance(row, dict) and isinstance(row.get("id"), str):
                     all_row_ids.add(row["id"])
-                    if row.get("status") in {"needs_review", "unformalized"}:
+                    if is_open_row(row):
                         open_rows.add(row["id"])
         packets_dir = lane_dir / "decision_packets"
         on_disk = {p.stem for p in packets_dir.glob("*.json")} if packets_dir.is_dir() else set()

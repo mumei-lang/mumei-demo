@@ -67,8 +67,7 @@ def test_checker_passes_on_current_fixture() -> None:
 
 
 def test_checker_negative_control_laundered_business_row(tmp_path, monkeypatch) -> None:
-    # migrated 2026-12-05: P7 is decided formalized (mumei-demo#583), so the laundering
-    # control moves to P6 — still open, must stay needs_review
+    # A recorded reject cannot be laundered into a formalized row.
     payload = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     for row in payload["requirements"]:
         if row["id"] == "P6":
@@ -77,7 +76,7 @@ def test_checker_negative_control_laundered_business_row(tmp_path, monkeypatch) 
     (tmp_path / "requirements.json").write_text(json.dumps(payload), encoding="utf-8")
     report, errors = checker.validate()
     assert report["status"] == "fail"
-    assert any("P6" in error and "laundered" in error for error in errors)
+    assert any("P6" in error and "diverges from decision-recorded status" in error for error in errors)
 
 
 def test_checker_negative_control_reverted_decided_row(tmp_path, monkeypatch) -> None:

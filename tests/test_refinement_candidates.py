@@ -301,14 +301,14 @@ def test_all_path_refs_recursive_are_repo_relative_and_stable(lane: str) -> None
         assert (ROOT / p).exists(), f"referenced path {p} must resolve"
 
 
-def test_reqlinked_derived_candidates_never_claim_contemporaneity() -> None:
+def test_reqlinked_derived_candidates_never_claim_contemporaneity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # matrix strict distinction: post-hoc regeneration input means derived candidate
     # evidence is never contemporaneous — the cell must inherit the regeneration provenance
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "evidence_completeness_matrix", ROOT / "scripts" / "evidence_completeness_matrix.py")
-    matrix_mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(matrix_mod)
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import evidence_completeness_matrix as matrix_mod
+
     matrix = matrix_mod.build_matrix()
     for lane in ("easter3", "payment_ledger", "ymd2ord"):
         cell = matrix["lanes"][lane]["refinement_candidates"]

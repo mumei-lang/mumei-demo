@@ -21,9 +21,17 @@ import ingest_human_decision as ihd  # noqa: E402
 import narrow_domain as nd  # noqa: E402
 import run_decision_rehearsal as rd  # noqa: E402
 import validate_decision_record as vdr  # noqa: E402
+from migration_decision_fixtures import consumed_packet, copy_open_lane  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LANE = "real_migration_ymd2ord"
+
+
+@pytest.fixture(autouse=True)
+def open_lane(tmp_path, monkeypatch):
+    copy_open_lane(tmp_path, LANE, ("R10",))
+    monkeypatch.setattr(aid, "ROOT", tmp_path)
+    monkeypatch.setattr(rd, "ROOT", tmp_path)
 def _find_mumei_bin():
     if os.environ.get("MUMEI_BIN"):
         return os.environ["MUMEI_BIN"]
@@ -70,7 +78,7 @@ def _record(decision="narrow_domain", restriction=None):
         "rationale": "years 1970..9999 are a deliberate bounded contract domain for this slice",
         "affected_rows": [],
         "authority": {"class": "agent-authored-rehearsal"},
-        "packet_binding": {"packet_sha256": hashlib.sha256((ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes()).hexdigest()},
+        "packet_binding": {"packet_sha256": hashlib.sha256(consumed_packet(LANE, "R10").read_bytes()).hexdigest()},
     }
     if restriction is not None:
         rec["domain_restriction"] = restriction
@@ -228,10 +236,10 @@ class TestRehearsalIntegration:
         assert row["status"] == "unformalized"
 
     def test_real_lane_bytes_untouched(self, tmp_path):
-        before = rd.lane_digests(ROOT / "scenarios" / LANE)
+        before = rd.lane_digests(rd.ROOT / "scenarios" / LANE)
         rec = _record(restriction=dict(RESTRICTION))
         rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
-        assert rd.lane_digests(ROOT / "scenarios" / LANE) == before
+        assert rd.lane_digests(rd.ROOT / "scenarios" / LANE) == before
 
     def test_reformulate_without_revised_clauses_fails_closed(self, tmp_path):
         # reformulate without exact human-typed revised clauses is never
@@ -297,7 +305,7 @@ class TestApplyPathIntegration:
         assert out["revalidation"]["status"] == "measured"
 
     def test_apply_real_lane_bytes_untouched(self, tmp_path):
-        lane_dir = ROOT / "scenarios" / "real_migration_ymd2ord"
+        lane_dir = aid.ROOT / "scenarios" / "real_migration_ymd2ord"
         before = rd.lane_digests(lane_dir)
         self._apply(tmp_path, dict(RESTRICTION))
         assert rd.lane_digests(lane_dir) == before

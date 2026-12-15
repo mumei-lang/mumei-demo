@@ -5,7 +5,7 @@
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "producer_classification": "content_identity",
-      "sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9"
+      "sha256": "edee9f99a9c657b83a4a1d8ce7de8921dd24dbdc08e15ec15180c4cb140aa004"
     },
     {
       "edge_class": "content_identity",
@@ -49,7 +49,7 @@
       "producer_classification": "content_identity",
       "producer_note": "Agent-authored fixture requirement linkage (provenance relabeled per the #523/#524 audit). Business-decision rows stay needs_review; approval is unreviewed \u2014 no recorded human review exists.",
       "role": "agent_fixture_traceability",
-      "sha256": "ee37f607dca46a3b59077a2c85e2c81dbba431f49348b8928865ababf0401cb8"
+      "sha256": "5d5e922cfee8db41b851d314943d069cac16b135d9f4013b151b93570f71a90a"
     },
     {
       "edge_class": "content_identity",
@@ -62,7 +62,7 @@
     {
       "id": "spec_validation_current_reqlinked",
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
-      "sha256": "51d4d8e701ba4248a6d54473b682142ac8524f520062d6e5535bcd8dc4b4be8c",
+      "sha256": "1fc191f4f6e286ded483abeebda8541ec16ac045107f85aaf655048a5abebd73",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
       "producer_metadata_note": "post-hoc regeneration of the contemporaneous validation with requirement traceability input \u2014 internal-consistency evidence only, never approval or adequacy"
@@ -73,7 +73,7 @@
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "producer_classification": "content_identity",
       "producer_metadata_note": "deterministic report-only refinement candidates derived from the lane validation artifact \u2014 unreviewed review prompts, never adopted, never approval/correctness/adequacy evidence, never proof a validation warning was resolved",
-      "sha256": "34e586260250fff62bf552160b634eae271498b2d861483727e14cd3bc9b41e3"
+      "sha256": "78cd64fc59b4bc73dd9479b874a9fa1ec8bb144007135098bf9ccaebc4e61567"
     },
     {
       "edge_class": "content_identity",
@@ -81,52 +81,7 @@
       "path": "scenarios/real_migration_payment_ledger/readiness_report.json",
       "producer_classification": "content_identity",
       "producer_metadata_note": "deterministic readiness packaging over digest-pinned lane evidence \u2014 ready_for_human_review is reviewer-ready packaging only, never approval/correctness/adequacy; open business decisions stay visible",
-      "sha256": "bd8a9c2dbe6c8bbfae7561f57c8d88c1b485ab15bb0007e4d695ddadedd269d3"
-    },
-    {
-      "id": "decision_packet_L3",
-      "path": "scenarios/real_migration_payment_ledger/decision_packets/L3.json",
-      "sha256": "20ab15eeb2b73a7214bb0241109f97f6d2b6384aee25d4fc2e22c986443ec0ad",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
-    },
-    {
-      "id": "decision_packet_L5",
-      "path": "scenarios/real_migration_payment_ledger/decision_packets/L5.json",
-      "sha256": "976a2190d7caaade5ffb3a6f423ff676f37c5c316374bd3898e224c4d3500eff",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
-    },
-    {
-      "id": "decision_packet_P6",
-      "path": "scenarios/real_migration_payment_ledger/decision_packets/P6.json",
-      "sha256": "a5c269bf56dcb7400f9ae1bac81dcc62a0c87afc554691b1df235cb5261c932d",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
+      "sha256": "2a357d4e921fb0e766c988d4fd6a4add0732bf63080fe00112b2e0da1a617a31"
     }
   ],
   "candidate": "payment_ledger split/payout arithmetic + fixed-account transfer conservation",

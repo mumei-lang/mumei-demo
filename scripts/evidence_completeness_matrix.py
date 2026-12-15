@@ -24,6 +24,8 @@ import json
 import sys
 from pathlib import Path
 
+from run_decision_rehearsal import is_open_row, open_row_ids
+
 ROOT = Path(__file__).resolve().parents[1]
 
 SCHEMA = "mumei-demo.evidence-completeness-matrix/v0"
@@ -277,7 +279,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     if isinstance(reqs, dict):
         rows = reqs.get("requirements", [])
         needs_review = [r["id"] for r in rows if r.get("status") == "needs_review"]
-        unformalized = [r["id"] for r in rows if r.get("status") == "unformalized"]
+        unformalized = [r["id"] for r in rows if r.get("status") == "unformalized" and is_open_row(r)]
         if needs_review or unformalized:
             cells["business_approval"] = cell(
                 "not_established",
@@ -299,7 +301,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     # approval or requirement-status evidence, and coverage is exactly-once.
     if isinstance(reqs, dict) and isinstance(pack, dict):
         rows = reqs.get("requirements", [])
-        open_rows = sorted(r["id"] for r in rows if r.get("status") in ("needs_review", "unformalized"))
+        open_rows = sorted(open_row_ids(reqs))
         packet_edges = sorted(
             a["id"][len("decision_packet_"):]
             for a in pack.get("artifacts", [])

@@ -56,8 +56,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
+
+from run_decision_rehearsal import accepted_without_formalization, is_open_row
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -131,7 +134,11 @@ def scan_approval_states(node: object, path: str, label: str, problems: list[str
                 scan_approval_states(value, path, label, problems)
                 continue
             where = f"{path}.{key}" if path else key
-            canonical = key in SCAN_ALLOWLIST
+            canonical = key in SCAN_ALLOWLIST or (
+                key == "decision" and label == "input requirements"
+                and re.fullmatch(r"requirements\[\d+\]", path) is not None
+                and accepted_without_formalization(node)
+            )
             if key == "approval_state":
                 if value != "unreviewed":
                     problems.append(f"{label}: approval_state at {where} is {value!r} — present approval states must be exactly 'unreviewed'; absence-only or unreviewed, never approval-shaped")
@@ -562,7 +569,9 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             "approval_state": (tr.get("approval") or {}).get("state"),
         }
         if not clauses:
-            entry["unlink_classification"] = UNLINK_CLASSES.get(tr.get("status") or "", "unclassified_unlink_state")
+            entry["unlink_classification"] = UNLINK_CLASSES.get(
+                tr.get("status") or "", "unclassified_unlink_state"
+            )
         coverage_per_requirement.append(entry)
         bucket = coverage_by_status.setdefault(tr.get("status") or "unknown", {"count": 0, "linked": 0, "unlinked": 0})
         bucket["count"] += 1
@@ -673,7 +682,7 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     for req in requirements_doc.get("requirements") or []:
         rid = req.get("id")
         status = req.get("status")
-        if status in {"needs_review", "unformalized"} and rid in packet_rows:
+        if is_open_row(req) and rid in packet_rows:
             packet_governed.append(rid)
         elif status in VALID_CLASSIFICATIONS:
             status_classified.append(rid)

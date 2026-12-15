@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
 SCRIPT = ROOT / "scripts" / "check_ymd2ord_golden_path.py"
 MM = FIXTURE / "mumei" / "ymd2ord.mm"
@@ -187,16 +188,24 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     shutil.copy2(SCRIPT, root / "scripts" / SCRIPT.name)
     shutil.copy2(ROOT / "scripts" / "verify_ymd2ord_evidence.py", root / "scripts" / "verify_ymd2ord_evidence.py")
     # the checker imports the shared metadata cross-check and the consumer taxonomy
-    for dependency in ("producer_edge_metadata.py", "evidence_edges.py"):
+    for dependency in (
+        "producer_edge_metadata.py", "evidence_edges.py", "run_decision_rehearsal.py",
+        "validate_decision_record.py", "narrow_domain.py", "reformulate.py",
+        "apply_ingested_decision.py", "ingest_human_decision.py",
+    ):
         shutil.copy2(ROOT / "scripts" / dependency, root / "scripts" / dependency)
     producer = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
     if producer.is_file():
         shutil.copy2(producer, root / "scripts" / producer.name)
     # the decision-application evidence is part of the lane evidentiary chain —
     # the chain-extension validation needs it to explain post-epoch divergence
-    evidence = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r11"
-    if evidence.is_dir():
-        shutil.copytree(evidence, root / "proofs" / "human-decision-application" / "ymd2ord-r11")
+    proofs = Path("proofs") / "human-decision-application"
+    for name in ("ymd2ord-r11", "ymd2ord-r7-decided", "ymd2ord-r10-decided"):
+        evidence = ROOT / proofs / name
+        if evidence.is_dir():
+            shutil.copytree(evidence, root / proofs / name)
+    (root / "policy").mkdir()
+    shutil.copy2(ROOT / "policy" / "authorized_decision_actors.json", root / "policy")
     return root
 
 
@@ -261,7 +270,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 19  # +spec_refinement_candidates (#531), +2 decision_packet edges post-R11-retirement (#546), +readiness_report (#548), +frozen post-epoch traceability snapshot (R11 chain extension), +proof_certificate +vacuity_witnesses (golden-path slice closure)
+    assert len(pack["artifacts"]) == 17  # R7 and R10 packets were consumed
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]

@@ -12,12 +12,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import generate_decision_packets as gdp  # noqa: E402
+from migration_decision_fixtures import consumed_packet, copy_open_lane  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 
 
 def committed_packet(lane: str, rid: str) -> dict:
-    return json.loads((REPO / "scenarios" / lane / "decision_packets" / f"{rid}.json").read_text())
+    return json.loads(consumed_packet(lane, rid).read_text())
 
 
 # ---------- coverage ----------
@@ -34,13 +35,13 @@ def test_every_open_row_has_exactly_one_packet():
         packet_dir = REPO / "scenarios" / lane / "decision_packets"
         assert sorted(p.stem for p in packet_dir.glob("*.json")) == sorted(r["id"] for r in rows)
         total += len(rows)
-    assert total >= 1  # open rows remain across lanes; guards against silent emptiness
+    assert total == 0  # all five live packets were consumed; omitted-coverage is tested on an open-row mirror
 
 
 def test_no_closed_row_gets_a_packet():
     for lane in gdp.LANES:
         data = json.loads((REPO / "scenarios" / lane / "requirements.json").read_text())
-        closed = [r["id"] for r in data["requirements"] if r.get("status") not in gdp.OPEN_STATUSES]
+        closed = [r["id"] for r in data["requirements"] if not gdp.is_open_row(r)]
         packet_dir = REPO / "scenarios" / lane / "decision_packets"
         for rid in closed:
             assert not (packet_dir / f"{rid}.json").exists(), f"closed row {rid} must not have a packet"
@@ -116,29 +117,32 @@ def test_negative_missing_referenced_artifact():
     assert any("referenced artifact missing" in p for p in problems)
 
 
-def test_negative_omitted_open_row_detected_by_validator():
+def test_negative_omitted_open_row_detected_by_validator(tmp_path, monkeypatch):
     """Non-vacuous: removing a committed packet must make validate_coverage flag the omission."""
     lane = "real_migration_ymd2ord"
-    path = REPO / "scenarios" / lane / "decision_packets" / "R10.json"
+    monkeypatch.setattr(gdp, "LANES", [lane])
+    path = copy_open_lane(tmp_path, lane, ("R10",)) / "decision_packets" / "R10.json"
     original = path.read_bytes()
     try:
         path.unlink()
-        problems = gdp.validate_coverage(REPO)
+        assert any(r["id"] == "R10" for r in gdp.open_rows(path.parent.parent))
+        problems = gdp.validate_coverage(tmp_path)
         assert any("R10" in p and "omitted open row" in p for p in problems), problems
     finally:
         path.write_bytes(original)
     assert gdp.validate_coverage(REPO) == []
 
 
-def test_negative_extra_packet_for_closed_row_detected():
+def test_negative_extra_packet_for_closed_row_detected(tmp_path, monkeypatch):
     """Non-vacuous: fabricating a packet for a non-open row must be flagged."""
     lane = "real_migration_ymd2ord"
-    packet_dir = REPO / "scenarios" / lane / "decision_packets"
+    monkeypatch.setattr(gdp, "LANES", [lane])
+    packet_dir = copy_open_lane(tmp_path, lane, ("R10",)) / "decision_packets"
     fabricated = packet_dir / "R1.json"
     assert not fabricated.exists()
     try:
         fabricated.write_bytes((packet_dir / "R10.json").read_bytes())
-        problems = gdp.validate_coverage(REPO)
+        problems = gdp.validate_coverage(tmp_path)
         assert any("R1" in p and "not open" in p for p in problems), problems
     finally:
         fabricated.unlink()
@@ -153,7 +157,7 @@ def test_ymd2ord_validation_evidence_is_after_epoch_reqlinked():
         assert len(entries) == 1
         assert entries[0]["present"]
         assert entries[0]["path"].endswith("spec_validation_after_epoch_refinement_reqlinked.json")
-        assert entries[0]["sha256"] == gdp._sha256(REPO / entries[0]["path"])
+        assert entries[0]["sha256"] != gdp._sha256(REPO / entries[0]["path"]), "consumption preserves the reviewed artifact pin"
 
 
 def test_validation_evidence_at_most_one_entry_per_packet():
@@ -206,20 +210,23 @@ def test_negative_malformed_alternative_set():
     assert any("canonical set" in p for p in gdp.validate_packet(broken3, REPO))
 
 
-def test_negative_stale_check_mode():
+def test_negative_stale_check_mode(tmp_path, monkeypatch):
     # corrupt a copy in tmp and confirm --check semantics via check_all on drifted bytes
     lane = "real_migration_ymd2ord"
-    path = REPO / "scenarios" / lane / "decision_packets" / "R10.json"
+    path = copy_open_lane(tmp_path, lane, ("R10",)) / "decision_packets" / "R10.json"
+    monkeypatch.setattr(gdp, "LANES", [lane])
+    monkeypatch.setattr(gdp, "REPO_ROOT", tmp_path)
+    gdp.write_all(tmp_path)
     original = path.read_bytes()
     try:
         packet = json.loads(original)
         packet["rationale"] = packet["rationale"] + " tampered"
         path.write_bytes((json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode())
-        problems = gdp.check_all(REPO)
+        problems = gdp.check_all(tmp_path)
         assert any("R10.json" in p and "drift" in p for p in problems)
     finally:
         path.write_bytes(original)
-    assert gdp.check_all(REPO) == []
+    assert gdp.check_all(tmp_path) == []
 
 
 def test_negative_evidence_absence_not_zero():

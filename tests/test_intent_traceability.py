@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import build_intent_traceability as bit  # noqa: E402
+from migration_decision_fixtures import copy_open_lane  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LANES = ("real_migration_payment_ledger", "real_migration_ymd2ord", "real_migration_easter3")
@@ -51,7 +52,8 @@ class TestBuildPositive:
     def test_remainder_enumerated_never_hidden(self):
         art = bit.build("real_migration_payment_ledger")
         remainder = art["unformalized_remainder"]
-        assert "P6" in remainder["open_rows"]
+        assert "P6" not in remainder["open_rows"]
+        assert "L5" in remainder["open_rows"], "accept does not remove the unformalized modeling remainder"
         # P7/L6 left the open remainder via the 2026-12-05 decision accepts
         # (mumei-demo#583/#584)
         assert "P7" not in remainder["open_rows"]
@@ -62,13 +64,15 @@ class TestBuildPositive:
         cov = art["coverage_honesty"]
         assert cov["formalized_rows"] < cov["total_rows"]
 
-    def test_decision_packet_digest_bound(self):
+    def test_decision_packet_digest_bound(self, tmp_path, monkeypatch):
         import hashlib
-        art = bit.build("real_migration_ymd2ord")
-        # R10 is the live open-row packet surface post-R11-application
+        lane = "real_migration_ymd2ord"
+        fixture = copy_open_lane(tmp_path, lane, ("R10",))
+        monkeypatch.setattr(bit, "ROOT", tmp_path)
+        art = bit.build(lane)
         row = next(r for r in art["rows"] if r["requirement_id"] == "R10")
         assert row["decision"]["packet_present"] is True
-        actual = hashlib.sha256((ROOT / "scenarios" / "real_migration_ymd2ord" / "decision_packets" / "R10.json").read_bytes()).hexdigest()
+        actual = hashlib.sha256((fixture / "decision_packets" / "R10.json").read_bytes()).hexdigest()
         assert row["decision"]["packet_sha256"] == actual
 
     def test_consumed_packet_absent_post_decision(self):
@@ -142,8 +146,9 @@ class TestValidateNegative:
 
     def test_coverage_inflation_fails(self):
         art = self._valid()
-        # attacker flips a needs_review row to formalized
-        row = next(r for r in art["rows"] if r["machine_status"] == "needs_review")
+        # attacker flips an accepted but unformalized row to formalized
+        row = next(r for r in art["rows"] if r["requirement_id"] == "L5")
+        assert row["machine_status"] == "unformalized"
         row["machine_status"] = "formalized"
         row["remainder_classification"] = "formalized"
         problems = bit.validate_artifact(art, "real_migration_payment_ledger")

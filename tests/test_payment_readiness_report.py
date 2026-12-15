@@ -100,8 +100,7 @@ class TestRequirementClassification:
         # accept 2026-12-04 (mumei-demo#575), rounding (P7) accept 2026-12-05
         # (mumei-demo#583) and fee treatment (L6) accept 2026-12-05 (mumei-demo#584) —
         # decided rows must NOT surface as open anymore
-        for required_open in ("P6",):
-            assert required_open in decisions, f"{required_open} must stay visible as open"
+        assert "P6" not in decisions, "P6 was rejected and is no longer open"
         assert "L2" not in decisions, "L2 was decided — decided rows never surface as open"
         assert "P7" not in decisions, "P7 was decided — decided rows never surface as open"
         assert "L6" not in decisions, "L6 was decided — decided rows never surface as open"
@@ -112,7 +111,7 @@ class TestRequirementClassification:
     def test_open_decision_text_is_mirrored_not_dropped(self) -> None:
         # business decision text must be mirrored — null here would silently hide what is open
         decisions = {d["requirement_id"]: d for d in load()["open_business_decisions"]}
-        for required in ("P6",):
+        for required in decisions:
             assert decisions[required]["business_decision"], f"{required} business_decision must be mirrored non-empty"
             assert decisions[required]["business_decision"].startswith("OPEN"), required
             assert decisions[required]["rationale"], f"{required} rationale must be mirrored"
@@ -122,8 +121,8 @@ class TestRequirementClassification:
         decisions = {d["requirement_id"] for d in load()["open_business_decisions"]}
         assert "L3" not in decisions and "L5" not in decisions
         limitations = {d["requirement_id"]: d for d in load()["unformalized_modeling_limitations"]}
-        assert "L3" in limitations and "L5" in limitations
-        assert "not a business decision" in limitations["L3"]["note"]
+        assert "L3" not in limitations and "L5" in limitations
+        assert "human accept recorded; no formalization" in limitations["L5"]["note"]
 
 
 class TestBoundaries:
@@ -231,8 +230,8 @@ class TestTraceabilityCoverageSurfacing:
     def test_per_requirement_coverage_present(self) -> None:
         cov = load()["traceability_coverage"]
         per = {e["requirement_id"]: e for e in cov["per_requirement"]}
-        assert len(per) == 14
-        for rid in ("REQ-P6", "REQ-P7", "REQ-L6", "REQ-L3", "REQ-L5"):
+        assert len(per) == 12
+        for rid in ("REQ-P7", "REQ-L6", "REQ-L5"):
             assert per[rid]["linked_clause_count"] == 0, f"{rid} unlinked is a fact, not a negative"
         assert per["REQ-L2"]["linked_clause_count"] == 1
         assert per["REQ-L2"]["linked_clause_refs"][0]["atom"] == "new_source_balance"
@@ -247,9 +246,9 @@ class TestTraceabilityCoverageSurfacing:
         # rows, so formalized gains two unlinked rows: formalized 9->11 (9 linked),
         # needs_review 3->1 (P6 only)
         assert by["formalized"] == {"count": 11, "linked": 9, "unlinked": 2}
-        assert by["needs_review"] == {"count": 1, "linked": 0, "unlinked": 1}
-        assert by["unformalized"] == {"count": 2, "linked": 0, "unlinked": 2}
-        assert sorted(cov["unlinked_open_or_unformalized"]) == ["REQ-L3", "REQ-L5", "REQ-P6"]
+        assert "needs_review" not in by
+        assert by["unformalized"] == {"count": 1, "linked": 0, "unlinked": 1}
+        assert sorted(cov["unlinked_open_or_unformalized"]) == ["REQ-L5"]
 
     def test_coverage_never_overclaimed(self) -> None:
         cov = load()["traceability_coverage"]

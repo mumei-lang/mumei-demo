@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.producer_edge_metadata import crosscheck_producer_metadata, validate_emitted_taxonomy_version  # noqa: E402
+from run_decision_rehearsal import is_open_row  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
@@ -171,7 +172,7 @@ EXPECTED_PRODUCER_CLASSES = {
 try:
     _reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     for _row in _reqs.get("requirements", []):
-        if _row.get("status") in ("needs_review", "unformalized"):
+        if is_open_row(_row):
             EXPECTED_PRODUCER_CLASSES[f"decision_packet_{_row['id']}"] = "content_identity"
 except (OSError, json.JSONDecodeError, KeyError):
     pass  # unreadable requirements surface as their own validation errors downstream

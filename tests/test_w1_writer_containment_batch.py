@@ -31,6 +31,7 @@ import generate_decision_packets as gdp  # noqa: E402
 import integrate_decision_packet_edges as ide  # noqa: E402
 import build_migration_trust_report as mtr  # noqa: E402
 import build_starlette_positive_control_report as spc  # noqa: E402
+from migration_decision_fixtures import restore_open_rows  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 SCENARIOS = REPO / "scenarios"
@@ -39,13 +40,14 @@ SCENARIOS = REPO / "scenarios"
 @pytest.fixture()
 def mirror_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Mirror the scenario lanes into tmp_path and point the module-level
-    REPO_ROOT at the mirror: packet content embeds repo-relative paths, so
-    byte-exact comparison against the committed packets requires the same
-    relative layout under the mirrored root."""
+    REPO_ROOT at the mirror. Reopen one consumed row in the test copy so
+    packet writes remain exercised after the last live packet was retired."""
     dest = tmp_path / "repo"
     for lane in gdp.LANES:
         shutil.copytree(SCENARIOS / lane, dest / "scenarios" / lane)
     monkeypatch.setattr(gdp, "REPO_ROOT", dest)
+    restore_open_rows(dest / "scenarios" / "real_migration_ymd2ord", ("R10",))
+    gdp.write_all(dest)
     return dest
 
 
@@ -54,14 +56,15 @@ def mirror_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 # ---------------------------------------------------------------------------
 
 
-def test_packets_write_all_byte_exact_vs_committed(mirror_repo: Path) -> None:
+def test_packets_write_all_byte_exact_vs_open_fixture(mirror_repo: Path) -> None:
     repo = mirror_repo
+    before = {p: p.read_bytes() for p in (repo / "scenarios").rglob("decision_packets/*") if p.is_file()}
+    assert before, "the open fixture must generate packet bytes"
+    for path in before:
+        path.unlink()
     written = gdp.write_all(repo)
     assert written, "non-vacuity: packets must actually be written"
-    for path in written:
-        rel = path.relative_to(repo)
-        committed = SCENARIOS.parents[0] / rel if False else REPO / rel
-        assert path.read_bytes() == committed.read_bytes(), f"byte drift vs committed: {rel}"
+    assert {path: path.read_bytes() for path in written} == before
 
 
 def test_packets_write_all_idempotent(mirror_repo: Path) -> None:
@@ -79,10 +82,11 @@ def test_packets_write_all_replaces_differing_regenerable_bytes(mirror_repo: Pat
     unlike immutable evidence — the non-vacuity contrast of this batch."""
     repo = mirror_repo
     victim = next((repo / "scenarios").rglob("decision_packets/*.json"))
+    expected = victim.read_bytes()
     victim.write_bytes(b"stale-bytes")
     gdp.write_all(repo)
     assert victim.read_bytes() != b"stale-bytes"
-    assert victim.read_bytes() == (REPO / victim.relative_to(repo)).read_bytes()
+    assert victim.read_bytes() == expected
 
 
 def test_packets_write_all_refuses_symlinked_target(mirror_repo: Path, tmp_path: Path) -> None:
@@ -102,8 +106,7 @@ def test_packets_write_all_refuses_symlinked_parent(mirror_repo: Path, tmp_path:
     repo = mirror_repo
     outside = tmp_path / "outside"
     outside.mkdir()
-    lane = next(l for l in gdp.LANES if (repo / "scenarios" / l / "decision_packets").is_dir())
-    packet_dir = repo / "scenarios" / lane / "decision_packets"
+    packet_dir = next((repo / "scenarios").rglob("decision_packets/*.json")).parent
     real_dir = tmp_path / "real_packets"
     shutil.move(str(packet_dir), str(real_dir))
     packet_dir.symlink_to(outside)
