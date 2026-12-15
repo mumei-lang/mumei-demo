@@ -17,11 +17,11 @@ def verifier(tmp_path):
     callee = tmp_path / "ymd2ord.mm"
     shutil.copyfile(SOURCE / callee.name, callee)
 
-    def verify(path):
+    def verify(path, *args):
         report = tmp_path / "report.json"
         report.unlink(missing_ok=True)
         process = subprocess.run(
-            [str(Path(binary).resolve()), "verify", str(path), "--json"],
+            [str(Path(binary).resolve()), "verify", str(path), "--json", *args],
             cwd=tmp_path,
             capture_output=True,
             text=True,
@@ -30,6 +30,10 @@ def verifier(tmp_path):
         assert report.is_file(), process.stdout + process.stderr
         return process, json.loads(report.read_text(encoding="utf-8"))
 
+    certificate = tmp_path / ".proof-cert.json"
+    process, _ = verify(callee, "--proof-cert", "--output", str(certificate))
+    assert_verified(process)
+    assert certificate.is_file()
     return verify
 
 
