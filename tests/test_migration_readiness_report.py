@@ -563,6 +563,24 @@ class TestRequirementClassification:
         reported = [d["requirement_id"] for d in report["unformalized_modeling_limitations"]]
         assert sorted(unformalized) == sorted(reported)
 
+    @pytest.mark.parametrize("row_id", ["R7", "R10"])
+    def test_accepted_unformalized_rows_keep_v0_classifications(self, row_id: str) -> None:
+        lane = "real_migration_ymd2ord"
+        report, problems = gen.build_report(lane)
+        assert not problems
+        requirement = next(r for r in json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
+                           if r["id"] == row_id)
+        assert requirement["decision"].startswith("human decision accept per ")
+        coverage = next(r for r in report["traceability_coverage"]["per_requirement"]
+                        if r["requirement_id"] == f"REQ-{row_id}")
+        assert coverage["status"] == "unformalized"
+        assert coverage["linked_clause_count"] == 0
+        assert coverage["unlink_classification"] == "open_decision_packet_governed"
+        limitation = next(r for r in report["unformalized_modeling_limitations"] if r["requirement_id"] == row_id)
+        assert limitation["decision"] == requirement["decision"]
+        assert row_id not in report["decision_classification_coverage"]["packet_governed_open_rows"]
+        assert row_id in report["decision_classification_coverage"]["closed_vocabulary_classified_rows"]
+
     def test_assumed_rows_explicitly_classified(self) -> None:
         # easter3 has assumed rows — the classification payment never needed
         report = load("real_migration_easter3")

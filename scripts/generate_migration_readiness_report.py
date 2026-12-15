@@ -441,7 +441,6 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     open_business_decisions = []
     unformalized_limitations = []
     assumed_rows = []
-    accepted_unformalized_ids = set()
     for req in requirements_doc.get("requirements") or []:
         status = req.get("status")
         entry = {
@@ -465,9 +464,6 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
                 "note": "OPEN business decision — reviewer-visible, never approval or adequacy evidence",
             })
         if status == "unformalized":
-            accepted = accepted_without_formalization(req)
-            if accepted:
-                accepted_unformalized_ids.add(req["id"])
             unformalized_limitations.append({
                 "requirement_id": req.get("id"),
                 "classification": status,
@@ -475,10 +471,7 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
                 "decision": req.get("decision"),
                 "business_decision": req.get("business_decision"),
                 "rationale": req.get("rationale"),
-                "note": (
-                    "human accept recorded; no formalization or clause-level evidence — never approval or adequacy evidence"
-                    if accepted else "unformalized modeling limitation — bounded-domain restriction, not a business decision; never approval or adequacy evidence"
-                ),
+                "note": "unformalized modeling limitation — bounded-domain restriction, not a business decision; never approval or adequacy evidence",
             })
         if status == "assumed":
             assumed_rows.append({
@@ -576,10 +569,8 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             "approval_state": (tr.get("approval") or {}).get("state"),
         }
         if not clauses:
-            entry["unlink_classification"] = (
-                "accepted_without_formalization"
-                if tr.get("requirement_id", "").removeprefix("REQ-") in accepted_unformalized_ids
-                else UNLINK_CLASSES.get(tr.get("status") or "", "unclassified_unlink_state")
+            entry["unlink_classification"] = UNLINK_CLASSES.get(
+                tr.get("status") or "", "unclassified_unlink_state"
             )
         coverage_per_requirement.append(entry)
         bucket = coverage_by_status.setdefault(tr.get("status") or "unknown", {"count": 0, "linked": 0, "unlinked": 0})
