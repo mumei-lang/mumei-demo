@@ -167,6 +167,11 @@ jobs:
         env:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
         run: python3 -m pytest tests/test_ymd2ord_adjacent_date.py -q
+      - name: Verify Machine-TV pilot sources check every contract clause
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: python3 -m pytest tests/test_machine_tv_pilot_sources.py -q
       - name: Run replay-witness evaluator tests against the release binary
         working-directory: mumei-demo
         env:
