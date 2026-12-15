@@ -57,6 +57,8 @@ validator=(--private-coordinator-dir "$bundle/coordinator")
 
 Distribute only the reviewer-safe material. Keep the coordinator manifest,
 answer key, salt and producer inputs away from the stage 1 reviewer.
+Before collecting real answers, use the
+[Track A intake rehearsal](human-intake-completion-runbook.md#track-a-intake-rehearsal-w8-2).
 
 ### Track A stage 2 — unblinded adjudication, still private
 
@@ -65,10 +67,16 @@ stage 1 session (`$stage1`). Do not substitute an unsealed draft.
 
 ```bash
 python3 scripts/verify_scored_sheet_provenance.py verify --sheet-file "$stage1/sealed-sheet.json" \
-  --session-dir "$stage1"
+  --session-dir "$stage1" &&
 python3 scripts/track_a_adjudication.py generate-adjudication-template \
   --coordinator-dir "$bundle/coordinator" --blinded-verdicts "$stage1/sealed-sheet.json" \
   --output "$stage2_template"
+```
+
+Continue only if verification returned `bound` and template generation
+succeeded. Keep the unblinded template private.
+
+```bash
 workflow=track-a kind=finding-adjudications stage=unblinded-adjudication
 template="$stage2_template"
 packets=()
