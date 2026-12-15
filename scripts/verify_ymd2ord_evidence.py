@@ -436,6 +436,52 @@ def _diff_paths(obj_a, obj_b, path=""):
     return diffs
 
 
+def _replay_post_r11_accepts(root: Path, initial: bytes, live: bytes) -> bytes:
+    if initial == live:
+        return initial
+    from apply_ingested_decision import apply_decided_row_transition
+    from ingest_human_decision import ingest_event, load_policy, strict_loads
+    from run_decision_rehearsal import open_row_ids
+
+    lane = "real_migration_ymd2ord"
+    policy = load_policy(root / "policy" / "authorized_decision_actors.json")
+    proofs_dir = root / "proofs" / "human-decision-application"
+    current = initial
+    for row in ("R7", "R10"):
+        directory = proofs_dir / f"ymd2ord-{row.lower()}-decided"
+        event_bytes = (directory / "external-event.retrieval-recorded.json").read_bytes()
+        event = strict_loads(event_bytes.decode("utf-8"))
+        packet = (directory / "decision-packet.consumed.json").read_bytes()
+        app = strict_loads((directory / "application.json").read_text(encoding="utf-8"))
+        reqs = strict_loads(current.decode("utf-8"))
+        result = ingest_event(event, packet_bytes=packet, open_rows=open_row_ids(reqs), lane=lane, row=row, policy=policy)
+        if result.get("status") != "validated" or result["decision_record"]["decision"] != "accept":
+            raise ValueError(f"{row}: accept event did not validate against its consumed packet")
+        ids = app["input_identities"]
+        if (app["lane"], app["row"], app["decision"]) != (lane, row, "accept") or (
+            ids["event_record_sha256"], ids["packet_sha256"], ids["requirements_sha256"]
+        ) != tuple(hashlib.sha256(data).hexdigest() for data in (event_bytes, packet, current)):
+            raise ValueError(f"{row}: accept application inputs diverge")
+        if strict_loads(packet.decode("utf-8"))["formalization"]["state"] != "absent":
+            raise ValueError(f"{row}: consumed packet does not record absent formalization")
+        verification = app["revalidation"]
+        if (verification["status"], verification["verifier_status"], verification["spec_sha256"]) != (
+            "measured", "success", sha256(root / "scenarios" / lane / "mumei" / "ymd2ord.mm"),
+        ):
+            raise ValueError(f"{row}: accept application is missing spec-bound measured-success revalidation")
+        after, row_changes, doc_changes = apply_decided_row_transition(
+            current.decode("utf-8"), row, "accept", event["event"]["url"], unformalized_accept=True,
+        )
+        current = after.encode()
+        if current != (directory / "requirements.after.json").read_bytes() or (
+            row_changes, doc_changes
+        ) != (app["row_field_changes"], app["document_field_changes"]):
+            raise ValueError(f"{row}: accept application changes do not match the after-bytes")
+        if current == live:
+            return current
+    raise ValueError("derived requirements bytes do not match the live requirements")
+
+
 def validate_decision_chain_extension(root: Path) -> dict:
     """Validate that post-epoch divergence of the live traceability from the
     frozen post-epoch snapshot is exactly the recorded decision application —
@@ -527,14 +573,13 @@ def validate_decision_chain_extension(root: Path) -> dict:
     import hashlib as _hl
     after_digest = _hl.sha256(requirements_after_bytes).hexdigest()
     try:
-        current_req_digest = _hl.sha256((fixture / "requirements.json").read_bytes()).hexdigest()
-    except OSError:
-        current_req_digest = None
-        problems.append("live requirements.json unreadable")
-    if after_digest != current_req_digest:
-        problems.append("application requirements.after.json digest does not match live requirements bytes — post-application drift or fabricated transition")
+        live_requirements = (fixture / "requirements.json").read_bytes()
+        live_after = _replay_post_r11_accepts(root, requirements_after_bytes, live_requirements)
+    except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
+        live_after = requirements_after_bytes
+        problems.append(f"application requirements.after.json digest does not match live requirements bytes — {exc}")
     pinned = (current.get("provenance") or {}).get("requirements_sha256")
-    if pinned != after_digest:
+    if pinned != _hl.sha256(live_after).hexdigest():
         problems.append("live traceability requirements digest pin does not match the application after-bytes digest")
     try:
         packet_doc = json.loads(packet_bytes)
@@ -572,8 +617,9 @@ def validate_decision_chain_extension(root: Path) -> dict:
 
     if problems:
         return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "; ".join(problems)[:500]}
+    later_accepts = " plus the recorded accepts without formalization" if _hl.sha256(live_after).hexdigest() != after_digest else ""
     return {"name": name, "edge_class": edge_class, "status": "established",
-            "detail": "post-epoch divergence is exactly the recorded R11 narrow_domain decision application — confirmatory narrow, status transition only, no hidden edits; internal consistency only, never approval/correctness/adequacy"}
+            "detail": f"post-epoch divergence is exactly the recorded R11 narrow_domain decision application{later_accepts} — no hidden edits; internal consistency only, never approval/correctness/adequacy"}
 
 
 def verify_certificate(root: Path) -> dict:

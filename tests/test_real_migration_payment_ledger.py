@@ -48,7 +48,7 @@ solver_required = pytest.mark.skipif(_mumei() is None, reason="mumei binary unav
 def test_pack_digests_are_current() -> None:
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.payment-ledger-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 13  # +spec_refinement_candidates (#531), +readiness_report (#539), +3 decision_packet edges (#546, 7 before the P1/L2/P7/L6 packets were consumed by the 2026-12-04/05 decision applications)
+    assert len(pack["artifacts"]) == 10  # no live packet edges remain
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"], artifact["id"]
@@ -71,13 +71,12 @@ def test_business_decision_rows_stay_needs_review() -> None:
     # (mumei-demo#583) and L6 via the 2026-12-05 accept (mumei-demo#584) — recorded
     # business/domain decisions, never laundering; P6 remains open and must stay
     # needs_review
-    for rid in ("P6",):
-        assert statuses[rid] == "needs_review", f"{rid} laundered to {statuses[rid]}"
+    assert statuses["P6"] == "rejected"
     assert statuses["L2"] == "formalized", "L2 was decided accept per the retrieval-recorded human decision"
     assert statuses["P7"] == "formalized", "P7 was decided accept per the retrieval-recorded human decision (mumei-demo#583)"
     assert statuses["L6"] == "formalized", "L6 was decided accept per the retrieval-recorded human decision (mumei-demo#584)"
-    for rid in ("L3", "L5"):
-        assert statuses[rid] == "unformalized"
+    assert statuses["L3"] == "rejected"
+    assert statuses["L5"] == "unformalized"
     for rid in ("X1", "X2", "X3", "X4"):
         assert statuses[rid] == "rejected"
 
@@ -108,7 +107,7 @@ def test_traceability_links_target_real_atoms() -> None:
 def test_traceability_covers_all_requirement_rows() -> None:
     reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
-    row_ids = {r["id"] for r in reqs["requirements"] if not r["id"].startswith("X")}
+    row_ids = {r["id"] for r in reqs["requirements"] if r["status"] != "rejected"}
     trace_ids = {r["requirement_id"].replace("REQ-", "") for r in doc["requirements"]}
     assert row_ids == trace_ids, f"dropped or invented rows: {row_ids ^ trace_ids}"
 
@@ -294,7 +293,7 @@ def test_business_rows_not_laundered_by_metadata() -> None:
     requirement statuses or approval states."""
     reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     statuses = {r["id"]: r["status"] for r in reqs["requirements"]}
-    assert statuses["P6"] == "needs_review"
+    assert statuses["P6"] == "rejected"
     assert statuses["P7"] == "formalized"  # decided accept 2026-12-05 (mumei-demo#583) — never laundering
     assert statuses["L6"] == "formalized"  # decided accept 2026-12-05 (mumei-demo#584) — never laundering
     trace = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
@@ -408,8 +407,7 @@ def test_spec_validation_current_wired_in_pack():
     # validation evidence can never upgrade approval: business rows stay open
     matrix = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     rows = matrix.get("requirements", matrix if isinstance(matrix, list) else [])
-    open_rows = [r for r in rows if isinstance(r, dict) and r.get("status") == "needs_review"]
-    assert open_rows, "needs_review business rows must remain open — validation never approves"
+    assert next(r for r in rows if r["id"] == "L5")["status"] == "unformalized"
 
 
 def test_no_reviewer_attributed_decisions_v1() -> None:
@@ -431,8 +429,7 @@ def test_open_decision_rows_unendorsed_pattern_v1() -> None:
     open_rows = [r for r in reqs["requirements"] if r.get("business_decision", "").startswith("OPEN")]
     # P1/L2 left the OPEN set via the 2026-12-04 human decision accepts
     # (mumei-demo#570/#575), P7/L6 via the 2026-12-05 accepts (mumei-demo#583/#584);
-    # P6 remains open
-    assert len(open_rows) >= 1, "P6 carries an open business decision"
+    assert not open_rows, "P6 reject closed the last open business decision"
     for row in open_rows:
         assert row["status"] == "needs_review", \
             f"{row['id']} has an open business decision but status {row['status']} — adequacy laundering"
@@ -530,7 +527,7 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     expected_keys = {"L1", "L2", "L3", "L4", "L5", "L6", "P1", "P2", "P3", "P4",
                      "P5", "P6", "P7", "P8", "X1", "X2", "X3", "X4"}
 
-    current = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    current = json.loads(_pre_final_decisions())
     cur_rows = {r["id"]: r for r in current["requirements"]}
     assert set(cur_rows) == expected_keys, "requirement row key set must not change"
     for rid, expected in baseline_row_digests.items():
@@ -592,6 +589,11 @@ class TestP1PostDecisionState:
         start, end = span
         row_text = text[start:end]
         for c in reversed(art["row_field_changes"]):
+            if c["before"] is None:
+                inserted = f', "{c["field"]}": "' + ap._escape_json_string(c["after"], text) + '"'
+                assert row_text.count(inserted) == 1
+                row_text = row_text.replace(inserted, "", 1)
+                continue
             new_row, old_value = ap._replace_field_value(row_text, c["field"], c["before"], text)
             assert new_row is not None, f"reversal of {c['field']} failed — chain broken"
             assert old_value == c["after"], f"current value diverges from {row_id}'s enumerated after — hidden edit in the chain"
@@ -610,7 +612,7 @@ class TestP1PostDecisionState:
         l6_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l6" / "application.json").read_text(encoding="utf-8"))
         p7_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p7" / "application.json").read_text(encoding="utf-8"))
         l2_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "application.json").read_text(encoding="utf-8"))
-        text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+        text = _pre_final_decisions()
         post_p7 = self._reverse_application(text, "L6", l6_art)
         post_l2 = self._reverse_application(post_p7, "P7", p7_art)
         reconstructed = self._reverse_application(post_l2, "L2", l2_art)
@@ -661,6 +663,20 @@ class TestP1PostDecisionState:
         assert art["row"] == "P1"
 
 
+def _pre_final_decisions() -> str:
+    text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+    proofs = ROOT / "proofs" / "human-decision-application"
+    for row in ("L5", "L3", "P6"):
+        proof = proofs / f"payment-ledger-{row.lower()}-decided"
+        application = json.loads((proof / "application.json").read_bytes())
+        assert text.encode() == (proof / "requirements.after.json").read_bytes()
+        assert application["status"] == "applied_to_copy"
+        assert application["revalidation"]["verifier_status"] == "success"
+        text = TestP1PostDecisionState._reverse_application(text, row, application)
+        assert hashlib.sha256(text.encode()).hexdigest() == application["input_identities"]["requirements_sha256"]
+    return text
+
+
 class TestL2PostDecisionState:
     # the L2 human decision accept (mumei-demo#575, issuecomment-7412894255) was
     # applied 2026-12-04 sequentially after P1 — same pins as the P1 post-decision
@@ -674,7 +690,7 @@ class TestL2PostDecisionState:
         # reproduce L2's after-state byte-exactly — verifying both landings at once
         l6_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l6" / "application.json").read_text(encoding="utf-8"))
         p7_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p7" / "application.json").read_text(encoding="utf-8"))
-        text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+        text = _pre_final_decisions()
         post_p7 = TestP1PostDecisionState._reverse_application(text, "L6", l6_art)
         reconstructed = TestP1PostDecisionState._reverse_application(post_p7, "P7", p7_art)
         l2_after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "requirements.after.json").read_text(encoding="utf-8")
@@ -742,7 +758,7 @@ class TestP7PostDecisionState:
         # reversing L6's enumerated exact field changes on the CURRENT lane bytes must
         # reproduce P7's after-state byte-exactly — verifying both landings at once
         l6_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l6" / "application.json").read_text(encoding="utf-8"))
-        text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+        text = _pre_final_decisions()
         reconstructed = TestP1PostDecisionState._reverse_application(text, "L6", l6_art)
         p7_after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p7" / "requirements.after.json").read_text(encoding="utf-8")
         assert reconstructed == p7_after, \
@@ -821,7 +837,7 @@ class TestP6DeferPostDecisionState:
         # this verifies both the defer's no-mutation property AND the P7 landing at once
         l6_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l6" / "application.json").read_text(encoding="utf-8"))
         p7_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p7" / "application.json").read_text(encoding="utf-8"))
-        text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+        text = _pre_final_decisions()
         post_p7 = TestP1PostDecisionState._reverse_application(text, "L6", l6_art)
         reconstructed = TestP1PostDecisionState._reverse_application(post_p7, "P7", p7_art)
         after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "requirements.after.json").read_text(encoding="utf-8")
@@ -829,7 +845,7 @@ class TestP6DeferPostDecisionState:
             "a defer must never mutate lane bytes — reversing L6's then P7's changes on the current lane must byte-equal the defer after-state"
 
     def test_p6_packet_retained_open_not_retired(self) -> None:
-        assert (FIXTURE / "decision_packets" / "P6.json").is_file(), "defer never retires the packet — future decisions remain possible"
+        assert not (FIXTURE / "decision_packets" / "P6.json").exists(), "the subsequent reject consumes the packet"
         art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "application.json").read_text(encoding="utf-8"))
         assert art["decision"] == "defer"
         assert art["row_field_changes"] == [], "a defer enumerates zero row field changes — no status transition exists"
@@ -847,7 +863,7 @@ class TestP6DeferPostDecisionState:
 
     def test_p6_remains_open_in_readiness(self) -> None:
         rep = json.loads((FIXTURE / "readiness_report.json").read_text(encoding="utf-8"))
-        assert any(e.get("requirement_id") == "P6" for e in rep.get("open_business_decisions", [])), "a defer keeps the row open for future decisions"
+        assert not any(e.get("requirement_id") == "P6" for e in rep.get("open_business_decisions", []))
 
     def test_p6_artifact_carries_no_approval_vocabulary(self) -> None:
         art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "application.json").read_text(encoding="utf-8"))
@@ -869,7 +885,7 @@ class TestL6PostDecisionState:
         # application. when the next byte-changing decision lands this pin MUST migrate
         # to the chain-reversal form (see the P7/L2 pin migrations for the pattern)
         after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-l6" / "requirements.after.json").read_bytes()
-        real = (FIXTURE / "requirements.json").read_bytes()
+        real = _pre_final_decisions().encode()
         assert after == real, "copied-lane after-state must byte-match the real lane landing"
 
     def test_l6_packet_retired_bytes_preserved(self) -> None:

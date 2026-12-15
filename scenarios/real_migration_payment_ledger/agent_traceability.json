@@ -1,14 +1,14 @@
 {
   "provenance": {
     "curated_source": "scenarios/real_migration_payment_ledger/requirements.json",
-    "requirements_sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9",
+    "requirements_sha256": "edee9f99a9c657b83a4a1d8ce7de8921dd24dbdc08e15ec15180c4cb140aa004",
     "kind": "agent_authored_fixture",
-    "note": "Requirement rows and clause links authored against payment_ledger.mm; statuses mirror requirements.json exactly. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance \u2014 no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event \u2014 their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
+    "note": "Requirement rows and clause links authored against payment_ledger.mm; statuses mirror requirements.json exactly. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance — no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event — their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
     "relabeling_event": {
       "audit": "docs/analysis/2026-12-03-traceability-approval-provenance-audit.md",
       "date": "2026-12-03",
       "previous_kind": "reviewer-curated",
-      "reason": "fabricated human-review provenance corrected explicitly \u2014 never silent history rewriting"
+      "reason": "fabricated human-review provenance corrected explicitly — never silent history rewriting"
     }
   },
   "requirements": [
@@ -91,16 +91,6 @@
       "approval": {
         "state": "unreviewed"
       },
-      "extracted_text": "remainder ownership/distribution policy",
-      "linked_clauses": [],
-      "rationale": "business decision a verifier cannot make",
-      "requirement_id": "REQ-P6",
-      "status": "needs_review"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
       "extracted_text": "rounding policy for shares and fees",
       "linked_clauses": [],
       "rationale": "truncation formalized as host-faithful, not endorsed",
@@ -152,16 +142,6 @@
       "rationale": "preconditioned variant implemented as deliberate refinement; overdraft legality itself is an open business decision",
       "requirement_id": "REQ-L2",
       "status": "formalized"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "accounts exist before transfer",
-      "linked_clauses": [],
-      "rationale": "string-keyed dynamic state outside honest .mm domain",
-      "requirement_id": "REQ-L3",
-      "status": "unformalized"
     },
     {
       "approval": {

@@ -98,12 +98,13 @@ BOUNDARY_MARKER = "no recorded human decision exists"
 BOUNDARY_SCOPED = "no recorded human decision exists for the rows still recorded open/pending"
 
 
-def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
+def apply_decided_row_transition(text: str, row: str, decision: str, url: str, *, unformalized_accept: bool = False):
     """Byte-exact transition of a decided row inside requirements.json bytes:
-    status flip plus canonical honest rewording of any pre-decision
+    status transition plus canonical honest rewording of any pre-decision
     decision/business_decision content fields (leaving OPEN/pending text beside a
-    formalized status would be a stale contradiction). Never inserts keys, never
-    touches other rows, never uses approval/adequacy vocabulary. Also scopes the
+    formalized status would be a stale contradiction). An accept without
+    formalization inserts a decision field if needed. Never touches other rows
+    or claims approval or adequacy. Also scopes the
     document-level evidence_boundary marker to the rows still open when present.
     Returns (new_text, row_field_changes, document_field_changes) or raises
     ValueError — callers fail closed."""
@@ -118,19 +119,21 @@ def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
     obj, _ = dec.raw_decode(text, start)
     old_status = obj.get("status")
     new_status = {"accept": "formalized", "reject": "rejected", "narrow_domain": "formalized", "reformulate": "formalized"}.get(decision)
+    if unformalized_accept:
+        new_status = "unformalized"
     if new_status is None:
         raise ValueError(f"decision {decision!r} carries no decided-status transition")
 
     new_row, old = _replace_field_value(row_text, "status", new_status, text)
     if new_row is None:
         raise ValueError(f"row {row} status field absent or non-string — fail closed")
-    changes.append({"row": row, "field": "status", "before": old, "after": new_status,
-                    "reason": "decision transition"})
+    if old != new_status:
+        changes.append({"row": row, "field": "status", "before": old, "after": new_status,
+                        "reason": "decision transition"})
     row_text = new_row
 
     decided_wording = (
-        f"human decision {decision} per {url} — business/domain decision record only; "
-        "never correctness, adequacy, approval, or semantic-equivalence evidence"
+        f"human decision {decision} per {url}{rd.RECORDED_DECISION_SUFFIX}"
     )
     business_wording = (
         f"DECIDED — human decision {decision} recorded; business/domain decision record only, "
@@ -138,6 +141,11 @@ def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
     )
     for field, wording in (("decision", decided_wording), ("business_decision", business_wording)):
         new_row, old = _replace_field_value(row_text, field, wording, text)
+        if new_row is None and unformalized_accept and field == "decision":
+            if field in obj:
+                raise ValueError("unformalized row decision must be a string")
+            pos = len(row_text.rstrip()[:-1].rstrip())
+            new_row = row_text[:pos] + ', "decision": "' + _escape_json_string(wording, text) + '"' + row_text[pos:]
         if new_row is not None and old != wording:
             changes.append({"row": row, "field": field, "before": old, "after": wording,
                             "reason": "pre-decision OPEN/pending content would contradict the decided status — canonical honest rewording, never approval/adequacy vocabulary"})
@@ -155,6 +163,21 @@ def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
     # plus the boundary marker — verified by the caller's downstream validation
     json.loads(new_text)
     return new_text, changes, doc_changes
+
+
+def _has_formalization(packet_bytes: bytes, trace_path: Path, row: str) -> bool:
+    packet = ihd.strict_loads(packet_bytes.decode("utf-8"))
+    state = packet["formalization"]["state"]
+    if state not in ("absent", "agent_proposed_unendorsed"):
+        raise ValueError(f"unexpected packet formalization state {state!r}")
+    trace = ihd.strict_loads(trace_path.read_text(encoding="utf-8"))
+    matches = [r for r in trace["requirements"] if r["requirement_id"] == f"REQ-{row}"]
+    if len(matches) != 1:
+        raise ValueError(f"traceability row {row} absent or ambiguous")
+    clauses = matches[0].get("linked_clauses")
+    if not isinstance(clauses, list) or not all(isinstance(c, dict) and isinstance(c.get("atom"), str) and c["atom"] for c in clauses):
+        raise ValueError(f"invalid linked clauses for traceability row {row}")
+    return state != "absent" and bool(clauses)
 
 
 def _classify_copy_mutations(before: dict, after: dict) -> dict:
@@ -217,12 +240,19 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         return {"schema": SCHEMA, "status": "not_established", "problems": ["decision packet absent — a decision answers exact packet bytes, fail closed"]}
 
     all_rows = {r["id"] for r in reqs_doc.get("requirements", []) if isinstance(r.get("id"), str)}
-    ingestion = ihd.ingest_event(event, packet_bytes=packet_path.read_bytes(), open_rows=open_rows, lane=lane, row=row, policy=policy, all_rows=all_rows)
+    packet_bytes = packet_path.read_bytes()
+    input_identities["packet_sha256"] = _sha256(packet_bytes)
+    input_identities["requirements_sha256"] = before["requirements.json"]
+    ingestion = ihd.ingest_event(event, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane, row=row, policy=policy, all_rows=all_rows)
     if ingestion["status"] != "validated":
         return {"schema": SCHEMA, "status": "not_established", "problems": ingestion.get("problems", []), "ingestion": {k: v for k, v in ingestion.items() if k != "decision_record"}}
     record = ingestion["decision_record"]
 
     decision = record["decision"]
+    try:
+        unformalized_accept = decision == "accept" and not _has_formalization(packet_bytes, lane_dir / "agent_traceability.json", row)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"schema": SCHEMA, "status": "not_established", "problems": [f"formalization evidence unreadable: {exc}"]}
     with tempfile.TemporaryDirectory(prefix="human-decision-apply-") as tmp:
         work = Path(tmp) / "lane_copy"
         shutil.copytree(lane_dir, work, ignore=shutil.ignore_patterns(".mumei"))
@@ -247,7 +277,9 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             never an approximation the real lane must fix up afterwards."""
             cur = copy_reqs_path.read_text(encoding="utf-8")
             try:
-                new_text, changes, doc_changes = apply_decided_row_transition(cur, row, decision, decision_url)
+                new_text, changes, doc_changes = apply_decided_row_transition(
+                    cur, row, decision, decision_url, unformalized_accept=unformalized_accept,
+                )
             except ValueError as exc:
                 problems.append(str(exc))
                 return False
@@ -358,7 +390,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     return {"schema": SCHEMA, "status": "not_established", "problems": problems}
                 copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
                 target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
-                new_status = {"accept": "formalized", "reject": "rejected"}.get(decision, "formalized")
+                new_status = target["status"]
                 # honest wording: "edited spec" only when spec bytes actually changed —
                 # confirmatory narrow and accept/reject leave spec bytes untouched
                 spec_bytes_changed = any(
@@ -367,7 +399,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     if f.get("spec_file") and (lane_dir / "mumei" / f["spec_file"]).is_file()
                 )
                 revalidated_surface = "edited spec" if spec_bytes_changed else "copied spec"
-                refinement_actions.append(f"{row}: status {before_status_edit} -> {new_status} — {revalidated_surface} re-validated by the real verifier (finite internal-consistency measurement only)")
+                transition = "accept recorded without formalization" if unformalized_accept else f"status {before_status_edit} -> {new_status}"
+                refinement_actions.append(f"{row}: {transition} — {revalidated_surface} re-validated by the real verifier (finite internal-consistency measurement only)")
                 for c in row_field_changes:
                     if c["field"] != "status":
                         refinement_actions.append(f"{row}: field {c['field']} updated — {c['reason']}")
@@ -439,8 +472,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                 "measurement_isolation": "verification ran in a throwaway copy — verifier build artifacts never entered the state copy, so any files_changed/copy_additions entry is a real pipeline anomaly, never measurement noise",
             }
 
-        copy_rows = copy_reqs.get("requirements", [])
-        still_open = sorted(r["id"] for r in copy_rows if r.get("status") in rd.OPEN_STATUSES)
+        still_open = sorted(rd.open_row_ids(copy_reqs))
         readiness_diff = {
             "before_open_rows": sorted(rd.open_row_ids(reqs_doc)),
             "after_open_rows": still_open,

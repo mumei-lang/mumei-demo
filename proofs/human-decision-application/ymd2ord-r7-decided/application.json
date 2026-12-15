@@ -1,0 +1,77 @@
+{
+  "schema": "mumei-demo.human-decision-application/v0",
+  "status": "applied_to_copy",
+  "report_only": true,
+  "lane": "real_migration_ymd2ord",
+  "row": "R7",
+  "decision": "accept",
+  "event_record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "input_identities": {
+    "event_record_sha256": "e0293fb937b17e06681395cc2e0ca46919d3a16bc85151f8cba8ca02091d05fc",
+    "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+    "actor_policy_schema": "mumei-demo.decision-actor-policy/v0",
+    "authorized_actors": [
+      "AkiraTamai"
+    ],
+    "packet_sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
+    "requirements_sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6"
+  },
+  "verifier_binary": {
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "sha256": "c76e8d084c3c79c7451c8ceeafc85ebf1b20c866240d7ae59a9f2355790dd679"
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "real_lane_untouched": true,
+  "refinement_actions": [
+    "R7: accept recorded without formalization \u2014 copied spec re-validated by the real verifier (finite internal-consistency measurement only)",
+    "R7: field decision updated \u2014 pre-decision OPEN/pending content would contradict the decided status \u2014 canonical honest rewording, never approval/adequacy vocabulary"
+  ],
+  "row_field_changes": [
+    {
+      "row": "R7",
+      "field": "decision",
+      "before": null,
+      "after": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence",
+      "reason": "pre-decision OPEN/pending content would contradict the decided status \u2014 canonical honest rewording, never approval/adequacy vocabulary"
+    }
+  ],
+  "document_field_changes": [],
+  "cross_row_effects": [],
+  "defer": null,
+  "copy_mutation_proof": null,
+  "narrowing": null,
+  "reformulation": null,
+  "spec_edit": null,
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "per_file": [
+      {
+        "spec_file": "ymd2ord.mm",
+        "verifier_status": "success",
+        "spec_sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+      }
+    ],
+    "note": "re-validation of the copied spec \u2014 finite verifier output, never correctness evidence; every edited file must verify for measured success",
+    "spec_sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+    "spec_unchanged": true
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "R10",
+      "R7"
+    ],
+    "after_open_rows": [
+      "R10"
+    ],
+    "row_status_change": {
+      "row": "R7",
+      "before": "unformalized",
+      "after": "unformalized"
+    }
+  },
+  "boundary": "application evidence for a copied lane \u2014 even a verified human decision is a business/domain decision record only: never approval, correctness, production or business adequacy, or semantic-equivalence evidence. Real-lane closure requires the same pipeline with a real qualifying external event and is a separate operational act"
+}

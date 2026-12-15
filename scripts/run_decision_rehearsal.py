@@ -50,13 +50,32 @@ def lane_digests(lane_dir: Path) -> dict[str, str]:
 
 
 OPEN_STATUSES = {"needs_review", "unformalized"}
+RECORDED_ACCEPT_PREFIX = "human decision accept per "
+RECORDED_DECISION_SUFFIX = (
+    " — business/domain decision record only; "
+    "never correctness, adequacy, approval, or semantic-equivalence evidence"
+)
+
+
+def accepted_without_formalization(row: dict) -> bool:
+    decision = row.get("decision")
+    if row.get("status") != "unformalized" or not isinstance(decision, str):
+        return False
+    if not decision.startswith(RECORDED_ACCEPT_PREFIX) or not decision.endswith(RECORDED_DECISION_SUFFIX):
+        return False
+    url = decision[len(RECORDED_ACCEPT_PREFIX):-len(RECORDED_DECISION_SUFFIX)]
+    return any(vdr._valid_provenance_url(url, kind) for kind in vdr.HUMAN_PROVENANCE_KINDS)
+
+
+def is_open_row(row: dict) -> bool:
+    return row.get("status") in OPEN_STATUSES and not accepted_without_formalization(row)
 
 
 def open_row_ids(reqs_doc: dict) -> set[str]:
     """Open rows a decision may target: both needs_review and unformalized.
     Decision packets exist for both statuses — treating unformalized rows as
     closed would silently reject legitimate decisions."""
-    return {r["id"] for r in reqs_doc.get("requirements", []) if r.get("status") in OPEN_STATUSES}
+    return {r["id"] for r in reqs_doc.get("requirements", []) if is_open_row(r)}
 
 
 def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output_dir: Path) -> dict:
@@ -203,8 +222,7 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
             else:
                 refinement_actions.append(f"{row}: re-validation not measured-success — row stays open (rehearsal)")
 
-        copy_rows = copy_reqs.get("requirements", [])
-        still_open = sorted(r["id"] for r in copy_rows if r.get("status") in OPEN_STATUSES)
+        still_open = sorted(open_row_ids(copy_reqs))
         classification_diff = {
             "before_open_rows": sorted(open_row_ids(reqs_doc)),
             "after_open_rows": still_open,

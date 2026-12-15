@@ -16,6 +16,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import integrate_decision_packet_edges as I  # noqa: E402
+from migration_decision_fixtures import PROOFS, copy_open_lane, restore_open_rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 EASTER3 = ROOT / "scenarios" / "real_migration_easter3"
@@ -318,10 +319,10 @@ class TestNegativeApprovalShapedPacketContent:
         import sys
         sys.path.insert(0, "scripts")
         count = 0
-        from pathlib import Path as P
-        for f in sorted(P("scenarios").glob("real_migration_*/decision_packets/*.json")):
-            lane = f.parent.parent.name.replace("real_migration_", "")
-            probs = I.validate_packet_bytes(json.loads(f.read_text()), lane, f.stem)
+        for f in sorted(PROOFS.glob("*/decision-packet.consumed.json")):
+            packet = json.loads(f.read_text())
+            lane = packet["lane"].removeprefix("real_migration_")
+            probs = I.validate_packet_bytes(packet, lane, packet["requirement_id"])
             assert not probs, (str(f), probs)
             count += 1
         # >= 5 after FIVE consumed-packet retirements: ymd2ord R11
@@ -382,7 +383,7 @@ class TestNegativeClassificationLaundering:
         reqs = json.loads(reqs_path.read_text())
         victim = None
         for row in reqs["requirements"]:
-            if row.get("status") in I.OPEN_STATUSES:
+            if I.rd.is_open_row(row):
                 row["status"] = "formalized"
                 victim = row["id"]
                 break
@@ -417,7 +418,7 @@ class TestNegativeClassificationLaundering:
 
 
 class TestCompletenessMatrixAdditive:
-    def test_review_preparation_dimension_present_and_producer_declared(self):
+    def test_review_preparation_dimension_present_and_producer_declared(self, tmp_path):
         import evidence_completeness_matrix as M
         for lane, lane_dir in M.LANES.items():
             cells = M.lane_cells(lane_dir)
@@ -425,11 +426,11 @@ class TestCompletenessMatrixAdditive:
             # post-decision state: easter3 has zero open rows — honestly
             # not_established, nothing prepared nothing claimed; lanes with
             # open rows keep producer_declared review preparation
-            if lane == "easter3":
-                assert rp["status"] == "not_established", f"{lane}: {rp}"
-            else:
-                assert rp["status"] == "producer_declared", f"{lane}: {rp}"
-                assert rp["independence"] == "producer_declared"
+            assert rp["status"] == "not_established", f"{lane}: {rp}"
+        opened = copy_open_lane(tmp_path, "real_migration_ymd2ord", ("R10",))
+        rp = M.lane_cells(opened)["review_preparation"]
+        assert rp["status"] == "producer_declared"
+        assert rp["independence"] == "producer_declared"
 
     def test_business_approval_unchanged_not_established(self):
         import evidence_completeness_matrix as M
@@ -497,12 +498,14 @@ class TestProducerMetadataExpectations:
     def test_negative_packet_overclaim_detected_in_shared_crosscheck(self, tmp_path):
         from scripts.producer_edge_metadata import crosscheck_producer_metadata
         import check_payment_ledger_golden_path as P
-        pack = json.loads((ROOT / "scenarios" / "real_migration_payment_ledger" / "evidence" / "pack.json").read_text())
+        lane = copy_open_lane(tmp_path, "real_migration_payment_ledger", ("P6",))
+        pack = load_pack(lane)
         for edge in packet_edges(pack):
             edge["producer_classification"] = "semantic_equality"
         variant = tmp_path / "pack.json"
         variant.write_text(json.dumps(pack))
-        errors, _notes = crosscheck_producer_metadata(variant, P.EXPECTED_PRODUCER_CLASSES)
+        expected = {**P.EXPECTED_PRODUCER_CLASSES, "decision_packet_P6": "content_identity"}
+        errors, _notes = crosscheck_producer_metadata(variant, expected)
         assert any("producer_overclaim" in e and "decision_packet" in e for e in errors)
 
 
@@ -524,7 +527,10 @@ class TestPacketIdentityBinding:
         import shutil
         dest = tmp_path / name
         shutil.copytree(lane_dir, dest)
-        _reinject_predecision_packet(dest if "dest" in dir() else lane_dir)
+        if name == "real_migration_ymd2ord":
+            restore_open_rows(dest, ("R7", "R10"))
+        else:
+            _reinject_predecision_packet(dest)
         return dest
 
     def _realign_digest(self, lane_dir, row_id):

@@ -5,7 +5,7 @@
     {
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
-      "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6",
+      "sha256": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1",
       "edge_class": "content_identity",
       "producer_classification": "content_identity"
     },
@@ -66,7 +66,7 @@
     {
       "id": "agent_fixture_traceability",
       "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
-      "sha256": "6ede3466415c27aaf0901725e60291e7e5f221bd3b97bca3d74bfbbc6ba1376a",
+      "sha256": "b74e72cdfd6905d4c638ab750201a1cb7d98a571922456932fcb77bd7812a63f",
       "edge_class": "content_identity",
       "role": "agent_fixture_traceability",
       "adoption_evidence": false,
@@ -102,7 +102,7 @@
     {
       "id": "spec_validation_after_epoch_refinement_reqlinked",
       "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
-      "sha256": "c178eaecda03f1ef51fcbbac7f2edb3883be63b1865e1c9e7366a4fa6278291a",
+      "sha256": "f3eae96d2c3f015e19bdbf7884a6c37a67aba4f439c4eea9645f206313766957",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
       "producer_metadata_note": "post-hoc regeneration of the after-epoch validation with requirement traceability input \u2014 internal-consistency evidence only, never approval or adequacy"
@@ -110,7 +110,7 @@
     {
       "id": "spec_refinement_candidates",
       "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
-      "sha256": "52ecf0f568444ffc2d125e135e5b8a68e0a08d580cd9f1fbb33b4ffa3bd1c85d",
+      "sha256": "7e37497521bef491423781b06aeefc0b3462c5bb9c1a40017af40c8213304925",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
       "producer_metadata_note": "deterministic report-only refinement candidates derived from the lane validation artifact \u2014 unreviewed review prompts, never adopted, never approval/correctness/adequacy evidence, never proof a validation warning was resolved"
@@ -146,40 +146,10 @@
     {
       "id": "readiness_report",
       "path": "scenarios/real_migration_ymd2ord/readiness_report.json",
-      "sha256": "40367d1f96491f573ef7a29a86564de7f3ecb8bdc9b000d4d5e70cc41ad0c0f3",
+      "sha256": "6ad4cde85c387b6c77d590f198e3488135742c805272274715e326cfba866e7a",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
       "producer_metadata_note": "deterministic readiness packaging over digest-pinned lane evidence \u2014 ready_for_human_review is reviewer-ready packaging only, never approval/correctness/adequacy; open business decisions stay visible"
-    },
-    {
-      "id": "decision_packet_R10",
-      "path": "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
-      "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
-    },
-    {
-      "id": "decision_packet_R7",
-      "path": "scenarios/real_migration_ymd2ord/decision_packets/R7.json",
-      "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",

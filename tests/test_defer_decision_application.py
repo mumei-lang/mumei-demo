@@ -18,12 +18,20 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import apply_ingested_decision as aid  # noqa: E402
+from migration_decision_fixtures import copy_open_lane  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LANE = "real_migration_payment_ledger"
 ROW = "P6"
 FIXTURE = ROOT / "rehearsal" / "payment-ledger-p6-defer" / "external-event.fixture.json"
 LANE_DIR = ROOT / "scenarios" / LANE
+
+
+@pytest.fixture(autouse=True)
+def open_lane(tmp_path, monkeypatch):
+    lane = copy_open_lane(tmp_path, LANE, (ROW,))
+    monkeypatch.setattr(sys.modules[__name__], "LANE_DIR", lane)
+    monkeypatch.setattr(aid, "ROOT", tmp_path)
 
 
 def _mumei():
@@ -158,7 +166,8 @@ class TestDeferHappyPath:
         assert out["status"] == "applied_to_copy", "accept after defer must still be possible — packet retained"
         after = json.loads((tmp_path / "out2" / "requirements.after.json").read_text())
         row = next(r for r in after["requirements"] if r["id"] == ROW)
-        assert row["status"] == "formalized", "the deferred row can still be decided later"
+        assert row["status"] == "unformalized", "a later accept does not invent missing clause links"
+        assert ROW not in out["readiness_diff"]["after_open_rows"], "the deferred row can still be decided later"
 
 
 class TestDeferVerifierGate:

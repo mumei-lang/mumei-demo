@@ -14,20 +14,19 @@
   "decision_classification_coverage": {
     "closed_vocabulary_classified_rows": [
       "R1",
+      "R10",
       "R11",
       "R2",
       "R3",
       "R4",
       "R5",
       "R6",
+      "R7",
       "R8",
       "R9"
     ],
     "note": "every requirement carries either a decision packet (open rows) or a closed-vocabulary status classification \u2014 vacuous classifications prohibited; uncovered rows are never hidden. Coverage accounting only, never approval, correctness, or adequacy evidence",
-    "packet_governed_open_rows": [
-      "R10",
-      "R7"
-    ],
+    "packet_governed_open_rows": [],
     "requirements_total": 11,
     "uncovered_rows": []
   },
@@ -70,22 +69,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "52ecf0f568444ffc2d125e135e5b8a68e0a08d580cd9f1fbb33b4ffa3bd1c85d"
+      "sha256": "7e37497521bef491423781b06aeefc0b3462c5bb9c1a40017af40c8213304925"
     },
     "requirements": {
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
       "resolved": true,
-      "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6"
+      "sha256": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1"
     },
     "traceability": {
       "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
       "resolved": true,
-      "sha256": "6ede3466415c27aaf0901725e60291e7e5f221bd3b97bca3d74bfbbc6ba1376a"
+      "sha256": "b74e72cdfd6905d4c638ab750201a1cb7d98a571922456932fcb77bd7812a63f"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
       "resolved": true,
-      "sha256": "c178eaecda03f1ef51fcbbac7f2edb3883be63b1865e1c9e7366a4fa6278291a"
+      "sha256": "f3eae96d2c3f015e19bdbf7884a6c37a67aba4f439c4eea9645f206313766957"
     }
   },
   "lane": "real_migration_ymd2ord",
@@ -308,7 +307,7 @@
         "linked_clause_refs": [],
         "requirement_id": "REQ-R7",
         "status": "unformalized",
-        "unlink_classification": "open_decision_packet_governed"
+        "unlink_classification": "accepted_without_formalization"
       },
       {
         "approval_state": "unreviewed",
@@ -332,7 +331,7 @@
         "linked_clause_refs": [],
         "requirement_id": "REQ-R10",
         "status": "unformalized",
-        "unlink_classification": "open_decision_packet_governed"
+        "unlink_classification": "accepted_without_formalization"
       },
       {
         "approval_state": "unreviewed",
@@ -354,8 +353,8 @@
     {
       "business_decision": null,
       "classification": "unformalized",
-      "decision": null,
-      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence",
+      "note": "human accept recorded; no formalization or clause-level evidence \u2014 never approval or adequacy evidence",
       "rationale": "The current single-output contract does not express a two-input relational property; covered as finite host/model observations in this slice.",
       "requirement": "adjacent valid dates differ by one epoch day",
       "requirement_id": "R7"
@@ -363,8 +362,8 @@
     {
       "business_decision": null,
       "classification": "unformalized",
-      "decision": null,
-      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/811#issuecomment-7723038122 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence",
+      "note": "human accept recorded; no formalization or clause-level evidence \u2014 never approval or adequacy evidence",
       "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.",
       "requirement": "boolean inputs are excluded or intentionally accepted as integers",
       "requirement_id": "R10"

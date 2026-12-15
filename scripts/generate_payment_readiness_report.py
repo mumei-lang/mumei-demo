@@ -30,6 +30,8 @@ import json
 import sys
 from pathlib import Path
 
+from run_decision_rehearsal import accepted_without_formalization
+
 ROOT = Path(__file__).resolve().parents[1]
 LANE = ROOT / "scenarios" / "real_migration_payment_ledger"
 OUTPUT = LANE / "readiness_report.json"
@@ -221,7 +223,11 @@ def build_report() -> tuple[dict, list[str]]:
                 "decision": req.get("decision"),
                 "business_decision": req.get("business_decision"),
                 "rationale": req.get("rationale"),
-                "note": "unformalized modeling limitation — bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+                "note": (
+                    "human accept recorded; no formalization or clause-level evidence — never approval or adequacy evidence"
+                    if accepted_without_formalization(req) else
+                    "unformalized modeling limitation — bounded-domain restriction, not a business decision; never approval or adequacy evidence"
+                ),
             })
 
     # --- evidence separation

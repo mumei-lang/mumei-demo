@@ -14,12 +14,11 @@ import tempfile
 from pathlib import Path
 
 import evidence_containment as ec
+from run_decision_rehearsal import OPEN_STATUSES, is_open_row
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SCHEMA = "mumei-demo.human-decision-packet/v0"
-
-OPEN_STATUSES = {"needs_review", "unformalized"}
 
 LANES = [
     "real_migration_easter3",
@@ -130,7 +129,7 @@ def _canonical(obj) -> bytes:
 
 def open_rows(lane_dir: Path) -> list[dict]:
     data = json.loads((lane_dir / "requirements.json").read_text())
-    return [r for r in data["requirements"] if r.get("status") in OPEN_STATUSES]
+    return [r for r in data["requirements"] if is_open_row(r)]
 
 
 def build_references(lane: str, lane_dir: Path) -> list[dict]:

@@ -3,6 +3,7 @@
 import hashlib
 import os
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -507,6 +508,18 @@ class TestAcceptRejectVerifierGate:
     GATE_LANE = "real_migration_ymd2ord"
     GATE_ROW = "R10"
 
+    @pytest.fixture(autouse=True)
+    def open_gate_lane(self, tmp_path, monkeypatch):
+        source = ROOT / "scenarios" / self.GATE_LANE
+        lane = tmp_path / "scenarios" / self.GATE_LANE
+        shutil.copytree(source, lane)
+        prior = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r10"
+        shutil.copyfile(prior / "requirements.after.json", lane / "requirements.json")
+        packet_dir = lane / "decision_packets"
+        packet_dir.mkdir(exist_ok=True)
+        (packet_dir / "R10.json").write_text(json.dumps({"formalization": {"state": "absent"}}))
+        monkeypatch.setattr(ad, "ROOT", tmp_path)
+
     def _event(self, tmp_path, decision="accept"):
         cmd = {
             "schema": "mumei-demo.human-decision-command/v0",
@@ -539,7 +552,7 @@ class TestAcceptRejectVerifierGate:
         return str(script)
 
     def _real_requirements_bytes(self):
-        return (ROOT / "scenarios" / self.GATE_LANE / "requirements.json").read_bytes()
+        return (ad.ROOT / "scenarios" / self.GATE_LANE / "requirements.json").read_bytes()
 
     def test_accept_verifier_failure_row_stays_open(self, tmp_path):
         fake = self._fake_verifier(tmp_path, '{"status": "failed"}')
@@ -576,14 +589,36 @@ class TestAcceptRejectVerifierGate:
         assert row["status"] != "rejected", "a row never closes rejected on failed verification either"
         assert (tmp_path / "out" / "requirements.after.json").read_bytes() == self._real_requirements_bytes()
 
-    def test_accept_measured_success_applies_transition(self, tmp_path):
+    @pytest.mark.parametrize(
+        ("packet_state", "links", "expected"),
+        [
+            ("absent", [{"atom": "ymd2ord"}], "unformalized"),
+            ("agent_proposed_unendorsed", [], "unformalized"),
+            ("agent_proposed_unendorsed", [{"atom": "ymd2ord"}], "formalized"),
+        ],
+    )
+    def test_accept_measured_success_applies_transition(self, tmp_path, packet_state, links, expected):
         mumei = os.environ.get("MUMEI_BIN") or str(ROOT.parent / "mumei" / "target" / "debug" / "mumei")
         if not Path(mumei).is_file():
             pytest.skip("mumei binary unavailable")
+        lane = ad.ROOT / "scenarios" / self.GATE_LANE
+        packet = lane / "decision_packets" / "R10.json"
+        packet.write_text(json.dumps({"formalization": {"state": packet_state}}))
+        trace_file = lane / "agent_traceability.json"
+        trace = json.loads(trace_file.read_text())
+        next(r for r in trace["requirements"] if r["requirement_id"] == "REQ-R10")["linked_clauses"] = links
+        trace_file.write_text(json.dumps(trace))
         out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), mumei, tmp_path / "out")
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
         row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
-        assert row["status"] == "formalized", "measured success must transition — the gate is not a blanket refusal"
+        assert row["status"] == expected
+        assert self.GATE_ROW not in out["readiness_diff"]["after_open_rows"]
+        if expected == "unformalized":
+            assert "human decision accept per " in row["decision"]
+            shutil.copyfile(tmp_path / "out" / "requirements.after.json", lane / "requirements.json")
+            refused = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), mumei, tmp_path / "replay")
+            assert refused["status"] == "not_established"
+            assert any("not an open row" in p for p in refused["problems"])
         art = json.loads((tmp_path / "out" / "application.json").read_text())
         # accept never edits spec bytes — the honest wording is copied-spec revalidation
         assert "copied spec re-validated" in " ".join(art["refinement_actions"])

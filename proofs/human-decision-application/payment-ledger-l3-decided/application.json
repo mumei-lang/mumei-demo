@@ -1,0 +1,76 @@
+{
+  "schema": "mumei-demo.human-decision-application/v0",
+  "status": "applied_to_copy",
+  "report_only": true,
+  "lane": "real_migration_payment_ledger",
+  "row": "L3",
+  "decision": "reject",
+  "event_record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "input_identities": {
+    "event_record_sha256": "b64ea02ad9469f561b5244fcdfc8563fcd6c6ee47e2d7662c89ff1f0f5119233",
+    "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+    "actor_policy_schema": "mumei-demo.decision-actor-policy/v0",
+    "authorized_actors": [
+      "AkiraTamai"
+    ],
+    "packet_sha256": "20ab15eeb2b73a7214bb0241109f97f6d2b6384aee25d4fc2e22c986443ec0ad",
+    "requirements_sha256": "fadcf57329c3767dd0043a4b373be3b320fc1786c26ae82b788743ea450fa996"
+  },
+  "verifier_binary": {
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "sha256": "c76e8d084c3c79c7451c8ceeafc85ebf1b20c866240d7ae59a9f2355790dd679"
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "real_lane_untouched": true,
+  "refinement_actions": [
+    "L3: status unformalized -> rejected \u2014 copied spec re-validated by the real verifier (finite internal-consistency measurement only)"
+  ],
+  "row_field_changes": [
+    {
+      "row": "L3",
+      "field": "status",
+      "before": "unformalized",
+      "after": "rejected",
+      "reason": "decision transition"
+    }
+  ],
+  "document_field_changes": [],
+  "cross_row_effects": [],
+  "defer": null,
+  "copy_mutation_proof": null,
+  "narrowing": null,
+  "reformulation": null,
+  "spec_edit": null,
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "per_file": [
+      {
+        "spec_file": "payment_ledger.mm",
+        "verifier_status": "success",
+        "spec_sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
+      }
+    ],
+    "note": "re-validation of the copied spec \u2014 finite verifier output, never correctness evidence; every edited file must verify for measured success",
+    "spec_sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+    "spec_unchanged": true
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "L3",
+      "L5"
+    ],
+    "after_open_rows": [
+      "L5"
+    ],
+    "row_status_change": {
+      "row": "L3",
+      "before": "unformalized",
+      "after": "rejected"
+    }
+  },
+  "boundary": "application evidence for a copied lane \u2014 even a verified human decision is a business/domain decision record only: never approval, correctness, production or business adequacy, or semantic-equivalence evidence. Real-lane closure requires the same pipeline with a real qualifying external event and is a separate operational act"
+}

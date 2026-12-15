@@ -22,9 +22,17 @@ import ingest_human_decision as ihd  # noqa: E402
 import reformulate as rf  # noqa: E402
 import run_decision_rehearsal as rd  # noqa: E402
 import validate_decision_record as vdr  # noqa: E402
+from migration_decision_fixtures import consumed_packet, copy_open_lane  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LANE = "real_migration_ymd2ord"
+
+
+@pytest.fixture(autouse=True)
+def open_lane(tmp_path, monkeypatch):
+    copy_open_lane(tmp_path, LANE, ("R10",))
+    monkeypatch.setattr(aid, "ROOT", tmp_path)
+    monkeypatch.setattr(rd, "ROOT", tmp_path)
 
 
 def _find_mumei_bin():
@@ -73,7 +81,7 @@ def _record(decision="reformulate", revised=None):
         "rationale": "the requires ordering is restated in the house style for readability",
         "affected_rows": [],
         "authority": {"class": "agent-authored-rehearsal"},
-        "packet_binding": {"packet_sha256": hashlib.sha256((ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes()).hexdigest()},
+        "packet_binding": {"packet_sha256": hashlib.sha256(consumed_packet(LANE, "R10").read_bytes()).hexdigest()},
     }
     if revised is not None:
         rec["revised_clauses"] = revised
@@ -165,17 +173,17 @@ class TestCommandV2Extraction:
 class TestRecordValidation:
     def test_reformulate_without_clauses_fails_closed(self):
         rec = _record()
-        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes(), open_rows={"R10"}, lane=LANE)
+        problems = vdr.validate_record(rec, packet_bytes=consumed_packet(LANE, "R10").read_bytes(), open_rows={"R10"}, lane=LANE)
         assert any("revised_clauses" in p for p in problems)
 
     def test_clauses_with_wrong_decision_fail_closed(self):
         rec = _record(decision="accept", revised=list(REVISED))
-        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes(), open_rows={"R10"}, lane=LANE)
+        problems = vdr.validate_record(rec, packet_bytes=consumed_packet(LANE, "R10").read_bytes(), open_rows={"R10"}, lane=LANE)
         assert any("schema/decision mismatch" in p or "revised_clauses present" in p for p in problems)
 
     def test_valid_reformulate_record_passes(self):
         rec = _record(revised=list(REVISED))
-        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes(), open_rows={"R10"}, lane=LANE)
+        problems = vdr.validate_record(rec, packet_bytes=consumed_packet(LANE, "R10").read_bytes(), open_rows={"R10"}, lane=LANE)
         assert problems == []
 
 
@@ -257,7 +265,7 @@ class TestRehearsalIntegration:
         assert "no strengthening guarantee" in blob
 
     def test_real_lane_bytes_untouched(self, tmp_path):
-        lane_dir = ROOT / "scenarios" / LANE
+        lane_dir = aid.ROOT / "scenarios" / LANE
         before = rd.lane_digests(lane_dir)
         rec = _record(revised=list(REVISED))
         rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
@@ -288,7 +296,7 @@ class TestApplyPathIntegration:
         assert row["status"] == "unformalized"
 
     def test_apply_real_lane_bytes_untouched(self, tmp_path):
-        lane_dir = ROOT / "scenarios" / LANE
+        lane_dir = aid.ROOT / "scenarios" / LANE
         before = rd.lane_digests(lane_dir)
         self._apply(tmp_path, list(REVISED))
         assert rd.lane_digests(lane_dir) == before

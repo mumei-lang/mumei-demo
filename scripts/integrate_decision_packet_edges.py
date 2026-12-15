@@ -39,10 +39,9 @@ import sys
 from pathlib import Path
 
 import evidence_containment as ec
+import run_decision_rehearsal as rd
 
 ROOT = Path(__file__).resolve().parents[1]
-
-OPEN_STATUSES = {"needs_review", "unformalized"}
 
 LANES = {
     "easter3": ROOT / "scenarios" / "real_migration_easter3",
@@ -155,7 +154,7 @@ def load_json(path: Path):
 
 def open_row_ids(lane_dir: Path) -> list[str]:
     data = load_json(lane_dir / "requirements.json")
-    return sorted(r["id"] for r in data["requirements"] if r.get("status") in OPEN_STATUSES)
+    return sorted(rd.open_row_ids(data))
 
 
 def expected_packet_entries(lane: str, lane_dir: Path) -> tuple[list[dict], list[str]]:

@@ -16,6 +16,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import build_migration_trust_report as mtr  # noqa: E402
+from migration_decision_fixtures import copy_open_lane  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1] / "scenarios"
 LANES = list(mtr.LANES)
@@ -23,11 +24,14 @@ LANE = "real_migration_easter3"
 YMD = "real_migration_ymd2ord"
 
 
-def mirror_lane(tmp_path: Path, lane: str = LANE) -> Path:
+def mirror_lane(tmp_path: Path, lane: str = LANE, *, open_packets: bool = True) -> Path:
     """Copy the whole scenarios root minimal-needed: one lane is enough for
     lane-scoped tests since paths resolve lane-internally."""
     dest = tmp_path / "scenarios"
-    shutil.copytree(ROOT / lane, dest / lane)
+    if open_packets and lane == YMD:
+        copy_open_lane(tmp_path, lane, ("R7", "R10"))
+    else:
+        shutil.copytree(ROOT / lane, dest / lane)
     return dest
 
 
@@ -456,16 +460,16 @@ class TestPacketCoverageBinding:
         # file-only fabrication (no pack entry) must still fail — fabricated inclusion
         assert "pack_presence:decision_packet_R999" in lr["digest_edges_failed"]
 
-    def test_open_rows_require_packet_presence_on_honest_lanes(self):
+    def test_open_rows_require_packet_presence_on_honest_lanes(self, tmp_path):
         # non-vacuity: lanes with open rows have packet presence edges, all passing.
         # post-decision: easter3 has zero open rows (R2 decided accept per the real
         # external decision) — zero packet edges there is correct, non-vacuity is
         # asserted across the lane set: at least one lane must exercise the surface
         exercised = 0
-        for lane in LANES:
-            lr = lane_report(mtr.build_report(ROOT, [lane]), lane)
+        for root, lane in [(ROOT, lane) for lane in LANES] + [(mirror_lane(tmp_path, YMD, open_packets=True), YMD)]:
+            lr = lane_report(mtr.build_report(root, [lane]), lane)
             packet_edges = [e for e in lr["edges"] if e["name"].startswith("pack_presence:decision_packet_")]
-            open_rows = [r for r in json.loads((ROOT / lane / "requirements.json").read_text())["requirements"] if r["status"] in ("needs_review", "unformalized")]
+            open_rows = [r for r in json.loads((root / lane / "requirements.json").read_text())["requirements"] if mtr.is_open_row(r)]
             if not open_rows:
                 assert not packet_edges, f"{lane}: no open rows — no packet edges expected"
                 continue
@@ -623,12 +627,12 @@ class TestOutputShape:
         rc = mtr.main(["--root", str(ROOT), "--lane", "real_migration_nope"])
         assert rc == 2
 
-    def test_decision_packet_pattern_classifies_all_lane_packets(self):
+    def test_decision_packet_pattern_classifies_all_lane_packets(self, tmp_path):
         # ymd2ord/payment have multiple decision packets — every one must match
         # the pinned pattern rather than drifting unclassified
         exercised = 0
-        for lane in LANES:
-            lr = lane_report(mtr.build_report(ROOT, [lane]), lane)
+        for root, lane in [(ROOT, lane) for lane in LANES] + [(mirror_lane(tmp_path, YMD, open_packets=True), YMD)]:
+            lr = lane_report(mtr.build_report(root, [lane]), lane)
             packet_edges = [e for e in lr["edges"] if e["name"].startswith("pack_content:decision_packet_")]
             # post-decision: easter3 has zero packets (consumed/retired) — skip
             # lanes with no packet surface, assert non-vacuity across the set
