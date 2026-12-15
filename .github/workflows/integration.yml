@@ -160,8 +160,13 @@ jobs:
         env:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
         run: |
-          python3 -m pip install pytest cryptography
+          python3 -m pip install pytest cryptography PyYAML
           python3 -m pytest tests/test_output_equivalence.py -q
+      - name: Check the erosion workflow template against the release binary
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: python3 -m pytest tests/test_erosion_ci_workflow.py -q
       - name: Verify the bounded ymd2ord R7 relation
         working-directory: mumei-demo
         env:
