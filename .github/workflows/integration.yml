@@ -162,6 +162,11 @@ jobs:
         run: |
           python3 -m pip install pytest cryptography
           python3 -m pytest tests/test_output_equivalence.py -q
+      - name: Verify the bounded ymd2ord R7 relation
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: python3 -m pytest tests/test_ymd2ord_adjacent_date.py -q
       - name: Run replay-witness evaluator tests against the release binary
         working-directory: mumei-demo
         env:
