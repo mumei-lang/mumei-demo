@@ -91,7 +91,7 @@
         "id": "verify_e2e",
         "name": "Z3 E2E Test Suite",
         "repo": "mumei",
-        "command": "{mumei_bin} verify {mumei_repo}/tests/test_settlement.mm",
+        "command": "python3 {root_dir}/scripts/verify_with_std_proof.py settlement {mumei_repo}/tests/test_settlement.mm",
         "expected_exit": 0,
         "expected_patterns": [
           "Verification passed"

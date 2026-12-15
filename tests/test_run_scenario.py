@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
+
+from scripts.verify_with_std_proof import verify_with_std_proof
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "run_scenario.sh"
 
@@ -17,6 +20,46 @@ def _load_runner() -> dict:
     namespace: dict = {"__name__": "test_run_scenario"}
     exec(compile(text[start:end], str(SCRIPT), "exec"), namespace)
     return namespace
+
+
+@pytest.mark.parametrize("proof_failure", [None, 0, 4], ids=["proven", "missing-cert", "proof-error"])
+def test_verify_with_std_proof_only_runs_consumer_with_fresh_bundle(
+    tmp_path, monkeypatch, capsys, proof_failure,
+):
+    monkeypatch.setenv("MUMEI_BIN", "test-mumei")
+    monkeypatch.setenv("MUMEI_REPO", str(tmp_path))
+    monkeypatch.setenv("MUMEI_STD_PATH", str(tmp_path / "std"))
+    monkeypatch.setenv("MUMEI_PROOF_BUNDLE", "stale.json")
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        if len(calls) == 1:
+            assert "MUMEI_PROOF_BUNDLE" not in kwargs["env"]
+            assert args[:4] == ["test-mumei", "verify", str(tmp_path / "std" / "sample.mm"), "--json"]
+            assert "--proof-cert" in args
+            if proof_failure is None:
+                Path(args[args.index("--output") + 1]).touch()
+            return subprocess.CompletedProcess(args, proof_failure or 0, "", "")
+        if len(calls) == 2:
+            assert Path(args[1]) == tmp_path / "scripts" / "bundle_std_certs.py"
+            assert (Path(args[args.index("--certs-dir") + 1]) / "sample.proof.json").is_file()
+            Path(args[args.index("--output") + 1]).touch()
+            return subprocess.CompletedProcess(args, 0, "", "")
+        assert args == ["test-mumei", "verify", "consumer.mm", "--json"]
+        assert kwargs["env"]["MUMEI_PROOF_BUNDLE"] == calls[1][-1]
+        assert Path(calls[1][-1]).is_file()
+        return subprocess.CompletedProcess(args, 1)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    result = verify_with_std_proof("sample", ["consumer.mm", "--json"])
+    assert result == (proof_failure or 1)
+    if proof_failure is None:
+        assert len(calls) == 3
+        assert not Path(calls[1][-1]).exists()
+    else:
+        assert len(calls) == 1
+        assert "Could not generate an import proof for sample.mm" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
