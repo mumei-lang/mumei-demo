@@ -129,3 +129,62 @@ Existing terminal and manual I1 workflows still work. A generic I1 evidence
 seal is not proof a workflow validator was run. Neither path can issue
 `human_approved`, accept an `auto_provisional` record, or authorize deployment.
 A sealed release sheet also grants no release execution or signing authority.
+
+## Track A intake rehearsal (W8-2)
+
+From the repository root, rehearse without any real packets, respondent
+answers, or external services:
+
+```bash
+python3 -m pytest tests/test_i2_manual_terminal_wizard.py -q -k track_a_intake_rehearsal
+```
+
+The test generates a separate synthetic bundle in pytest scratch space.
+Starting from its generated blank stage 1 template, it opens an I1 challenge
+and starts the wizard with the matching blinded packets. It checks that
+`finish` and `prepare` reject missing answers without writing a draft or
+intake evidence, and that the blank sheet cannot generate a stage 2 template.
+Only in that isolated fixture, the test submits scripted answers under
+`rehearsal-only`, validates them against the fixture's coordinator inputs,
+and seals with a test statement that does **not** declare independence.
+It verifies the exact sealed bytes, checks that a different coordinator
+bundle refuses them, then generates and opens the still-blank stage 2
+template with the matching stage 1 provenance. It also checks that the wrong
+prior directory and missing stage 2 answers are refused.
+
+The rehearsal starts both stages, but captures no human verdict and runs no
+scoring. Never copy fixture answers, statements, seals, or keys into a real
+session. A fixture seal binds bytes only; it is not evidence of humanity,
+independence, detector accuracy, correctness, or production acceptance.
+W8-1 stays pending until independent reviewers supply actual judgments.
+
+### When real stage 1 answers arrive
+
+1. Use the exact [prepared 29-packet distribution](analysis/2026-12-11-track-a-adjudication-distribution-readiness.md)
+   and its matching private coordinator bundle. Open a fresh private session
+   as in the [operator guide](human-intake-operator-guide.md#track-a-stage-1--blinded)
+   and bind its **untouched** blank template and all 29 reviewer packet files
+   (not the zip or answer key). Keep the coordinator files, answers and
+   both sessions off public channels.
+2. Collect only the respondent's answers using a supported private channel.
+   For terminal intake, run the wizard, finish the draft, and export the
+   transcript as in [step 2](#2-collect-only-the-respondents-answers).
+   A blank sheet is a template, not a transcript; if any answers are missing,
+   resume intake instead of filling them in or marking it complete.
+3. Follow [steps 3 and 4](#3-validate-and-present-the-digest) with
+   `--private-coordinator-dir "$bundle/coordinator"`. Use the indexes
+   returned by `prepare` and the respondent's separate statement bound to
+   the presented digest. Keep the complete stage 1 session, not just the
+   sheet. If validation refuses the bundle, recheck the pinned template,
+   packet bytes and coordinator inputs; if attestation is missing or
+   mismatched, stop before unblinding.
+4. Follow the [stage 2 commands](human-intake-operator-guide.md#track-a-stage-2--unblinded-adjudication-still-private)
+   with that stage 1 directory as `stage1` and a fresh private output path.
+   **Require `bound` before generating the stage 2 template.** The template
+   generator validates the sheet against the bundle; it does not verify the
+   intake seal itself. Create a fresh stage 2 session using the same handle
+   and packets, the new template, and the digest of stage 1
+   `provenance.json`. Supply `--prior-session-dir "$stage1"` at wizard
+   start and in stage 2 `prepare`/`attest`. A failed provenance or
+   carryover check is a stop condition; don't regenerate or edit sealed
+   inputs to make the check pass.

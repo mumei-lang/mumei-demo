@@ -101,7 +101,7 @@ def _fixture_inputs(tmp_path: Path, positive_rows: int = 1) -> tuple[Path, Path]
     return proof, repo_root
 
 
-def _generate(tmp_path: Path, positive_rows: int = 1) -> tuple[Path, dict, dict]:
+def _generate(tmp_path: Path, positive_rows: int = 1, *, salt: str = "ab" * 32) -> tuple[Path, dict, dict]:
     proof, repo_root = _fixture_inputs(tmp_path, positive_rows)
     output = tmp_path / "out"
     code = ta.main(
@@ -114,7 +114,7 @@ def _generate(tmp_path: Path, positive_rows: int = 1) -> tuple[Path, dict, dict]
             "--output-dir",
             str(output),
             "--salt",
-            "ab" * 32,
+            salt,
         ]
     )
     assert code == 0

@@ -518,8 +518,8 @@ def fill_t7_answers(fixture, capsys, verdict="approve_spec_change", rationale="s
     assert answer(fixture, capsys, "sheet.not_packet_author_attestation", "true")[0] == 0
 
 
-def fill_tracka_blinded_answers(fixture, capsys):
-    assert answer(fixture, capsys, "sheet.reviewer_id", PSEUDONYM)[0] == 0
+def fill_tracka_blinded_answers(fixture, capsys, reviewer=PSEUDONYM):
+    assert answer(fixture, capsys, "sheet.reviewer_id", reviewer)[0] == 0
     for index in range(len(fixture["template"]["packets"])):
         assert answer(fixture, capsys, f"packets.{index}.review_duration_seconds", "300")[0] == 0
         assert answer(fixture, capsys, f"packets.{index}.notes", "synthetic notes")[0] == 0
@@ -1018,6 +1018,109 @@ def test_completion_track_a_private_stages(tmp_path, capsys):
     machine_rows = [row for packet in json.loads(sheet)["packets"] for row in packet["machine_findings"]]
     assert machine_rows
     assert all(row["adjudication"] == "uncertain" for row in machine_rows)
+
+
+def _open_track_a_rehearsal(session, template, packet_paths, capsys, *, prior=None):
+    fixture = {
+        "session_dir": session,
+        "template_path": template,
+        "template": json.loads(template.read_bytes()),
+        "input_paths": packet_paths,
+    }
+    packet_args = [arg for path in packet_paths for arg in ("--input-artifact", str(path))]
+    rc, out, _ = run_cli(["binding-digest", "--template", str(template), *packet_args], capsys)
+    assert rc == 0, out
+    kind, stage = ("blinded-verdicts", "blinded") if prior is None else (
+        "finding-adjudications", "unblinded-adjudication",
+    )
+    init_args = []
+    if prior is not None:
+        fixture["prior_dir"] = prior
+        init_args = ["--prior-stage-provenance-sha256", sha((prior / "provenance.json").read_bytes())]
+    session.mkdir(mode=0o700)
+    assert completion._i1(
+        session, "init", "--workflow", "track-a", "--sheet-kind", kind, "--review-stage", stage,
+        "--reviewer-pseudonym", "rehearsal-only", "--cohort-binding-sha256",
+        json.loads(out)["cohort_binding_sha256"], *init_args,
+    )["status"] == "challenge_issued"
+    return fixture
+
+
+def _assert_blank_track_a_rehearsal(fixture, coordinator, capsys, *, prior=None):
+    session = fixture["session_dir"]
+    rc, out, _ = finish_session(fixture, capsys)
+    assert rc == 1 and json.loads(out)["validation_scope"] == "unfinished"
+    question = _completion(fixture, capsys, "question")
+    transcript = session.parent / f"{session.name}-empty-transcript.json"
+    write_json(transcript, {
+        **{key: question[key] for key in ("schema", "question_set_sha256", "generated_at_utc")},
+        "answers": [],
+    })
+    prior_args = () if prior is None else ("--prior-session-dir", prior)
+    refused = _completion(
+        fixture, capsys, "prepare", "--transcript", transcript, "--private-coordinator-dir", coordinator,
+        *prior_args, rc=1,
+    )
+    assert refused["reason"] == f"missing answer for {question['question']['question_id']}"
+    assert {path.name for path in session.iterdir()} == {"challenge.json", wiz.STATE_FILENAME}
+
+
+def test_track_a_intake_rehearsal(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(wiz, "_utcnow", hi.now_utc)
+    bundle, manifest, _ = generate_track_a(tmp_path / "rehearsal-only")
+    other_bundle, _, _ = generate_track_a(tmp_path / "different-packet-set", salt="cd" * 32)
+    capsys.readouterr()
+    coordinator = bundle / "coordinator"
+    reviewer = bundle / "reviewer"
+    packet_paths = sorted((reviewer / "packets").glob("*.json"))
+    stage1_template = reviewer / "blinded-verdicts-template.json"
+    stage2_template = tmp_path / "rehearsal-stage2.json"
+
+    def unblind(sheet, private_dir=coordinator):
+        rc = wiz._ta.main([
+            "generate-adjudication-template", "--coordinator-dir", str(private_dir),
+            "--blinded-verdicts", str(sheet), "--output", str(stage2_template),
+        ])
+        return rc, capsys.readouterr()
+
+    stage1 = tmp_path / "rehearsal-stage1"
+    blinded = _open_track_a_rehearsal(stage1, stage1_template, packet_paths, capsys)
+    assert start_session(blinded, capsys)[0] == 0
+    _assert_blank_track_a_rehearsal(blinded, coordinator, capsys)
+    rc, out = unblind(stage1_template)
+    assert rc == 2 and "completion_declaration is not true" in out.err
+    assert not stage2_template.exists()
+
+    fill_tracka_blinded_answers(blinded, capsys, reviewer="rehearsal-only")
+    sheet_bytes = _completion_roundtrip(
+        blinded, capsys, "manual-terminal", validator_opts=("--private-coordinator-dir", coordinator),
+    )
+    sealed = stage1 / "sealed-sheet.json"
+    assert sealed.read_bytes() == sheet_bytes
+    verify_args = completion.provenance.build_parser().parse_args([
+        "verify", "--sheet-file", str(sealed), "--session-dir", str(stage1),
+    ])
+    assert verify_args.func(verify_args) == 0
+    assert json.loads(capsys.readouterr().out)["verdict"] == "bound"
+    rc, out = unblind(sealed, other_bundle / "coordinator")
+    assert rc == 2 and "packet order/coverage does not exactly match manifest" in out.err
+    assert not stage2_template.exists()
+
+    assert unblind(sealed)[0] == 0
+    stage2 = tmp_path / "rehearsal-stage2"
+    unblinded = _open_track_a_rehearsal(stage2, stage2_template, packet_paths, capsys, prior=stage1)
+    template = unblinded["template"]
+    assert template["reviewer_id"] == "rehearsal-only"
+    assert template["blinded_verdicts_sha256"] == sha(sheet_bytes)
+    assert template["manifest_sha256"] == sha((coordinator / "manifest.json").read_bytes())
+    assert [row["packet_id"] for row in template["packets"]] == [row["packet_id"] for row in manifest["packets"]]
+    assert template["completion_declaration"] is False
+    findings = [finding for row in template["packets"] for finding in row["machine_findings"]]
+    assert findings and all(finding["adjudication"] == finding["rationale"] == "" for finding in findings)
+    assert start_session({**unblinded, "prior_dir": tmp_path}, capsys)[0] == 1
+    assert not (stage2 / wiz.STATE_FILENAME).exists()
+    assert start_session(unblinded, capsys)[0] == 0
+    _assert_blank_track_a_rehearsal(unblinded, coordinator, capsys, prior=stage1)
 
 
 def test_completion_t7_private_cohort(tmp_path, capsys):
