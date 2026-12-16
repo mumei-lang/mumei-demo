@@ -16,11 +16,11 @@ Status: release-candidate handoff only. This document is not a release decision,
 | mumei preparation PR | https://github.com/mumei-lang/mumei/pull/1813 — merged |
 | Import certificate trust fix | https://github.com/mumei-lang/mumei/pull/1815 — merged as `01f0ca94d0a4d29129c0edb18b05adb448808b9c`; CI 8/8 passed |
 | Main sync PR | https://github.com/mumei-lang/mumei/pull/1814 — merged as `b0a7592e5371d3ecf397bd512c617d14fd86f96d`; CI 11/11 passed on the same tree |
-| Devin Review findings on main sync | Both original findings triaged as resolved by the `#1815` fix |
+| Devin Review findings on main sync | Both original findings triaged as resolved by the `#1815` fix; no separate fresh automated review result is available for the final sync head, so the pre-merge CI result and local review are the validation evidence |
 | v0.7.6 decision tooling | https://github.com/mumei-lang/mumei-demo/pull/952 — merged as `cb1d20d4d8961d8da30417eb6b894cb139d34e6a`; https://github.com/mumei-lang/mumei-demo/issues/951 is closed |
 | Independent human evaluation | https://github.com/mumei-lang/mumei-demo/issues/938 remains open and is a non-blocking release deferral, not completed work |
 
-The dry-run release workflow has **not** been run yet. Triggering it from this automation session failed with GitHub `HTTP 403 Resource not accessible by integration`, so a maintainer or another actor with workflow-dispatch permission must run it.
+The dry-run release workflow has **not** been run yet. The preparing automation could not dispatch it because its GitHub integration lacks workflow-dispatch permission, so a maintainer or another actor with that permission must run it.
 
 ## 2. Maintainer step 1 — confirm the candidate and signing key custody
 
@@ -134,6 +134,10 @@ A minimal context template is below. Save it as `context.json` in the private de
 
 Recommended default: keep `additional_prerequisites` empty unless the maintainer explicitly considers migration rows, the separate ymd2ord review, or another open item release-relevant. The v0.7.6 built-in inventory already covers Track A stage 1/2, T7 C2, live Sigsum, and production acceptance. If an operator-added prerequisite is deferred, overall `go` is blocked; built-in non-blocking deferrals do not block `go`, but still require a reason.
 
+The evidence entries above pin review inputs; they do not by themselves prove
+that the dry-run or PR checks passed. The maintainer must inspect those external
+results before recording overall `go`.
+
 Generate the packet and blank sheet:
 
 ```bash
@@ -163,10 +167,12 @@ then records overall `go` or `defer` with its own reason. A terminal intake
 session looks like this:
 
 ```bash
+repo=<mumei-demo-checkout>
+work="$HOME/private/mumei-v076-release-decision"
 packet="$work/packet.json"
 template="$work/blank-sheet.json"
 session="$work/intake-session"
-respondent=<maintainer-handle>
+respondent="<maintainer-handle>"
 packets=(--input-artifact "$packet")
 mkdir -m 700 -- "$session"
 
