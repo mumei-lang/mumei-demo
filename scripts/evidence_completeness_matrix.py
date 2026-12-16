@@ -24,6 +24,7 @@ import json
 import sys
 from pathlib import Path
 
+from native_chain_coverage import STAGES, verify_coverage
 from run_decision_rehearsal import is_open_row, open_row_ids
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -362,11 +363,11 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     return cells
 
 
-def build_matrix() -> dict:
+def build_matrix(native_coverage: dict | None = None) -> dict:
     lanes = {}
     for lane, lane_dir in LANES.items():
         lanes[lane] = lane_cells(lane_dir)
-    return {
+    matrix = {
         "schema": SCHEMA,
         "report_only": True,
         "trust_boundary": (
@@ -377,6 +378,10 @@ def build_matrix() -> dict:
         "dimensions": DIMENSIONS,
         "lanes": lanes,
     }
+    if native_coverage is not None:
+        matrix["schema"] = "mumei-demo.evidence-completeness-matrix/v1"
+        matrix["native_chain_coverage"] = native_coverage
+    return matrix
 
 
 def render_markdown(matrix: dict) -> str:
@@ -404,6 +409,20 @@ def render_markdown(matrix: dict) -> str:
         for dim in matrix["dimensions"]:
             c = cells[dim]
             lines.append(f"- **{dim}** [{c['status']}] {c['detail']}")
+    if "native_chain_coverage" in matrix:
+        native = matrix["native_chain_coverage"]
+        lines += [
+            "", "## Native per-atom coverage", "",
+            f"Matrix SHA-256: `{native['sha256']}` (bundle `{native['matrix']['native_bundle_build_id']}`).",
+            "",
+            "Statuses were recomputed from saved scoped evidence; no verification was replayed.",
+            "",
+            "| atom | " + " | ".join(STAGES) + " |",
+            "|" + "---|" * (len(STAGES) + 1),
+        ]
+        for atom, row in native["matrix"]["atoms"].items():
+            label = atom.replace("|", r"\|").replace("\n", " ").replace("\r", " ")
+            lines.append("| " + " | ".join([label, *(row[stage]["status"] for stage in STAGES)]) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -411,12 +430,40 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", type=Path, help="write the matrix JSON here")
     parser.add_argument("--markdown-out", type=Path, help="write the markdown rendering here")
+    parser.add_argument("--chain-coverage", nargs=2, metavar=("PATH", "SHA256"), help="consume a pinned Mumei per-atom matrix")
+    parser.add_argument("--native-bundle", type=Path, help="native bundle supplying the component snapshots")
+    parser.add_argument("--source", type=Path, help="root source file, with pinned dependencies staged beside it")
+    parser.add_argument("--expected-build-id", help="trusted SHA-256 of native-bundle.json")
+    for flag in ("llvm", "machine", "acceptance"):
+        parser.add_argument(f"--{flag}-evidence", nargs=2, metavar=("PATH", "SHA256"))
     return parser
 
 
 def main() -> int:
-    args = build_parser().parse_args()
-    matrix = build_matrix()
+    parser = build_parser()
+    args = parser.parse_args()
+    dependencies = (args.native_bundle, args.source, args.expected_build_id)
+    reports = (args.llvm_evidence, args.machine_evidence, args.acceptance_evidence)
+    coverage = None
+    if args.chain_coverage:
+        if not all(dependencies):
+            parser.error("--chain-coverage requires --native-bundle, --source and --expected-build-id")
+        path, digest = args.chain_coverage
+
+        def pin(pair):
+            return (Path(pair[0]), pair[1]) if pair else None
+
+        try:
+            checked = verify_coverage(
+                (Path(path), digest), *dependencies,
+                llvm=pin(reports[0]), machine=pin(reports[1]), acceptance=pin(reports[2]),
+            )
+        except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+            parser.error(f"native chain coverage rejected: {exc}")
+        coverage = {"sha256": digest, "matrix": checked}
+    elif any((*dependencies, *reports)):
+        parser.error("native bundle, source and evidence options require --chain-coverage")
+    matrix = build_matrix(coverage)
     text = json.dumps(matrix, indent=2) + "\n"
     if args.json_out:
         args.json_out.write_text(text, encoding="utf-8")

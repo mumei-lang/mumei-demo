@@ -66,6 +66,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.iteration2-classification/v1": "docs/schemas/iteration2-classification-v2.md",
     "mumei-demo.iteration2-classification/v2": "docs/schemas/iteration2-classification-v2.md",
     "mumei-demo.iteration2-candidate-registry/v0": "docs/schemas/iteration2-candidate-registry-v0.md",    "mumei-demo.evidence-completeness-matrix/v0": "docs/schemas/evidence-completeness-matrix-v0.md",
+    "mumei-demo.evidence-completeness-matrix/v1": "docs/schemas/evidence-completeness-matrix-v1.md",
     "mumei-demo.evidence-regressions/v1": "docs/schemas/evidence-regressions-v1.md",
     "mumei-demo.fixed-alarm-regression/v1": "docs/schemas/fixed-alarm-regression-v1.md",
     "mumei-demo.output-equivalence-coverage/v1": "docs/schemas/output-equivalence-coverage-v1.md",

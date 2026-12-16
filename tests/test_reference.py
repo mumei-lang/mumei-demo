@@ -308,7 +308,10 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/generate_refinement_candidates.py": ["--check"],
         "scripts/check_easter3_golden_path.py": ["--output"],
         "scripts/check_payment_ledger_golden_path.py": ["--output"],
-        "scripts/evidence_completeness_matrix.py": ["--json-out", "--markdown-out"],
+        "scripts/evidence_completeness_matrix.py": [
+            "--json-out", "--markdown-out", "--chain-coverage", "--native-bundle", "--source",
+            "--expected-build-id", "--llvm-evidence", "--machine-evidence", "--acceptance-evidence",
+        ],
         "scripts/measure_llm_contract_mutation_survival.py": ["--results", "--mumei-bin", "--timeout", "--max-cases", "--max-mutants", "--output"],
         "scripts/measure_replacement_recheck.py": ["--mumei-bin", "--mumei-source-commit", "--out", "--scope"],
         "scripts/validate_iteration2_evaluation_plan.py": ["--report", "--candidate", "--witness-status", "--witness-basis"],
