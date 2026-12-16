@@ -666,6 +666,20 @@ def _answered(answers, question_id):
     return False, None
 
 
+def _release_deferral_blocks_go(packet, prerequisite_id):
+    if packet.get("release") == release.CURRENT_RELEASE:
+        return prerequisite_id not in {item[0] for item in release.REQUIRED_V076}
+    return True
+
+
+def _has_blocking_release_deferral(packet, answers):
+    return any(
+        _answered(answers, f"{row['id']}.decision")[1] == "defer"
+        and _release_deferral_blocks_go(packet, row["id"])
+        for row in packet["prerequisites"]
+    )
+
+
 def _iter_plan_items(driver, template_obj, packet_context, answers):
     """Yield the positional argument tuples of every active-plan question in
     exact plan order — the single structural source for both full plan
@@ -685,12 +699,9 @@ def _iter_plan_items(driver, template_obj, packet_context, answers):
             path = ("overall",) if ident == "overall" else ("prerequisites", ident)
             label = question["prompt"].removesuffix(" Give a reason.")
             choices = question["choices"]
-            if ident == "overall" and any(
-                _answered(answers, f"{row['id']}.decision")[1] == "defer"
-                for row in packet["prerequisites"]
-            ):
+            if ident == "overall" and _has_blocking_release_deferral(packet, answers):
                 choices = ["defer"]
-                label = "Record the overall decision: only defer is available while a prerequisite is deferred."
+                label = "Record the overall decision: only defer is available while a blocking prerequisite is deferred."
             yield (
                 f"{ident}.decision", "enum", label, False, choices,
                 (*path, "decision"), [], ident,
@@ -1350,7 +1361,7 @@ def _clear_draft_and_confirmation(state) -> None:
     state["final_confirmation"] = None
 
 
-def record_answer(state, question_id: str, value) -> None:
+def record_answer(state, question_id: str, value, packet_context=None) -> None:
     """Record one validated answer. Re-entering the exact same JSON value is
     not a change and invalidates nothing."""
     previous = state["answers"].get(question_id)
@@ -1361,10 +1372,10 @@ def record_answer(state, question_id: str, value) -> None:
     if had_value and old_value == value:
         # re-entering the exact same JSON value is not a change
         return
-    invalidate_dependent_answers(state, question_id, old_value, value, is_correction=had_value)
+    invalidate_dependent_answers(state, question_id, old_value, value, is_correction=had_value, packet_context=packet_context)
 
 
-def invalidate_dependent_answers(state, question_id: str, old_value, new_value, is_correction=True) -> None:
+def invalidate_dependent_answers(state, question_id: str, old_value, new_value, is_correction=True, packet_context=None) -> None:
     """Exact invalidation rules:
     1. structural-control edits move newly inapplicable answers to inactive scratch;
     2. changed (corrected) judgment/structural answers invalidate every declaration
@@ -1382,7 +1393,7 @@ def invalidate_dependent_answers(state, question_id: str, old_value, new_value, 
     if is_control or not is_declaration:
         # structural invalidation: answers whose controlling prefix no longer
         # matches the new structural state become inactive.
-        dependents = _structural_dependents(state, question_id, new_value)
+        dependents = _structural_dependents(state, question_id, new_value, packet_context)
         for dep_id in dependents:
             entry = state["answers"].pop(dep_id, None)
             if entry is not None:
@@ -1401,7 +1412,7 @@ def invalidate_dependent_answers(state, question_id: str, old_value, new_value, 
         _clear_draft_and_confirmation(state)
 
 
-def _structural_dependents(state, question_id, new_value) -> list[str]:
+def _structural_dependents(state, question_id, new_value, packet_context=None) -> list[str]:
     """Answers invalidated by a structural-control edit, computed from the
     control semantics of each driver."""
     dependents = []
@@ -1410,7 +1421,10 @@ def _structural_dependents(state, question_id, new_value) -> list[str]:
         and question_id != "overall.decision" and new_value == "defer"
         and _answered(state["answers"], "overall.decision")[1] == "go"
     ):
-        dependents.extend(("overall.decision", "overall.reason"))
+        prerequisite_id = question_id[:-len(".decision")]
+        packet = packet_context.get("release_packet", {}) if isinstance(packet_context, dict) else {}
+        if _release_deferral_blocks_go(packet, prerequisite_id):
+            dependents.extend(("overall.decision", "overall.reason"))
     elif ".#row_action" in question_id:
         prefix = question_id[: -len(".#row_action")]
         if new_value != "answer_row":
@@ -2142,7 +2156,7 @@ def cmd_answer(args) -> int:
     range_problems = _range_problems(question, value)
     if range_problems:
         return _fail("; ".join(range_problems), question_id=args.question_id)
-    record_answer(state, args.question_id, value)
+    record_answer(state, args.question_id, value, context["packet_context"])
     projection, inconsistencies = recompute_state_projection(Path(args.session_dir), state)
     unanswered_after = _first_unanswered_lazy(context["driver"], context["template_obj"], context["packet_context"], state["answers"])
     if not inconsistencies and unanswered_after is None and projection == "in_progress":
@@ -2209,7 +2223,7 @@ def cmd_run(args) -> int:
         if range_problems:
             print(f"input rejected: {'; '.join(range_problems)}", file=sys.stderr)
             continue
-        record_answer(state, question["question_id"], value)
+        record_answer(state, question["question_id"], value, context["packet_context"])
         projection, inconsistencies = recompute_state_projection(session_dir, state)
         if not inconsistencies and advance() is None and projection == "in_progress":
             projection = "ready_to_finish"

@@ -397,7 +397,7 @@ def werkzeug_packet_and_template(evidence_root: Path):
 # ---------- session builder ----------
 
 
-def setup_session(tmp_path: Path, driver_schema: str, *, with_inputs=True):
+def setup_session(tmp_path: Path, driver_schema: str, *, with_inputs=True, release_profile=release.CURRENT_RELEASE):
     """Build template + inputs + challenge wired with the exact cohort binding.
     Returns dict of paths/objects."""
     session_dir = tmp_path / "session"
@@ -435,7 +435,7 @@ def setup_session(tmp_path: Path, driver_schema: str, *, with_inputs=True):
                 "path": "fixture.json", "sha256": "2" * 64,
             }],
             "additional_prerequisites": [{"id": "external-check", "description": "Fixture external check"}],
-        })
+        }, release=release_profile)
         template = release.draft_sheet(release.canonical_bytes(packet))
         inputs = [packet]
     else:
@@ -766,7 +766,8 @@ def test_release_intake_is_byte_equal_and_never_confers_authority(tmp_path, caps
 def test_release_intake_rejects_go_with_defer_before_recording_evidence(tmp_path, capsys):
     fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
     assert start_session(fixture, capsys)[0] == 0
-    answers = _release_answers(fixture, "go", "defer")
+    answers = _release_answers(fixture, "go", "accept")
+    answers["external-check.decision"] = "defer"
     for qid, literal in answers.items():
         if qid.startswith("overall."):
             break
@@ -815,7 +816,7 @@ def test_release_wizard_reasks_overall_after_a_prerequisite_is_changed_to_defer(
     for qid, literal in _release_answers(fixture, "go", "accept").items():
         assert answer(fixture, capsys, qid, literal)[0] == 0
     assert finish_session(fixture, capsys)[0] == 0
-    prerequisite = fixture["template"]["prerequisites"][0]["id"]
+    prerequisite = "external-check"
     assert answer(fixture, capsys, f"{prerequisite}.decision", "defer")[0] == 0
     rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
     assert rc == 0 and json.loads(out)["question_id"] == "overall.decision"
@@ -823,6 +824,37 @@ def test_release_wizard_reasks_overall_after_a_prerequisite_is_changed_to_defer(
     assert answer(fixture, capsys, "overall.decision", "defer")[0] == 0
     rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
     assert rc == 0 and json.loads(out)["question_id"] == "overall.reason"
+
+
+def test_release_wizard_allows_go_after_a_v076_builtin_deferral(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+    assert start_session(fixture, capsys)[0] == 0
+    answers = _release_answers(fixture, "go", "defer")
+    for qid, literal in answers.items():
+        if qid.startswith("overall."):
+            break
+        assert answer(fixture, capsys, qid, literal)[0] == 0
+    rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+    question = json.loads(out)
+    assert rc == 0 and question["question_id"] == "overall.decision"
+    assert question["enum_values"] == ["go", "defer"]
+    assert answer(fixture, capsys, "overall.decision", "go")[0] == 0
+
+
+
+def test_release_wizard_keeps_legacy_v075_deferrals_blocking(tmp_path, capsys):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE, release_profile=release.LEGACY_RELEASE)
+    assert start_session(fixture, capsys)[0] == 0
+    answers = _release_answers(fixture, "go", "defer")
+    for qid, literal in answers.items():
+        if qid.startswith("overall."):
+            break
+        assert answer(fixture, capsys, qid, literal)[0] == 0
+    rc, out, _ = run_cli(["next", *cli_base(fixture)], capsys)
+    question = json.loads(out)
+    assert rc == 0 and question["question_id"] == "overall.decision"
+    assert question["enum_values"] == ["defer"]
+    assert answer(fixture, capsys, "overall.decision", "go")[0] == 1
 
 
 @pytest.mark.parametrize("field", ["maintainer", "overall", "prerequisites", "boundary", "packet_bytes", "packet_question"])

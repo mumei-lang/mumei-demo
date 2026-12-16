@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import release_decision_sheet as release  # noqa: E402
 
-REQUIRED = (
+REQUIRED_V075 = (
     "maintainer-public-key", "first-release-signature", "starlette-adjudication", "werkzeug-adjudication",
     "track-a-stage-1", "track-a-stage-2", "t7-c2", "migration-p6", "migration-l3", "migration-l5",
     "migration-r7", "migration-r10", "ymd2ord-human-review",
@@ -38,7 +38,7 @@ def context():
 
 @pytest.fixture
 def artifacts(context):
-    packet = release.build_packet(context)
+    packet = release.build_packet(context, release=release.LEGACY_RELEASE)
     raw = release.canonical_bytes(packet)
     sheet = release._draft(packet, raw)
     sheet["maintainer"] = "fixture maintainer"
@@ -58,20 +58,20 @@ def cli(capsys, expected, *args):
 def test_cli_packets_are_blank_deterministic_private_and_not_authority(tmp_path, capsys, context, artifacts):
     source, packet, draft = [tmp_path / name for name in ("context.json", "packet.json", "draft.json")]
     source.write_text(json.dumps(context))
-    generated = cli(capsys, 0, "generate-packet", "--context", source, "--out", packet)
+    generated = cli(capsys, 0, "generate-packet", "--context", source, "--out", packet, "--release", release.LEGACY_RELEASE)
     expected_packet, raw, completed = artifacts
     assert generated["packet_sha256"] == hashlib.sha256(packet.read_bytes()).hexdigest()
     assert packet.read_bytes() == raw
     context["target_repos"].reverse()
     source.write_text(json.dumps(context, sort_keys=True))
-    assert cli(capsys, 0, "generate-packet", "--context", source, "--out", packet) == generated
+    assert cli(capsys, 0, "generate-packet", "--context", source, "--out", packet, "--release", release.LEGACY_RELEASE) == generated
     assert cli(capsys, 0, "draft", "--packet", packet, "--out", draft)["status"] == "draft_generated"
     blank = json.loads(draft.read_bytes())
     assert all(row["decision"] is None and row["reason"] is None for row in blank["prerequisites"])
     assert blank["maintainer"] is None
     assert blank["overall"] == {"decision": None, "reason": None}
     assert stat.S_IMODE(packet.stat().st_mode) == stat.S_IMODE(draft.stat().st_mode) == 0o600
-    ids = (*REQUIRED, "audit-review")
+    ids = (*REQUIRED_V075, "audit-review")
     assert [row["id"] for row in expected_packet["prerequisites"]] == list(ids)
     assert [row["id"] for row in expected_packet["questions"]] == ["maintainer", *ids, "overall"]
     assert expected_packet["prerequisites"][6]["status"] == "not-measurable"
@@ -87,6 +87,116 @@ def test_cli_packets_are_blank_deterministic_private_and_not_authority(tmp_path,
         sys.executable, str(Path(release.__file__)), "validate", "--packet", str(packet), "--sheet", str(response),
     ]
     assert json.loads(subprocess.run(command, check=True, capture_output=True).stdout) == result
+
+
+def test_current_release_profile_is_v076_and_not_legacy_inventory(context):
+    packet = release.build_packet(context)
+    ids = [row["id"] for row in packet["prerequisites"][:-1]]  # drop the one additional fixture item
+    assert packet["release"] == release.CURRENT_RELEASE == "v0.7.6"
+    assert ids == [
+        "track-a-stage-1", "track-a-stage-2", "t7-c2", "live-sigsum", "production-acceptance",
+    ]
+    assert "migration-p6" not in ids
+    assert "starlette-adjudication" not in ids
+    assert "ymd2ord-human-review" not in ids
+    assert packet["questions"][-1]["prompt"].startswith("Record the overall v0.7.6 decision")
+    legacy = release.build_packet(context, release=release.LEGACY_RELEASE)
+    assert [row["id"] for row in packet["prerequisites"]] != [row["id"] for row in legacy["prerequisites"]]
+
+
+def test_v076_packet_draft_and_completed_sheet_round_trip(context):
+    packet = release.build_packet(context)
+    raw = release.canonical_bytes(packet)
+    sheet = release.draft_sheet(raw)
+    assert sheet["release"] == "v0.7.6"
+    assert [row["id"] for row in sheet["prerequisites"]][:5] == [
+        "track-a-stage-1", "track-a-stage-2", "t7-c2", "live-sigsum", "production-acceptance",
+    ]
+    sheet["maintainer"] = "fixture maintainer"
+    for row in sheet["prerequisites"]:
+        row.update(decision="accept", reason="Fixture acknowledgement; remains unresolved.")
+    sheet["overall"] = {"decision": "go", "reason": "Fixture decision only."}
+    release.validate_sheet(raw, release.canonical_bytes(sheet))
+
+
+def test_release_profile_mismatch_and_unknown_release_are_rejected(context):
+    packet = release.build_packet(context)
+    raw = release.canonical_bytes(packet)
+    sheet = release.draft_sheet(raw)
+    sheet["maintainer"] = "fixture maintainer"
+    for row in sheet["prerequisites"]:
+        row.update(decision="accept", reason="Fixture acknowledgement; remains unresolved.")
+    sheet["overall"] = {"decision": "go", "reason": "Fixture decision only."}
+    sheet["release"] = release.LEGACY_RELEASE
+    with pytest.raises(release.Invalid, match="release"):
+        release.validate_sheet(raw, release.canonical_bytes(sheet))
+
+    packet["release"] = release.LEGACY_RELEASE
+    with pytest.raises(release.Invalid, match="packet"):
+        release.parse_packet(release.canonical_bytes(packet))
+    packet["release"] = "v0.7.4"
+    with pytest.raises(release.Invalid, match="unsupported release"):
+        release.parse_packet(release.canonical_bytes(packet))
+    with pytest.raises(release.Invalid, match="unsupported release"):
+        release.build_packet(context, release="v0.7.4")
+    with pytest.raises(release.Invalid, match="unsupported release"):
+        release.build_packet(context, release=["v0.7.6"])
+
+
+def test_additional_prerequisite_reservation_is_profile_specific(context):
+    context["additional_prerequisites"] = [{"id": "live-sigsum", "description": "Duplicate live Sigsum item"}]
+    with pytest.raises(release.Invalid, match="reserved or duplicate"):
+        release.build_packet(context)
+    legacy = release.build_packet(context, release=release.LEGACY_RELEASE)
+    assert legacy["prerequisites"][-1]["id"] == "live-sigsum"
+
+
+def test_v076_nonblocking_deferral_can_accompany_overall_go(context):
+    packet = release.build_packet(context)
+    raw = release.canonical_bytes(packet)
+    sheet = release.draft_sheet(raw)
+    sheet["maintainer"] = "fixture maintainer"
+    for row in sheet["prerequisites"]:
+        row.update(decision="accept", reason="Fixture acknowledgement; remains unresolved.")
+    sheet["prerequisites"][0]["decision"] = "defer"
+    sheet["prerequisites"][0]["reason"] = "Independent review remains deferred."
+    sheet["overall"] = {"decision": "go", "reason": "Fixture decision only."}
+    release.validate_sheet(raw, release.canonical_bytes(sheet))
+
+
+def test_v076_additional_prerequisite_deferral_still_blocks_overall_go(context):
+    packet = release.build_packet(context)
+    raw = release.canonical_bytes(packet)
+    sheet = release.draft_sheet(raw)
+    sheet["maintainer"] = "fixture maintainer"
+    for row in sheet["prerequisites"]:
+        row.update(decision="accept", reason="Fixture acknowledgement; remains unresolved.")
+    sheet["prerequisites"][-1]["decision"] = "defer"
+    sheet["prerequisites"][-1]["reason"] = "The operator-added item must wait."
+    sheet["overall"] = {"decision": "go", "reason": "Fixture decision only."}
+    with pytest.raises(release.Invalid, match="overall go"):
+        release.validate_sheet(raw, release.canonical_bytes(sheet))
+
+
+def test_cli_generate_packet_defaults_to_v076(tmp_path, capsys, context):
+    source, packet = tmp_path / "context.json", tmp_path / "packet.json"
+    source.write_text(json.dumps(context))
+    result = cli(capsys, 0, "generate-packet", "--context", source, "--out", packet)
+    assert result["status"] == "packet_generated"
+    generated = json.loads(packet.read_bytes())
+    assert generated["release"] == "v0.7.6"
+    assert [row["id"] for row in generated["prerequisites"]][:5] == [
+        "track-a-stage-1", "track-a-stage-2", "t7-c2", "live-sigsum", "production-acceptance",
+    ]
+
+
+@pytest.mark.parametrize(("profile", "digest"), [
+    ("v0.7.6", "cf86ac769b5b0d472302b090544f255d15354a1af6618893524e65234066278a"),
+    ("v0.7.5", "d7391805198a38d3094f084a24d42753ee812320630e744656dbe4994c506d91"),
+])
+def test_release_profile_canonical_packet_pins(context, profile, digest):
+    raw = release.canonical_bytes(release.build_packet(context, release=profile))
+    assert hashlib.sha256(raw).hexdigest() == digest
 
 
 @pytest.mark.parametrize(("overall", "first", "valid"), [
@@ -110,7 +220,7 @@ def test_explicit_decision_matrix(artifacts, overall, first, valid):
             release.validate_sheet(raw, data)
 
 
-@pytest.mark.parametrize("item", range(len(REQUIRED) + 1))
+@pytest.mark.parametrize("item", range(len(REQUIRED_V075) + 1))
 def test_any_omitted_prerequisite_fails_closed(artifacts, item):
     _, raw, sheet = artifacts
     del sheet["prerequisites"][item]
@@ -200,7 +310,7 @@ def test_packet_digest_binds_exact_bytes(artifacts):
 def test_invalid_operator_context_rejected(context, mutation):
     mutation(context)
     with pytest.raises(release.Invalid):
-        release.build_packet(context)
+        release.build_packet(context, release=release.LEGACY_RELEASE)
 
 
 @pytest.mark.parametrize("bad", [
