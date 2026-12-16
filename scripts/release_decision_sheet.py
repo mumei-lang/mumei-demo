@@ -1,4 +1,4 @@
-"""Prepare and validate an offline maintainer decision for v0.7.5."""
+"""Prepare and validate offline maintainer decisions for supported release profiles."""
 from __future__ import annotations
 
 import argparse
@@ -12,14 +12,15 @@ from human_intake import strict_json_bytes
 
 PACKET_SCHEMA = "mumei-demo.release-decision-packet/v0"
 SHEET_SCHEMA = "mumei-demo.release-decision-sheet/v0"
-RELEASE = "v0.7.5"
+CURRENT_RELEASE = "v0.7.6"
+LEGACY_RELEASE = "v0.7.5"
 BOUNDARY = "Records a self-declared maintainer decision only; no release execution, signing, or production authority."
 MAX_BYTES = 1 << 20
 REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}")
 ID = re.compile(r"[a-z][a-z0-9-]{0,79}")
 SHA1 = re.compile(r"[0-9a-f]{40}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
-REQUIRED = (
+REQUIRED_V075 = (
     ("maintainer-public-key", "Maintainer public key registration", "open"),
     ("first-release-signature", "First maintainer release signature", "open"),
     ("starlette-adjudication", "Starlette positive-control adjudication", "open"),
@@ -34,6 +35,17 @@ REQUIRED = (
     ("migration-r10", "Migration decision R10", "open"),
     ("ymd2ord-human-review", "Posting the separate ymd2ord human review", "open"),
 )
+REQUIRED_V076 = (
+    ("track-a-stage-1", "Track A stage 1 blinded human review", "open"),
+    ("track-a-stage-2", "Track A stage 2 human adjudication", "open"),
+    ("t7-c2", "T7 C2 private cohort and human verdicts", "not-measurable"),
+    ("live-sigsum", "Live Sigsum witnessing", "open"),
+    ("production-acceptance", "Production acceptance", "open"),
+)
+REQUIRED_BY_RELEASE = {
+    LEGACY_RELEASE: REQUIRED_V075,
+    CURRENT_RELEASE: REQUIRED_V076,
+}
 
 
 class Invalid(ValueError):
@@ -76,7 +88,7 @@ def validate_text(value, label):
     return value
 
 
-def _context(obj):
+def _context(obj, required):
     _keys(obj, {"target_repos", "automated_evidence", "additional_prerequisites"}, "context")
     targets = {}
     for row in _list(obj["target_repos"], "target_repos"):
@@ -113,7 +125,7 @@ def _context(obj):
     if not evidence:
         raise Invalid("at least one automated completion evidence reference is required")
 
-    reserved_ids = {item[0] for item in REQUIRED} | {"maintainer", "overall"}
+    reserved_ids = {item[0] for item in required} | {"maintainer", "overall"}
     extra = {}
     for row in _list(obj["additional_prerequisites"], "additional_prerequisites"):
         _keys(row, {"id", "description"}, "additional prerequisite")
@@ -128,9 +140,16 @@ def _context(obj):
     }
 
 
-def build_packet(context):
-    context = _context(context)
-    prerequisites = [{"id": ident, "description": description, "status": status} for ident, description, status in REQUIRED]
+def _required(release):
+    if not isinstance(release, str) or release not in REQUIRED_BY_RELEASE:
+        raise Invalid("unsupported release profile")
+    return REQUIRED_BY_RELEASE[release]
+
+
+def build_packet(context, release=CURRENT_RELEASE):
+    required = _required(release)
+    context = _context(context, required)
+    prerequisites = [{"id": ident, "description": description, "status": status} for ident, description, status in required]
     prerequisites.extend({**row, "status": "open"} for row in context["additional_prerequisites"])
     questions = [{"id": "maintainer", "prompt": "What maintainer name or handle are you recording under?"}]
     questions.extend({
@@ -139,11 +158,11 @@ def build_packet(context):
         "choices": ["accept", "defer"],
     } for row in prerequisites)
     questions.append({
-        "id": "overall", "prompt": "Record the overall v0.7.5 decision: go or defer? Give a reason.",
+        "id": "overall", "prompt": f"Record the overall {release} decision: go or defer? Give a reason.",
         "choices": ["go", "defer"],
     })
     return {
-        "schema": PACKET_SCHEMA, "release": RELEASE, "context": context,
+        "schema": PACKET_SCHEMA, "release": release, "context": context,
         "prerequisites": prerequisites, "questions": questions, "boundary": BOUNDARY,
     }
 
@@ -151,7 +170,7 @@ def build_packet(context):
 def parse_packet(raw):
     obj = _parse(raw)
     _keys(obj, {"schema", "release", "context", "prerequisites", "questions", "boundary"}, "packet")
-    if canonical_bytes(obj) != canonical_bytes(build_packet(obj["context"])):
+    if canonical_bytes(obj) != canonical_bytes(build_packet(obj["context"], obj["release"])):
         raise Invalid("packet does not match the fixed release context and question inventory")
     return obj
 
@@ -159,7 +178,7 @@ def parse_packet(raw):
 def _draft(packet, packet_raw):
     return {
         "schema": SHEET_SCHEMA,
-        "release": RELEASE,
+        "release": packet["release"],
         "packet_sha256": _digest(packet_raw),
         "target_repos": packet["context"]["target_repos"],
         "automated_evidence": packet["context"]["automated_evidence"],
@@ -200,8 +219,16 @@ def validate_sheet(packet_raw, sheet_raw):
     overall = sheet["overall"]
     _keys(overall, {"decision", "reason"}, "overall")
     _check_decision(overall, ("go", "defer"), "overall")
-    if overall["decision"] == "go" and any(row["decision"] == "defer" for row in rows):
-        raise Invalid("overall go cannot override a deferred prerequisite")
+    if overall["decision"] == "go":
+        nonblocking = set()
+        if packet["release"] == CURRENT_RELEASE:
+            nonblocking = {item[0] for item in REQUIRED_V076}
+        deferred_blockers = [
+            row["id"] for row in rows
+            if row["decision"] == "defer" and row["id"] not in nonblocking
+        ]
+        if deferred_blockers:
+            raise Invalid("overall go cannot override a deferred prerequisite")
 
 
 def _parse(raw):
@@ -241,11 +268,12 @@ def _write(value, obj):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="release_decision_sheet.py", description="Prepare and validate a non-authorizing v0.7.5 maintainer decision.",
+        prog="release_decision_sheet.py", description="Prepare and validate a non-authorizing maintainer decision for a supported release profile.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     packet = sub.add_parser("generate-packet", help="pin release inputs and emit unanswered questions")
     packet.add_argument("--context", required=True, help="operator-supplied target and evidence pins")
+    packet.add_argument("--release", default=CURRENT_RELEASE, help="release profile (default: %(default)s; legacy: v0.7.5)")
     packet.add_argument("--out", required=True)
     draft = sub.add_parser("draft", help="emit a blank decision sheet bound to the exact packet bytes")
     draft.add_argument("--packet", required=True)
@@ -260,7 +288,7 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         if args.command == "generate-packet":
-            digest = _write(args.out, build_packet(_parse(_read(args.context))))
+            digest = _write(args.out, build_packet(_parse(_read(args.context)), args.release))
             result = {"status": "packet_generated", "packet_sha256": digest}
         elif args.command == "draft":
             raw = _read(args.packet)

@@ -114,18 +114,25 @@ validator=(--private-coordinator-dir "$coordinator")
 Never substitute a rehearsal cohort. Share only reviewer-safe materials;
 the seed, built cohort, manifest used for validation, key and salt stay private.
 
-### v0.7.5 release decision
+### v0.7.6 release decision
 
 Supply the exact target commits and evidence references via the
-[release context](schemas/release-decision-family-v0.md). Packet and blank
-sheet generation are standalone:
+[release context](schemas/release-decision-family-v0.md). Packet generation
+defaults to the v0.7.6 profile; do not reuse a v0.7.5 packet. Existing v0.7.5
+packets remain validatable because the embedded release selects the legacy
+profile automatically. Packet and blank sheet generation are standalone:
 
 ```bash
 python3 scripts/release_decision_sheet.py generate-packet --context "$release_context" --out "$release_packet"
 python3 scripts/release_decision_sheet.py draft --packet "$release_packet" --out "$release_template"
 ```
 
-Release completion is available on `main` ([PR #919](https://github.com/mumei-lang/mumei-demo/pull/919)).
+For v0.7.6, `defer` on a built-in non-blocking prerequisite (Track A stage
+1/2, T7 C2, live Sigsum, or production acceptance) does not prevent an
+overall `go`; the reason is still required. A deferred operator-added
+prerequisite remains blocking. Release completion is available on `main`
+([PR #919](https://github.com/mumei-lang/mumei-demo/pull/919)).
+
 On an older checkout that does not offer `release-decision` in `human_intake.py init --help`,
 have the maintainer fill the standalone draft (save it as `$answered_sheet`),
 then run `python3 scripts/release_decision_sheet.py validate --packet "$release_packet" --sheet "$answered_sheet"`.

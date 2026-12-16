@@ -1,10 +1,30 @@
-# v0.7.5 release decision packet and sheet
+# Release decision packet and sheet
 
-An offline handoff for a maintainer to record **go** or **defer** for v0.7.5.
+An offline handoff for a maintainer to record **go** or **defer** for a
+supported release profile. The current operational profile is **v0.7.6**.
 The validator checks structure and byte bindings, not the respondent's
 identity, role, judgment, the existence of a commit, or the truth or
 completeness of the completion evidence. It never tags, signs, deploys,
 approves a specification change, or closes a prerequisite.
+
+## Supported release profiles
+
+`generate-packet` defaults to v0.7.6. Its fixed inventory is the v0.7.6
+non-blocking deferral baseline:
+
+1. `track-a-stage-1`
+2. `track-a-stage-2`
+3. `t7-c2`
+4. `live-sigsum`
+5. `production-acceptance`
+
+The v0.7.5 inventory is a legacy validation profile, not the inventory for a
+new v0.7.6 decision. Existing v0.7.5 packets and sheets can still be validated
+on current `main`: the packet embeds its release, so `draft` and `validate`
+select the matching profile automatically and need no release flag. Use
+`generate-packet --release v0.7.5` only when reproducing a historical v0.7.5
+packet byte-for-byte or testing that legacy profile. Do not reuse a v0.7.5
+packet for v0.7.6; a release/profile mismatch fails closed.
 
 ## Prepare the packet
 
@@ -16,7 +36,7 @@ directory (`umask 077`). Supply a JSON context with exactly these fields:
 |---|---|
 | `target_repos` | Array of exact `repo`, `commit` objects. Use `owner/repo` and a full lowercase, nonzero 40-hex Git commit SHA. Include `mumei-lang/mumei` and every other repository in the proposed release scope. Repository names normalize to lowercase; duplicates are refused. |
 | `automated_evidence` | Nonempty array of exact `task_id`, `repo`, `commit`, `path`, `sha256` objects. Use a full commit SHA, normalized repository-relative file path, and lowercase nonzero 64-hex SHA-256 of the raw evidence bytes. Evidence can live in a repository or at a commit other than a release target. An artifact may support multiple tasks only with the same digest. |
-| `additional_prerequisites` | Array of exact `id`, `description` objects for other known open human/external prerequisites; use an explicit empty array if there are none. Do not duplicate built-in IDs or use the reserved IDs `maintainer` and `overall`. |
+| `additional_prerequisites` | Array of exact `id`, `description` objects for other known open human/external prerequisites; use an explicit empty array if there are none. Do not duplicate IDs built into the selected release profile or use the reserved IDs `maintainer` and `overall`. |
 
 Task and prerequisite IDs are lowercase ASCII, start with a letter, and
 contain only letters, digits and hyphens (maximum 80 characters). Human
@@ -38,18 +58,23 @@ The maintainer's recorded name or handle is self-declared, not authenticated.
 For each prerequisite record **accept** (acknowledge and explicitly accept
 that it remains unresolved for this decision) or **defer**, with a reason.
 This does not satisfy, waive, or change signing or release policy, and does
-not replace adjudication or a migration decision. Record the overall
-**go** or **defer** with its own reason. Overall **go** cannot override a
-per-item **defer**; overall **defer** is allowed even if every item was accepted.
+not replace adjudication, live witnessing, production acceptance, or a
+migration decision. Record the overall **go** or **defer** with its own
+reason. For v0.7.6, **defer** on a built-in non-blocking item does not
+prevent overall **go**; the reason still must be recorded. **defer** on an
+operator-added prerequisite still prevents overall **go**, as does any
+**defer** in the legacy v0.7.5 profile. Overall **defer** is allowed even if
+every item was accepted.
 
     python3 scripts/release_decision_sheet.py validate --packet packet.json --sheet completed-sheet.json
 
 Retain the exact packet and completed sheet together. Validation reports the
 sheet digest, not the decision as an execution signal. Regenerate the packet
-and ask again if the proposed commits, evidence pins, or additional
-prerequisites change. The required inventory is the v0.7.5 open-item
-baseline; the tool never silently drops an item or changes it to “complete.”
-For one-question-at-a-time collection and a digest-bound statement, use the
+and ask again if the proposed commits, evidence pins, release profile, or
+additional prerequisites change. The required inventory for the selected
+release is fixed; the tool never silently drops an item or changes it to
+“complete.” For one-question-at-a-time collection and a digest-bound
+statement, use the
 [human intake completion runbook](../human-intake-completion-runbook.md) with
 the same packet and blank sheet. The standalone CLI remains available without
 intake. Sealing a release decision binds the recorded answers and validation;
@@ -59,32 +84,31 @@ it does not change the decision sheet's authority boundary.
 
 `mumei-demo.release-decision-packet/v0` has exactly `schema`, `release`,
 `context`, `prerequisites`, `questions` and `boundary`. `release` is
-`v0.7.5`. Repositories sort by name; evidence by task ID, repo, commit,
-then path; additional prerequisites by ID.
+`v0.7.6` for newly generated packets unless the legacy v0.7.5 profile was
+explicitly selected. Repositories sort by name; evidence by task ID, repo,
+commit, then path; additional prerequisites by ID.
 
-Built-in prerequisite IDs, in order:
+Built-in v0.7.6 prerequisite IDs, in order:
 
-1. `maintainer-public-key`
-2. `first-release-signature`
-3. `starlette-adjudication`
-4. `werkzeug-adjudication`
-5. `track-a-stage-1`
-6. `track-a-stage-2`
-7. `t7-c2`
-8. `migration-p6`
-9. `migration-l3`
-10. `migration-l5`
-11. `migration-r7`
-12. `migration-r10`
-13. `ymd2ord-human-review` (the separate unposted review tracked in
-    [mumei#1712](https://github.com/mumei-lang/mumei/issues/1712), not R7 or R10)
+1. `track-a-stage-1` — Track A stage 1 blinded human review
+2. `track-a-stage-2` — Track A stage 2 human adjudication
+3. `t7-c2` — T7 C2 private cohort and human verdicts
+4. `live-sigsum` — Live Sigsum witnessing
+5. `production-acceptance` — Production acceptance
 
 Each entry has `id`, `description`, `status`. The built-ins have fixed
 descriptions and status `open`, except T7 C2, which is `not-measurable`.
 Additional entries follow the built-ins, with status `open`. The first
 question has `id` and `prompt` for `maintainer`; each subsequent question
 has `id`, `prompt`, and `choices` in prerequisite order, followed by
-`overall`. Packet readers regenerate and check the packet from its context.
+`overall`. Packet readers regenerate and check the packet from its context
+and embedded release.
+
+The legacy v0.7.5 built-in IDs, retained only for historical validation, are
+`maintainer-public-key`, `first-release-signature`, `starlette-adjudication`,
+`werkzeug-adjudication`, `track-a-stage-1`, `track-a-stage-2`, `t7-c2`,
+`migration-p6`, `migration-l3`, `migration-l5`, `migration-r7`,
+`migration-r10`, and `ymd2ord-human-review`, in that order.
 
 ## Sheet layout
 
