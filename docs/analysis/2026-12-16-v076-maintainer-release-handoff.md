@@ -12,7 +12,7 @@ Status: release-candidate handoff only. This document is not a release decision,
 | Pre-merge tested PR head | `9ca8acf42f109514bd3892a72780dc3fad92727b` |
 | Tree equality | The final `main` merge commit and the tested PR head have the same tree |
 | Version | `0.7.6` in `Cargo.toml` and versioned workspace members |
-| `develop` vs `main` content | The release-sync PR preserved `.github/release-signing-keys` as the only intentional difference from `develop` before merge |
+| `develop` vs `main` content | `.github/release-signing-keys` is the only intentional difference from `develop` |
 | mumei preparation PR | https://github.com/mumei-lang/mumei/pull/1813 — merged |
 | Import certificate trust fix | https://github.com/mumei-lang/mumei/pull/1815 — merged as `01f0ca94d0a4d29129c0edb18b05adb448808b9c`; CI 8/8 passed |
 | Main sync PR | https://github.com/mumei-lang/mumei/pull/1814 — merged as `b0a7592e5371d3ecf397bd512c617d14fd86f96d`; CI 11/11 passed on the same tree |
@@ -137,14 +137,15 @@ Recommended default: keep `additional_prerequisites` empty unless the maintainer
 Generate the packet and blank sheet:
 
 ```bash
-cd "$HOME/private/mumei-v076-release-decision"
-python3 <mumei-demo-checkout>/scripts/release_decision_sheet.py generate-packet \
+repo=<mumei-demo-checkout>
+work="$HOME/private/mumei-v076-release-decision"
+cd "$work"
+python3 "$repo/scripts/release_decision_sheet.py" generate-packet \
   --context context.json \
   --out packet.json
-python3 <mumei-demo-checkout>/scripts/release_decision_sheet.py draft \
+python3 "$repo/scripts/release_decision_sheet.py" draft \
   --packet packet.json \
   --out blank-sheet.json
-cp blank-sheet.json completed-sheet.json
 ```
 
 If the context above is used with the same values, the generated canonical
@@ -154,21 +155,65 @@ sheet SHA-256 is `c5734e091b4437ba621edbe3aaf01452280be7ab05ad15c0e12cf362475b27
 Any evidence or prerequisite change must produce a different packet and requires
 the maintainer to answer the new packet.
 
-The maintainer fills `completed-sheet.json` personally. For each built-in prerequisite, record `accept` or `defer` with a reason. `accept` means proceeding while the item remains unresolved; it does not mean the item is complete. Then record overall `go` or `defer` with a reason.
-
-Validate the completed sheet:
+Collect the maintainer's answers through the release intake flow rather than
+hand-editing the blank sheet. For each built-in prerequisite, the maintainer
+records `accept` or `defer` with a reason. `accept` means proceeding while the
+item remains unresolved; it does not mean the item is complete. The maintainer
+then records overall `go` or `defer` with its own reason. A terminal intake
+session looks like this:
 
 ```bash
-python3 <mumei-demo-checkout>/scripts/release_decision_sheet.py validate \
-  --packet packet.json \
-  --sheet completed-sheet.json
+packet="$work/packet.json"
+template="$work/blank-sheet.json"
+session="$work/intake-session"
+respondent=<maintainer-handle>
+packets=(--input-artifact "$packet")
+mkdir -m 700 -- "$session"
+
+binding=$(python3 "$repo/scripts/human_intake_wizard.py" binding-digest \
+  --template "$template" "${packets[@]}" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["cohort_binding_sha256"])')
+python3 "$repo/scripts/human_intake.py" init \
+  --session-dir "$session" \
+  --workflow release-decision \
+  --sheet-kind release-decision \
+  --review-stage single-stage \
+  --reviewer-pseudonym "$respondent" \
+  --cohort-binding-sha256 "$binding"
+
+inputs=(--session-dir "$session" --template "$template" "${packets[@]}")
+python3 "$repo/scripts/human_intake_wizard.py" start "${inputs[@]}"
+python3 "$repo/scripts/human_intake_wizard.py" run "${inputs[@]}"
+python3 "$repo/scripts/human_intake_wizard.py" finish "${inputs[@]}"
+python3 "$repo/scripts/human_intake_completion.py" export "${inputs[@]}" \
+  --channel manual-terminal
+python3 "$repo/scripts/human_intake_completion.py" prepare "${inputs[@]}" \
+  --channel manual-terminal \
+  --transcript "$session/wizard-answer-transcript.json"
 ```
 
-Validation is structural/digest validation only. It does not authenticate the maintainer, verify evidence truth, approve release execution, sign anything, or establish production acceptance.
+Present the completed sheet, output digest, challenge nonce, validation outcome
+and validation digest to the maintainer. Ask them to return the displayed
+statement format with their own role and independence choices; do not supply
+those choices or the statement for them. Save the returned statement verbatim,
+then seal using the indexes printed by `prepare`:
+
+```bash
+python3 "$repo/scripts/human_intake_completion.py" attest "${inputs[@]}" \
+  --channel manual-terminal \
+  --statement-file "$statement_file" \
+  --answer-capture-index "$answer_index" \
+  --validation-index "$validation_index"
+```
+
+Intake validation is structural/digest validation only. It does not authenticate
+the maintainer, verify evidence truth, approve release execution, sign anything,
+or establish production acceptance. A sealed release sheet also grants no release
+execution or signing authority.
 
 ## 5. Maintainer step 4 — only after explicit overall `go`, create and push the signed tag
 
-Use the exact approved candidate commit. Do not tag before the completed sheet records overall `go`.
+Use the exact approved candidate commit. Do not tag before the sealed intake records overall `go`.
 
 ```bash
 cd <mumei-checkout>
@@ -223,6 +268,7 @@ gh release download v0.7.6 \
   --clobber
 
 sha256sum --check --ignore-missing SHA256SUMS.txt
+# macOS: shasum -a 256 --check --ignore-missing SHA256SUMS.txt
 
 for artifact in mumei-*.tar.gz mumei-*.zip SHA256SUMS.txt; do
   gh attestation verify "$artifact" \
