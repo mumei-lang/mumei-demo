@@ -30,8 +30,8 @@ def save(path, raw):
     return path, sha256(raw)
 
 
-def build(work, text, *options):
-    source = work / "app.mm"
+def build(work, text, *options, source_name="app.mm"):
+    source = work / source_name
     source.write_text(text, encoding="utf-8")
     bundle = work / "bundle"
     invoke("build", source, "-o", bundle, *options)
@@ -93,15 +93,26 @@ def test_real_matrix_round_trip_and_rejects_missing_tampered_and_forged_evidence
     assert "not a regular evidence file" in cli_consumer(binding, pin, *reports).stderr
 
 
-def test_real_multifile_closure_checks_live_and_archived_members(tmp_path):
+@pytest.mark.parametrize("source_name", ["app.mm", "app"])
+def test_real_multifile_closure_checks_live_and_archived_members(tmp_path, source_name):
     helper = tmp_path / "helper.mm"
     body = "atom helper(x: i64) -> i64 requires: x > 0; ensures: result == x + 1; body: { x + 1 };"
     helper.write_text(body, encoding="utf-8")
     binding = build(tmp_path, 'import "helper" as h;\n'
-                    "atom main() -> i64 requires: true; ensures: result == 6; body: { h::helper(5) };")
+                    "atom main() -> i64 requires: true; ensures: result == 6; body: { h::helper(5) };",
+                    source_name=source_name)
     raw = invoke("chain-coverage", *coverage_args(binding))
     pin = save(tmp_path / "coverage.json", raw)
-    assert verify_coverage(pin, *binding)["source_inputs"]["helper.mm"] == sha256(body.encode())
+    source = binding[1]
+    original = source.read_bytes()
+    inputs = verify_coverage(pin, *binding)["source_inputs"]
+    assert inputs == {"app.mm": sha256(original), "helper.mm": sha256(body.encode())}
+    if source_name == "app":
+        source.with_suffix(".mm").write_bytes(original)
+        source.write_bytes(b"\n" + original)
+        with pytest.raises(ValueError, match="source closure mismatch: app.mm"):
+            verify_coverage(pin, *binding)
+        source.write_bytes(original)
     helper.write_text("\n" + body, encoding="utf-8")
     with pytest.raises(ValueError, match="source closure mismatch: helper.mm"):
         verify_coverage(pin, *binding)

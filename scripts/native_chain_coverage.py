@@ -102,13 +102,14 @@ def source_inputs(record: dict, family: str, bundle: Path, source: Path) -> tupl
         return digest, {}
     members = record["sources"]
     root = record["source_files"]["root"]
-    require(root == source.name and root in members and 0 < len(members) <= 64, "invalid root or source member set")
+    root_name = source.name.removesuffix(".mm") + ".mm"
+    require(root == root_name and root in members and 0 < len(members) <= 64, "invalid root or source member set")
     require(not (bundle / "sources").is_symlink(), "symlink in bundled source closure")
     archived = bundle / "sources"
     require({path.relative_to(archived).as_posix() for path in archived.rglob("*") if not path.is_dir() or path.is_symlink()}
             == members.keys(), "bundled source closure member set mismatch")
     for name, expected in members.items():
-        working = read(member_path(source.parent, name))
+        working = raw if name == root else read(member_path(source.parent, name))
         bundled = read(member_path(bundle / "sources", name))
         require(identity(working) == expected == identity(bundled), f"source closure mismatch: {name}")
     return digest, {name: pin["sha256"] for name, pin in members.items()}
