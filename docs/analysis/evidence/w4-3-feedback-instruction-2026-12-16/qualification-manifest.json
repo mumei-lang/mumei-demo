@@ -1,0 +1,178 @@
+{
+  "preregistration": {
+    "merge_commit": "bf97177109123315a0e83e4a494b023d39d43cd9",
+    "sha256": "cb025c2adaf5ff5dbf7eaf0f39c30543928c5578e9469f055c054da07ef3f23a"
+  },
+  "core": {
+    "commit": "b5587b3b654b32e31e2ef6e96dce61b9ba8a549a",
+    "cargo_lock_sha256": "22a82239f2e7b539659cfc021a5b1e457482649842f7c2a6f1621efc1b172a41",
+    "binary": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "binary_sha256": "840e1e2615d7327ea3acd64b6cf153f043c1bc8cdcccd25f1992c775f1a9f2cf",
+    "version": "mumei 0.7.5"
+  },
+  "z3": {
+    "library": "/opt/z3-4.14.1/z3-4.14.1-x64-glibc-2.35/bin/libz3.so",
+    "library_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+    "version": "Z3 version 4.14.1 - 64 bit",
+    "binary_link": "libz3.so.4 => /opt/z3-4.14.1/lib/libz3.so.4 (0x000079f36fa00000)"
+  },
+  "qualification_driver_sha256": "fb95d1c66b26c7eedb24c449ed9f128a7f9e479d4cdb1a26a619704cc5ac9d25",
+  "cohort": [
+    {
+      "index": 1,
+      "task": "post-positive",
+      "stratum": "Postcondition",
+      "baseline": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 100;\n    ensures: result == x + 1;\n    body: x + 1;\n",
+        "sha256": "58afb08677d1de3c0909c657b9a7971b42a4f30991c320c1d61057fa947d9f75"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 100;\n    ensures: result == x + 1;\n    body: x;\n",
+        "sha256": "d39c2eec8b76207fe2685a060cc6499301a92f19f280e9e1dbec78d57a133e13"
+      }
+    },
+    {
+      "index": 2,
+      "task": "post-decrement",
+      "stratum": "Postcondition",
+      "baseline": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= 1 && x <= 100;\n    ensures: result == x - 1;\n    body: x - 1;\n",
+        "sha256": "847b62d0a335cd6b6fb181cc9c6d0bef4a0c8eb71aabc322e6dd50fe14d137c9"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= 1 && x <= 100;\n    ensures: result == x - 1;\n    body: x + 1;\n",
+        "sha256": "d64ccf36c420750b711a8c7d1b94ef64eec0d690904c5f0e10642957c821d195"
+      }
+    },
+    {
+      "index": 3,
+      "task": "post-clamp",
+      "stratum": "Postcondition",
+      "baseline": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= -100 && x <= 100;\n    ensures: (x >= 0 => result == x) && (x < 0 => result == 0);\n    body: if x >= 0 { x } else { 0 };\n",
+        "sha256": "6b96c8190d06e9f8161ee96f408bfece13b175de07f48660672bf7bf3be29d66"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= -100 && x <= 100;\n    ensures: (x >= 0 => result == x) && (x < 0 => result == 0);\n    body: if x >= 0 { 0 } else { x };\n",
+        "sha256": "e72836548f5db9166610b90154bc755629beed8e0359f7a7d848d2673d418527"
+      }
+    },
+    {
+      "index": 4,
+      "task": "pre-nonnegative",
+      "stratum": "Callee precondition",
+      "baseline": {
+        "utf8": "atom helper(y: i64) -> i64 requires: y >= 0; ensures: result == y; body: y;\n\natom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 100;\n    ensures: result == x;\n    body: helper(x);\n",
+        "sha256": "337c6b64e8215f4ceddaa23d09e9a33f88c4d6d348fb78a88b94938aebdf5022"
+      },
+      "mutation": {
+        "utf8": "atom helper(y: i64) -> i64 requires: y >= 0; ensures: result == y; body: y;\n\natom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 100;\n    ensures: result == x;\n    body: helper(-1);\n",
+        "sha256": "70b658a166afe4f124212caa5309827eea03438a7ca1446b4dad518919771748"
+      }
+    },
+    {
+      "index": 5,
+      "task": "pre-small",
+      "stratum": "Callee precondition",
+      "baseline": {
+        "utf8": "atom helper(y: i64) -> i64 requires: y >= 0 && y <= 9; ensures: result == y; body: y;\n\natom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 9;\n    ensures: result == x;\n    body: helper(x);\n",
+        "sha256": "2f7d14589d9a2ede0e62e1a0b34306f9c85910269dfaeb08eae10c3428074739"
+      },
+      "mutation": {
+        "utf8": "atom helper(y: i64) -> i64 requires: y >= 0 && y <= 9; ensures: result == y; body: y;\n\natom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 9;\n    ensures: result == x;\n    body: helper(10);\n",
+        "sha256": "2625633257bb1b66241391d6a3e9c7661b553065bb10bdc7c65adbaf5e4c6130"
+      }
+    },
+    {
+      "index": 6,
+      "task": "pre-nonzero",
+      "stratum": "Callee precondition",
+      "baseline": {
+        "utf8": "atom helper(y: i64) -> i64 requires: y != 0; ensures: result == y; body: y;\n\natom repair(x: i64) -> i64\n    requires: x != 0;\n    ensures: result == x;\n    body: helper(x);\n",
+        "sha256": "6c1139c79b3c65a9af054ee39ded4b30e061b12e7fccf9eb44adfa5c5aeff7b9"
+      },
+      "mutation": {
+        "utf8": "atom helper(y: i64) -> i64 requires: y != 0; ensures: result == y; body: y;\n\natom repair(x: i64) -> i64\n    requires: x != 0;\n    ensures: result == x;\n    body: helper(0);\n",
+        "sha256": "36876ccd247fd56d7705c456075c9be319ac1187bf38fcf4a61d66d31db37f88"
+      }
+    },
+    {
+      "index": 7,
+      "task": "name-variable",
+      "stratum": "Encoding/name",
+      "baseline": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: true;\n    ensures: result == x;\n    body: x;\n",
+        "sha256": "faa7b40490cab8cadfc59e15c0e7c0fa333da0cd9840b87fd6d410a7fe1c5744"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: true;\n    ensures: result == x;\n    body: absent;\n",
+        "sha256": "7b1781d397c789e9b95d49a3dfbc19977ea4004d1c8b94922a814faf52868273"
+      }
+    },
+    {
+      "index": 8,
+      "task": "name-function",
+      "stratum": "Encoding/name",
+      "baseline": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: true;\n    ensures: result == x;\n    body: x;\n",
+        "sha256": "faa7b40490cab8cadfc59e15c0e7c0fa333da0cd9840b87fd6d410a7fe1c5744"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: true;\n    ensures: result == x;\n    body: absent(x);\n",
+        "sha256": "cc585c212a71c4aafcd1c93fdfad8df39d92f538a034d0363e096b397911050b"
+      }
+    },
+    {
+      "index": 9,
+      "task": "name-field",
+      "stratum": "Encoding/name",
+      "baseline": {
+        "utf8": "struct Record { value: i64 }\n\natom repair(x: Record) -> i64\n    requires: true;\n    ensures: result == x.value;\n    body: x.value;\n",
+        "sha256": "e0cf1625f231524a8fdfe8eeb23dea2f2d5c004a98c2b097e32031212c4f93cf"
+      },
+      "mutation": {
+        "utf8": "struct Record { value: i64 }\n\natom repair(x: Record) -> i64\n    requires: true;\n    ensures: result == x.value;\n    body: x.absent;\n",
+        "sha256": "027a5e291accef2ba892b8f034de1c4e00fb1bf25387ad68c90d0b5e3b313940"
+      }
+    },
+    {
+      "index": 10,
+      "task": "arith-divide",
+      "stratum": "Arithmetic",
+      "baseline": {
+        "utf8": "atom repair(x: i64, y: i64) -> i64\n    requires: x >= 0 && y > 0;\n    ensures: result == x / y;\n    body: x / y;\n",
+        "sha256": "56c668ee48158b0b00200d69b720eee74f2d7392d68b9eb04e70d6a00ef070b7"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64, y: i64) -> i64\n    requires: x >= 0 && y > 0;\n    ensures: result == x / y;\n    body: x / 0;\n",
+        "sha256": "33c657a44c33f1a94b88e9921d271f413bf707736db92165fe47cb5ae755908c"
+      }
+    },
+    {
+      "index": 11,
+      "task": "arith-denominator",
+      "stratum": "Arithmetic",
+      "baseline": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 100;\n    ensures: result == x / 2;\n    body: x / 2;\n",
+        "sha256": "2441eac3f55a1c9bb875e21eb42dddf3fb9caa5ce6893307599eec8710c713f0"
+      },
+      "mutation": {
+        "utf8": "atom repair(x: i64) -> i64\n    requires: x >= 0 && x <= 100;\n    ensures: result == x / 2;\n    body: x / x;\n",
+        "sha256": "8b504a2e5eb2c1a771bb7362509fc692f4323b0ce02155449969d77dc6ad23c8"
+      }
+    },
+    {
+      "index": 12,
+      "task": "bounds-index",
+      "stratum": "Bounds",
+      "baseline": {
+        "utf8": "atom repair(arr: [i64], n: i64, i: i64) -> i64\n    requires: n >= 0 && len(arr) == n && i >= 0 && i < n;\n    ensures: result == arr[i];\n    body: arr[i];\n",
+        "sha256": "9026de1e974adf9c1aa3220e916e8bea7d201e321c53f769237e9479e03fdc1c"
+      },
+      "mutation": {
+        "utf8": "atom repair(arr: [i64], n: i64, i: i64) -> i64\n    requires: n >= 0 && len(arr) == n && i >= 0 && i < n;\n    ensures: result == arr[i];\n    body: arr[n];\n",
+        "sha256": "c40f539f98c16b56a458ff7a38acff1a545d1dc9a5debbd8df12abf59d45ac9e"
+      }
+    }
+  ]
+}
