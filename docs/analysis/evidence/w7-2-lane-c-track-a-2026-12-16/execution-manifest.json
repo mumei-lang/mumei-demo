@@ -1,0 +1,51 @@
+{
+  "demo_origin_main": "d11b6daf75a75c8dd0e908ad1f77d9bd4ec41fab",
+  "core": {
+    "commit": "351230e353cd510580fb8492e63314b305897090",
+    "binary_path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "binary_sha256": "e666e8aadabc50d1cf6daafbb7a054cb3adb23a975f8aed3207a3f3e2063bc30",
+    "version": "mumei 0.7.5",
+    "cargo_lock_sha256": "22a82239f2e7b539659cfc021a5b1e457482649842f7c2a6f1621efc1b172a41"
+  },
+  "agent": {
+    "commit": "6fd6228294fd0c358281e3982dcfc8a1c45a0458",
+    "uv_lock_sha256": "89ddf15f27dd59e8655ba043c3df292e4a05ac98fe2087ee7e08c3c4652b52c8",
+    "python": "Python 3.12.16"
+  },
+  "z3": {
+    "version": "Z3 version 4.14.1 - 64 bit",
+    "loaded_path": "/opt/z3-4.14.1/lib/libz3.so.4",
+    "library_sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4"
+  },
+  "lane_c": {
+    "corpus_commit": "0fa2b4e4d93bf1d8a5f984e69f305e23dd0a7ee6",
+    "corpus_tree": "6ebe36c3635beb11acf69a4aceaf9dd73a084ea2",
+    "runner": "scripts/run_specimen_audits.py",
+    "runner_sha256": "e3b3f46188ded258a7b468308e100e9026079a129385febdc78e66a103c76013",
+    "argv": [
+      "python3",
+      "scripts/run_specimen_audits.py",
+      "--mumei-repo",
+      "/home/ubuntu/repos/mumei",
+      "--mumei-bin",
+      "/home/ubuntu/repos/mumei/target/debug/mumei",
+      "--mumei-agent-repo",
+      "/home/ubuntu/w7-2-agent"
+    ],
+    "registered_live_round_executed": false
+  },
+  "track_a": {
+    "original_corpus_manifest_sha256": "436555035d5a38155a0f604f1e0172bb7bcfddd4212cdc4811b35f641dc9da5a",
+    "post1728_corpus_manifest_sha256": "0c5e42041ccac776ccf555c8134de5fd48a94b84da0e558a82a97db5f974ff1d",
+    "static_cli": "python -m agent audit",
+    "agent_control_commits": {
+      "agent-dec9": "e331b37081d1aea4a75c3d7b4715d6c3c6380ec5",
+      "agent-post1728": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+      "agent": "6fd6228294fd0c358281e3982dcfc8a1c45a0458"
+    }
+  },
+  "common": {
+    "llm_enabled": false,
+    "spec_cache_enabled": false
+  }
+}
