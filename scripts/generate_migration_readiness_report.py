@@ -60,7 +60,7 @@ import re
 import sys
 from pathlib import Path
 
-from run_decision_rehearsal import accepted_without_formalization, is_open_row
+from run_decision_rehearsal import is_open_row, recorded_accept_decision
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -106,7 +106,11 @@ APPROVAL_SHAPED_KEY_TOKENS = (
 # canonical keys that legitimately carry a token segment: approval/approval_state
 # are the validated surfaces themselves; domain_decisions is requirements
 # metadata describing the decision DOMAIN (contract treatment, host evidence) —
-# it encodes no approval state, so it is allowlisted by exact key identity
+# it encodes no approval state, so it is allowlisted by exact key identity. A
+# requirements-row `decision` key is allowed only when it exactly matches the
+# recorded human-accept marker; that marker is explicitly a business/domain
+# decision record, and a later disclosed formalization application may change
+# row status without rewriting the historical marker.
 SCAN_ALLOWLIST = {"approval", "approval_state", "domain_decisions"}
 
 
@@ -137,7 +141,7 @@ def scan_approval_states(node: object, path: str, label: str, problems: list[str
             canonical = key in SCAN_ALLOWLIST or (
                 key == "decision" and label == "input requirements"
                 and re.fullmatch(r"requirements\[\d+\]", path) is not None
-                and accepted_without_formalization(node)
+                and recorded_accept_decision(node)
             )
             if key == "approval_state":
                 if value != "unreviewed":

@@ -30,6 +30,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -92,6 +94,23 @@ LANES = (
     },
 )
 
+# Supplementary scoped artifact for the importing adjacent-date atom. The
+# primary ymd2ord artifact deliberately excludes REQ-R7 once its links point
+# at adjacent_epoch_day; this artifact validates exactly that row against the
+# matching atom subset, per mumei-agent's subset-validation contract.
+R7_ADJACENT = {
+    "lane": "real_migration_ymd2ord",
+    "spec": "mumei/adjacent_date.mm",
+    "traceability": "agent_traceability.json",
+    "output": "spec_validation_r7_adjacent_reqlinked.json",
+    "pack_artifact_id": "spec_validation_r7_adjacent_reqlinked",
+    "after_pack_artifact_id": "spec_validation_after_epoch_refinement_reqlinked",
+    "pack_metadata_note": (
+        "scoped requirement-linked validation of adjacent_epoch_day for REQ-R7 — "
+        "internal-consistency evidence only, never approval, host equivalence, or adequacy"
+    ),
+}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -145,6 +164,124 @@ def _find_agent_python(agent_repo: Path) -> str:
     return sys.executable
 
 
+
+
+def _atom_names(spec_path: Path) -> set[str]:
+    text = spec_path.read_text(encoding="utf-8")
+    return set(re.findall(r"^atom\s+([A-Za-z_][A-Za-z0-9_]*)", text, flags=re.MULTILINE))
+
+
+def _canonical_json(doc: dict) -> str:
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n"
+
+
+def _scoped_traceability(
+    trace_doc: dict,
+    spec_atoms: set[str],
+    *,
+    include_requirements: set[str] | None = None,
+    coverage_notes: dict[str, str] | None = None,
+) -> tuple[dict, dict]:
+    """Derive the traceability subset matching one validation input.
+
+    mumei-agent's roll-up contract is explicit: consumers validating an atom
+    subset must pass a matching traceability subset. Rows with no linked
+    clauses stay visible in the primary artifact; rows linked only to atoms
+    outside the input are excluded with a machine-readable reason rather than
+    rolling up as false dangling-link invalidity.
+    """
+    requirements = []
+    included_ids = []
+    excluded = []
+    for req in trace_doc.get("requirements", []):
+        req_id = req.get("requirement_id")
+        links = req.get("linked_clauses", []) if isinstance(req.get("linked_clauses"), list) else []
+        linked_atoms = sorted({link.get("atom") for link in links if isinstance(link, dict) and isinstance(link.get("atom"), str)})
+        outside = [atom for atom in linked_atoms if atom not in spec_atoms]
+        if include_requirements is not None:
+            include = req_id in include_requirements and not outside
+            reason = "outside the explicit supplementary validation scope" if req_id not in include_requirements else "linked atoms outside validation input: " + ", ".join(outside)
+        else:
+            include = not outside
+            reason = "linked atoms outside validation input: " + ", ".join(outside)
+        if include:
+            requirements.append(req)
+            included_ids.append(req_id)
+        else:
+            item = {"requirement_id": req_id, "reason": reason}
+            note = (coverage_notes or {}).get(req_id)
+            if note:
+                item["covered_by"] = note
+            excluded.append(item)
+    scoped = dict(trace_doc)
+    scoped["requirements"] = requirements
+    rendered = _canonical_json(scoped)
+    metadata = {
+        "kind": "atom_subset_matching_validation_input",
+        "included_requirement_ids": included_ids,
+        "excluded_requirements": excluded,
+        "derived_sha256": hashlib.sha256(rendered.encode("utf-8")).hexdigest(),
+    }
+    return scoped, metadata
+
+
+def _run_validation_with_scoped_trace(
+    agent_repo: Path,
+    spec_path: Path,
+    traceability_path: Path,
+    mumei_bin: str,
+    *,
+    include_requirements: set[str] | None = None,
+    coverage_notes: dict[str, str] | None = None,
+) -> tuple[dict, dict]:
+    trace_doc = json.loads(traceability_path.read_text(encoding="utf-8"))
+    scoped, metadata = _scoped_traceability(
+        trace_doc,
+        _atom_names(spec_path),
+        include_requirements=include_requirements,
+        coverage_notes=coverage_notes,
+    )
+    with tempfile.TemporaryDirectory() as tmpdir:
+        scoped_path = Path(tmpdir) / "traceability.scoped.json"
+        scoped_path.write_text(_canonical_json(scoped), encoding="utf-8")
+        return _run_validation(agent_repo, spec_path, scoped_path, mumei_bin), metadata
+
+
+def _run_adjacent_validation(
+    agent_repo: Path,
+    lane_dir: Path,
+    traceability_path: Path,
+    mumei_bin: str,
+) -> tuple[dict, dict]:
+    """Validate adjacent_date.mm after regenerating its imported ordinal proof.
+
+    The import verifier requires a fresh proof context for ymd2ord.mm. All
+    verifier side effects stay in a temporary copy; pinned certificates and
+    contract bytes in the lane are inputs, never rewritten.
+    """
+    with tempfile.TemporaryDirectory() as tmpdir:
+        work = Path(tmpdir)
+        for name in ("ymd2ord.mm", "ymd2ord.proof.json", "adjacent_date.mm", "adjacent_date.proof.json"):
+            shutil.copyfile(lane_dir / "mumei" / name, work / name)
+        seed = subprocess.run(
+            [mumei_bin, "verify", "ymd2ord.mm", "--proof-cert", "--json"],
+            cwd=work,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+        if seed.returncode != 0:
+            raise SystemExit(f"dependency proof seeding failed for ymd2ord.mm: {(seed.stderr or seed.stdout)[-400:]}")
+        return _run_validation_with_scoped_trace(
+            agent_repo,
+            work / "adjacent_date.mm",
+            traceability_path,
+            mumei_bin,
+            include_requirements={"REQ-R7"},
+        )
+
+
 def _run_validation(
     agent_repo: Path, spec_path: Path, traceability_path: Path, mumei_bin: str
 ) -> dict:
@@ -169,7 +306,7 @@ def _run_validation(
                 "--output",
                 str(output),
             ],
-            cwd=str(ROOT),
+            cwd=tmpdir,
             env={**os.environ, "PYTHONPATH": str(agent_repo)},
             capture_output=True,
             text=True,
@@ -238,9 +375,9 @@ def _validate_output(doc: dict, agent_repo: Path) -> list[str]:
         sys.path.remove(str(agent_repo))
 
 
-def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: str, note: str) -> None:
+def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: str, note: str, *, after_id: str | None = None) -> None:
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
-    original_id = artifact_id.replace("_reqlinked", "")
+    original_id = after_id or artifact_id.replace("_reqlinked", "")
     original_entry = next((a for a in pack["artifacts"] if a["id"] == original_id), None)
     if original_entry is None:
         raise SystemExit(f"pack {pack_path} missing original artifact {original_id}")
@@ -289,8 +426,19 @@ def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> 
         errors.append(f"{lane['lane']}: traceability provenance invalid — refusing to mirror: {'; '.join(provenance_problems)}")
         return errors
     trace_kind = trace_doc["provenance"]["kind"]
-    doc = _run_validation(agent_repo, spec_path, trace_path, mumei_bin)
+    if lane["lane"] == "real_migration_ymd2ord":
+        coverage_notes = {"REQ-R7": "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json"}
+        doc, traceability_scope = _run_validation_with_scoped_trace(
+            agent_repo, spec_path, trace_path, mumei_bin, coverage_notes=coverage_notes
+        )
+    else:
+        # unrelated lanes keep their existing byte-stable semantics; scoped
+        # multi-spec coverage is specific to ymd2ord's importing adjacent atom
+        doc = _run_validation(agent_repo, spec_path, trace_path, mumei_bin)
+        traceability_scope = None
     doc = _apply_provenance(doc, lane_dir, lane["spec"], lane["original"], lane["traceability"], trace_kind)
+    if traceability_scope is not None:
+        doc["validation_provenance"]["inputs"]["traceability_scope"] = traceability_scope
     validation_errors = _validate_output(doc, agent_repo)
     if validation_errors:
         errors.extend(f"{lane['lane']}: generated artifact invalid: {e}" for e in validation_errors)
@@ -316,6 +464,116 @@ def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> 
     return errors
 
 
+def _validate_trace_provenance(agent_repo: Path, trace_doc: dict, lane_name: str) -> list[str]:
+    sys.path.insert(0, str(agent_repo))
+    try:
+        from agent.requirement_traceability import validate_provenance_block
+
+        provenance_problems = validate_provenance_block(trace_doc)
+    finally:
+        sys.path.remove(str(agent_repo))
+    if not isinstance(trace_doc.get("provenance"), dict):
+        return [f"{lane_name}: traceability provenance missing — regeneration requires explicit honest provenance"]
+    if provenance_problems:
+        return [f"{lane_name}: traceability provenance invalid — refusing to mirror: {'; '.join(provenance_problems)}"]
+    return []
+
+
+def _apply_r7_scoped_provenance(doc: dict, lane_dir: Path, trace_kind: str, scope: dict) -> dict:
+    spec_rel = R7_ADJACENT["spec"]
+    trace_rel = R7_ADJACENT["traceability"]
+    candidate_path = lane_dir / "r7_formalization_candidate.json"
+    dependency_path = lane_dir / "mumei" / "ymd2ord.mm"
+    dependency_cert_path = lane_dir / "mumei" / "ymd2ord.proof.json"
+    adjacent_cert_path = lane_dir / "mumei" / "adjacent_date.proof.json"
+    doc["spec_source"]["path"] = f"scenarios/{lane_dir.name}/{spec_rel}"
+    doc["validation_provenance"] = {
+        "kind": "scoped_validation_with_traceability",
+        "generated_by": "scripts/generate_reqlinked_validation.py",
+        "note": (
+            "additive scoped validation of the importing adjacent-date spec with "
+            "the REQ-R7 traceability subset that matches its atom input; solver and "
+            "deterministic evidence freshly recomputed by the mumei-agent validation "
+            "implementation after regenerating the ordinal dependency proof from "
+            "pinned contract bytes in a temporary copy, never hand-authored; this complements rather than replaces "
+            "the primary ymd2ord reqlinked artifact; internal-consistency evidence only — "
+            "not approval, business adequacy, extraction fidelity, correctness, host "
+            "semantic equivalence, or production acceptance"
+        ),
+        "inputs": {
+            "spec": {
+                "path": f"scenarios/{lane_dir.name}/{spec_rel}",
+                "sha256": _sha256(lane_dir / spec_rel),
+            },
+            "traceability": {
+                "path": f"scenarios/{lane_dir.name}/{trace_rel}",
+                "sha256": _sha256(lane_dir / trace_rel),
+                "kind": trace_kind,
+            },
+            "traceability_scope": scope,
+            "formalization_candidate": {
+                "path": f"scenarios/{lane_dir.name}/r7_formalization_candidate.json",
+                "sha256": _sha256(candidate_path),
+            },
+            "dependency_contract": {
+                "path": f"scenarios/{lane_dir.name}/mumei/ymd2ord.mm",
+                "sha256": _sha256(dependency_path),
+            },
+            "dependency_proof_certificate": {
+                "path": f"scenarios/{lane_dir.name}/mumei/ymd2ord.proof.json",
+                "sha256": _sha256(dependency_cert_path),
+            },
+            "adjacent_proof_certificate": {
+                "path": f"scenarios/{lane_dir.name}/mumei/adjacent_date.proof.json",
+                "sha256": _sha256(adjacent_cert_path),
+            },
+        },
+    }
+    return doc
+
+
+def generate_r7_adjacent(agent_repo: Path, mumei_bin: str, check: bool) -> list[str]:
+    errors: list[str] = []
+    lane_dir = ROOT / "scenarios" / R7_ADJACENT["lane"]
+    trace_path = lane_dir / R7_ADJACENT["traceability"]
+    output_path = lane_dir / R7_ADJACENT["output"]
+    artifact_rel = f"scenarios/{R7_ADJACENT['lane']}/{R7_ADJACENT['output']}"
+    try:
+        trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"{R7_ADJACENT['lane']}: traceability unreadable for scoped adjacent validation: {type(exc).__name__}"]
+    provenance_errors = _validate_trace_provenance(agent_repo, trace_doc, R7_ADJACENT["lane"])
+    if provenance_errors:
+        return provenance_errors
+    trace_kind = trace_doc["provenance"]["kind"]
+    try:
+        doc, scope = _run_adjacent_validation(agent_repo, lane_dir, trace_path, mumei_bin)
+    except SystemExit as exc:
+        return [f"{R7_ADJACENT['lane']}: scoped adjacent validation failed: {exc}"]
+    doc = _apply_r7_scoped_provenance(doc, lane_dir, trace_kind, scope)
+    validation_errors = _validate_output(doc, agent_repo)
+    if validation_errors:
+        return [f"{R7_ADJACENT['lane']}: generated scoped artifact invalid: {e}" for e in validation_errors]
+    rendered = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+    if check:
+        if not output_path.is_file():
+            return [f"{R7_ADJACENT['lane']}: scoped reqlinked artifact missing: {artifact_rel}"]
+        if output_path.read_text(encoding="utf-8") != rendered:
+            return [f"{R7_ADJACENT['lane']}: committed scoped reqlinked artifact is stale — rerun scripts/generate_reqlinked_validation.py"]
+        return []
+    output_path.write_text(rendered, encoding="utf-8")
+    digest = hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+    _update_pack(
+        lane_dir / "evidence" / "pack.json",
+        R7_ADJACENT["pack_artifact_id"],
+        artifact_rel,
+        digest,
+        R7_ADJACENT["pack_metadata_note"],
+        after_id=R7_ADJACENT["after_pack_artifact_id"],
+    )
+    return errors
+
+
 def main() -> int:
     args = build_parser().parse_args()
     agent_repo = _find_agent_repo()
@@ -323,6 +581,7 @@ def main() -> int:
     errors: list[str] = []
     for lane in LANES:
         errors.extend(generate_lane(lane, agent_repo, mumei_bin, args.check))
+    errors.extend(generate_r7_adjacent(agent_repo, mumei_bin, args.check))
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)

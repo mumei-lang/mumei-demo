@@ -179,14 +179,6 @@
       "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
-      "requirement_id": "REQ-R7",
-      "traceability_status": "unformalized",
-      "validation_rollup": "not_established"
-    },
-    {
-      "approval_state": "unreviewed",
-      "linked_atoms": [],
-      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-R8",
       "traceability_status": "formalized",
       "validation_rollup": "not_established"
@@ -217,8 +209,8 @@
     }
   ],
   "requirements_summary": {
-    "not_established": 6,
-    "total": 11,
+    "not_established": 5,
+    "total": 10,
     "valid": 5
   },
   "schema": "mumei-agent.spec-validation/v1",
@@ -250,7 +242,30 @@
       "traceability": {
         "kind": "agent_authored_fixture",
         "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
-        "sha256": "b74e72cdfd6905d4c638ab750201a1cb7d98a571922456932fcb77bd7812a63f"
+        "sha256": "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+      },
+      "traceability_scope": {
+        "derived_sha256": "e9dc74941519bd908dbe07e6bd088d02972ccd2daa8c07de136390ec8839e6d0",
+        "excluded_requirements": [
+          {
+            "covered_by": "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
+            "reason": "linked atoms outside validation input: adjacent_epoch_day",
+            "requirement_id": "REQ-R7"
+          }
+        ],
+        "included_requirement_ids": [
+          "REQ-R1",
+          "REQ-R2",
+          "REQ-R3",
+          "REQ-R4",
+          "REQ-R5",
+          "REQ-R6",
+          "REQ-R8",
+          "REQ-R9",
+          "REQ-R10",
+          "REQ-R11"
+        ],
+        "kind": "atom_subset_matching_validation_input"
       }
     },
     "kind": "regeneration_with_traceability",

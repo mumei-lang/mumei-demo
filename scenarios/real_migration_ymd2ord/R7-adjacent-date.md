@@ -36,30 +36,34 @@ rewrite those historical artifacts or that decision. Neither the decision nor
 this new model proof establishes human approval, business adequacy, or
 production/release acceptance.
 
-[#939](https://github.com/mumei-lang/mumei-demo/issues/939) now additionally
-pins the unapplied formalization candidate in
+[#939](https://github.com/mumei-lang/mumei-demo/issues/939) pinned the
+unapplied formalization candidate in
 [`r7_formalization_candidate.json`](r7_formalization_candidate.json) and the
 generated certificate in [`mumei/adjacent_date.proof.json`](mumei/adjacent_date.proof.json).
-The candidate digest-binds the consumed decision packet, the accept application,
-the exact requires/ensures linked clauses, both contract sources, and the
-certificate bytes. The pinned certificate was generated with Mumei develop
-[`2bc2af22578b8445b4141db2a577631df50261dc`](https://github.com/mumei-lang/mumei/commit/2bc2af22578b8445b4141db2a577631df50261dc)
-and rechecked with `mumei verify-cert`. The consumed decision packet schema has
-no `linked_clauses` member and cannot be mutated without breaking its historical
-digest, so the exact future clause links are pinned in the candidate's proposed
-traceability row. Live traceability linkage deliberately remains empty because
-the canonical requirement-linked validation artifact currently validates only
-`ymd2ord.mm`, while `adjacent_epoch_day` lives in the separate importing
-`adjacent_date.mm`, and the post-epoch hidden-edit validator has no disclosed
-linkage-amendment lane. The separate application PR must apply the links
-together with validation-chain support rather than silently editing live
-traceability. The candidate also digest-binds the existing R4 `ymd2ord_epoch_day` proof
-certificate as imported ordinal-contract evidence, while explicitly denying
-that dependency evidence alone proves adjacency. The candidate remains
-`candidate_unapplied`: changing the live R7 row state to `formalized` is
-reserved for the separate decision-application PR.
+The consumed decision packet schema has no `linked_clauses` member and cannot be
+mutated without breaking its historical digest, so the exact clause links are
+pinned in the candidate's proposed traceability row. The candidate remains
+`candidate_unapplied` as a historical emission state.
+
+[#961](https://github.com/mumei-lang/mumei-demo/issues/961) applies those exact
+candidate clauses to the live R7/REQ-R7 rows through the disclosed application
+in `proofs/human-decision-application/ymd2ord-r7-formalization/`. The application
+pins byte-exact before/after copies and fails closed on digest mismatch, missing
+validation support, or undisclosed post-epoch divergence. Because
+`adjacent_epoch_day` lives in the importing `adjacent_date.mm`, validation is
+split by the atom-subset rule: the primary ymd2ord requirement-linked artifact
+explicitly scopes REQ-R7 out, while
+[`spec_validation_r7_adjacent_reqlinked.json`](spec_validation_r7_adjacent_reqlinked.json)
+independently validates the exact REQ-R7/adjacent atom subset after regenerating the
+ordinal dependency proof from pinned contract bytes in a temporary copy. This is internal
+solver-backed consistency evidence only. `formalized` is not approval,
+production acceptance, host equivalence, extraction fidelity, or business
+adequacy; finite observations and hash equality are never sufficient evidence
+by themselves.
 
 ## Source SHA-256 pins
 
 - [`mumei/adjacent_date.mm`](mumei/adjacent_date.mm): `b59c1f8e6b8405563f28252595be4d778a085437fa93fe0b7622aa500dadd93b`
 - [`mumei/ymd2ord.mm`](mumei/ymd2ord.mm): `3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a`
+- [`spec_validation_r7_adjacent_reqlinked.json`](spec_validation_r7_adjacent_reqlinked.json): `1be5dc6225af39b669ad49ecc04d4c977fafb74783bca13d7df2f6b52e98ef1f`
+- `proofs/human-decision-application/ymd2ord-r7-formalization/application.json`: `bb21beab34de1b700cde67bc8b8cb2b71e7b01f385dcff9cb2a0ed88390a5dc0`

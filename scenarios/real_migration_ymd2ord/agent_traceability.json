@@ -1,7 +1,7 @@
 {
   "provenance": {
     "curated_source": "scenarios/real_migration_ymd2ord/requirements.json",
-    "requirements_sha256": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1",
+    "requirements_sha256": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf",
     "kind": "agent_authored_fixture",
     "note": "Requirement rows and clause links authored against ymd2ord.mm; statuses mirror requirements.json exactly. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance — no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event — their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
     "relabeling_event": {
@@ -114,10 +114,23 @@
         "state": "unreviewed"
       },
       "extracted_text": "adjacent valid dates differ by one epoch day",
-      "linked_clauses": [],
-      "rationale": "The current single-output contract does not express a two-input relational property.",
+      "linked_clauses": [
+        {
+          "atom": "adjacent_epoch_day",
+          "clause_type": "requires",
+          "clause_text": "year_a >= 1970 && year_a <= 9999 && month_a >= 1 && month_a <= 12 && year_b >= 1970 && year_b <= 9999 && month_b >= 1 && month_b <= 12 && day_a >= 1 && ((month_a == 1 || month_a == 3 || month_a == 5 || month_a == 7 || month_a == 8 || month_a == 10 || month_a == 12) => day_a <= 31) && ((month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11) => day_a <= 30) && (month_a == 2 => (day_a <= 28 || (day_a == 29 && year_a % 4 == 0 && (year_a % 100 != 0 || year_a % 400 == 0)))) && day_b >= 1 && ((month_b == 1 || month_b == 3 || month_b == 5 || month_b == 7 || month_b == 8 || month_b == 10 || month_b == 12) => day_b <= 31) && ((month_b == 4 || month_b == 6 || month_b == 9 || month_b == 11) => day_b <= 30) && (month_b == 2 => (day_b <= 28 || (day_b == 29 && year_b % 4 == 0 && (year_b % 100 != 0 || year_b % 400 == 0)))) && ((year_b == year_a && month_b == month_a && day_b == day_a + 1) || (year_b == year_a && month_b == month_a + 1 && day_b == 1 && day_a == (if month_a == 2 { if year_a % 4 == 0 && (year_a % 100 != 0 || year_a % 400 == 0) { 29 } else { 28 } } else if month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11 { 30 } else { 31 })) || (year_b == year_a + 1 && month_a == 12 && day_a == 31 && month_b == 1 && day_b == 1))",
+          "role": "bounded_two_date_domain_and_calendar_adjacency"
+        },
+        {
+          "atom": "adjacent_epoch_day",
+          "clause_type": "ensures",
+          "clause_text": "result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1",
+          "role": "two_input_epoch_day_difference_is_one"
+        }
+      ],
+      "rationale": "Formalized by adjacent_epoch_day in adjacent_date.mm: requires bounds two valid calendar-adjacent dates and ensures the second ordinal result equals the first plus one. Live linkage is applied with scoped validation-chain evidence; formalized is not approval, production acceptance, host equivalence, or business adequacy.",
       "requirement_id": "REQ-R7",
-      "status": "unformalized"
+      "status": "formalized"
     },
     {
       "approval": {

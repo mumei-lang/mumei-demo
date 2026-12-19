@@ -47,10 +47,10 @@
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
         "status": "present"
       },
-      "unformalized_modeling_limitation_count": 2
+      "unformalized_modeling_limitation_count": 1
     },
     "unverifiable_not_established": {
-      "not_established_requirement_rollups": 6,
+      "not_established_requirement_rollups": 5,
       "unknown_atoms": 0,
       "warning_atoms": 0
     },
@@ -69,22 +69,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "7e37497521bef491423781b06aeefc0b3462c5bb9c1a40017af40c8213304925"
+      "sha256": "84a607a712b98a1f5d5427584b01e08457bdde438b59e845755334ca7b3f5f08"
     },
     "requirements": {
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
       "resolved": true,
-      "sha256": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1"
+      "sha256": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf"
     },
     "traceability": {
       "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
       "resolved": true,
-      "sha256": "b74e72cdfd6905d4c638ab750201a1cb7d98a571922456932fcb77bd7812a63f"
+      "sha256": "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
       "resolved": true,
-      "sha256": "f3eae96d2c3f015e19bdbf7884a6c37a67aba4f439c4eea9645f206313766957"
+      "sha256": "bdcc8c6692227096a8cb38c82c51577a4c40350f32fe4c4d6ad8062849b30c8f"
     }
   },
   "lane": "real_migration_ymd2ord",
@@ -150,7 +150,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "unformalized",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "adjacent valid dates differ by one epoch day",
       "requirement_id": "R7"
@@ -220,8 +220,8 @@
         "unlinked": 1
       },
       "formalized": {
-        "count": 7,
-        "linked": 5,
+        "count": 8,
+        "linked": 6,
         "unlinked": 2
       },
       "rejected": {
@@ -230,9 +230,9 @@
         "unlinked": 1
       },
       "unformalized": {
-        "count": 2,
+        "count": 1,
         "linked": 0,
-        "unlinked": 2
+        "unlinked": 1
       }
     },
     "note": "linked-clause coverage is a structural fact about the curated traceability mirror \u2014 zero linked clauses on an open or unformalized row means there is no clause-level evidence for that requirement; this is never approval, correctness, or adequacy evidence",
@@ -307,11 +307,19 @@
       },
       {
         "approval_state": "unreviewed",
-        "linked_clause_count": 0,
-        "linked_clause_refs": [],
+        "linked_clause_count": 2,
+        "linked_clause_refs": [
+          {
+            "atom": "adjacent_epoch_day",
+            "clause_type": "requires"
+          },
+          {
+            "atom": "adjacent_epoch_day",
+            "clause_type": "ensures"
+          }
+        ],
         "requirement_id": "REQ-R7",
-        "status": "unformalized",
-        "unlink_classification": "open_decision_packet_governed"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",
@@ -348,21 +356,11 @@
     ],
     "unlink_classification_note": "every zero-link row carries an explicit unlink_classification from a closed vocabulary: rejected_out_of_scope_by_design (linkage meaningless for rejected rows), modeling_premise_no_clause_locus (assumptions about the host domain are never contract clauses), open_decision_packet_governed (open rows are governed by their decision packets), formalized_residual_linkage_gap (a formalized row whose linkage curation is decision-machinery-gated and not yet applied \u2014 a recorded residual gap, never hidden, never correctness evidence)",
     "unlinked_open_or_unformalized": [
-      "REQ-R7",
       "REQ-R10"
     ],
-    "unlinked_open_or_unformalized_count": 2
+    "unlinked_open_or_unformalized_count": 1
   },
   "unformalized_modeling_limitations": [
-    {
-      "business_decision": null,
-      "classification": "unformalized",
-      "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence",
-      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
-      "rationale": "The current single-output contract does not express a two-input relational property; covered as finite host/model observations in this slice.",
-      "requirement": "adjacent valid dates differ by one epoch day",
-      "requirement_id": "R7"
-    },
     {
       "business_decision": null,
       "classification": "unformalized",

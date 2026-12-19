@@ -49,6 +49,15 @@ class TestBuildPositive:
                 actual = hashlib.sha256((ROOT / "scenarios" / lane / name).read_bytes()).hexdigest()
                 assert entry["sha256"] == actual, (lane, name)
 
+
+    def test_scoped_validation_shards_merge_complementary_coverage(self):
+        art = bit.build("real_migration_ymd2ord")
+        assert "spec_validation_after_epoch_refinement_reqlinked.json" in art["inputs"]
+        assert "spec_validation_r7_adjacent_reqlinked.json" in art["inputs"]
+        row = next(r for r in art["rows"] if r["requirement_id"] == "R7")
+        assert row["validation"]["status"] == "established"
+        assert row["validation"]["validation_rollup"] == "valid"
+
     def test_remainder_enumerated_never_hidden(self):
         art = bit.build("real_migration_payment_ledger")
         remainder = art["unformalized_remainder"]
@@ -249,6 +258,27 @@ class TestBuilderNegative:
         art = bit.build("real_migration_payment_ledger")
         assert art["status"] == "not_established"
         assert any("ambiguous" in p or "multiple" in p for p in art["problems"])
+
+
+    def test_undisclosed_disjoint_validation_doc_fail_closed(self, tmp_path, monkeypatch):
+        dest = self._copy_lane(tmp_path, monkeypatch)
+        src = dest / "spec_validation_current_reqlinked.json"
+        doc = json.loads(src.read_text())
+        for index, entry in enumerate(doc.get("requirements", [])):
+            entry["requirement_id"] = f"REQ-UNDISCLOSED-{index}"
+        (dest / "spec_validation_unknown_reqlinked.json").write_text(json.dumps(doc, indent=2))
+        art = bit.build("real_migration_payment_ledger")
+        assert art["status"] == "not_established"
+        assert any("primary/undisclosed" in p for p in art["problems"])
+
+
+    def test_disclosed_shard_name_is_lane_scoped(self, tmp_path, monkeypatch):
+        dest = self._copy_lane(tmp_path, monkeypatch)
+        source = ROOT / "scenarios" / "real_migration_ymd2ord" / "spec_validation_r7_adjacent_reqlinked.json"
+        (dest / "spec_validation_r7_adjacent_reqlinked.json").write_text(source.read_text())
+        art = bit.build("real_migration_payment_ledger")
+        assert art["status"] == "not_established"
+        assert any("primary/undisclosed" in p for p in art["problems"])
 
 
 class TestCliSurface:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consumer check for the unapplied ymd2ord R7 formalization candidate."""
+"""Consumer check for the ymd2ord R7 formalization candidate and its disclosed application."""
 
 from __future__ import annotations
 
@@ -21,6 +21,11 @@ CANDIDATE_PATH = Path("scenarios/real_migration_ymd2ord/r7_formalization_candida
 CONTRACT_PATH = Path("scenarios/real_migration_ymd2ord/mumei/adjacent_date.mm")
 DEPENDENCY_PATH = Path("scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm")
 CERT_PATH = Path("scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json")
+PRIMARY_VALIDATION_PATH = Path("scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json")
+ADJACENT_VALIDATION_PATH = Path("scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json")
+FORMALIZATION_APPLICATION_DIR = Path("proofs/human-decision-application/ymd2ord-r7-formalization")
+FORMALIZATION_APPLICATION_PATH = FORMALIZATION_APPLICATION_DIR / "application.json"
+APPLICATION_SCHEMA = "mumei-demo.ymd2ord-r7-formalization-application/v0"
 PACKET_PATH = Path("proofs/human-decision-application/ymd2ord-r7-decided/decision-packet.consumed.json")
 APPLICATION_PATH = Path("proofs/human-decision-application/ymd2ord-r7-decided/application.json")
 EXPECTED_ENSURES = "result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1"
@@ -147,7 +152,7 @@ def _validate_candidate(root: Path) -> list[str]:
         problems.append(req_error or "requirements unreadable")
     else:
         rows = [row for row in requirements_doc.get("requirements", []) if row.get("id") == "R7"]
-        _expect(len(rows) == 1 and rows[0].get("status") == "unformalized", problems, "live requirements R7 row must remain unformalized in the candidate PR")
+        _expect(len(rows) == 1 and rows[0].get("status") == "formalized", problems, "live requirements R7 row must be formalized only through the disclosed application")
         r4_rows = [row for row in requirements_doc.get("requirements", []) if row.get("id") == "R4"]
         _expect(len(r4_rows) == 1 and r4_rows[0].get("status") == "formalized", problems, "R4 evidence connection requires the live requirements R4 row to remain formalized")
 
@@ -158,8 +163,8 @@ def _validate_candidate(root: Path) -> list[str]:
         rows = [row for row in trace_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R7"]
         _expect(len(rows) == 1, problems, "live traceability REQ-R7 row absent or ambiguous")
         if len(rows) == 1:
-            _expect(rows[0].get("status") == "unformalized", problems, "live traceability REQ-R7 status must remain unformalized")
-            _expect(rows[0].get("linked_clauses") == [], problems, "live traceability linked_clauses must remain untouched before application")
+            _expect(rows[0].get("status") == "formalized", problems, "live traceability REQ-R7 status must be formalized only through the disclosed application")
+            _expect(rows[0].get("linked_clauses") == (candidate.get("proposed_traceability_row") or {}).get("linked_clauses"), problems, "live traceability linked_clauses must exactly match the digest-pinned candidate clauses")
         r4_rows = [row for row in trace_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R4"]
         _expect(len(r4_rows) == 1, problems, "live traceability REQ-R4 row absent or ambiguous")
         if len(r4_rows) == 1:
@@ -317,11 +322,262 @@ def _validate_candidate(root: Path) -> list[str]:
     return problems
 
 
+def _diff_paths(obj_a: object, obj_b: object, path: str = "") -> list[str]:
+    diffs: list[str] = []
+    if type(obj_a) is not type(obj_b):
+        return [path or "$"]
+    if isinstance(obj_a, dict):
+        for key in sorted(set(obj_a) | set(obj_b)):
+            child = f"{path}.{key}" if path else key
+            if key not in obj_a or key not in obj_b:
+                diffs.append(child)
+            else:
+                diffs.extend(_diff_paths(obj_a[key], obj_b[key], child))
+    elif isinstance(obj_a, list):
+        if len(obj_a) != len(obj_b):
+            diffs.append((path or "$") + ".length")
+        else:
+            for index, (item_a, item_b) in enumerate(zip(obj_a, obj_b)):
+                diffs.extend(_diff_paths(item_a, item_b, f"{path}[{index}]"))
+    elif obj_a != obj_b:
+        diffs.append(path or "$")
+    return diffs
+
+
+def _canonical_sha256(value: object) -> str:
+    rendered = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+
+
+def _load_byte_reference(root: Path, problems: list[str], reference: object, expected_path: Path, label: str) -> bytes | None:
+    if not isinstance(reference, dict):
+        problems.append(f"{label} reference must be an object")
+        return None
+    _expect(reference.get("path") == str(expected_path), problems, f"{label} path mismatch")
+    path = root / expected_path
+    if not path.is_file():
+        problems.append(f"{label} artifact missing: {expected_path}")
+        return None
+    data = path.read_bytes()
+    _expect(reference.get("sha256") == hashlib.sha256(data).hexdigest(), problems, f"{label} sha256 does not match pinned artifact bytes")
+    return data
+
+
+def _validate_application(root: Path, candidate: dict, problems: list[str]) -> None:
+    app, error = strict_json(root / FORMALIZATION_APPLICATION_PATH)
+    if error or app is None:
+        problems.append(error or "formalization application missing")
+        return
+    expected_keys = {
+        "schema", "lane", "requirement_id", "traceability_requirement_id", "state", "candidate",
+        "original_decision_application", "applied_changes", "validation_chain", "evidence_basis", "boundary",
+    }
+    _expect(set(app) == expected_keys, problems, "formalization application top-level keys differ from the closed v0 layout")
+    _expect(app.get("schema") == APPLICATION_SCHEMA, problems, "formalization application schema mismatch")
+    _expect(app.get("lane") == "real_migration_ymd2ord", problems, "formalization application lane mismatch")
+    _expect(app.get("requirement_id") == "R7", problems, "formalization application row mismatch")
+    _expect(app.get("traceability_requirement_id") == "REQ-R7", problems, "formalization application traceability row mismatch")
+    _expect(app.get("state") == "applied", problems, "formalization application state mismatch")
+
+    candidate_ref = app.get("candidate")
+    if isinstance(candidate_ref, dict):
+        _expect_exact_keys(candidate_ref, {"path", "sha256", "candidate_id", "schema"}, "application candidate reference", problems)
+        _expect(candidate_ref.get("candidate_id") == candidate.get("candidate_id"), problems, "application candidate id mismatch")
+        _expect(candidate_ref.get("schema") == candidate.get("schema"), problems, "application candidate schema mismatch")
+    _check_reference_bytes(root, problems, candidate_ref, CANDIDATE_PATH, "application candidate")
+
+    original = app.get("original_decision_application")
+    if isinstance(original, dict):
+        _expect_exact_keys(original, {"packet", "application", "event_url", "boundary"}, "original decision application reference", problems)
+        _expect(original.get("event_url") == "https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601", problems, "original decision event URL mismatch")
+        packet_ref = original.get("packet")
+        if isinstance(packet_ref, dict):
+            _expect_exact_keys(packet_ref, {"path", "sha256", "formalization_state"}, "original packet reference", problems)
+            _expect(packet_ref.get("formalization_state") == "absent", problems, "original packet must record absent formalization")
+        application_ref = original.get("application")
+        if isinstance(application_ref, dict):
+            _expect_exact_keys(application_ref, {"path", "sha256", "row_status_after_accept"}, "original application reference", problems)
+            _expect(application_ref.get("row_status_after_accept") == "unformalized", problems, "original application must record the unformalized accept outcome")
+        _check_reference_bytes(root, problems, packet_ref, PACKET_PATH, "original decision packet")
+        _check_reference_bytes(root, problems, application_ref, APPLICATION_PATH, "original decision application")
+        _expect("business/domain decision record only" in str(original.get("boundary", "")), problems, "original decision boundary missing")
+    else:
+        problems.append("original decision application reference missing or malformed")
+
+    applied = app.get("applied_changes")
+    if not isinstance(applied, dict):
+        problems.append("applied changes missing or malformed")
+        return
+    _expect_exact_keys(applied, {"application_class", "requirements", "traceability", "linked_clauses_exactly_match_candidate", "atomicity_boundary"}, "applied changes", problems)
+    _expect(applied.get("application_class") == "formalization_evidence_application", problems, "application class mismatch")
+    _expect(applied.get("linked_clauses_exactly_match_candidate") is True, problems, "application does not assert exact candidate-clause correspondence")
+    _expect("consumers fail closed" in str(applied.get("atomicity_boundary", "")), problems, "atomicity boundary does not require fail-closed consumer treatment")
+
+    requirements = applied.get("requirements")
+    if isinstance(requirements, dict):
+        _expect_exact_keys(requirements, {"before", "after", "row_fields"}, "requirements application change", problems)
+        req_before = _load_byte_reference(root, problems, requirements.get("before"), FORMALIZATION_APPLICATION_DIR / "requirements.before.json", "requirements before bytes")
+        req_after = _load_byte_reference(root, problems, requirements.get("after"), FORMALIZATION_APPLICATION_DIR / "requirements.after.json", "requirements after bytes")
+        before_ref = requirements.get("before") if isinstance(requirements.get("before"), dict) else {}
+        _expect_exact_keys(before_ref, {"path", "sha256", "derivation"}, "requirements before reference", problems)
+        _expect("reconstructed pre-formalization state" in str(before_ref.get("derivation", "")) and "never a rewrite" in str(before_ref.get("derivation", "")), problems, "requirements before reference does not disclose reconstruction provenance")
+        live_req = (root / "scenarios/real_migration_ymd2ord/requirements.json").read_bytes()
+        _expect(req_after == live_req, problems, "requirements after bytes do not match the live requirements exactly")
+        fields = requirements.get("row_fields")
+        _expect_exact_keys(fields, {"status", "rationale"}, "requirements row field changes", problems)
+        if isinstance(fields, dict):
+            status = fields.get("status") if isinstance(fields.get("status"), dict) else {}
+            _expect((status.get("before"), status.get("after")) == ("unformalized", "formalized"), problems, "requirements status transition is not exactly unformalized -> formalized")
+            _expect("not approval, production acceptance, host equivalence, or business adequacy" in str((fields.get("rationale") or {}).get("after", "")), problems, "requirements rationale missing boundary language")
+        if req_before is not None and req_after is not None:
+            before_doc, before_error = strict_json(root / FORMALIZATION_APPLICATION_DIR / "requirements.before.json")
+            after_doc, after_error = strict_json(root / FORMALIZATION_APPLICATION_DIR / "requirements.after.json")
+            if before_error or after_error or before_doc is None or after_doc is None:
+                problems.append("requirements before/after byte copies are not strict unambiguous JSON")
+            else:
+                diffs = _diff_paths(before_doc, after_doc)
+                indices = [i for i, row in enumerate(after_doc.get("requirements", [])) if isinstance(row, dict) and row.get("id") == "R7"]
+                expected = {f"requirements[{indices[0]}].status", f"requirements[{indices[0]}].rationale"} if len(indices) == 1 else set()
+                _expect(set(diffs) == expected, problems, f"requirements before/after divergence is not exactly the R7 status/rationale application: {diffs}")
+    else:
+        problems.append("requirements application change missing or malformed")
+
+    traceability = applied.get("traceability")
+    proposed_links = ((candidate.get("proposed_traceability_row") or {}).get("linked_clauses") or [])
+    if isinstance(traceability, dict):
+        _expect_exact_keys(traceability, {"before", "after", "row_fields", "provenance_requirements_sha256"}, "traceability application change", problems)
+        trace_before = _load_byte_reference(root, problems, traceability.get("before"), FORMALIZATION_APPLICATION_DIR / "traceability.before.json", "traceability before bytes")
+        trace_after = _load_byte_reference(root, problems, traceability.get("after"), FORMALIZATION_APPLICATION_DIR / "traceability.after.json", "traceability after bytes")
+        before_ref = traceability.get("before") if isinstance(traceability.get("before"), dict) else {}
+        _expect_exact_keys(before_ref, {"path", "sha256", "derivation"}, "traceability before reference", problems)
+        _expect("reconstructed pre-formalization state" in str(before_ref.get("derivation", "")) and "never a rewrite" in str(before_ref.get("derivation", "")), problems, "traceability before reference does not disclose reconstruction provenance")
+        live_trace = (root / "scenarios/real_migration_ymd2ord/agent_traceability.json").read_bytes()
+        _expect(trace_after == live_trace, problems, "traceability after bytes do not match the live traceability exactly")
+        provenance_pin = traceability.get("provenance_requirements_sha256")
+        _expect_exact_keys(provenance_pin, {"before", "after"}, "traceability provenance digest transition", problems)
+        fields = traceability.get("row_fields")
+        _expect_exact_keys(fields, {"status", "rationale", "linked_clauses"}, "traceability row field changes", problems)
+        if isinstance(fields, dict):
+            status = fields.get("status") if isinstance(fields.get("status"), dict) else {}
+            links = fields.get("linked_clauses") if isinstance(fields.get("linked_clauses"), dict) else {}
+            _expect((status.get("before"), status.get("after")) == ("unformalized", "formalized"), problems, "traceability status transition is not exactly unformalized -> formalized")
+            _expect(links.get("before") == [], problems, "traceability linked clauses did not start empty")
+            _expect(links.get("after") == proposed_links, problems, "traceability linked clauses do not exactly match candidate clauses")
+            _expect(links.get("canonical_sha256") == _canonical_sha256(proposed_links), problems, "canonical linked-clauses digest mismatch")
+        if trace_before is not None and trace_after is not None:
+            before_doc, before_error = strict_json(root / FORMALIZATION_APPLICATION_DIR / "traceability.before.json")
+            after_doc, after_error = strict_json(root / FORMALIZATION_APPLICATION_DIR / "traceability.after.json")
+            if before_error or after_error or before_doc is None or after_doc is None:
+                problems.append("traceability before/after byte copies are not strict unambiguous JSON")
+            else:
+                if isinstance(provenance_pin, dict):
+                    before_pin = ((before_doc.get("provenance") or {}).get("requirements_sha256"))
+                    after_pin = ((after_doc.get("provenance") or {}).get("requirements_sha256"))
+                    _expect(provenance_pin.get("before") == before_pin, problems, "traceability before provenance digest does not match the pinned before bytes")
+                    _expect(provenance_pin.get("after") == after_pin, problems, "traceability after provenance digest does not match the pinned after bytes")
+                    req_before_bytes = (root / FORMALIZATION_APPLICATION_DIR / "requirements.before.json").read_bytes()
+                    req_after_bytes = (root / FORMALIZATION_APPLICATION_DIR / "requirements.after.json").read_bytes()
+                    _expect(before_pin == hashlib.sha256(req_before_bytes).hexdigest(), problems, "traceability before provenance digest does not match requirements before bytes")
+                    _expect(after_pin == hashlib.sha256(req_after_bytes).hexdigest(), problems, "traceability after provenance digest does not match requirements after bytes")
+                diffs = _diff_paths(before_doc, after_doc)
+                indices = [i for i, row in enumerate(after_doc.get("requirements", [])) if isinstance(row, dict) and row.get("requirement_id") == "REQ-R7"]
+                if len(indices) == 1:
+                    idx = indices[0]
+                    expected = {"provenance.requirements_sha256", f"requirements[{idx}].status", f"requirements[{idx}].rationale", f"requirements[{idx}].linked_clauses.length"}
+                else:
+                    expected = set()
+                _expect(set(diffs) == expected, problems, f"traceability before/after divergence is not exactly the disclosed R7 application: {diffs}")
+    else:
+        problems.append("traceability application change missing or malformed")
+
+    chain = app.get("validation_chain")
+    if isinstance(chain, dict):
+        _expect_exact_keys(chain, {"scope_rule", "primary_artifact", "adjacent_artifact", "dependency_contract", "dependency_proof_certificate", "adjacent_contract", "adjacent_proof_certificate", "consumer_recheck"}, "validation chain", problems)
+        _expect("matching traceability subset" in str(chain.get("scope_rule", "")), problems, "validation chain does not disclose the atom-subset scoping rule")
+        primary_ref = chain.get("primary_artifact")
+        adjacent_ref = chain.get("adjacent_artifact")
+        if isinstance(primary_ref, dict):
+            _expect_exact_keys(primary_ref, {"path", "sha256", "role"}, "primary validation reference", problems)
+        if isinstance(adjacent_ref, dict):
+            _expect_exact_keys(adjacent_ref, {"path", "sha256", "role", "requirement_rollup", "atom_status", "validation_schema"}, "adjacent validation reference", problems)
+            _expect(adjacent_ref.get("requirement_rollup") == "valid", problems, "adjacent validation reference does not record valid REQ-R7 roll-up")
+            _expect(adjacent_ref.get("atom_status") == "valid", problems, "adjacent validation reference does not record valid atom status")
+            _expect(adjacent_ref.get("validation_schema") == "mumei-agent.spec-validation/v1", problems, "adjacent validation schema pin mismatch")
+        _check_reference_bytes(root, problems, primary_ref, PRIMARY_VALIDATION_PATH, "primary validation artifact")
+        _check_reference_bytes(root, problems, adjacent_ref, ADJACENT_VALIDATION_PATH, "adjacent validation artifact")
+        _check_reference_bytes(root, problems, chain.get("dependency_contract"), DEPENDENCY_PATH, "validation dependency contract")
+        _check_reference_bytes(root, problems, chain.get("dependency_proof_certificate"), Path("scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json"), "validation dependency proof certificate")
+        _check_reference_bytes(root, problems, chain.get("adjacent_contract"), CONTRACT_PATH, "validation adjacent contract")
+        _check_reference_bytes(root, problems, chain.get("adjacent_proof_certificate"), CERT_PATH, "validation adjacent proof certificate")
+        consumer_recheck = chain.get("consumer_recheck")
+        if not isinstance(consumer_recheck, dict):
+            problems.append("consumer recheck method missing or malformed")
+        else:
+            _expect_exact_keys(consumer_recheck, {"method", "certificate_recheck", "boundary"}, "consumer recheck method", problems)
+            method = str(consumer_recheck.get("method", ""))
+            certificate_recheck = str(consumer_recheck.get("certificate_recheck", ""))
+            recheck_boundary = str(consumer_recheck.get("boundary", ""))
+            _expect("check_ymd2ord_r7_formalization_candidate.py" in method and "verify_ymd2ord_evidence.py" in method and "read-only" in method, problems, "consumer recheck method does not pin the read-only application and hidden-edit validators")
+            _expect("verify-cert adjacent_date.proof.json adjacent_date.mm" in certificate_recheck and "verify-cert ymd2ord.proof.json ymd2ord.mm" in certificate_recheck, problems, "consumer recheck method does not pin both certificate rechecks")
+            _expect("never approval" in recheck_boundary and "production acceptance" in recheck_boundary and "host-language equivalence" in recheck_boundary, problems, "consumer recheck boundary is incomplete")
+        adjacent_doc, adjacent_error = strict_json(root / ADJACENT_VALIDATION_PATH)
+        primary_doc, primary_error = strict_json(root / PRIMARY_VALIDATION_PATH)
+        if adjacent_error or adjacent_doc is None:
+            problems.append(adjacent_error or "adjacent validation artifact unreadable")
+        else:
+            _expect(adjacent_doc.get("schema") == "mumei-agent.spec-validation/v1", problems, "adjacent validation artifact schema mismatch")
+            spec_source = adjacent_doc.get("spec_source") if isinstance(adjacent_doc.get("spec_source"), dict) else {}
+            _expect(spec_source.get("path") == str(CONTRACT_PATH) and spec_source.get("kind") == "mm", problems, "adjacent validation artifact does not pin the adjacent contract source identity")
+            req_rows = [row for row in adjacent_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R7"]
+            atom_rows = [atom for atom in adjacent_doc.get("atoms", []) if atom.get("atom") == "adjacent_epoch_day"]
+            _expect(len(req_rows) == 1 and req_rows[0].get("validation_rollup") == "valid" and req_rows[0].get("linked_atoms") == ["adjacent_epoch_day"], problems, "adjacent validation artifact does not independently roll up REQ-R7 as valid")
+            _expect(len(atom_rows) == 1 and atom_rows[0].get("status") == "valid" and (atom_rows[0].get("traceability") or {}).get("status") == "linked", problems, "adjacent validation artifact does not independently validate linked adjacent_epoch_day")
+            inputs = ((adjacent_doc.get("validation_provenance") or {}).get("inputs") or {})
+            trace_input = inputs.get("traceability") if isinstance(inputs.get("traceability"), dict) else {}
+            candidate_input = inputs.get("formalization_candidate") if isinstance(inputs.get("formalization_candidate"), dict) else {}
+            scope = inputs.get("traceability_scope") if isinstance(inputs.get("traceability_scope"), dict) else {}
+            _expect(trace_input.get("sha256") == hashlib.sha256((root / "scenarios/real_migration_ymd2ord/agent_traceability.json").read_bytes()).hexdigest(), problems, "adjacent validation does not pin the live traceability digest")
+            _expect(candidate_input.get("sha256") == hashlib.sha256((root / CANDIDATE_PATH).read_bytes()).hexdigest(), problems, "adjacent validation does not pin the candidate digest")
+            _expect(scope.get("included_requirement_ids") == ["REQ-R7"], problems, "adjacent validation scope is not exactly REQ-R7")
+            _expect((inputs.get("spec") or {}).get("sha256") == sha256(root / CONTRACT_PATH), problems, "adjacent validation does not pin adjacent_date.mm")
+            _expect((inputs.get("dependency_proof_certificate") or {}).get("sha256") == sha256(root / "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json"), problems, "adjacent validation does not pin the dependency proof certificate")
+        if primary_error or primary_doc is None:
+            problems.append(primary_error or "primary validation artifact unreadable")
+        else:
+            _expect(primary_doc.get("schema") == "mumei-agent.spec-validation/v1", problems, "primary validation artifact schema mismatch")
+            req_rows = [row for row in primary_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R7"]
+            _expect(req_rows == [], problems, "primary ymd2ord validation must scope REQ-R7 out rather than fabricate a dangling-link verdict")
+            scope = (((primary_doc.get("validation_provenance") or {}).get("inputs") or {}).get("traceability_scope") or {})
+            excluded = scope.get("excluded_requirements") if isinstance(scope.get("excluded_requirements"), list) else []
+            _expect(any(isinstance(item, dict) and item.get("requirement_id") == "REQ-R7" and item.get("covered_by") == str(ADJACENT_VALIDATION_PATH) for item in excluded), problems, "primary validation does not disclose REQ-R7 scoped coverage")
+    else:
+        problems.append("validation chain missing or malformed")
+
+    basis = app.get("evidence_basis")
+    if isinstance(basis, dict):
+        _expect_exact_keys(basis, {"sufficient_basis", "insufficient_alone"}, "evidence basis", problems)
+        sufficient = str(basis.get("sufficient_basis", ""))
+        _expect("exact formal requires/ensures clauses" in sufficient and "proof certificate" in sufficient and "verify-cert" in sufficient and "independently" in sufficient and "solver-backed" in sufficient, problems, "evidence basis does not pin exact clauses plus certificate recheck and independent solver-backed validation")
+        insufficient = basis.get("insufficient_alone")
+        _expect(isinstance(insufficient, list) and any("finite host or model observations" == item for item in insufficient) and any("hash equality" in str(item) for item in insufficient), problems, "evidence basis does not reject finite observation/hash equality alone")
+    else:
+        problems.append("evidence basis missing or malformed")
+    boundary = str(app.get("boundary", ""))
+    for phrase in ("never approval", "production acceptance", "host-language equivalence", "business adequacy", "never sufficient formalization evidence by themselves"):
+        _expect(phrase in boundary, problems, f"application boundary missing required phrase: {phrase}")
+
+
 def validate_candidate(root: Path) -> list[str]:
     """Fail-closed public wrapper: malformed artifact shapes become validation
     problems rather than uncaught consumer exceptions."""
     try:
-        return _validate_candidate(root)
+        problems = _validate_candidate(root)
+        candidate, error = strict_json(root / CANDIDATE_PATH)
+        if candidate is not None and not error:
+            _validate_application(root, candidate, problems)
+        elif not any("candidate" in problem for problem in problems):
+            problems.append(error or "candidate unreadable for application validation")
+        return problems
     except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         return [f"candidate validation error: {type(exc).__name__}"]
 
@@ -388,8 +644,8 @@ def recheck_certificate(root: Path, binary: str) -> tuple[bool, str]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Validate the unapplied ymd2ord R7 formalization candidate: digest bindings, "
-            "exact clause linkage, live-row non-application, and optional proof-certificate recheck."
+            "Validate the ymd2ord R7 formalization candidate and disclosed application: digest bindings, "
+            "exact live clause linkage, scoped validation support, and optional proof-certificate recheck."
         )
     )
     parser.add_argument("--root", type=Path, default=ROOT)

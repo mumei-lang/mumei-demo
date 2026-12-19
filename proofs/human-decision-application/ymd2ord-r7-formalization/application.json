@@ -1,0 +1,143 @@
+{
+  "applied_changes": {
+    "application_class": "formalization_evidence_application",
+    "atomicity_boundary": "the requirements-row and traceability-row edits are one logical application; consumers fail closed unless every disclosed change is present together, exact candidate clauses are preserved, supporting validation evidence pins match, and no undisclosed post-epoch divergence exists",
+    "linked_clauses_exactly_match_candidate": true,
+    "requirements": {
+      "after": {
+        "path": "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.after.json",
+        "sha256": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf"
+      },
+      "before": {
+        "derivation": "byte-exact reconstructed pre-formalization state, independently justified by replaying the pinned R11/R7/R10 decision applications; never a rewrite of historical consumed packet or application bytes",
+        "path": "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.before.json",
+        "sha256": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1"
+      },
+      "row_fields": {
+        "rationale": {
+          "after": "Formalized by adjacent_epoch_day in adjacent_date.mm: calendar adjacency is constrained in requires and the ensures clause states result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1 inside the bounded Mumei model. This formalized row state is not approval, production acceptance, host equivalence, or business adequacy.",
+          "before": "The current single-output contract does not express a two-input relational property; covered as finite host/model observations in this slice."
+        },
+        "status": {
+          "after": "formalized",
+          "before": "unformalized"
+        }
+      }
+    },
+    "traceability": {
+      "after": {
+        "path": "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
+        "sha256": "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+      },
+      "before": {
+        "derivation": "byte-exact reconstructed pre-formalization state, independently justified by replaying the pinned R11/R7/R10 decision applications; never a rewrite of historical consumed packet or application bytes",
+        "path": "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.before.json",
+        "sha256": "b74e72cdfd6905d4c638ab750201a1cb7d98a571922456932fcb77bd7812a63f"
+      },
+      "provenance_requirements_sha256": {
+        "after": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf",
+        "before": "1a8d364bd167d7f760041f596c1aca6bc8e2605e0876ae2865af2317902ad6d1"
+      },
+      "row_fields": {
+        "linked_clauses": {
+          "after": [
+            {
+              "atom": "adjacent_epoch_day",
+              "clause_text": "year_a >= 1970 && year_a <= 9999 && month_a >= 1 && month_a <= 12 && year_b >= 1970 && year_b <= 9999 && month_b >= 1 && month_b <= 12 && day_a >= 1 && ((month_a == 1 || month_a == 3 || month_a == 5 || month_a == 7 || month_a == 8 || month_a == 10 || month_a == 12) => day_a <= 31) && ((month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11) => day_a <= 30) && (month_a == 2 => (day_a <= 28 || (day_a == 29 && year_a % 4 == 0 && (year_a % 100 != 0 || year_a % 400 == 0)))) && day_b >= 1 && ((month_b == 1 || month_b == 3 || month_b == 5 || month_b == 7 || month_b == 8 || month_b == 10 || month_b == 12) => day_b <= 31) && ((month_b == 4 || month_b == 6 || month_b == 9 || month_b == 11) => day_b <= 30) && (month_b == 2 => (day_b <= 28 || (day_b == 29 && year_b % 4 == 0 && (year_b % 100 != 0 || year_b % 400 == 0)))) && ((year_b == year_a && month_b == month_a && day_b == day_a + 1) || (year_b == year_a && month_b == month_a + 1 && day_b == 1 && day_a == (if month_a == 2 { if year_a % 4 == 0 && (year_a % 100 != 0 || year_a % 400 == 0) { 29 } else { 28 } } else if month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11 { 30 } else { 31 })) || (year_b == year_a + 1 && month_a == 12 && day_a == 31 && month_b == 1 && day_b == 1))",
+              "clause_type": "requires",
+              "role": "bounded_two_date_domain_and_calendar_adjacency"
+            },
+            {
+              "atom": "adjacent_epoch_day",
+              "clause_text": "result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1",
+              "clause_type": "ensures",
+              "role": "two_input_epoch_day_difference_is_one"
+            }
+          ],
+          "before": [],
+          "canonical_sha256": "946ef5d878beb7e96b239830b4e64a028af24956f7848e15410c557af64c33bc"
+        },
+        "rationale": {
+          "after": "Formalized by adjacent_epoch_day in adjacent_date.mm: requires bounds two valid calendar-adjacent dates and ensures the second ordinal result equals the first plus one. Live linkage is applied with scoped validation-chain evidence; formalized is not approval, production acceptance, host equivalence, or business adequacy.",
+          "before": "The current single-output contract does not express a two-input relational property."
+        },
+        "status": {
+          "after": "formalized",
+          "before": "unformalized"
+        }
+      }
+    }
+  },
+  "boundary": "formalized here means only that the exact disclosed Mumei clauses are linked and independently rechecked as internally consistent inside the bounded Mumei model. It is a row-state/evidence-chain classification, never approval, production acceptance, host-language equivalence, extraction fidelity, correctness of the requirement itself, or business adequacy. Finite observations and digest equality support the chain but are never sufficient formalization evidence by themselves.",
+  "candidate": {
+    "candidate_id": "ymd2ord-r7-adjacent-epoch-day",
+    "path": "scenarios/real_migration_ymd2ord/r7_formalization_candidate.json",
+    "schema": "mumei-demo.ymd2ord-r7-formalization-candidate/v0",
+    "sha256": "224687141fe12c1c4671c28f6cd7824dfb20ea773a2f0d1dd0b76be1a19a6e1e"
+  },
+  "evidence_basis": {
+    "insufficient_alone": [
+      "finite host or model observations",
+      "hash equality or byte pinning by itself",
+      "benchmark or replay success",
+      "LLM-generated text or agent-produced prose"
+    ],
+    "sufficient_basis": "the exact formal requires/ensures clauses are linked unchanged; the pinned adjacent proof certificate is structurally validated and independently rechecked with verify-cert as all_verified/unsat against the pinned contract and dependency certificate; and the scoped validation chain independently reports the adjacent atom and REQ-R7 roll-up valid with fresh solver-backed deterministic validation evidence"
+  },
+  "lane": "real_migration_ymd2ord",
+  "original_decision_application": {
+    "application": {
+      "path": "proofs/human-decision-application/ymd2ord-r7-decided/application.json",
+      "row_status_after_accept": "unformalized",
+      "sha256": "fd4c2ed8626dbcf4fa9b7a70c2482688281735f77fa3e4bdffc70f4c56f1c726"
+    },
+    "boundary": "the original accept is a business/domain decision record only; because its consumed packet had formalization.state absent, it did not formalize the row",
+    "event_url": "https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601",
+    "packet": {
+      "formalization_state": "absent",
+      "path": "proofs/human-decision-application/ymd2ord-r7-decided/decision-packet.consumed.json",
+      "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e"
+    }
+  },
+  "requirement_id": "R7",
+  "schema": "mumei-demo.ymd2ord-r7-formalization-application/v0",
+  "state": "applied",
+  "traceability_requirement_id": "REQ-R7",
+  "validation_chain": {
+    "adjacent_artifact": {
+      "atom_status": "valid",
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
+      "requirement_rollup": "valid",
+      "role": "independently validates adjacent_epoch_day requires/ensures and the REQ-R7 roll-up",
+      "sha256": "1be5dc6225af39b669ad49ecc04d4c977fafb74783bca13d7df2f6b52e98ef1f",
+      "validation_schema": "mumei-agent.spec-validation/v1"
+    },
+    "adjacent_contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.mm",
+      "sha256": "b59c1f8e6b8405563f28252595be4d778a085437fa93fe0b7622aa500dadd93b"
+    },
+    "adjacent_proof_certificate": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
+      "sha256": "58ceae8056400b36877f267a0491b01a07f84cefdbe68fdb9a7affc19dfe7658"
+    },
+    "consumer_recheck": {
+      "boundary": "consumer recheck establishes only read-only internal evidence-chain consistency for the pinned bytes; it is never approval, correctness, production acceptance, host-language equivalence, or business adequacy",
+      "certificate_recheck": "mumei verify-cert adjacent_date.proof.json adjacent_date.mm and mumei verify-cert ymd2ord.proof.json ymd2ord.mm in a temporary copy, requiring all_verified with the pinned solver outcomes",
+      "method": "python3 scripts/check_ymd2ord_r7_formalization_candidate.py validates exact candidate/application correspondence, digest pins, schema/source identity, scoped validation roll-up, reconstruction provenance, and boundary text; python3 scripts/verify_ymd2ord_evidence.py replays the decision-application chain read-only and reruns the hidden-edit validation lane"
+    },
+    "dependency_contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+    },
+    "dependency_proof_certificate": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+      "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+    },
+    "primary_artifact": {
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "role": "shows REQ-R7 is explicitly scoped out rather than silently dangling in the ymd2ord-only validation input",
+      "sha256": "bdcc8c6692227096a8cb38c82c51577a4c40350f32fe4c4d6ad8062849b30c8f"
+    },
+    "scope_rule": "consumers validating an atom subset pass the matching traceability subset; the primary ymd2ord artifact excludes REQ-R7 because adjacent_epoch_day is outside ymd2ord.mm, and the supplementary artifact validates exactly REQ-R7 against adjacent_date.mm"
+  }
+}

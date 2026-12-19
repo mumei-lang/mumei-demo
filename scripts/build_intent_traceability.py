@@ -4,7 +4,7 @@ A read-only digest-bound artifact making the golden path walkable: requirement
 row -> linked spec atoms/clauses -> validation evidence -> decision packet refs
 -> formalization state -> unformalized remainder. Built EXCLUSIVELY from
 existing lane artifacts (requirements.json, agent_traceability.json, the
-reqlinked spec-validation document, readiness_report.json, decision packets).
+reqlinked spec-validation document set, readiness_report.json, decision packets).
 Nothing is fabricated: when a source is absent or a link is missing the row
 says so explicitly, and any contradiction between sources fails closed.
 
@@ -54,15 +54,18 @@ def _load_json(path: Path) -> tuple[dict | list | None, str | None]:
         return None, f"{type(exc).__name__}"
 
 
-def find_reqlinked_validation(lane_dir: Path) -> tuple[Path | None, str | None]:
-    """Exactly one reqlinked spec-validation document or fail closed — the
-    lane file naming varies historically, so ambiguity is never guessed."""
+def find_reqlinked_validations(lane_dir: Path) -> tuple[list[Path], str | None]:
+    """Return the reqlinked validation shards for one lane.
+
+    A single document remains the common case. Multiple documents are allowed
+    only when build_rows proves that they are machine-readably scoped and
+    disjoint; overlapping or undeclared coverage stays ambiguous and fails
+    closed rather than being guessed.
+    """
     candidates = sorted(lane_dir.glob("spec_validation*_reqlinked.json"))
-    if len(candidates) == 1:
-        return candidates[0], None
     if not candidates:
-        return None, "no reqlinked spec-validation document — validation linkage degrades to not_established, never fabricated"
-    return None, f"multiple reqlinked validation documents ({[c.name for c in candidates]}) — ambiguous source, fail closed"
+        return [], "no reqlinked spec-validation document — validation linkage degrades to not_established, never fabricated"
+    return candidates, None
 
 
 def build_rows(lane_dir: Path) -> tuple[list[dict], dict, list[str]]:
@@ -90,19 +93,37 @@ def build_rows(lane_dir: Path) -> tuple[list[dict], dict, list[str]]:
             continue
         trace_entries[rid] = entry
 
-    validation_path, validation_note = find_reqlinked_validation(lane_dir)
+    validation_paths, validation_note = find_reqlinked_validations(lane_dir)
     validation_entries: dict = {}
-    validation_available = validation_path is not None
-    if validation_path is not None:
+    validation_available = bool(validation_paths)
+    multiple = len(validation_paths) > 1
+    disclosed_supplementary = {"spec_validation_r7_adjacent_reqlinked.json"} if lane_dir.name == "real_migration_ymd2ord" else set()
+    if multiple:
+        primary_names = [path.name for path in validation_paths if path.name not in disclosed_supplementary]
+        if len(primary_names) != 1:
+            problems.append(
+                f"multiple reqlinked validation documents include primary/undisclosed artifacts {primary_names} — ambiguous source, fail closed"
+            )
+    for validation_path in validation_paths:
         val_doc, err = _load_json(validation_path)
         if val_doc is None:
             problems.append(f"{validation_path.name} unreadable: {err} — validation evidence undecidable, fail closed")
-        else:
-            inputs[validation_path.name] = _sha256(validation_path.read_bytes())
-            for entry in val_doc.get("requirements", []):
-                validation_entries[entry.get("requirement_id")] = entry
-    elif validation_note and "multiple" in validation_note:
-        problems.append(validation_note)
+            continue
+        inputs[validation_path.name] = _sha256(validation_path.read_bytes())
+        if multiple:
+            scope = (((val_doc.get("validation_provenance") or {}).get("inputs") or {}).get("traceability_scope") or {})
+            if scope.get("kind") != "atom_subset_matching_validation_input":
+                problems.append(
+                    f"multiple reqlinked validation documents include {validation_path.name} without machine-readable atom-subset scope — ambiguous source, fail closed"
+                )
+        for entry in val_doc.get("requirements", []):
+            req_id = entry.get("requirement_id")
+            if req_id in validation_entries:
+                problems.append(
+                    f"multiple reqlinked validation documents overlap requirement coverage for {req_id!r} — ambiguous source, fail closed"
+                )
+                continue
+            validation_entries[req_id] = entry
 
     readiness_path = lane_dir / "readiness_report.json"
     if readiness_path.is_file():

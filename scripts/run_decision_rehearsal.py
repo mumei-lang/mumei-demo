@@ -57,14 +57,25 @@ RECORDED_DECISION_SUFFIX = (
 )
 
 
-def accepted_without_formalization(row: dict) -> bool:
+def recorded_accept_decision(row: dict) -> bool:
+    """The row carries exactly the recorded human-accept decision marker.
+
+    The marker is a business/domain decision record only. A later disclosed
+    formalization application may change row status without rewriting the
+    historical decision text, so this predicate is intentionally independent
+    of current status.
+    """
     decision = row.get("decision")
-    if row.get("status") != "unformalized" or not isinstance(decision, str):
+    if not isinstance(decision, str):
         return False
     if not decision.startswith(RECORDED_ACCEPT_PREFIX) or not decision.endswith(RECORDED_DECISION_SUFFIX):
         return False
     url = decision[len(RECORDED_ACCEPT_PREFIX):-len(RECORDED_DECISION_SUFFIX)]
     return any(vdr._valid_provenance_url(url, kind) for kind in vdr.HUMAN_PROVENANCE_KINDS)
+
+
+def accepted_without_formalization(row: dict) -> bool:
+    return row.get("status") == "unformalized" and recorded_accept_decision(row)
 
 
 def is_open_row(row: dict) -> bool:

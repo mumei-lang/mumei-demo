@@ -366,12 +366,23 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
             "exactly one lane traceability artifact present" if len(traceability_ids) == 1 else
             f"traceability artifact count {len(traceability_ids)} — exactly-once presence enforced",
         )
-        reqlinked = [i for i in ids if i.endswith("_reqlinked") and i.startswith("spec_validation")]
+        primary_validation_ids = set(MIGRATION_INPUT_PACK_BINDINGS["validation_reqlinked"])
+        primary_reqlinked = [i for i in ids if i in primary_validation_ids]
+        supplementary_reqlinked = [
+            i for i in ids
+            if i.endswith("_reqlinked") and i.startswith("spec_validation") and i not in primary_validation_ids
+        ]
+        required_supplementary = {"spec_validation_r7_adjacent_reqlinked"} if lane == "real_migration_ymd2ord" else set()
+        validation_presence_ok = (
+            len(primary_reqlinked) == 1
+            and len(supplementary_reqlinked) == len(set(supplementary_reqlinked))
+            and set(supplementary_reqlinked) == required_supplementary
+        )
         digest_edge(
             "pack_presence:validation_reqlinked",
-            len(reqlinked) == 1,
-            "exactly one reqlinked validation artifact present" if len(reqlinked) == 1 else
-            f"reqlinked validation artifact count {len(reqlinked)} — exactly-once presence enforced",
+            validation_presence_ok,
+            "exactly one primary reqlinked validation artifact present; disclosed scoped supplementary shards are explicit" if validation_presence_ok else
+            f"primary count {len(primary_reqlinked)}, supplementary {supplementary_reqlinked} — exactly one primary plus the lane-required disclosed scoped supplementary shard set is enforced",
         )
         # packet coverage binds to the requirements open-row set, never to
         # on-disk files: deleting file+entry together must not erase the

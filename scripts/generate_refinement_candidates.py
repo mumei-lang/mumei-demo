@@ -23,6 +23,7 @@ Honesty invariants:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -120,6 +121,25 @@ def generate_lane(agent_repo: Path, lane: dict, write: bool) -> list[str]:
     canonical = json.dumps(artifact, indent=2, sort_keys=True) + "\n"
     if write:
         output_path.write_text(canonical, encoding="utf-8")
+        pack_path = lane_dir / "evidence" / "pack.json"
+        if pack_path.is_file():
+            pack = json.loads(pack_path.read_text(encoding="utf-8"))
+            digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+            artifact_rel = str(output_path.relative_to(ROOT))
+            entries = pack.get("artifacts", []) if isinstance(pack.get("artifacts"), list) else []
+            entry = next((item for item in entries if isinstance(item, dict) and item.get("id") == lane["pack_artifact_id"]), None)
+            if entry is None:
+                entries.append({
+                    "id": lane["pack_artifact_id"],
+                    "path": artifact_rel,
+                    "sha256": digest,
+                    "edge_class": "content_identity",
+                    "producer_classification": "content_identity",
+                })
+            else:
+                entry["path"] = artifact_rel
+                entry["sha256"] = digest
+            pack_path.write_text(json.dumps(pack, indent=2) + "\n", encoding="utf-8")
     else:
         if not output_path.exists():
             errors.append(f"{lane['lane']}: {lane['output']} missing — run the generator")
