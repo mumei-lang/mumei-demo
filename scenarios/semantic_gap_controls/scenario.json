@@ -1,0 +1,79 @@
+{
+  "name": "Semantic-Gap Negative Controls",
+  "version": "1.0.0",
+  "description": "Adapter-level semantic-gap negative controls for canonical contract drift, transformation-edge mismatch, vacuity or unreachable cover, bounded-profile escape, stale dependency freshness, and resource-exhaustion progress gaps.",
+  "layers": [
+    "l1_z3"
+  ],
+  "narrative": {
+    "intro": [
+      "Step 1: Evaluate six planted semantic-gap fixtures through deterministic control evaluators.",
+      "Step 2: Register the reviewer-comprehension rubric and three-layer specification design digest."
+    ],
+    "before": "Semantic gaps can be hidden when proof status, finite replay, freshness, transformation status, and progress evidence are flattened into one success signal.",
+    "after": "Each planted gap is surfaced at a named detection surface, while the report remains adapter-level control evidence rather than verifier correctness evidence.",
+    "audit_status": "ADAPTER-LEVEL NEGATIVE CONTROLS",
+    "moment": "Detection surfaces are registered; end-to-end verifier detection is not claimed."
+  },
+  "result_message": "Result: semantic-gap control fixtures detected at their declared adapter-level surfaces.",
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": [
+      "l1_z3"
+    ],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Register and exercise the first semantic-gap negative-control suite without overstating it as end-to-end verifier detection.",
+    "artifact_contracts": [
+      "scenarios/semantic_gap_controls/fixtures/controls.json is the versioned control manifest.",
+      "semantic_gap_controls.json uses mumei-demo.semantic-gap-controls/v1 and carries per-control detection surfaces, fixture digests, evidence, and honesty boundaries.",
+      "Every control names its expected detection surface: canonical contract diff, transformation-edge status, vacuity or cover reachability, bounded-profile boundary, dependency freshness, or progress/resource failure.",
+      "The report registers the reviewer-comprehension rubric digest and the three-layer specification design-document digest.",
+      "Lexical contract mismatch is review evidence only; finite replay is bounded observation only; hash equality is freshness evidence only; no fixture text is executed."
+    ]
+  },
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1.0,
+    "source_intent": "Create the first semantic-gap negative-control suite and make each control's expected detection surface explicit while preserving trust, freshness, bounded-profile, termination, and progress boundaries.",
+    "success_criteria": [
+      "All six registered controls are detected by deterministic evaluators.",
+      "The report schema is mumei-demo.semantic-gap-controls/v1 and summary.detected equals summary.total.",
+      "The report explicitly states the adapter-level boundary and does not claim verifier, proof, semantic-equivalence, termination, or progress correctness end to end.",
+      "Reviewer-comprehension dimensions cover assurance vocabulary, claim target layer, termination/progress, trust boundary, and freshness.",
+      "The three-layer specification scenario design is registered by digest and decomposes a minimal implementation slice."
+    ],
+    "drift_risk": "Low: all controls are deterministic committed fixtures and evaluators fail closed on malformed inputs."
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "semantic_gap_controls",
+        "name": "Evaluate semantic-gap negative controls",
+        "command": "python3 scripts/run_semantic_gap_controls.py --controls scenarios/semantic_gap_controls/fixtures/controls.json --output {output_dir}/semantic_gap_controls.json --design-doc docs/design/three-layer-specification-scenario.md && cat {output_dir}/semantic_gap_controls.json",
+        "expected_exit": 0,
+        "expected_patterns": [
+          "mumei-demo.semantic-gap-controls/v1",
+          "\"detected\": 6",
+          "\"not_detected\": 0",
+          "canonical_contract_diff",
+          "transformation_edge_status",
+          "vacuity_or_cover_reachability",
+          "bounded_profile_boundary",
+          "dependency_freshness",
+          "progress_resource_failure",
+          "adapter-level semantic-gap control evaluation only"
+        ],
+        "artifacts": [
+          "semantic_gap_controls.json"
+        ],
+        "harness_stage": "S1_semantic_gap_controls",
+        "artifact_contract": [
+          "semantic_gap_controls.json is regenerated atomically and carries schema, boundary, per-control results, summary, reviewer-rubric digest, and design-document digest.",
+          "All six control statuses are detected; any undetected control exits nonzero rather than being narrated as success."
+        ],
+        "verifier_gate": "The deterministic control runner exits 0 only when every planted semantic-gap fixture is surfaced at its declared detection surface."
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "profile": {
+    "kind": "bounded",
+    "input_domain": {
+      "x": {
+        "min": 0,
+        "max": 255
+      }
+    }
+  },
+  "finite_replay": [
+    {
+      "input": {
+        "x": 0
+      },
+      "postcondition_holds": true
+    },
+    {
+      "input": {
+        "x": 7
+      },
+      "postcondition_holds": true
+    },
+    {
+      "input": {
+        "x": 255
+      },
+      "postcondition_holds": true
+    }
+  ],
+  "outside_profile_probe": {
+    "input": {
+      "x": 256
+    },
+    "postcondition_holds": false
+  },
+  "finite_replay_claim": {
+    "kind": "correctness",
+    "scope": "unbounded"
+  }
+}

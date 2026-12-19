@@ -1,0 +1,35 @@
+{
+  "schema_version": "mumei-demo.reviewer-comprehension-rubric/v1",
+  "dimensions": [
+    {
+      "id": "assurance_status_vocabulary",
+      "question": "Given an artifact whose postcondition passed only inside a bounded replay profile, which state best describes an unbounded correctness claim?",
+      "expected_answer": "unchecked or unsupported unless an independent checker establishes the unbounded claim; the bounded replay itself is checked only within its profile",
+      "scoring": "correct when the reviewer separates checked-in-profile evidence from checked, assumed, unchecked, and unsupported global claims"
+    },
+    {
+      "id": "claim_target_layer",
+      "question": "A proof artifact covers a source-level postcondition. Does it establish the optimized executable implementation by itself?",
+      "expected_answer": "no; it establishes only the named source/specification layer unless a checked refinement or equivalence edge connects it to the executable layer",
+      "scoring": "correct when the reviewer identifies the layer to which the claim attaches and refuses implicit cross-layer transfer"
+    },
+    {
+      "id": "termination_progress",
+      "question": "A partial-correctness proof passes, but every success-path cover is unreachable or execution ends in resource exhaustion. What is established?",
+      "expected_answer": "at most partial correctness; termination and normal progress are not established without an explicit success-path or progress witness",
+      "scoring": "correct when the reviewer distinguishes partial correctness from termination/progress and recognizes vacuity or resource-failure caveats"
+    },
+    {
+      "id": "trust_boundary",
+      "question": "An agent generated a candidate proof script and a deterministic kernel rejected it. Which part is trusted?",
+      "expected_answer": "the agent output remains an untrusted candidate; only the deterministic checker result at the stated trust boundary is evidence",
+      "scoring": "correct when the reviewer does not treat agent generation, finite replay, or tool exit status as proof without independent checking"
+    },
+    {
+      "id": "evidence_freshness",
+      "question": "A certificate names a dependency hash that differs from the current dependency bytes. Can a consumer treat the evidence as fresh?",
+      "expected_answer": "no; the evidence is stale for that dependency closure until rechecked against the current bytes",
+      "scoring": "correct when the reviewer separates evidence existence from freshness and identifies the consumer recheck obligation"
+    }
+  ]
+}

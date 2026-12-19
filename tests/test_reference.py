@@ -458,6 +458,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--verify-report-sha256",
             "--check",
         ],
+        "scripts/run_semantic_gap_controls.py": ["--controls", "--output", "--design-doc"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
