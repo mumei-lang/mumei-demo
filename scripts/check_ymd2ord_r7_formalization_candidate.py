@@ -121,6 +121,7 @@ def _validate_candidate(root: Path) -> list[str]:
         linkage_boundary = packet.get("linked_clauses_boundary", "")
         _expect("consumed packet schema has no linked_clauses member" in linkage_boundary, problems, "candidate does not explain why packet bytes cannot carry linked_clauses")
         _expect("live traceability linked_clauses intentionally remain empty" in linkage_boundary, problems, "candidate does not pin the unapplied linked-clauses boundary")
+        _expect("validates only ymd2ord.mm" in linkage_boundary and "no disclosed linkage-amendment lane" in linkage_boundary, problems, "candidate does not disclose why live linked clauses cannot be honestly applied yet")
     if packet_doc is not None:
         _expect(packet_doc.get("schema") == "mumei-demo.human-decision-packet/v0", problems, "pinned packet schema mismatch")
         _expect(packet_doc.get("lane") == "real_migration_ymd2ord", problems, "pinned packet lane mismatch")
@@ -308,6 +309,7 @@ def _validate_candidate(root: Path) -> list[str]:
     non_goals = candidate.get("non_goals")
     _expect(non_goals == [
         "applying the R7 requirements row-state transition to formalized",
+        "applying live traceability linked_clauses before the validation chain can validate adjacent_epoch_day",
         "host datetime equivalence or production acceptance",
         "finite-input observation as the formalization basis",
         "execution of counterexample-like or LLM-generated free text",

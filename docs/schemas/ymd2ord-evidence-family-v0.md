@@ -35,7 +35,13 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   `linked_clauses` member and its bytes are immutable, the exact future linked
   clauses are carried in the candidate's `proposed_traceability_row` while live
   traceability linkage intentionally stays empty until the separate application
-  PR. Finite input observations and hash equality are not the formalization
+  PR. This is not only packet immutability: the canonical requirement-linked
+  validation artifact currently validates only `ymd2ord.mm`, while
+  `adjacent_epoch_day` lives in the separate importing `adjacent_date.mm`, and
+  the post-epoch hidden-edit validator has no disclosed linkage-amendment lane.
+  The later application must therefore apply the links together with
+  validation-chain support rather than silently editing live traceability.
+  Finite input observations and hash equality are not the formalization
   basis; the linked certificate records symbolic solver verification inside the
   bounded Mumei model, and the candidate separately digest-binds the R4
   `ymd2ord_epoch_day` proof certificate as imported ordinal-contract evidence

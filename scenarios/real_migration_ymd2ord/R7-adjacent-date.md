@@ -47,8 +47,13 @@ certificate bytes. The pinned certificate was generated with Mumei develop
 and rechecked with `mumei verify-cert`. The consumed decision packet schema has
 no `linked_clauses` member and cannot be mutated without breaking its historical
 digest, so the exact future clause links are pinned in the candidate's proposed
-traceability row; live traceability linkage deliberately remains empty. The
-candidate also digest-binds the existing R4 `ymd2ord_epoch_day` proof
+traceability row. Live traceability linkage deliberately remains empty because
+the canonical requirement-linked validation artifact currently validates only
+`ymd2ord.mm`, while `adjacent_epoch_day` lives in the separate importing
+`adjacent_date.mm`, and the post-epoch hidden-edit validator has no disclosed
+linkage-amendment lane. The separate application PR must apply the links
+together with validation-chain support rather than silently editing live
+traceability. The candidate also digest-binds the existing R4 `ymd2ord_epoch_day` proof
 certificate as imported ordinal-contract evidence, while explicitly denying
 that dependency evidence alone proves adjacency. The candidate remains
 `candidate_unapplied`: changing the live R7 row state to `formalized` is

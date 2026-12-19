@@ -18,7 +18,7 @@
     "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
     "schema": "mumei-demo.human-decision-packet/v0",
     "formalization_state_at_decision": "absent",
-    "linked_clauses_boundary": "The consumed packet schema has no linked_clauses member and its historical bytes are immutable. The exact future linked_clauses therefore live in proposed_traceability_row, digest-bound to the consumed packet; live traceability linked_clauses intentionally remain empty until the separate decision-application PR."
+    "linked_clauses_boundary": "The consumed packet schema has no linked_clauses member and its historical bytes are immutable. live traceability linked_clauses intentionally remain empty until the separate decision-application PR because the canonical requirement-linked validation artifact currently validates only ymd2ord.mm, while adjacent_epoch_day lives in the separate importing adjacent_date.mm; the post-epoch hidden-edit validator also has no disclosed linkage-amendment lane. The exact future linked_clauses therefore live in proposed_traceability_row, digest-bound to the consumed packet, and the separate decision-application PR must apply them together with validation-chain support rather than silently editing live traceability."
   },
   "proposed_traceability_row": {
     "requirement_id": "REQ-R7",
@@ -90,6 +90,7 @@
   },
   "non_goals": [
     "applying the R7 requirements row-state transition to formalized",
+    "applying live traceability linked_clauses before the validation chain can validate adjacent_epoch_day",
     "host datetime equivalence or production acceptance",
     "finite-input observation as the formalization basis",
     "execution of counterexample-like or LLM-generated free text"
