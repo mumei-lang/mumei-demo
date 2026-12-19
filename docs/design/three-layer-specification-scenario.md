@@ -1,6 +1,6 @@
 # Three-layer specification scenario: bounded integer square root
 
-Status: Horizon 1 design draft and implementation-slice decomposition. This document defines a future scenario; it does not claim that the scenario or its proofs already exist.
+Status: Horizon 2 minimal implementation slice. This document defines the design boundaries for the implemented `three_layer_spec_sqrt` scenario; it still does not claim verifier proofs, full-domain refinement, termination, or progress that the slice has not independently checked.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Use integer square root over a bounded unsigned machine-integer domain. The opti
 For input `x` in the declared domain `0 <= x <= MAX`, the ideal result `r` is the unique integer satisfying:
 
 - `r * r <= x`;
-- `(r + 1) * r` is outside the machine range, or `x < (r + 1) * (r + 1)`.
+- `(r + 1) * (r + 1)` is outside the machine range, or `x < (r + 1) * (r + 1)`.
 
 The ideal specification is mathematical and total over the declared domain. It does not depend on a particular search strategy, execution time, memory use, or implementation representation. The exceptional case is outside-domain input: it is rejected by contract rather than assigned a numerical meaning.
 
@@ -91,13 +91,13 @@ The Claim Book summary must include what is not proven. In particular, finite re
 
 The first implementable slice is deliberately small:
 
-1. Add fixtures for a bounded domain such as `0 <= x <= 2^16 - 1`.
-2. Write the mathematical postcondition once in machine-readable form and reuse it as the named anchor for both implementations.
-3. Implement only the linear-scan reference in Mumei with explicit input rejection and overflow-safe comparison obligations.
-4. Record one positive in-domain execution, one boundary execution, and one rejected out-of-domain execution as observations, not proof.
-5. Add a binary-search optimized implementation skeleton with its refinement edge initially labeled `unchecked`.
-6. Add one negative control where the optimized implementation uses an off-by-one bound while the edge is falsely marked checked; the expected detection surface is the transformation-edge or canonical-contract comparison.
-7. Add Claim Book rows that separately answer partial correctness, termination/progress, resource behavior, freshness, and trust boundary for each layer.
+1. Add fixtures for the bounded domain `0 <= x <= 2^16 - 1`.
+2. Write the mathematical postcondition once as an independent machine-readable artifact and reuse it as the named anchor for both implementations.
+3. Implement the linear-scan reference and binary-search optimized implementation as small executable artifacts with explicit input rejection. In v1 these are Python artifacts so the scenario can execute deterministically without pretending that a Mumei verifier port or overflow proof already exists; a verifier-backed `.mm` port is later work, not hidden evidence in this slice.
+4. Record multiple positive in-domain executions, boundary executions, and rejected out-of-domain executions as finite observations, not proof.
+5. Keep the reference-to-optimized refinement edge explicit and initially `unchecked`; the optimized-to-ideal comparison is observation only.
+6. Add regression controls that reject finite optimized success as mathematical-ideal full-domain proof, fail closed when a passed bounded-profile proof is generalized despite an outside-profile violation, and fail closed when a reference relation is unsupported or outside the checked profile.
+7. Add assurance rows that separately answer partial correctness, termination/progress, resource behavior, artifact identity, and trust boundary for each layer.
 
 Completion of this slice means the scenario can explain the full three-layer design even while the optimized refinement proof remains `unchecked`. It does not require completing a Lean proof or a production compiler-correctness argument.
 
