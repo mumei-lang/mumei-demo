@@ -1,0 +1,159 @@
+{
+  "adequacy": {
+    "extraction_provenance": "none",
+    "llm_promotion": "not applicable \u2014 no LLM extraction involved",
+    "reason": "host-domain adequacy requires human/domain evidence; mathematical verification cannot establish that a specification says the right thing, only that it is internally coherent",
+    "status": "not_checkable"
+  },
+  "atoms": [
+    {
+      "atom": "adjacent_epoch_day",
+      "checks": {
+        "clause_informativeness": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "disconnected_clauses": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "duplicate_clauses": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "postcondition_vacuity": {
+          "basis": "solver",
+          "findings": [],
+          "status": "valid"
+        },
+        "precondition_satisfiability": {
+          "basis": "solver",
+          "findings": [],
+          "status": "valid"
+        }
+      },
+      "status": "valid",
+      "traceability": {
+        "requirement_ids": [
+          "REQ-R7"
+        ],
+        "status": "linked"
+      }
+    }
+  ],
+  "extraction_limitations": [],
+  "interpretation_ceiling": "internal-consistency evidence only \u2014 a `valid` status means the named deterministic or solver check found no internal inconsistency in the specification text. It is never implementation correctness, intent fidelity, business or domain adequacy, approval, defect detection, or semantic equivalence, and absence of a finding is never positive proof of strength.",
+  "requirements": [
+    {
+      "approval_state": "unreviewed",
+      "linked_atoms": [
+        "adjacent_epoch_day"
+      ],
+      "requirement_id": "REQ-R7",
+      "traceability_status": "formalized",
+      "validation_rollup": "valid"
+    }
+  ],
+  "requirements_summary": {
+    "total": 1,
+    "valid": 1
+  },
+  "schema": "mumei-agent.spec-validation/v1",
+  "spec_source": {
+    "extraction_provenance": "none",
+    "kind": "mm",
+    "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.mm"
+  },
+  "summary": {
+    "atoms": 1,
+    "invalid": 0,
+    "not_checkable": 0,
+    "unknown": 0,
+    "valid": 1,
+    "warning": 0
+  },
+  "validation_provenance": {
+    "generated_by": "scripts/generate_reqlinked_validation.py",
+    "inputs": {
+      "adjacent_proof_certificate": {
+        "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
+        "sha256": "58ceae8056400b36877f267a0491b01a07f84cefdbe68fdb9a7affc19dfe7658"
+      },
+      "dependency_contract": {
+        "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+        "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+      },
+      "dependency_proof_certificate": {
+        "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+        "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+      },
+      "formalization_candidate": {
+        "path": "scenarios/real_migration_ymd2ord/r7_formalization_candidate.json",
+        "sha256": "224687141fe12c1c4671c28f6cd7824dfb20ea773a2f0d1dd0b76be1a19a6e1e"
+      },
+      "spec": {
+        "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.mm",
+        "sha256": "b59c1f8e6b8405563f28252595be4d778a085437fa93fe0b7622aa500dadd93b"
+      },
+      "traceability": {
+        "kind": "agent_authored_fixture",
+        "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+        "sha256": "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+      },
+      "traceability_scope": {
+        "derived_sha256": "f7f7e8dfc14266da07d4d7ca5be2295255447cafa28d5159f8cb7214dc226a24",
+        "excluded_requirements": [
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R1"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R2"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R3"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R4"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R5"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R6"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R8"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R9"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R10"
+          },
+          {
+            "reason": "outside the explicit supplementary validation scope",
+            "requirement_id": "REQ-R11"
+          }
+        ],
+        "included_requirement_ids": [
+          "REQ-R7"
+        ],
+        "kind": "atom_subset_matching_validation_input"
+      }
+    },
+    "kind": "scoped_validation_with_traceability",
+    "note": "additive scoped validation of the importing adjacent-date spec with the REQ-R7 traceability subset that matches its atom input; solver and deterministic evidence freshly recomputed by the mumei-agent validation implementation after regenerating the ordinal dependency proof from pinned contract bytes in a temporary copy, never hand-authored; this complements rather than replaces the primary ymd2ord reqlinked artifact; internal-consistency evidence only \u2014 not approval, business adequacy, extraction fidelity, correctness, host semantic equivalence, or production acceptance"
+  }
+}

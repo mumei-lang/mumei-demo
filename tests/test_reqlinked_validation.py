@@ -410,3 +410,64 @@ def test_decision_document_covers_before_epoch_gap():
     before_reqlinked = LANES["ymd2ord"]["dir"] / "spec_validation_before_epoch_refinement_reqlinked.json"
     assert not before_reqlinked.exists(), "before-spec bytes are unrecoverable — regeneration would fabricate input"
     assert "never retained" in doc or "unrecoverable" in doc
+
+
+# --- scoped adjacent-date validation for REQ-R7 (mumei-demo#961) --------------
+
+ADJACENT_REQLINKED = LANES["ymd2ord"]["dir"] / "spec_validation_r7_adjacent_reqlinked.json"
+
+
+def load_adjacent() -> dict:
+    return load(ADJACENT_REQLINKED)
+
+
+def test_adjacent_reqlinked_validates_exact_req_r7_scope():
+    doc = load_adjacent()
+    errors = _validate_with_agent(doc)
+    assert errors == [], f"adjacent scoped artifact must pass the mumei-agent validator: {errors}"
+    assert [atom["atom"] for atom in doc["atoms"]] == ["adjacent_epoch_day"]
+    assert doc["atoms"][0]["status"] == "valid"
+    assert doc["atoms"][0]["traceability"]["status"] == "linked"
+    assert [req["requirement_id"] for req in doc["requirements"]] == ["REQ-R7"]
+    assert doc["requirements"][0]["validation_rollup"] == "valid"
+    assert doc["requirements_summary"] == {"total": 1, "valid": 1}
+
+
+def test_primary_ymd2ord_scopes_req_r7_out_with_machine_readable_coverage():
+    doc = lane("ymd2ord")["reqlinked_doc"]
+    assert all(req["requirement_id"] != "REQ-R7" for req in doc["requirements"])
+    scope = doc["validation_provenance"]["inputs"]["traceability_scope"]
+    assert scope["kind"] == "atom_subset_matching_validation_input"
+    excluded = {item["requirement_id"]: item for item in scope["excluded_requirements"]}
+    assert excluded["REQ-R7"]["reason"] == "linked atoms outside validation input: adjacent_epoch_day"
+    assert excluded["REQ-R7"]["covered_by"] == "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json"
+
+
+def test_adjacent_scoped_provenance_pins_validation_basis():
+    doc = load_adjacent()
+    prov = doc["validation_provenance"]
+    assert prov["kind"] == "scoped_validation_with_traceability"
+    assert "never hand-authored" in prov["note"]
+    assert "not approval" in prov["note"] and "host semantic equivalence" in prov["note"]
+    inputs = prov["inputs"]
+    for key in (
+        "spec", "traceability", "formalization_candidate", "dependency_contract",
+        "dependency_proof_certificate", "adjacent_proof_certificate",
+    ):
+        assert key in inputs
+        actual = hashlib.sha256((ROOT / inputs[key]["path"]).read_bytes()).hexdigest()
+        assert actual == inputs[key]["sha256"], f"{key} digest binding must match committed bytes"
+    assert inputs["traceability_scope"]["included_requirement_ids"] == ["REQ-R7"]
+
+
+def test_adjacent_reqlinked_pack_entry_after_primary():
+    ctx = lane("ymd2ord")
+    ids = [a["id"] for a in ctx["pack"]["artifacts"]]
+    primary = ids.index("spec_validation_after_epoch_refinement_reqlinked")
+    adjacent = ids.index("spec_validation_r7_adjacent_reqlinked")
+    assert adjacent == primary + 1
+    entry = ctx["pack"]["artifacts"][adjacent]
+    digest = hashlib.sha256((ROOT / entry["path"]).read_bytes()).hexdigest()
+    assert digest == entry["sha256"]
+    assert "never approval" in entry["producer_metadata_note"]
+    assert "host equivalence" in entry["producer_metadata_note"]

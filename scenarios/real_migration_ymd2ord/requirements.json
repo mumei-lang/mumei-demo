@@ -47,9 +47,9 @@
     },
     {
       "id": "R7",
-      "status": "unformalized",
+      "status": "formalized",
       "requirement": "adjacent valid dates differ by one epoch day",
-      "rationale": "The current single-output contract does not express a two-input relational property; covered as finite host/model observations in this slice.", "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence"
+      "rationale": "Formalized by adjacent_epoch_day in adjacent_date.mm: calendar adjacency is constrained in requires and the ensures clause states result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1 inside the bounded Mumei model. This formalized row state is not approval, production acceptance, host equivalence, or business adequacy.", "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/810#issuecomment-7723032601 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence"
     },
     {
       "id": "R8",

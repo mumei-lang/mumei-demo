@@ -6,7 +6,8 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
 `mumei-demo.ymd2ord-agent-spec-quality/v0`,
 `mumei-demo.ymd2ord-mutation-controls/v0`,
 `mumei-demo.easter3-mutation-controls/v0`,
-`mumei-demo.ymd2ord-r7-formalization-candidate/v0`.
+`mumei-demo.ymd2ord-r7-formalization-candidate/v0`, and
+`mumei-demo.ymd2ord-r7-formalization-application/v0`.
 
 ## 1. Artifact identities
 
@@ -20,32 +21,47 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   `not_established` with a machine-readable `reason` and the verbatim
   boundary "agent specification-quality evidence is unavailable in this
   environment; its absence must not be read as evidence for or against the
-  contract" — absence is never fabricated evidence
+  contract" — absence is never fabricated evidence. When requirement
+  traceability contains links to atoms outside `ymd2ord.mm`, the artifact
+  carries `traceability_scope` and validates only the matching atom subset;
+  REQ-R7's adjacent-date coverage is explicitly delegated to the scoped
+  adjacent validation artifact rather than fabricated as a dangling-link
+  verdict
 - `ymd2ord-mutation-controls/v0` / `easter3-mutation-controls/v0` —
   mutation-control artifacts consumed by the migration readiness report
   (`scripts/generate_migration_readiness_report.py`, required input
   `mutation_controls`)
-- `ymd2ord-r7-formalization-candidate/v0` — the unapplied R7 formalization
-  candidate, digest-binding the consumed decision packet and accept application
-  to the exact two-input `adjacent_epoch_day` requires/ensures clauses,
-  contract bytes, dependency bytes, and proof-certificate bytes. The candidate
-  is evidence for a later decision application only: it never itself applies
-  the live row-state transition, approval, host equivalence, or production
-  acceptance. Because the consumed human-decision packet schema has no
-  `linked_clauses` member and its bytes are immutable, the exact future linked
-  clauses are carried in the candidate's `proposed_traceability_row` while live
-  traceability linkage intentionally stays empty until the separate application
-  PR. This is not only packet immutability: the canonical requirement-linked
-  validation artifact currently validates only `ymd2ord.mm`, while
-  `adjacent_epoch_day` lives in the separate importing `adjacent_date.mm`, and
-  the post-epoch hidden-edit validator has no disclosed linkage-amendment lane.
-  The later application must therefore apply the links together with
-  validation-chain support rather than silently editing live traceability.
-  Finite input observations and hash equality are not the formalization
-  basis; the linked certificate records symbolic solver verification inside the
-  bounded Mumei model, and the candidate separately digest-binds the R4
-  `ymd2ord_epoch_day` proof certificate as imported ordinal-contract evidence
-  without treating that dependency evidence as proof of adjacency by itself.
+- `ymd2ord-r7-formalization-candidate/v0` — the historical unapplied R7
+  formalization candidate, digest-binding the consumed decision packet and
+  accept application to the exact two-input `adjacent_epoch_day`
+  requires/ensures clauses, contract bytes, dependency bytes, and
+  proof-certificate bytes. Its `candidate_unapplied` state and boundary text
+  are evidence about the candidate at emission: the consumed human-decision
+  packet schema has no `linked_clauses` member and those historical bytes are
+  immutable, so the exact future linked clauses are carried in the candidate's
+  `proposed_traceability_row`. Finite input observations and hash equality are
+  not the formalization basis; the linked certificate records symbolic solver
+  verification inside the bounded Mumei model, and the candidate separately
+  digest-binds the R4 `ymd2ord_epoch_day` proof certificate as imported
+  ordinal-contract evidence without treating that dependency evidence as proof
+  of adjacency by itself.
+- `ymd2ord-r7-formalization-application/v0` — the disclosed application of
+  those exact candidate clauses to the live R7/REQ-R7 rows. The artifact pins
+  strict byte copies of requirements/traceability before and after, requires
+  exact correspondence with `proposed_traceability_row.linked_clauses`, and
+  binds the scoped validation chain. The primary ymd2ord requirement-linked
+  validation artifact explicitly scopes REQ-R7 out because
+  `adjacent_epoch_day` is outside `ymd2ord.mm`; the supplementary
+  `spec_validation_r7_adjacent_reqlinked.json` artifact validates exactly the
+  matching REQ-R7/adjacent atom subset after regenerating the ordinal
+  dependency proof from pinned contract bytes in a temporary copy. Row promotion is fail-closed: digest
+  mismatch, missing scoped validation support, a non-valid REQ-R7 roll-up, or
+  undisclosed post-epoch divergence invalidates the application. `formalized`
+  remains a row-state/evidence-chain classification only — never approval,
+  production acceptance, host-language equivalence, extraction fidelity,
+  correctness of the requirement itself, or business adequacy. Finite
+  observations and digest equality support the chain but are never sufficient
+  formalization evidence by themselves.
 
 ## 2. Binding and versioning notes
 
@@ -58,3 +74,4 @@ as unavailability, never as evidence for or against.
 
 - v0 (2026-12-06): initial binding — schema registry batch D.
 - v0 (2026-12-19): added the unapplied R7 formalization candidate binding.
+- v0 (2026-12-20): added the disclosed R7 formalization application and scoped adjacent validation binding.

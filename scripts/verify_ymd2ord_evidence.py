@@ -233,12 +233,29 @@ def validate_agent_spec_quality(root: Path) -> dict:
         except (OSError, json.JSONDecodeError):
             trace_doc = {}
             problems.append("wired traceability fixture unreadable")
+        scope = artifact.get("traceability_scope") or {}
+        excluded = scope.get("excluded_requirements") if isinstance(scope.get("excluded_requirements"), list) else []
+        disclosed_r7_scope = any(
+            isinstance(item, dict)
+            and item.get("requirement_id") == "REQ-R7"
+            and "adjacent_epoch_day" in str(item.get("reason", ""))
+            and item.get("covered_by") == "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json"
+            for item in excluded
+        )
         for req in trace_doc.get("requirements", []):
-            for link in req.get("linked_clauses", []):
-                if link.get("atom") not in atom_names:
-                    problems.append(f"traceability link targets absent atom: {link.get('atom')}")
-        if embedded_trace.get("requirements") is None:
+            links = req.get("linked_clauses", []) if isinstance(req.get("linked_clauses"), list) else []
+            outside = sorted({link.get("atom") for link in links if isinstance(link, dict) and link.get("atom") not in atom_names})
+            if not outside:
+                continue
+            if req.get("requirement_id") == "REQ-R7" and outside == ["adjacent_epoch_day"] and disclosed_r7_scope:
+                continue
+            for atom in outside:
+                problems.append(f"traceability link targets absent atom without disclosed scoped validation coverage: {atom}")
+        embedded_rows = embedded_trace.get("requirements")
+        if embedded_rows is None:
             problems.append("per-requirement validation roll-up missing despite wired traceability")
+        elif any(row.get("requirement_id") == "REQ-R7" for row in embedded_rows if isinstance(row, dict)):
+            problems.append("ymd2ord-only roll-up must scope REQ-R7 out instead of fabricating a dangling-link verdict")
     if problems:
         return {
             "name": "agent_spec_quality",
@@ -436,6 +453,33 @@ def _diff_paths(obj_a, obj_b, path=""):
     return diffs
 
 
+def _apply_r7_formalization(root: Path, current: bytes) -> bytes:
+    """Apply only the disclosed R7 formalization evidence transition.
+
+    The application artifact is a trust boundary: this replay accepts it only
+    when the candidate consumer checker validates the exact clause/digest and
+    scoped-validation evidence chain, and when the pinned before-bytes match
+    the bytes derived from the recorded human-decision applications.
+    """
+    import importlib.util
+
+    checker_path = root / "scripts" / "check_ymd2ord_r7_formalization_candidate.py"
+    spec = importlib.util.spec_from_file_location("ymd2ord_r7_candidate_checker_for_replay", checker_path)
+    module = importlib.util.module_from_spec(spec)
+    if spec.loader is None:
+        raise ValueError("R7 formalization checker could not be loaded")
+    spec.loader.exec_module(module)
+    problems = module.validate_candidate(root)
+    if problems:
+        raise ValueError("R7 formalization evidence invalid: " + "; ".join(problems)[:240])
+    directory = root / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization"
+    before = (directory / "requirements.before.json").read_bytes()
+    after = (directory / "requirements.after.json").read_bytes()
+    if current != before:
+        raise ValueError("R7 formalization before-bytes do not match the replayed decision state")
+    return after
+
+
 def _replay_post_r11_accepts(root: Path, initial: bytes, live: bytes) -> bytes:
     if initial == live:
         return initial
@@ -479,6 +523,12 @@ def _replay_post_r11_accepts(root: Path, initial: bytes, live: bytes) -> bytes:
             raise ValueError(f"{row}: accept application changes do not match the after-bytes")
         if current == live:
             return current
+    try:
+        current = _apply_r7_formalization(root, current)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError) as exc:
+        raise ValueError(f"derived requirements bytes do not match the live requirements and the R7 formalization lane cannot explain them: {exc}") from exc
+    if current == live:
+        return current
     raise ValueError("derived requirements bytes do not match the live requirements")
 
 
@@ -532,6 +582,9 @@ def validate_decision_chain_extension(root: Path) -> dict:
 
     diffs = _diff_paths(frozen, current)
     if not diffs:
+        if evidence_dir.is_dir() or (root / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization").is_dir():
+            return {"name": name, "edge_class": edge_class, "status": "failed",
+                    "detail": "live traceability exactly matches the frozen pre-decision snapshot even though recorded decision/formalization applications exist — hidden rollback or missing application fails closed"}
         return {"name": name, "edge_class": edge_class, "status": "established",
                 "detail": "no post-epoch divergence — live traceability exactly matches the frozen post-epoch snapshot"}
 
@@ -593,15 +646,20 @@ def validate_decision_chain_extension(root: Path) -> dict:
     # may differ — anything else is a hidden edit, and even the expected
     # divergence absent from this list means the transition is not actually applied
     r11_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R11"]
+    r7_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R7"]
     allowed = {"provenance.requirements_sha256"}
     for i in r11_indices:
         allowed.add(f"requirements[{i}].status")
+    for i in r7_indices:
+        allowed.update({f"requirements[{i}].status", f"requirements[{i}].rationale", f"requirements[{i}].linked_clauses.length"})
     unexpected = [d for d in diffs if d not in allowed]
-    missing = sorted(allowed - set(diffs)) if len(r11_indices) == 1 else []
+    missing = sorted(allowed - set(diffs)) if len(r11_indices) == 1 and len(r7_indices) == 1 else []
     if unexpected:
         problems.append(f"hidden post-epoch edits outside the disclosed decision application: {unexpected[:5]}")
     if len(r11_indices) != 1:
         problems.append("REQ-R11 row not exactly once in live traceability")
+    if len(r7_indices) != 1:
+        problems.append("REQ-R7 row not exactly once in live traceability")
     elif missing:
         problems.append(f"disclosed decision application not actually reflected: {missing}")
     else:
@@ -615,20 +673,37 @@ def validate_decision_chain_extension(root: Path) -> dict:
         if (frozen_links or {}).get("linked_clauses") != (current_links or {}).get("linked_clauses"):
             problems.append("R11 linked clauses changed — linkage edits are not part of the disclosed decision application")
 
+        r7_idx = r7_indices[0]
+        frozen_r7 = (frozen.get("requirements") or [{}])[r7_idx] if len(frozen.get("requirements") or []) > r7_idx else {}
+        current_r7 = current["requirements"][r7_idx]
+        if frozen_r7.get("status") != "unformalized" or current_r7.get("status") != "formalized":
+            problems.append(f"R7 transition {frozen_r7.get('status')!r} -> {current_r7.get('status')!r} is not exactly unformalized -> formalized")
+        try:
+            candidate = load_json(fixture / "r7_formalization_candidate.json")
+            proposed_links = ((candidate.get("proposed_traceability_row") or {}).get("linked_clauses") or [])
+        except (OSError, json.JSONDecodeError):
+            proposed_links = []
+        if current_r7.get("linked_clauses") != proposed_links or not proposed_links:
+            problems.append("R7 live linked clauses do not exactly match the digest-pinned formalization candidate")
+        rationale = str(current_r7.get("rationale", ""))
+        if "not approval, production acceptance, host equivalence, or business adequacy" not in rationale:
+            problems.append("R7 rationale does not carry the required formalized-row boundary")
+
     if problems:
         return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "; ".join(problems)[:500]}
     later_accepts = " plus the recorded accepts without formalization" if _hl.sha256(live_after).hexdigest() != after_digest else ""
     return {"name": name, "edge_class": edge_class, "status": "established",
-            "detail": f"post-epoch divergence is exactly the recorded R11 narrow_domain decision application{later_accepts} — no hidden edits; internal consistency only, never approval/correctness/adequacy"}
+            "detail": f"post-epoch divergence is exactly the recorded R11 narrow_domain decision application and disclosed R7 formalization application{later_accepts} — no hidden edits; internal consistency only, never approval/correctness/adequacy"}
 
 
 def validate_r7_formalization_candidate(root: Path) -> dict:
-    """Consumer re-check of the unapplied R7 formalization candidate.
+    """Consumer re-check of the R7 formalization candidate and application.
 
-    The candidate is additive evidence only: exact clause/digest binding and,
-    when a verifier binary is available, certificate re-checking. It never
-    applies the live row-state transition and never upgrades the result to
-    approval, host equivalence, or production acceptance.
+    The evidence chain is checked read-only: exact clause/digest binding,
+    disclosed before/after bytes, scoped validation support and, when a
+    verifier binary is available, certificate re-checking. It never applies a
+    live row-state transition and never upgrades the result to approval, host
+    equivalence, or production acceptance.
     """
     name = "r7_formalization_candidate_validation"
     edge_class = "finite_observation"
@@ -660,7 +735,7 @@ def validate_r7_formalization_candidate(root: Path) -> dict:
         "name": name,
         "edge_class": edge_class,
         "status": "established",
-        "detail": "candidate digest/clause/packet bindings validated; " + certificate + "; unapplied candidate only, never approval or host equivalence",
+        "detail": "candidate digest/clause/packet bindings validated; " + certificate + "; candidate and disclosed application evidence only, never approval or host equivalence",
     }
 
 

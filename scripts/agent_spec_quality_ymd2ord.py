@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -85,13 +86,34 @@ def assemble() -> dict:
     # stays needs_review for missing traceability — and is never fabricated.
     traceability = None
     traceability_provenance = None
+    traceability_scope = None
     traceability_path = FIXTURE / "agent_traceability.json"
     if traceability_path.is_file():
         try:
             candidate = json.loads(traceability_path.read_text(encoding="utf-8"))
             if candidate.get("schema") == "mumei-agent.requirement-traceability/v1":
-                traceability = candidate
                 traceability_provenance = candidate.get("provenance")
+                contract_text = CONTRACT.read_text(encoding="utf-8")
+                contract_atoms = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
+                scoped_requirements = []
+                excluded_requirements = []
+                for req in candidate.get("requirements", []):
+                    links = req.get("linked_clauses", []) if isinstance(req.get("linked_clauses"), list) else []
+                    linked_atoms = sorted({link.get("atom") for link in links if isinstance(link, dict) and isinstance(link.get("atom"), str)})
+                    outside = [atom for atom in linked_atoms if atom not in contract_atoms]
+                    if outside:
+                        item = {"requirement_id": req.get("requirement_id"), "reason": "linked atoms outside validation input: " + ", ".join(outside)}
+                        if req.get("requirement_id") == "REQ-R7":
+                            item["covered_by"] = "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json"
+                        excluded_requirements.append(item)
+                    else:
+                        scoped_requirements.append(req)
+                traceability = dict(candidate)
+                traceability["requirements"] = scoped_requirements
+                traceability_scope = {
+                    "kind": "atom_subset_matching_validation_input",
+                    "excluded_requirements": excluded_requirements,
+                }
         except json.JSONDecodeError:
             traceability = None
 
@@ -113,6 +135,7 @@ def assemble() -> dict:
             atom["atom"]: atom["status"] for atom in produced.get("atoms", [])
         },
         "traceability_provenance": traceability_provenance,
+        "traceability_scope": traceability_scope,
         "requirements_rollup": produced.get("requirements_summary"),
         "evidence_boundary": (
             "This artifact is deterministic-generation evidence about contract strength: internal "

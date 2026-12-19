@@ -32,8 +32,15 @@ def copy_evidence_root(tmp_path: Path) -> Path:
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
         "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
         "proofs/human-decision-application/ymd2ord-r7-decided/decision-packet.consumed.json",
         "proofs/human-decision-application/ymd2ord-r7-decided/application.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/application.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.before.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.after.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.before.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
     ):
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -70,16 +77,19 @@ def test_cli_reports_passed_certificate_recheck_when_verifier_available() -> Non
     assert result["problems"] == []
 
 
-def test_candidate_is_explicitly_unapplied_and_live_rows_are_untouched() -> None:
+def test_candidate_is_historically_unapplied_and_live_rows_match_disclosed_application() -> None:
     candidate = load_candidate()
     assert candidate["state"] == "candidate_unapplied"
     assert candidate["application_boundary"]["row_status_after_accept"] == "unformalized"
     requirements = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     traceability = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
-    assert next(row for row in requirements["requirements"] if row["id"] == "R7")["status"] == "unformalized"
+    assert next(row for row in requirements["requirements"] if row["id"] == "R7")["status"] == "formalized"
     trace_row = next(row for row in traceability["requirements"] if row["requirement_id"] == "REQ-R7")
-    assert trace_row["status"] == "unformalized"
-    assert trace_row["linked_clauses"] == []
+    assert trace_row["status"] == "formalized"
+    assert trace_row["linked_clauses"] == candidate["proposed_traceability_row"]["linked_clauses"]
+    application = json.loads((ROOT / checker.FORMALIZATION_APPLICATION_PATH).read_text(encoding="utf-8"))
+    assert application["state"] == "applied"
+    assert application["applied_changes"]["linked_clauses_exactly_match_candidate"] is True
 
 
 def test_linked_clauses_exactly_match_contract_source() -> None:
@@ -182,7 +192,7 @@ def test_live_traceability_linkage_mutation_fails_closed(tmp_path: Path) -> None
     row = next(item for item in trace["requirements"] if item["requirement_id"] == "REQ-R7")
     row["linked_clauses"] = [{"atom": "adjacent_epoch_day"}]
     trace_path.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
-    assert any("linked_clauses must remain untouched" in problem for problem in checker.validate_candidate(root))
+    assert any("exactly match the digest-pinned candidate clauses" in problem for problem in checker.validate_candidate(root))
 
 
 def test_missing_certificate_fails_closed(tmp_path: Path) -> None:
@@ -302,3 +312,52 @@ def test_r4_live_traceability_link_removal_fails_closed(tmp_path: Path) -> None:
     row["linked_clauses"] = []
     trace_path.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
     assert any("requires a live ensures link" in problem for problem in checker.validate_candidate(root))
+
+
+def test_missing_adjacent_validation_artifact_blocks_row_promotion(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    (root / checker.ADJACENT_VALIDATION_PATH).unlink()
+    problems = checker.validate_candidate(root)
+    assert any("adjacent validation artifact" in problem and "missing" in problem for problem in problems)
+
+
+def test_validation_digest_mismatch_blocks_row_promotion(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / checker.FORMALIZATION_APPLICATION_PATH
+    app = json.loads(app_path.read_text(encoding="utf-8"))
+    app["validation_chain"]["adjacent_artifact"]["sha256"] = "0" * 64
+    app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("adjacent validation artifact sha256" in problem for problem in problems)
+
+
+def test_non_valid_adjacent_rollup_blocks_row_promotion(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    validation_path = root / checker.ADJACENT_VALIDATION_PATH
+    validation = json.loads(validation_path.read_text(encoding="utf-8"))
+    validation["requirements"][0]["validation_rollup"] = "unknown"
+    validation_path.write_text(json.dumps(validation, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("does not independently roll up REQ-R7 as valid" in problem or "sha256" in problem for problem in problems)
+
+
+def test_live_clause_text_mismatch_blocks_row_promotion(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    trace_path = root / "scenarios/real_migration_ymd2ord/agent_traceability.json"
+    trace = json.loads(trace_path.read_text(encoding="utf-8"))
+    row = next(item for item in trace["requirements"] if item["requirement_id"] == "REQ-R7")
+    row["linked_clauses"][1]["clause_text"] = row["linked_clauses"][1]["clause_text"].replace("+ 1", "+ 2")
+    trace_path.write_text(json.dumps(trace, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("exactly match the digest-pinned candidate clauses" in problem or "traceability after bytes" in problem for problem in problems)
+
+
+def test_hidden_requirements_edit_breaks_atomic_application(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    req_path = root / "scenarios/real_migration_ymd2ord/requirements.json"
+    requirements = json.loads(req_path.read_text(encoding="utf-8"))
+    row = next(item for item in requirements["requirements"] if item["id"] == "R7")
+    row["rationale"] = "hidden edit"
+    req_path.write_text(json.dumps(requirements, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("requirements after bytes do not match" in problem for problem in problems)

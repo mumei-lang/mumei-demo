@@ -87,7 +87,7 @@ def test_requirement_rows_are_complete_fail_closed_and_rationalized():
     assert all(row["rationale"] for row in rows)
     statuses = {row["id"]: row["status"] for row in rows}
     assert statuses["R4"] == "formalized"
-    assert statuses["R7"] == "unformalized"
+    assert statuses["R7"] == "formalized"  # disclosed validation-backed application; approval still unreviewed
     assert statuses["R9"] == "rejected"
     assert statuses["R11"] == "formalized"  # R11 narrow_domain decision applied 2026-12-04 — confirmatory narrow, business/domain record only
 
@@ -201,7 +201,7 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     # the decision-application evidence is part of the lane evidentiary chain —
     # the chain-extension validation needs it to explain post-epoch divergence
     proofs = Path("proofs") / "human-decision-application"
-    for name in ("ymd2ord-r11", "ymd2ord-r7-decided", "ymd2ord-r10-decided"):
+    for name in ("ymd2ord-r11", "ymd2ord-r7-decided", "ymd2ord-r10-decided", "ymd2ord-r7-formalization"):
         evidence = ROOT / proofs / name
         if evidence.is_dir():
             shutil.copytree(evidence, root / proofs / name)
@@ -232,7 +232,7 @@ def test_consumer_recheck_passes_and_separates_established_from_gaps():
     assert edge_names["mutation_controls"]["edge_class"] == "finite_observation"
     assert edge_names["mutation_controls"]["status"] in {"established", "not_established"}
     assert edge_names["r7_formalization_candidate_validation"]["status"] == "established"
-    assert "unapplied candidate only" in edge_names["r7_formalization_candidate_validation"]["detail"]
+    assert "never approval or host equivalence" in edge_names["r7_formalization_candidate_validation"]["detail"]
     gaps = {gap["name"] for gap in report["edges_not_established"]}
     assert "host_semantic_equivalence" in gaps
     assert "business_domain_adequacy" in gaps
@@ -273,7 +273,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 20  # R7 candidate artifacts are additive; R7 and R10 packets were consumed
+    assert len(pack["artifacts"]) == 21  # scoped R7 adjacent validation is additive; R7 and R10 packets were consumed
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
@@ -325,13 +325,27 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
     doc = json.loads(current.read_text())
     for row in doc["requirements"]:
-        if row["requirement_id"] == "REQ-R7":
+        if row["requirement_id"] == "REQ-R10":
             row["status"] = "formalized"
     current.write_text(json.dumps(doc, indent=2) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
     assert "hidden" in edge["detail"]
+
+
+def test_chain_extension_rollback_to_frozen_snapshot_fails(tmp_path, monkeypatch):
+    """Reverting live traceability to the pre-decision snapshot is a hidden rollback."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    lane_dir = root / "scenarios" / "real_migration_ymd2ord"
+    shutil.copyfile(lane_dir / "agent_traceability_after_epoch_refinement.json", lane_dir / "agent_traceability.json")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "hidden rollback" in edge["detail"] or "missing application" in edge["detail"]
 
 
 def test_chain_extension_frozen_byte_mismatch_fails(tmp_path, monkeypatch):
@@ -406,6 +420,33 @@ def test_chain_extension_missing_evidence_fails(tmp_path, monkeypatch):
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
     assert "unexplained mutation" in edge["detail"]
+
+
+def test_chain_extension_missing_adjacent_validation_blocks_promotion(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    (root / "scenarios" / "real_migration_ymd2ord" / "spec_validation_r7_adjacent_reqlinked.json").unlink()
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R7 formalization evidence invalid" in edge["detail"] or "validation" in edge["detail"]
+
+
+def test_chain_extension_application_digest_mismatch_blocks_promotion(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    app_path = root / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization" / "application.json"
+    app = json.loads(app_path.read_text())
+    app["validation_chain"]["adjacent_artifact"]["sha256"] = "0" * 64
+    app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "sha256" in edge["detail"] or "formalization evidence invalid" in edge["detail"]
 
 
 def test_chain_extension_command_inconsistency_fails(tmp_path, monkeypatch):
@@ -614,19 +655,23 @@ def test_traceability_fixture_is_honestly_provenanced_v1() -> None:
 
 def test_traceability_links_target_real_atoms() -> None:
     doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
-    contract = (ROOT / "scenarios" / "real_migration_ymd2ord" / "mumei" / "ymd2ord.mm").read_text(encoding="utf-8")
-    atoms = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract))
+    atoms = set()
+    for spec_name in ("ymd2ord.mm", "adjacent_date.mm"):
+        contract = (ROOT / "scenarios" / "real_migration_ymd2ord" / "mumei" / spec_name).read_text(encoding="utf-8")
+        atoms.update(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract))
     linked = [link["atom"] for req in doc["requirements"] for link in req["linked_clauses"]]
     assert linked, "fixture must link at least one clause"
     for atom in linked:
         assert atom in atoms, f"link targets absent atom {atom}"
+    r7 = next(req for req in doc["requirements"] if req["requirement_id"] == "REQ-R7")
+    assert {link["atom"] for link in r7["linked_clauses"]} == {"adjacent_epoch_day"}
 
 
 def test_traceability_preserves_honest_gap_rows() -> None:
     doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
     statuses = {r["requirement_id"]: r["status"] for r in doc["requirements"]}
     # conversion must never launder honest gaps away
-    assert statuses["REQ-R7"] == "unformalized"
+    assert statuses["REQ-R7"] == "formalized"  # disclosed validation-backed application — approval still unreviewed
     assert statuses["REQ-R10"] == "unformalized"
     assert statuses["REQ-R9"] == "rejected"
     assert statuses["REQ-R11"] == "formalized"  # decision applied — approval still unreviewed
@@ -646,9 +691,9 @@ def test_producer_wires_traceability_and_rollup(tmp_path: Path) -> None:
     # honest evidence connection: needs_review now for the TRUE reason —
     # genuinely unformalized requirements — not for absent traceability
     assert entry["status"] == "needs_review"
-    assert any("REQ-R7" in reason for reason in entry["reasons"])
+    assert any("REQ-R10" in reason for reason in entry["reasons"])
     rollup = artifact["requirements_rollup"]
-    assert rollup["total"] == 11
+    assert rollup["total"] == 10  # REQ-R7 is scoped out of ymd2ord-only validation and covered by the adjacent artifact
     assert rollup.get("valid", 0) >= 4  # R2..R6 validated with solver-positive atoms
     assert rollup.get("not_established", 0) >= 4  # unlinked rows never silently pass
 

@@ -546,7 +546,7 @@ class TestRequirementClassification:
         meaningless if no lane exercises it. ymd2ord still has open rows."""
         # post-R11-application no needs_review rows remain in either lane — the
         # open-row visibility surface is now exercised through unformalized and
-        # assumed rows (R7/R10 unformalized, R1 assumed in ymd2ord), never through
+        # assumed rows (R10 unformalized, R1 assumed in ymd2ord), never through
         # a fabricated needs_review row
         any_open = any(
             r["status"] in {"needs_review", "unformalized", "assumed"}
@@ -563,7 +563,25 @@ class TestRequirementClassification:
         reported = [d["requirement_id"] for d in report["unformalized_modeling_limitations"]]
         assert sorted(unformalized) == sorted(reported)
 
-    @pytest.mark.parametrize("row_id", ["R7", "R10"])
+    def test_formalized_r7_keeps_decision_record_and_unreviewed_boundary(self) -> None:
+        lane = "real_migration_ymd2ord"
+        report, problems = gen.build_report(lane)
+        assert not problems
+        requirement = next(r for r in json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
+                           if r["id"] == "R7")
+        assert requirement["status"] == "formalized"
+        assert requirement["decision"].startswith("human decision accept per ")
+        assert "not approval, production acceptance, host equivalence, or business adequacy" in requirement["rationale"]
+        coverage = next(r for r in report["traceability_coverage"]["per_requirement"]
+                        if r["requirement_id"] == "REQ-R7")
+        assert coverage["status"] == "formalized"
+        assert coverage["approval_state"] == "unreviewed"
+        assert coverage["linked_clause_count"] == 2
+        assert {ref["atom"] for ref in coverage["linked_clause_refs"]} == {"adjacent_epoch_day"}
+        assert all(r["requirement_id"] != "R7" for r in report["unformalized_modeling_limitations"])
+        assert "R7" in report["decision_classification_coverage"]["closed_vocabulary_classified_rows"]
+
+    @pytest.mark.parametrize("row_id", ["R10"])
     def test_accepted_unformalized_rows_keep_v0_classifications(self, row_id: str) -> None:
         lane = "real_migration_ymd2ord"
         report, problems = gen.build_report(lane)
