@@ -329,6 +329,26 @@ class TestPathConfinement:
         assert "pack_presence:validation_reqlinked" in lr["digest_edges_failed"]
 
 
+    def test_scoped_validation_shard_is_lane_scoped(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        adjacent = json.loads((ROOT / YMD / "spec_validation_r7_adjacent_reqlinked.json").read_text())
+        target = root / LANE / "spec_validation_r7_adjacent_reqlinked.json"
+        target.write_text(json.dumps(adjacent))
+        import hashlib
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"].append({
+                "id": "spec_validation_r7_adjacent_reqlinked",
+                "path": f"scenarios/{LANE}/spec_validation_r7_adjacent_reqlinked.json",
+                "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                "edge_class": "content_identity",
+                "producer_classification": "content_identity",
+            })
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert "pack_presence:validation_reqlinked" in lr["digest_edges_failed"]
+
+
 class TestArtifactPathBinding:
     """Parent-review regression pins (blocking 4): pack digests pin bytes but
     never which lane artifact they are — cross-lane and wrong-kind substitution

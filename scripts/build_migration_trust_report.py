@@ -372,7 +372,7 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
             i for i in ids
             if i.endswith("_reqlinked") and i.startswith("spec_validation") and i not in primary_validation_ids
         ]
-        allowed_supplementary = {"spec_validation_r7_adjacent_reqlinked"}
+        allowed_supplementary = {"spec_validation_r7_adjacent_reqlinked"} if lane == "real_migration_ymd2ord" else set()
         validation_presence_ok = (
             len(primary_reqlinked) == 1
             and len(supplementary_reqlinked) == len(set(supplementary_reqlinked))
