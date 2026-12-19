@@ -361,3 +361,29 @@ def test_hidden_requirements_edit_breaks_atomic_application(tmp_path: Path) -> N
     req_path.write_text(json.dumps(requirements, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     problems = checker.validate_candidate(root)
     assert any("requirements after bytes do not match" in problem for problem in problems)
+
+@pytest.mark.parametrize(
+    ("validation_constant", "message"),
+    (
+        (checker.ADJACENT_VALIDATION_PATH, "adjacent validation artifact schema mismatch"),
+        (checker.PRIMARY_VALIDATION_PATH, "primary validation artifact schema mismatch"),
+    ),
+)
+def test_validation_schema_mismatch_blocks_row_promotion(tmp_path: Path, validation_constant: Path, message: str) -> None:
+    root = copy_evidence_root(tmp_path)
+    validation_path = root / validation_constant
+    validation = json.loads(validation_path.read_text(encoding="utf-8"))
+    validation["schema"] = "mumei-agent.spec-validation/v0"
+    validation_path.write_text(json.dumps(validation, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any(message in problem for problem in problems)
+
+
+def test_traceability_provenance_digest_lie_blocks_row_promotion(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / checker.FORMALIZATION_APPLICATION_PATH
+    app = json.loads(app_path.read_text(encoding="utf-8"))
+    app["applied_changes"]["traceability"]["provenance_requirements_sha256"]["after"] = "0" * 64
+    app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("traceability after provenance digest" in problem for problem in problems)

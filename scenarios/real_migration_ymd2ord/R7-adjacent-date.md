@@ -65,5 +65,5 @@ by themselves.
 
 - [`mumei/adjacent_date.mm`](mumei/adjacent_date.mm): `b59c1f8e6b8405563f28252595be4d778a085437fa93fe0b7622aa500dadd93b`
 - [`mumei/ymd2ord.mm`](mumei/ymd2ord.mm): `3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a`
-- [`spec_validation_r7_adjacent_reqlinked.json`](spec_validation_r7_adjacent_reqlinked.json): `8a4e8a3da1c305c0e1ca76df63bcae923059b724e8e0bc4627af4b94d6280394`
+- [`spec_validation_r7_adjacent_reqlinked.json`](spec_validation_r7_adjacent_reqlinked.json): `1be5dc6225af39b669ad49ecc04d4c977fafb74783bca13d7df2f6b52e98ef1f`
 - `proofs/human-decision-application/ymd2ord-r7-formalization/application.json`: `6e73bb6f835dcbfa2c1accab937907ffe486436c7fa1d5b1ec2cec278a103d8e`

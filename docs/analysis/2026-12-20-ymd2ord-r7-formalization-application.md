@@ -34,7 +34,7 @@ validating an atom subset receives the matching traceability subset:
 
 Current digest pins:
 
-- adjacent scoped validation: `8a4e8a3da1c305c0e1ca76df63bcae923059b724e8e0bc4627af4b94d6280394`
+- adjacent scoped validation: `1be5dc6225af39b669ad49ecc04d4c977fafb74783bca13d7df2f6b52e98ef1f`
 - primary scoped validation: `bdcc8c6692227096a8cb38c82c51577a4c40350f32fe4c4d6ad8062849b30c8f`
 - candidate: `224687141fe12c1c4671c28f6cd7824dfb20ea773a2f0d1dd0b76be1a19a6e1e`
 

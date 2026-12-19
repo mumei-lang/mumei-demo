@@ -226,7 +226,7 @@ def validate_agent_spec_quality(root: Path) -> dict:
                 "human-implying provenance requires a recorded review reference (mumei-agent#1548)"
             )
         contract_text = (root / "scenarios" / "real_migration_ymd2ord" / "mumei" / "ymd2ord.mm").read_text(encoding="utf-8")
-        atom_names = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
+        atom_names = set(re.findall(r"^atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text, flags=re.MULTILINE))
         trace_path = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
         try:
             trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))

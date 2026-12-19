@@ -453,6 +453,8 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         _expect("reconstructed pre-formalization state" in str(before_ref.get("derivation", "")) and "never a rewrite" in str(before_ref.get("derivation", "")), problems, "traceability before reference does not disclose reconstruction provenance")
         live_trace = (root / "scenarios/real_migration_ymd2ord/agent_traceability.json").read_bytes()
         _expect(trace_after == live_trace, problems, "traceability after bytes do not match the live traceability exactly")
+        provenance_pin = traceability.get("provenance_requirements_sha256")
+        _expect_exact_keys(provenance_pin, {"before", "after"}, "traceability provenance digest transition", problems)
         fields = traceability.get("row_fields")
         _expect_exact_keys(fields, {"status", "rationale", "linked_clauses"}, "traceability row field changes", problems)
         if isinstance(fields, dict):
@@ -468,6 +470,15 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
             if before_error or after_error or before_doc is None or after_doc is None:
                 problems.append("traceability before/after byte copies are not strict unambiguous JSON")
             else:
+                if isinstance(provenance_pin, dict):
+                    before_pin = ((before_doc.get("provenance") or {}).get("requirements_sha256"))
+                    after_pin = ((after_doc.get("provenance") or {}).get("requirements_sha256"))
+                    _expect(provenance_pin.get("before") == before_pin, problems, "traceability before provenance digest does not match the pinned before bytes")
+                    _expect(provenance_pin.get("after") == after_pin, problems, "traceability after provenance digest does not match the pinned after bytes")
+                    req_before_bytes = (root / FORMALIZATION_APPLICATION_DIR / "requirements.before.json").read_bytes()
+                    req_after_bytes = (root / FORMALIZATION_APPLICATION_DIR / "requirements.after.json").read_bytes()
+                    _expect(before_pin == hashlib.sha256(req_before_bytes).hexdigest(), problems, "traceability before provenance digest does not match requirements before bytes")
+                    _expect(after_pin == hashlib.sha256(req_after_bytes).hexdigest(), problems, "traceability after provenance digest does not match requirements after bytes")
                 diffs = _diff_paths(before_doc, after_doc)
                 indices = [i for i, row in enumerate(after_doc.get("requirements", [])) if isinstance(row, dict) and row.get("requirement_id") == "REQ-R7"]
                 if len(indices) == 1:
@@ -503,6 +514,9 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         if adjacent_error or adjacent_doc is None:
             problems.append(adjacent_error or "adjacent validation artifact unreadable")
         else:
+            _expect(adjacent_doc.get("schema") == "mumei-agent.spec-validation/v1", problems, "adjacent validation artifact schema mismatch")
+            spec_source = adjacent_doc.get("spec_source") if isinstance(adjacent_doc.get("spec_source"), dict) else {}
+            _expect(spec_source.get("path") == str(CONTRACT_PATH) and spec_source.get("kind") == "mm", problems, "adjacent validation artifact does not pin the adjacent contract source identity")
             req_rows = [row for row in adjacent_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R7"]
             atom_rows = [atom for atom in adjacent_doc.get("atoms", []) if atom.get("atom") == "adjacent_epoch_day"]
             _expect(len(req_rows) == 1 and req_rows[0].get("validation_rollup") == "valid" and req_rows[0].get("linked_atoms") == ["adjacent_epoch_day"], problems, "adjacent validation artifact does not independently roll up REQ-R7 as valid")
@@ -519,6 +533,7 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         if primary_error or primary_doc is None:
             problems.append(primary_error or "primary validation artifact unreadable")
         else:
+            _expect(primary_doc.get("schema") == "mumei-agent.spec-validation/v1", problems, "primary validation artifact schema mismatch")
             req_rows = [row for row in primary_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R7"]
             _expect(req_rows == [], problems, "primary ymd2ord validation must scope REQ-R7 out rather than fabricate a dangling-link verdict")
             scope = (((primary_doc.get("validation_provenance") or {}).get("inputs") or {}).get("traceability_scope") or {})

@@ -94,7 +94,7 @@ def assemble() -> dict:
             if candidate.get("schema") == "mumei-agent.requirement-traceability/v1":
                 traceability_provenance = candidate.get("provenance")
                 contract_text = CONTRACT.read_text(encoding="utf-8")
-                contract_atoms = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
+                contract_atoms = set(re.findall(r"^atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text, flags=re.MULTILINE))
                 scoped_requirements = []
                 excluded_requirements = []
                 for req in candidate.get("requirements", []):
