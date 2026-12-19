@@ -5,7 +5,8 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
 `mumei-demo.ymd2ord-evidence-pack/v0`,
 `mumei-demo.ymd2ord-agent-spec-quality/v0`,
 `mumei-demo.ymd2ord-mutation-controls/v0`,
-`mumei-demo.easter3-mutation-controls/v0`.
+`mumei-demo.easter3-mutation-controls/v0`,
+`mumei-demo.ymd2ord-r7-formalization-candidate/v0`.
 
 ## 1. Artifact identities
 
@@ -24,6 +25,21 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   mutation-control artifacts consumed by the migration readiness report
   (`scripts/generate_migration_readiness_report.py`, required input
   `mutation_controls`)
+- `ymd2ord-r7-formalization-candidate/v0` — the unapplied R7 formalization
+  candidate, digest-binding the consumed decision packet and accept application
+  to the exact two-input `adjacent_epoch_day` requires/ensures clauses,
+  contract bytes, dependency bytes, and proof-certificate bytes. The candidate
+  is evidence for a later decision application only: it never itself applies
+  the live row-state transition, approval, host equivalence, or production
+  acceptance. Because the consumed human-decision packet schema has no
+  `linked_clauses` member and its bytes are immutable, the exact future linked
+  clauses are carried in the candidate's `proposed_traceability_row` while live
+  traceability linkage intentionally stays empty until the separate application
+  PR. Finite input observations and hash equality are not the formalization
+  basis; the linked certificate records symbolic solver verification inside the
+  bounded Mumei model, and the candidate separately digest-binds the R4
+  `ymd2ord_epoch_day` proof certificate as imported ordinal-contract evidence
+  without treating that dependency evidence as proof of adjacency by itself.
 
 ## 2. Binding and versioning notes
 
@@ -35,3 +51,4 @@ as unavailability, never as evidence for or against.
 ## 3. Changelog
 
 - v0 (2026-12-06): initial binding — schema registry batch D.
+- v0 (2026-12-19): added the unapplied R7 formalization candidate binding.

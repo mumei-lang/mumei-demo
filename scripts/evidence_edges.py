@@ -205,6 +205,7 @@ MIGRATION_SEMANTIC_EDGE_CLASSES: dict[str, str] = {
     "host_observations": FINITE_OBSERVATION,
     "vacuity_witness_observations": FINITE_OBSERVATION,
     "proof_certificate_verdict": PRODUCER_DECLARED,
+    "formalization_candidate_content": PRODUCER_DECLARED,
     "refinement_review_record": PRODUCER_DECLARED,
     "traceability_correspondence": ASSUMED_CORRESPONDENCE,
 }
@@ -233,6 +234,9 @@ MIGRATION_ARTIFACT_KIND_PATTERNS: dict[str, str] = {
     "generated_weak_true_true_provenance": "provenance_record",
     "agent_spec_quality_producer": "spec_quality_producer",
     "proof_certificate": "proof_certificate_verdict",
+    "r7_adjacent_contract": "verified_contract_verdict",
+    "r7_formalization_candidate": "formalization_candidate_content",
+    "r7_adjacent_proof_certificate": "proof_certificate_verdict",
     "vacuity_witnesses": "vacuity_witness_observations",
     "decision_packet_*": "decision_packet_content",
 }
@@ -264,6 +268,9 @@ MIGRATION_ARTIFACT_PATH_RULES: dict[str, tuple[str, str]] = {
     "spec_validation_after_epoch_refinement_reqlinked": ("exact", "scenarios/{lane}/spec_validation_after_epoch_refinement_reqlinked.json"),
     "verified_contract": ("lane_glob", "mumei/*.mm"),
     "proof_certificate": ("lane_glob", "mumei/*.proof.json"),
+    "r7_adjacent_contract": ("exact", "scenarios/{lane}/mumei/adjacent_date.mm"),
+    "r7_formalization_candidate": ("exact", "scenarios/{lane}/r7_formalization_candidate.json"),
+    "r7_adjacent_proof_certificate": ("exact", "scenarios/{lane}/mumei/adjacent_date.proof.json"),
     "vacuity_witnesses": ("exact", "scenarios/{lane}/vacuity_witnesses.json"),
     "agent_spec_quality_producer": ("producer_script_exception", "scripts/*.py"),
     "decision_packet_*": ("exact", "scenarios/{lane}/decision_packets/{suffix}.json"),
