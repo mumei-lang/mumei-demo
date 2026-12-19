@@ -379,6 +379,16 @@ def test_validation_schema_mismatch_blocks_row_promotion(tmp_path: Path, validat
     assert any(message in problem for problem in problems)
 
 
+def test_consumer_recheck_method_mutation_blocks_row_promotion(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / checker.FORMALIZATION_APPLICATION_PATH
+    app = json.loads(app_path.read_text(encoding="utf-8"))
+    app["validation_chain"]["consumer_recheck"]["method"] = "trust the producer"
+    app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("consumer recheck method" in problem for problem in problems)
+
+
 def test_traceability_provenance_digest_lie_blocks_row_promotion(tmp_path: Path) -> None:
     root = copy_evidence_root(tmp_path)
     app_path = root / checker.FORMALIZATION_APPLICATION_PATH

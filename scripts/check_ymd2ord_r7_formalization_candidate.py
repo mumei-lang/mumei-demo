@@ -492,7 +492,7 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
 
     chain = app.get("validation_chain")
     if isinstance(chain, dict):
-        _expect_exact_keys(chain, {"scope_rule", "primary_artifact", "adjacent_artifact", "dependency_contract", "dependency_proof_certificate", "adjacent_contract", "adjacent_proof_certificate"}, "validation chain", problems)
+        _expect_exact_keys(chain, {"scope_rule", "primary_artifact", "adjacent_artifact", "dependency_contract", "dependency_proof_certificate", "adjacent_contract", "adjacent_proof_certificate", "consumer_recheck"}, "validation chain", problems)
         _expect("matching traceability subset" in str(chain.get("scope_rule", "")), problems, "validation chain does not disclose the atom-subset scoping rule")
         primary_ref = chain.get("primary_artifact")
         adjacent_ref = chain.get("adjacent_artifact")
@@ -509,6 +509,17 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         _check_reference_bytes(root, problems, chain.get("dependency_proof_certificate"), Path("scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json"), "validation dependency proof certificate")
         _check_reference_bytes(root, problems, chain.get("adjacent_contract"), CONTRACT_PATH, "validation adjacent contract")
         _check_reference_bytes(root, problems, chain.get("adjacent_proof_certificate"), CERT_PATH, "validation adjacent proof certificate")
+        consumer_recheck = chain.get("consumer_recheck")
+        if not isinstance(consumer_recheck, dict):
+            problems.append("consumer recheck method missing or malformed")
+        else:
+            _expect_exact_keys(consumer_recheck, {"method", "certificate_recheck", "boundary"}, "consumer recheck method", problems)
+            method = str(consumer_recheck.get("method", ""))
+            certificate_recheck = str(consumer_recheck.get("certificate_recheck", ""))
+            recheck_boundary = str(consumer_recheck.get("boundary", ""))
+            _expect("check_ymd2ord_r7_formalization_candidate.py" in method and "verify_ymd2ord_evidence.py" in method and "read-only" in method, problems, "consumer recheck method does not pin the read-only application and hidden-edit validators")
+            _expect("verify-cert adjacent_date.proof.json adjacent_date.mm" in certificate_recheck and "verify-cert ymd2ord.proof.json ymd2ord.mm" in certificate_recheck, problems, "consumer recheck method does not pin both certificate rechecks")
+            _expect("never approval" in recheck_boundary and "production acceptance" in recheck_boundary and "host-language equivalence" in recheck_boundary, problems, "consumer recheck boundary is incomplete")
         adjacent_doc, adjacent_error = strict_json(root / ADJACENT_VALIDATION_PATH)
         primary_doc, primary_error = strict_json(root / PRIMARY_VALIDATION_PATH)
         if adjacent_error or adjacent_doc is None:

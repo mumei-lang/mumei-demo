@@ -56,7 +56,10 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   matching REQ-R7/adjacent atom subset after regenerating the ordinal
   dependency proof from pinned contract bytes in a temporary copy. Row promotion is fail-closed: digest
   mismatch, missing scoped validation support, a non-valid REQ-R7 roll-up, or
-  undisclosed post-epoch divergence invalidates the application. `formalized`
+  undisclosed post-epoch divergence invalidates the application. The artifact
+  also records the read-only consumer recheck method and certificate recheck
+  surface so consumers do not need producer cooperation to repeat the check.
+  `formalized`
   remains a row-state/evidence-chain classification only — never approval,
   production acceptance, host-language equivalence, extraction fidelity,
   correctness of the requirement itself, or business adequacy. Finite

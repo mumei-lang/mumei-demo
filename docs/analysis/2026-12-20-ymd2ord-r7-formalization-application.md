@@ -13,7 +13,7 @@ are unchanged.
 
 The application record is
 `proofs/human-decision-application/ymd2ord-r7-formalization/application.json`
-(sha256 `6e73bb6f835dcbfa2c1accab937907ffe486436c7fa1d5b1ec2cec278a103d8e`).
+(sha256 `bb21beab34de1b700cde67bc8b8cb2b71e7b01f385dcff9cb2a0ed88390a5dc0`).
 It pins byte-exact before/after copies of both live documents, the original
 accept packet/application, the candidate, all contract/certificate inputs, and
 the validation artifacts.

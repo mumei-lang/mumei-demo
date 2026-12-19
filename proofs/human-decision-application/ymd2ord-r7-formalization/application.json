@@ -120,6 +120,11 @@
       "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
       "sha256": "58ceae8056400b36877f267a0491b01a07f84cefdbe68fdb9a7affc19dfe7658"
     },
+    "consumer_recheck": {
+      "boundary": "consumer recheck establishes only read-only internal evidence-chain consistency for the pinned bytes; it is never approval, correctness, production acceptance, host-language equivalence, or business adequacy",
+      "certificate_recheck": "mumei verify-cert adjacent_date.proof.json adjacent_date.mm and mumei verify-cert ymd2ord.proof.json ymd2ord.mm in a temporary copy, requiring all_verified with the pinned solver outcomes",
+      "method": "python3 scripts/check_ymd2ord_r7_formalization_candidate.py validates exact candidate/application correspondence, digest pins, schema/source identity, scoped validation roll-up, reconstruction provenance, and boundary text; python3 scripts/verify_ymd2ord_evidence.py replays the decision-application chain read-only and reruns the hidden-edit validation lane"
+    },
     "dependency_contract": {
       "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
       "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
