@@ -602,6 +602,10 @@ def validate_decision_chain_extension(root: Path) -> dict:
         return {"name": name, "edge_class": edge_class, "status": "failed",
                 "detail": f"post-epoch divergence present but extension evidence unreadable: {exc} — unexplained mutation fails closed"}
 
+    if not isinstance(event, dict) or not isinstance(application, dict):
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": "decision-application event or application artifact is not an object — malformed evidence fails closed"}
+
     problems: list[str] = []
     current_rows_value = current.get("requirements")
     current_rows = current_rows_value if isinstance(current_rows_value, list) else []
@@ -623,15 +627,16 @@ def validate_decision_chain_extension(root: Path) -> dict:
         problems.append("extension event command does not pin exactly narrow_domain/R11/real_migration_ymd2ord")
     if application.get("decision") != "narrow_domain" or application.get("row") != "R11":
         problems.append("application artifact does not bind narrow_domain/R11")
-    actions = application.get("refinement_actions") or []
-    if not any("R11" in str(a) and "formalized" in str(a) for a in actions):
+    actions = application.get("refinement_actions")
+    if not isinstance(actions, list) or not any("R11" in str(a) and "formalized" in str(a) for a in actions):
         problems.append("application records no R11 formalization transition")
-    revalidation = application.get("revalidation") or {}
-    if revalidation.get("status") != "measured" or revalidation.get("verifier_status") != "success":
+    revalidation = application.get("revalidation")
+    if not isinstance(revalidation, dict) or revalidation.get("status") != "measured" or revalidation.get("verifier_status") != "success":
         problems.append("application revalidation was not measured-success — a status transition without it contradicts the application contract")
-    narrowing = application.get("narrowing") or {}
-    if narrowing.get("status") not in ("confirmatory", "strengthened"):
-        problems.append(f"application narrowing status {narrowing.get('status')!r} is not a successful mechanical outcome")
+    narrowing = application.get("narrowing")
+    if not isinstance(narrowing, dict) or narrowing.get("status") not in ("confirmatory", "strengthened"):
+        status = narrowing.get("status") if isinstance(narrowing, dict) else type(narrowing).__name__
+        problems.append(f"application narrowing status {status!r} is not a successful mechanical outcome")
 
     import hashlib as _hl
     after_digest = _hl.sha256(requirements_after_bytes).hexdigest()
@@ -641,7 +646,12 @@ def validate_decision_chain_extension(root: Path) -> dict:
     except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
         live_after = requirements_after_bytes
         problems.append(f"application requirements.after.json digest does not match live requirements bytes — {exc}")
-    pinned = (current.get("provenance") or {}).get("requirements_sha256")
+    provenance = current.get("provenance")
+    if not isinstance(provenance, dict):
+        problems.append("live traceability provenance malformed — requirements digest pin unavailable")
+        pinned = None
+    else:
+        pinned = provenance.get("requirements_sha256")
     if pinned != _hl.sha256(live_after).hexdigest():
         problems.append("live traceability requirements digest pin does not match the application after-bytes digest")
     try:
@@ -669,17 +679,21 @@ def validate_decision_chain_extension(root: Path) -> dict:
         problems.append(f"disclosed decision application not actually reflected: {missing}")
     elif exactly_once:
         idx = r11_indices[0]
-        before_status = (frozen.get("requirements") or [{}])[idx].get("status") if len(frozen.get("requirements") or []) > idx else None
+        frozen_rows_value = frozen.get("requirements")
+        frozen_rows = frozen_rows_value if isinstance(frozen_rows_value, list) else []
+        if not isinstance(frozen_rows_value, list):
+            problems.append("frozen traceability requirements rows malformed — fail closed")
+        before_status = frozen_rows[idx].get("status") if len(frozen_rows) > idx and isinstance(frozen_rows[idx], dict) else None
         after_status = current_rows[idx].get("status")
         if before_status != "needs_review" or after_status != "formalized":
             problems.append(f"R11 transition {before_status!r} -> {after_status!r} is not exactly needs_review -> formalized")
-        frozen_links = _trace_snapshot((frozen.get("requirements") or [{}])[idx])
+        frozen_links = _trace_snapshot(frozen_rows[idx] if len(frozen_rows) > idx and isinstance(frozen_rows[idx], dict) else {})
         current_links = _trace_snapshot(current_rows[idx])
         if (frozen_links or {}).get("linked_clauses") != (current_links or {}).get("linked_clauses"):
             problems.append("R11 linked clauses changed — linkage edits are not part of the disclosed decision application")
 
         r7_idx = r7_indices[0]
-        frozen_r7 = (frozen.get("requirements") or [{}])[r7_idx] if len(frozen.get("requirements") or []) > r7_idx else {}
+        frozen_r7 = frozen_rows[r7_idx] if len(frozen_rows) > r7_idx and isinstance(frozen_rows[r7_idx], dict) else {}
         current_r7 = current_rows[r7_idx]
         if frozen_r7.get("status") != "unformalized" or current_r7.get("status") != "formalized":
             problems.append(f"R7 transition {frozen_r7.get('status')!r} -> {current_r7.get('status')!r} is not exactly unformalized -> formalized")

@@ -334,6 +334,36 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     assert "hidden" in edge["detail"]
 
 
+def test_chain_extension_malformed_application_shape_fails_closed(tmp_path, monkeypatch):
+    """Malformed decision evidence must fail as evidence, never raise in field validation."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    app = root / "proofs" / "human-decision-application" / "ymd2ord-r11" / "application.json"
+    app.write_text("[]\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "not an object" in edge["detail"]
+
+
+def test_chain_extension_malformed_provenance_shape_fails_closed(tmp_path, monkeypatch):
+    """A non-object provenance payload must fail closed, never raise while reading its digest pin."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    doc["provenance"] = "malformed"
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "provenance malformed" in edge["detail"]
+
+
 def test_chain_extension_malformed_requirements_shape_fails_closed(tmp_path, monkeypatch):
     """A non-list requirements payload must fail closed, never raise while counting rows."""
     module = load_rechecker()
