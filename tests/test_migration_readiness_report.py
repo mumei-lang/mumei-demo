@@ -101,8 +101,12 @@ class TestDeterministicReproduction:
 def mirror_ymd2ord_formalization_chain_proofs(tmp_path: Path) -> None:
     for rel in (
         "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.after.json",
         "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json",
         "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/application.json",
     ):
         dest = tmp_path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -122,6 +126,34 @@ class TestHistoricalValidationChainPins:
 
     def test_scoped_historical_trace_pin_fails_without_continuity_proof(self, tmp_path: Path, monkeypatch) -> None:
         mirror_lane(tmp_path, self.lane)
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_application_evidence_missing(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        (tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json").unlink()
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_application_shape_malformed(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        (tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json").write_text("[]\n")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_requirements_continuity_diverges(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        before = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json"
+        before.write_text(before.read_text() + " ")
         monkeypatch.setattr(gen, "ROOT", tmp_path)
         report, problems = gen.build_report(self.lane)
         assert report["readiness"] == "not_ready"

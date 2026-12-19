@@ -417,12 +417,30 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             r7_after = proofs / "ymd2ord-r7-formalization" / "traceability.after.json"
             r10_before = proofs / "ymd2ord-r10-formalization" / "traceability.before.json"
             r10_after = proofs / "ymd2ord-r10-formalization" / "traceability.after.json"
+            r10_application = proofs / "ymd2ord-r10-formalization" / "application.json"
+            r7_requirements_after = proofs / "ymd2ord-r7-formalization" / "requirements.after.json"
+            r10_requirements_before = proofs / "ymd2ord-r10-formalization" / "requirements.before.json"
+            r10_requirements_after = proofs / "ymd2ord-r10-formalization" / "requirements.after.json"
             live_trace = lane_dir / "agent_traceability.json"
-            if all(path.is_file() for path in (r7_after, r10_before, r10_after, live_trace)):
+            live_requirements = lane_dir / "requirements.json"
+            required_chain_files = (
+                r7_after, r10_before, r10_after, r10_application,
+                r7_requirements_after, r10_requirements_before, r10_requirements_after,
+                live_trace, live_requirements,
+            )
+            if all(path.is_file() for path in required_chain_files):
+                try:
+                    application_doc = json.loads(r10_application.read_text(encoding="utf-8"))
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    application_doc = None
                 historical_chain_pin = (
-                    _sha256(r7_after) == trace_pin
+                    isinstance(application_doc, dict)
+                    and application_doc.get("schema") == "mumei-demo.ymd2ord-r10-formalization-application/v0"
+                    and _sha256(r7_after) == trace_pin
                     and r10_before.read_bytes() == r7_after.read_bytes()
                     and live_trace.read_bytes() == r10_after.read_bytes()
+                    and r10_requirements_before.read_bytes() == r7_requirements_after.read_bytes()
+                    and live_requirements.read_bytes() == r10_requirements_after.read_bytes()
                 )
         if not historical_chain_pin:
             chain_problems.append(
