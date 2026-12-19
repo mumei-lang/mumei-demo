@@ -97,6 +97,13 @@ def build_rows(lane_dir: Path) -> tuple[list[dict], dict, list[str]]:
     validation_entries: dict = {}
     validation_available = bool(validation_paths)
     multiple = len(validation_paths) > 1
+    disclosed_supplementary = {"spec_validation_r7_adjacent_reqlinked.json"}
+    if multiple:
+        primary_names = [path.name for path in validation_paths if path.name not in disclosed_supplementary]
+        if len(primary_names) != 1:
+            problems.append(
+                f"multiple reqlinked validation documents include primary/undisclosed artifacts {primary_names} — ambiguous source, fail closed"
+            )
     for validation_path in validation_paths:
         val_doc, err = _load_json(validation_path)
         if val_doc is None:
