@@ -227,9 +227,19 @@ def _validate_validation_artifact(root: Path, candidate: dict, problems: list[st
         _expect((atom.get("traceability") or {}).get("requirement_ids") == ["REQ-R10"], problems, f"validation artifact atom {atom_name} requirement linkage mismatch")
         checks = atom.get("checks") if isinstance(atom.get("checks"), dict) else {}
         _expect(set(checks) == REQUIRED_CHECKS, problems, f"validation artifact atom {atom_name} check coverage mismatch")
+        expected_basis = {
+            "clause_informativeness": "deterministic",
+            "disconnected_clauses": "deterministic",
+            "duplicate_clauses": "deterministic",
+            "postcondition_vacuity": "solver",
+            "precondition_satisfiability": "solver",
+        }
         for check_name, check in checks.items():
             if isinstance(check, dict):
+                _expect_exact_keys(check, {"basis", "findings", "status"}, f"validation artifact atom {atom_name} check {check_name}", problems)
                 _expect(check.get("status") == "valid", problems, f"validation artifact atom {atom_name} check {check_name} is not valid")
+                _expect(check.get("basis") == expected_basis[check_name], problems, f"validation artifact atom {atom_name} check {check_name} basis mismatch")
+                _expect(check.get("findings") == [], problems, f"validation artifact atom {atom_name} check {check_name} carries findings despite valid status")
     summary = validation.get("summary") if isinstance(validation.get("summary"), dict) else {}
     _expect(summary.get("atoms") == 3 and summary.get("valid") == 3 and summary.get("warning") == 0 and summary.get("invalid") == 0 and summary.get("unknown") == 0, problems, "validation artifact atom summary is not cleanly valid")
 
@@ -255,7 +265,7 @@ def _validate_validation_artifact(root: Path, candidate: dict, problems: list[st
     try:
         trace, _metadata = reqlinked._r10_candidate_traceability(root / CANDIDATE_PATH)
         derived = hashlib.sha256(reqlinked._canonical_json(trace).encode("utf-8")).hexdigest()
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, SystemExit):
         derived = None
     _expect(scope.get("derived_sha256") == derived, problems, "validation traceability derived input digest mismatch")
     _expect((inputs.get("spec") or {}).get("sha256") == sha256_if_file(root / CONTRACT_PATH), problems, "validation artifact does not pin the boundary contract digest")
@@ -388,6 +398,8 @@ def _validate_candidate(root: Path) -> list[str]:
             _expect(dep_ref.get("atom_status") == dep_atom.get("status"), problems, "dependency atom status pin mismatch")
             _expect(dep_ref.get("atom_z3_check_result") == dep_atom.get("z3_check_result"), problems, "dependency atom solver-result pin mismatch")
         _expect(dep_ref.get("certificate_hash") == dependency_cert_doc.get("certificate_hash"), problems, "dependency certificate hash pin mismatch")
+        _expect(dep_ref.get("mumei_version") == dependency_cert_doc.get("mumei_version"), problems, "dependency certificate mumei-version pin mismatch")
+        _expect(dep_ref.get("verifier_policy_version") == dependency_cert_doc.get("verifier_policy_version"), problems, "dependency certificate verifier-policy pin mismatch")
 
     verification = candidate.get("verification")
     if not isinstance(verification, dict):
@@ -405,6 +417,7 @@ def _validate_candidate(root: Path) -> list[str]:
             for item in verification_atoms:
                 if not isinstance(item, dict):
                     continue
+                _expect_exact_keys(item, {"atom", "proof_hash", "status", "z3_check_result", "dependency_hashes"}, "verification atom", problems)
                 atom = cert_atoms.get(item.get("atom"), {})
                 _expect(item.get("proof_hash") == atom.get("proof_hash"), problems, f"verification proof hash mismatch for {item.get('atom')}")
                 _expect(item.get("z3_check_result") == atom.get("z3_check_result"), problems, f"verification solver result mismatch for {item.get('atom')}")

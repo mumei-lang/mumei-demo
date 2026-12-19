@@ -198,6 +198,26 @@ def test_digest_mutation_fails_closed(tmp_path: Path) -> None:
     assert any("boundary contract sha256" in problem for problem in checker.validate_candidate(root))
 
 
+def test_packet_digest_mutation_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["packet"]["sha256"] = "0" * 64
+
+    mutate_candidate(root, mutate)
+    assert any("decision packet sha256" in problem for problem in checker.validate_candidate(root))
+
+
+def test_application_digest_mutation_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["application_boundary"]["sha256"] = "0" * 64
+
+    mutate_candidate(root, mutate)
+    assert any("decision application sha256" in problem for problem in checker.validate_candidate(root))
+
+
 def test_validation_digest_mutation_fails_closed(tmp_path: Path) -> None:
     root = copy_evidence_root(tmp_path)
 
@@ -255,6 +275,36 @@ def test_validation_atom_check_nonvalid_fails_closed(tmp_path: Path) -> None:
     assert any("postcondition_vacuity is not valid" in problem or "atom bool_to_i64 is not valid" in problem for problem in problems)
 
 
+def test_validation_check_basis_mutation_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["atoms"][0]["checks"]["postcondition_vacuity"]["basis"] = "deterministic"
+
+    mutate_validation(root, mutate)
+    assert any("postcondition_vacuity basis mismatch" in problem for problem in checker.validate_candidate(root))
+
+
+def test_validation_valid_check_with_findings_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["atoms"][0]["checks"]["clause_informativeness"]["findings"] = ["unexpected finding"]
+
+    mutate_validation(root, mutate)
+    assert any("carries findings despite valid status" in problem for problem in checker.validate_candidate(root))
+
+
+def test_dependency_certificate_metadata_mutation_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["formal_artifacts"]["dependency_proof_certificate"]["verifier_policy_version"] = 0
+
+    mutate_candidate(root, mutate)
+    assert any("verifier-policy pin mismatch" in problem for problem in checker.validate_candidate(root))
+
+
 def test_validation_scope_violation_fails_closed(tmp_path: Path) -> None:
     root = copy_evidence_root(tmp_path)
 
@@ -307,6 +357,19 @@ def test_bool_year_boundary_mutation_fails_closed(tmp_path: Path) -> None:
 
     mutate_candidate(root, mutate)
     assert any("bool-year boundary interpretation is incomplete" in problem for problem in checker.validate_candidate(root))
+
+
+def test_malformed_proposed_row_with_validation_chain_fails_closed_without_system_exit(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["proposed_traceability_row"] = []
+
+    mutate_candidate(root, mutate)
+    problems = checker.validate_candidate(root)
+    assert problems
+    assert any("proposed traceability row missing or malformed" in problem for problem in problems)
+    assert all("SystemExit" not in problem for problem in problems)
 
 
 def test_malformed_candidate_shape_fails_closed_without_exception(tmp_path: Path) -> None:
