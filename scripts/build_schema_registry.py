@@ -149,6 +149,9 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.golden-path-live-llm-lane/v0": "docs/schemas/misc-machinery-family.md",
     "mumei-demo.charter-baseline-review/v1": "docs/schemas/misc-machinery-family.md",
     "mumei-demo.schema-registry/v0": "docs/schemas/misc-machinery-family.md",
+    "mumei-demo.semantic-gap-control-manifest/v1": "docs/schemas/semantic-gap-controls-family-v1.md",
+    "mumei-demo.reviewer-comprehension-rubric/v1": "docs/schemas/semantic-gap-controls-family-v1.md",
+    "mumei-demo.semantic-gap-controls/v1": "docs/schemas/semantic-gap-controls-family-v1.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",

@@ -134,6 +134,7 @@ CLI_SCRIPTS = (
     ("scripts/validate_werkzeug_positive_control_adjudication.py", "validate_werkzeug_positive_control_adjudication"),
     ("scripts/build_starlette_positive_control_closeout_report.py", "build_starlette_positive_control_closeout_report"),
     ("scripts/build_werkzeug_positive_control_closeout_report.py", "build_werkzeug_positive_control_closeout_report"),
+    ("scripts/run_semantic_gap_controls.py", "run_semantic_gap_controls"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (

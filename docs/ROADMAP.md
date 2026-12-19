@@ -249,6 +249,19 @@ runs in-process on tree-sitter. The analyzer remains declared
 source-analysis infrastructure, not a verifier; no audit, MCP or planner
 wiring is implied.
 
+## Optional semantic-gap negative-control scenario
+
+The optional [semantic_gap_controls scenario](../scenarios/semantic_gap_controls/README.md)
+registers the first adapter-level semantic-gap control suite: canonical contract
+diff, transformation-edge mismatch, vacuity or unreachable cover, bounded-profile
+escape, dependency freshness drift, and resource-exhaustion/no-progress
+classification each carry an explicit expected detection surface. It also
+digest-pins the reviewer-comprehension rubric and the
+[three-layer specification design](design/three-layer-specification-scenario.md).
+It stays in `OPTIONAL_SCENARIOS` — the default 18-scenario sequence is unchanged.
+The report is control evidence only: it does not claim end-to-end verifier
+detection, semantic equivalence, deductive correctness, termination, or progress.
+
 ## Cross-project no-.mm scenario contract
 
 `mumei-lang/mumei/docs/CROSS_PROJECT_ROADMAP.md` owns the global V1 order. Demo scenarios that cover the no-`.mm` path must keep the same `audit -> migrate-suggest -> heal` gate order as `mumei-agent audit --auto-migrate --auto-heal` and MCP `scan_and_fix`.

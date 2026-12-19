@@ -1,0 +1,60 @@
+{
+  "schema_version": "mumei-demo.semantic-gap-control-manifest/v1",
+  "reviewer_comprehension_rubric": "reviewer_comprehension_rubric.json",
+  "controls": [
+    {
+      "id": "canonical_surface_diff",
+      "title": "Surface and canonical elaborated contracts diverge",
+      "gap_kind": "contract_elaboration_drift",
+      "evaluator": "canonical_surface_diff",
+      "fixture": "canonical_surface_diff.json",
+      "expected_detection_surface": "canonical_contract_diff",
+      "boundary": "fixture adapter for the canonical-contract inspection seam; lexical mismatch is review evidence, not proof of semantic inequivalence"
+    },
+    {
+      "id": "transformation_lowering_mismatch",
+      "title": "Checked transformation edge hides a lowered-obligation mismatch",
+      "gap_kind": "lowering_relation_mismatch",
+      "evaluator": "transformation_lowering_mismatch",
+      "fixture": "transformation_lowering_mismatch.json",
+      "expected_detection_surface": "transformation_edge_status",
+      "boundary": "fixture adapter for transformation-edge audits; does not validate compiler or verifier correctness end to end"
+    },
+    {
+      "id": "vacuity_unreachable_cover",
+      "title": "Passing proof coexists with an unreachable cover obligation",
+      "gap_kind": "vacuity_or_cover_reachability",
+      "evaluator": "vacuity_unreachable_cover",
+      "fixture": "vacuity_unreachable_cover.json",
+      "expected_detection_surface": "vacuity_or_cover_reachability",
+      "boundary": "fixture adapter for vacuity and coverage reporting; does not replace verifier-side vacuity analysis"
+    },
+    {
+      "id": "bounded_profile_escape",
+      "title": "Finite in-profile replay misses an outside-profile postcondition violation",
+      "gap_kind": "bounded_profile_overgeneralization",
+      "evaluator": "bounded_profile_escape",
+      "fixture": "bounded_profile_escape.json",
+      "expected_detection_surface": "bounded_profile_boundary",
+      "boundary": "finite replay is observational evidence inside its declared profile only and is never deductive proof"
+    },
+    {
+      "id": "dependency_freshness_stale",
+      "title": "Certificate depends on stale dependency bytes",
+      "gap_kind": "evidence_freshness_drift",
+      "evaluator": "dependency_freshness_stale",
+      "fixture": "dependency_freshness_stale.json",
+      "expected_detection_surface": "dependency_freshness",
+      "boundary": "fixture adapter for freshness audits; hash equality is a freshness check, not a correctness proof"
+    },
+    {
+      "id": "resource_exhaustion_no_progress",
+      "title": "Resource exhaustion can satisfy a contract without a normal-progress witness",
+      "gap_kind": "termination_progress_resource_failure",
+      "evaluator": "resource_exhaustion_no_progress",
+      "fixture": "resource_exhaustion_no_progress.json",
+      "expected_detection_surface": "progress_resource_failure",
+      "boundary": "fixture adapter for progress/resource-failure classification; not a termination proof or liveness proof"
+    }
+  ]
+}
