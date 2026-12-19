@@ -214,6 +214,7 @@ def test_off_by_one_optimized_implementation_is_finite_vector_regression(tmp_pat
         item for item in report["relations"] if item["id"] == "optimized_to_ideal_observation"
     )
     assert observation_relation["status"] == "unchecked"
+    assert observation_relation["checked_scope"] == "none"
     assert report["summary"]["violating_observations"] > 0
 
 

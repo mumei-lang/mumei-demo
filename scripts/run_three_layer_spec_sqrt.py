@@ -32,7 +32,8 @@ RUBRIC_SCHEMA = "mumei-demo.reviewer-comprehension-rubric/v1"
 SEMANTIC_CONTROL_SCHEMA = "mumei-demo.semantic-gap-control-manifest/v1"
 BOUNDARY = (
     "deterministic adapter-level three-layer evidence slice; finite execution is "
-    "bounded observation only and not a full-domain correctness proof"
+    "bounded observation only and not a full-domain correctness proof; harness "
+    "step-pass or proof-density displays are not correctness, termination, progress, or proof claims"
 )
 
 ASSURANCE_STATUSES = {"checked", "assumed", "unchecked", "unsupported"}
@@ -71,7 +72,6 @@ EXPECTED_RELATION_SHAPES = {
     "reference_to_optimized": ("reference_linear_scan", "optimized_binary_search", "refinement"),
     "optimized_to_ideal_observation": ("optimized_binary_search", "mathematical_ideal", "observation"),
 }
-
 FIXTURE_KEYS = {
     "schema_version",
     "topic",
@@ -881,6 +881,7 @@ def _report_relations(manifest: dict[str, Any], observations: list[dict[str, Any
     for relation in relations:
         if relation["id"] == "optimized_to_ideal_observation":
             relation["status"] = "checked" if optimized_consistent else "unchecked"
+            relation["checked_scope"] = "fixed_replay_vectors_only" if optimized_consistent else "none"
     return relations
 
 

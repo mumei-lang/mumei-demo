@@ -31,7 +31,7 @@ The generated report is deterministic adapter-level evidence infrastructure. It 
 - `implementations` — reference and optimized implementation artifact declarations;
 - `relations` — explicit cross-layer relation declarations;
 - `execution_vectors` — fixed input vectors;
-- `negative_controls` — overpromotion and relation-status controls.
+- `negative_controls` — overpromotion, bounded-profile escape, and relation-status controls.
 
 Unsupported fields, duplicate JSON object keys, duplicate identifiers, malformed paths, symlink path components, non-integer inputs, nondeterministic generation, non-exact tolerance, and domain/outcome mismatches fail closed.
 
@@ -54,9 +54,9 @@ The exact v1 failure modes are:
 
 ### Layer and relation entries
 
-The mathematical ideal is an independent JSON artifact at `fixtures/mathematical_ideal.json`, digest-pinned by raw bytes in the report. `mumei-demo.three-layer-spec-ideal/v1` carries the exact floor-integer-square-root postcondition fields and rejection boundary. The executable reference and optimized implementation entries name strict scenario-relative Python module paths and callable entrypoints. In v1 those bindings are closed exactly to `src/sqrt_reference.py`/`sqrt_reference` and `src/sqrt_optimized.py`/`sqrt_optimized`. Only those committed implementation artifacts are executed. Fixture JSON and counterexample-like free text are data and are never executed.
+The mathematical ideal is an independent JSON artifact at `fixtures/mathematical_ideal.json`, digest-pinned by raw bytes in the report. `mumei-demo.three-layer-spec-ideal/v1` carries the exact floor-integer-square-root postcondition fields and rejection boundary. The executable reference and optimized implementation entries name strict scenario-relative Python module paths and callable entrypoints. In v1 those bindings are closed exactly to `src/sqrt_reference.py`/`sqrt_reference` and `src/sqrt_optimized.py`/`sqrt_optimized`. Only those two closed implementation artifact bindings are executed. Fixture JSON and counterexample-like free text are data and are never executed.
 
-Relations use one of `refinement`, `conservative_approximation`, or `observation`, and one of the assurance states `checked`, `assumed`, `unchecked`, or `unsupported`. The first slice requires the named relations `ideal_to_reference`, `reference_to_optimized`, and `optimized_to_ideal_observation` so readers do not infer an implicit cross-layer transfer. The runner recomputes `optimized_to_ideal_observation` from actual fixed-vector observations and downgrades it to `unchecked` when any observation violates the fixture. A scoped `checked` observation applies only inside its explicit finite replay scope; it is not a refinement edge and cannot transfer correctness across layers or to the full domain.
+Relations use one of `refinement`, `conservative_approximation`, or `observation`, and one of the assurance states `checked`, `assumed`, `unchecked`, or `unsupported`. The first slice requires the named relations `ideal_to_reference`, `reference_to_optimized`, and `optimized_to_ideal_observation` so readers do not infer an implicit cross-layer transfer. The runner recomputes `optimized_to_ideal_observation` from actual fixed-vector observations and downgrades it to `unchecked` with `checked_scope = none` when any observation violates the fixture. A scoped `checked` observation applies only inside its explicit finite replay scope; it is not a refinement edge and cannot transfer correctness across layers or to the full domain.
 
 ### Execution vectors and negative controls
 
@@ -83,7 +83,7 @@ The v1 negative controls are:
 - `resource_boundary`;
 - `failure_modes`;
 - `layers` — the three layer entries with artifact identities, per-layer domain/tolerance/nondeterminism/resource/failure-mode contracts, and assurance labels;
-- `relations` — explicit relation declarations;
+- `relations` — explicit relation entries, with the finite observation relation recomputed from actual observations;
 - `observations` — per-layer fixed-vector execution observations;
 - `negative_controls` — control decisions and evidence;
 - `assurance_matrix` — checked/assumed/unchecked/unsupported claim matrix;
