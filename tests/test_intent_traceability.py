@@ -272,6 +272,15 @@ class TestBuilderNegative:
         assert any("primary/undisclosed" in p for p in art["problems"])
 
 
+    def test_disclosed_shard_name_is_lane_scoped(self, tmp_path, monkeypatch):
+        dest = self._copy_lane(tmp_path, monkeypatch)
+        source = ROOT / "scenarios" / "real_migration_ymd2ord" / "spec_validation_r7_adjacent_reqlinked.json"
+        (dest / "spec_validation_r7_adjacent_reqlinked.json").write_text(source.read_text())
+        art = bit.build("real_migration_payment_ledger")
+        assert art["status"] == "not_established"
+        assert any("primary/undisclosed" in p for p in art["problems"])
+
+
 class TestCliSurface:
     def test_cli_build_stdout(self, capsys):
         rc = bit.main(["--lane", "real_migration_payment_ledger"])

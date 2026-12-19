@@ -97,7 +97,7 @@ def build_rows(lane_dir: Path) -> tuple[list[dict], dict, list[str]]:
     validation_entries: dict = {}
     validation_available = bool(validation_paths)
     multiple = len(validation_paths) > 1
-    disclosed_supplementary = {"spec_validation_r7_adjacent_reqlinked.json"}
+    disclosed_supplementary = {"spec_validation_r7_adjacent_reqlinked.json"} if lane_dir.name == "real_migration_ymd2ord" else set()
     if multiple:
         primary_names = [path.name for path in validation_paths if path.name not in disclosed_supplementary]
         if len(primary_names) != 1:
