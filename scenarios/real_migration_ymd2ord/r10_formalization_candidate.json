@@ -14,7 +14,7 @@
   "created_at": "2026-12-19T20:23:01Z",
   "formal_artifacts": {
     "contract": {
-      "path": "scenarios/real_migration_ymd2ord/mumei/bool_boundary.mm",
+      "path": "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm",
       "sha256": "c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317"
     },
     "dependency_contract": {
@@ -33,7 +33,7 @@
     },
     "proof_certificate": {
       "certificate_hash": "c513f8907241f28e23512e3eb89a2e2b0c42a70e6a567da5a0af20d1bad022dc",
-      "path": "scenarios/real_migration_ymd2ord/mumei/bool_boundary.proof.json",
+      "path": "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
       "sha256": "c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0"
     }
   },
@@ -96,7 +96,7 @@
   "validation_chain": {
     "artifact": {
       "path": "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
-      "sha256": "953079c3195f2c42aaf0b8e4ebfe49867d077f3d0fa882322af25ca968dbbb97"
+      "sha256": "1ee4e0a452abca951fdb17017b03e52ff7b77c0bc04bacd278ac34c2e16d6c95"
     },
     "boundary": "The validation artifact independently rechecks the proposed boundary contract clauses with a candidate-scoped proposed traceability row. It is not a live supplementary requirement-linked shard and does not validate or authorize live row promotion. The artifact digest is pinned here in one direction; the artifact pins the derived proposed-traceability input digest rather than the candidate digest, avoiding a circular byte binding.",
     "kind": "candidate_scoped_validation_with_proposed_traceability",

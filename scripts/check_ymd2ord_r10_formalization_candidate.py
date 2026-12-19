@@ -20,9 +20,9 @@ import ingest_human_decision as ihd
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATE_SCHEMA = "mumei-demo.ymd2ord-r10-formalization-candidate/v0"
 CANDIDATE_PATH = Path("scenarios/real_migration_ymd2ord/r10_formalization_candidate.json")
-CONTRACT_PATH = Path("scenarios/real_migration_ymd2ord/mumei/bool_boundary.mm")
+CONTRACT_PATH = Path("scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm")
 DEPENDENCY_PATH = Path("scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm")
-CERT_PATH = Path("scenarios/real_migration_ymd2ord/mumei/bool_boundary.proof.json")
+CERT_PATH = Path("scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json")
 DEPENDENCY_CERT_PATH = Path("scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json")
 VALIDATION_PATH = Path("scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json")
 PACKET_PATH = Path("proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json")

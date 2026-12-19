@@ -25,7 +25,10 @@ claim that the historical packet itself contained clause links.
 
 ## Contract and validation chain
 
-`mumei/bool_boundary.mm` contains three atoms:
+`r10_candidate/bool_boundary.mm` contains three atoms. The candidate-only
+location is deliberate: until a separate application PR promotes the row, these
+bytes are not part of the live `mumei/` input surface and must not perturb
+decision-application revalidation:
 
 1. `bool_to_i64` — primitive `False -> 0` / `True -> 1` conversion;
 2. `int_like_to_i64` — tagged bounded-model input conversion;
@@ -72,12 +75,12 @@ Consumers should recompute rather than trust this table.
 
 | artifact | sha256 |
 |---|---|
-| `scenarios/real_migration_ymd2ord/mumei/bool_boundary.mm` | `c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317` |
-| `scenarios/real_migration_ymd2ord/mumei/bool_boundary.proof.json` | `c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0` |
+| `scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm` | `c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317` |
+| `scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json` | `c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0` |
 | `scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm` | `3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a` |
 | `scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json` | `e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf` |
-| `scenarios/real_migration_ymd2ord/r10_formalization_candidate.json` | `19eaea89cadbfb33c2c36a1c915942e3b1a5d50a39c9cfac4fab950d97155750` |
-| `scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json` | `953079c3195f2c42aaf0b8e4ebfe49867d077f3d0fa882322af25ca968dbbb97` |
+| `scenarios/real_migration_ymd2ord/r10_formalization_candidate.json` | `fee2694c1bf93f650de968d4826ea3fbf2ebf49b3aceb28513254d8b68834b4e` |
+| `scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json` | `1ee4e0a452abca951fdb17017b03e52ff7b77c0bc04bacd278ac34c2e16d6c95` |
 | `proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json` | `1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252` |
 | `proofs/human-decision-application/ymd2ord-r10-decided/application.json` | `d8440c6548dd983b92c3ad980d437fedb1fe2f02e8d2dd6904799029433fe013` |
 | `scenarios/real_migration_ymd2ord/requirements.json` | `e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf` |

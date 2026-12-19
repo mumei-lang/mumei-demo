@@ -5,8 +5,11 @@ formalization candidate for R10 in
 [`r10_formalization_candidate.json`](r10_formalization_candidate.json). The live
 R10/REQ-R10 rows remain `unformalized`, and live `linked_clauses` remains empty.
 
-The candidate contract is [`mumei/bool_boundary.mm`](mumei/bool_boundary.mm).
-It makes the bounded input representation explicit: `bool_to_i64` maps `False`
+The candidate contract is [`r10_candidate/bool_boundary.mm`](r10_candidate/bool_boundary.mm).
+It intentionally lives outside the live `mumei/` input surface so an unapplied
+candidate cannot change decision-application revalidation or look like accepted
+lane input before a separate application PR. It makes the bounded input
+representation explicit: `bool_to_i64` maps `False`
 to `0` and `True` to `1`; `int_like_to_i64` selects that conversion only when
 the bounded-model `is_bool` tag is true; `ymd2ord_int_like_epoch_day` applies
 the existing year/month/day range, calendar, and leap-year constraints to the
@@ -42,7 +45,7 @@ python3 -m pytest tests/test_ymd2ord_r10_formalization_candidate.py -q
 
 ## Source SHA-256 pins
 
-- [`mumei/bool_boundary.mm`](mumei/bool_boundary.mm): `c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317`
-- [`mumei/bool_boundary.proof.json`](mumei/bool_boundary.proof.json): `c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0`
-- [`r10_formalization_candidate.json`](r10_formalization_candidate.json): `19eaea89cadbfb33c2c36a1c915942e3b1a5d50a39c9cfac4fab950d97155750`
-- [`spec_validation_r10_bool_boundary_candidate.json`](spec_validation_r10_bool_boundary_candidate.json): `953079c3195f2c42aaf0b8e4ebfe49867d077f3d0fa882322af25ca968dbbb97`
+- [`r10_candidate/bool_boundary.mm`](r10_candidate/bool_boundary.mm): `c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317`
+- [`r10_candidate/bool_boundary.proof.json`](r10_candidate/bool_boundary.proof.json): `c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0`
+- [`r10_formalization_candidate.json`](r10_formalization_candidate.json): `fee2694c1bf93f650de968d4826ea3fbf2ebf49b3aceb28513254d8b68834b4e`
+- [`spec_validation_r10_bool_boundary_candidate.json`](spec_validation_r10_bool_boundary_candidate.json): `1ee4e0a452abca951fdb17017b03e52ff7b77c0bc04bacd278ac34c2e16d6c95`

@@ -273,7 +273,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 21  # scoped R7 adjacent validation is additive; R7 and R10 packets were consumed
+    assert len(pack["artifacts"]) == 25  # scoped R7 validation plus unapplied R10 candidate artifacts are additive; R7 and R10 packets were consumed
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]

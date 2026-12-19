@@ -68,7 +68,10 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   formalization evidence by themselves.
 
 - `ymd2ord-r10-formalization-candidate/v0` — the unapplied R10 formalization
-  candidate for the Python bool-input boundary. It digest-binds the consumed
+  candidate for the Python bool-input boundary. Its contract and certificate
+  live under the candidate-only `r10_candidate/` area rather than the live
+  `mumei/` input surface, so an unapplied candidate cannot perturb existing
+  decision-application revalidation. It digest-binds the consumed
   R10 decision packet and accept application, exact proposed clauses for
   `bool_to_i64`, `int_like_to_i64`, and `ymd2ord_int_like_epoch_day`, the
   boundary contract and proof certificate, and the imported ordinal contract

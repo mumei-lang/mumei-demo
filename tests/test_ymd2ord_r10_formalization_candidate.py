@@ -15,7 +15,7 @@ import check_ymd2ord_r10_formalization_candidate as checker  # noqa: E402
 
 FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
 CANDIDATE = FIXTURE / "r10_formalization_candidate.json"
-CERT = FIXTURE / "mumei" / "bool_boundary.proof.json"
+CERT = FIXTURE / "r10_candidate" / "bool_boundary.proof.json"
 VALIDATION = FIXTURE / "spec_validation_r10_bool_boundary_candidate.json"
 
 
@@ -29,10 +29,10 @@ def copy_evidence_root(tmp_path: Path) -> Path:
         "scenarios/real_migration_ymd2ord/r10_formalization_candidate.json",
         "scenarios/real_migration_ymd2ord/requirements.json",
         "scenarios/real_migration_ymd2ord/agent_traceability.json",
-        "scenarios/real_migration_ymd2ord/mumei/bool_boundary.mm",
+        "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm",
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
-        "scenarios/real_migration_ymd2ord/mumei/bool_boundary.proof.json",
+        "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
         "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
         "proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json",
         "proofs/human-decision-application/ymd2ord-r10-decided/application.json",
@@ -102,7 +102,7 @@ def test_linked_clauses_exactly_match_contract_source() -> None:
         ("ymd2ord_int_like_epoch_day", "ensures"),
     }
     for atom, clause_type in by_key:
-        source = checker.extract_atom_clauses(FIXTURE / "mumei" / "bool_boundary.mm", atom)
+        source = checker.extract_atom_clauses(FIXTURE / "r10_candidate" / "bool_boundary.mm", atom)
         assert by_key[(atom, clause_type)]["clause_text"] == source[clause_type]
 
 

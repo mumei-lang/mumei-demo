@@ -117,7 +117,8 @@ R7_ADJACENT = {
 # requirement-linked coverage would overclaim the candidate.
 R10_BOOL_BOUNDARY = {
     "lane": "real_migration_ymd2ord",
-    "spec": "mumei/bool_boundary.mm",
+    "spec": "r10_candidate/bool_boundary.mm",
+    "proof_certificate": "r10_candidate/bool_boundary.proof.json",
     "candidate": "r10_formalization_candidate.json",
     "output": "spec_validation_r10_bool_boundary_candidate.json",
     "pack_artifact_id": "spec_validation_r10_bool_boundary_candidate",
@@ -347,8 +348,10 @@ def _run_r10_bool_boundary_validation(
     trace, metadata = _r10_candidate_traceability(lane_dir / R10_BOOL_BOUNDARY["candidate"])
     with tempfile.TemporaryDirectory() as tmpdir:
         work = Path(tmpdir)
-        for name in ("ymd2ord.mm", "ymd2ord.proof.json", "bool_boundary.mm", "bool_boundary.proof.json"):
+        for name in ("ymd2ord.mm", "ymd2ord.proof.json"):
             shutil.copyfile(lane_dir / "mumei" / name, work / name)
+        for key in ("spec", "proof_certificate"):
+            shutil.copyfile(lane_dir / R10_BOOL_BOUNDARY[key], work / Path(R10_BOOL_BOUNDARY[key]).name)
         seed = subprocess.run(
             [mumei_bin, "verify", "ymd2ord.mm", "--proof-cert", "--json"],
             cwd=work,
@@ -661,7 +664,7 @@ def _apply_r10_candidate_provenance(doc: dict, lane_dir: Path, scope: dict) -> d
     candidate_rel = R10_BOOL_BOUNDARY["candidate"]
     dependency_path = lane_dir / "mumei" / "ymd2ord.mm"
     dependency_cert_path = lane_dir / "mumei" / "ymd2ord.proof.json"
-    boundary_cert_path = lane_dir / "mumei" / "bool_boundary.proof.json"
+    boundary_cert_path = lane_dir / R10_BOOL_BOUNDARY["proof_certificate"]
     doc["spec_source"]["path"] = f"scenarios/{lane_dir.name}/{spec_rel}"
     doc["validation_provenance"] = {
         "kind": "candidate_scoped_validation_with_proposed_traceability",
@@ -695,7 +698,7 @@ def _apply_r10_candidate_provenance(doc: dict, lane_dir: Path, scope: dict) -> d
                 "sha256": _sha256(dependency_cert_path),
             },
             "boundary_proof_certificate": {
-                "path": f"scenarios/{lane_dir.name}/mumei/bool_boundary.proof.json",
+                "path": f"scenarios/{lane_dir.name}/{R10_BOOL_BOUNDARY['proof_certificate']}",
                 "sha256": _sha256(boundary_cert_path),
             },
         },
