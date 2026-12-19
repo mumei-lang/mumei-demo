@@ -150,6 +150,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/check_ymd2ord_golden_path.py` | 1 | — |
 | `scripts/check_ymd2ord_differential.py` | 0 | Recheck the finite W7-1 Python fixed/buggy controls. |
 | `scripts/check_ymd2ord_r7_formalization_candidate.py` | 2 | Validate the ymd2ord R7 formalization candidate and disclosed application: digest bindings, exact live clause linkage, scoped validation support, and optional proof-certificate recheck. |
+| `scripts/check_ymd2ord_r10_formalization_candidate.py` | 2 | Validate the unapplied ymd2ord R10 formalization candidate: digest bindings, exact proposed clause linkage, candidate-scoped validation support, and optional proof-certificate recheck. |
 | `scripts/package_ymd2ord_public_evidence.py` | 1 | Package the pinned public ymd2ord evidence and its consumer re-check. |
 | `scripts/check_easter3_golden_path.py` | 1 | — |
 | `scripts/check_payment_ledger_golden_path.py` | 1 | Validate the payment/ledger migration golden-path fixture deterministically. Deterministic: no network, no LLM, no sibling-checkout dependency. The host observation rows are checked for internal consistency with Python arithmetic — the same semantics the host fixture implements — which is a finite consistency check, never host semantic-equivalence proof. |
@@ -556,6 +557,15 @@ Recheck the finite W7-1 Python fixed/buggy controls.
 ### `scripts/check_ymd2ord_r7_formalization_candidate.py`
 
 Validate the ymd2ord R7 formalization candidate and disclosed application: digest bindings, exact live clause linkage, scoped validation support, and optional proof-certificate recheck.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--root` | `<ROOT>` | no | `.` | — |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | — |
+
+### `scripts/check_ymd2ord_r10_formalization_candidate.py`
+
+Validate the unapplied ymd2ord R10 formalization candidate: digest bindings, exact proposed clause linkage, candidate-scoped validation support, and optional proof-certificate recheck.
 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|

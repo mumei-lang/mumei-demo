@@ -116,6 +116,16 @@
       "producer_metadata_note": "scoped requirement-linked validation of adjacent_epoch_day for REQ-R7 \u2014 internal-consistency evidence only, never approval, host equivalence, or adequacy"
     },
     {
+      "id": "spec_validation_r10_bool_boundary_candidate",
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+      "sha256": "1ee4e0a452abca951fdb17017b03e52ff7b77c0bc04bacd278ac34c2e16d6c95",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "candidate-scoped validation of the unapplied R10 bool-boundary contract \u2014 internal-consistency evidence only, never live linkage, approval, host type-dispatch equivalence, or adequacy",
+      "adoption_evidence": false,
+      "producer_note": "Candidate-scoped validation evidence for the unapplied R10 boundary contract. It does not apply live row linkage or promotion and is never adoption, approval, adequacy, host type-dispatch equivalence, or production-acceptance evidence."
+    },
+    {
       "id": "spec_refinement_candidates",
       "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
       "sha256": "84a607a712b98a1f5d5427584b01e08457bdde438b59e845755334ca7b3f5f08",
@@ -178,6 +188,36 @@
       "role": "proof_certificate",
       "adoption_evidence": false,
       "producer_note": "Z3 proof certificate bytes for adjacent_epoch_day; certificate identity is pinned, validity is re-verified consumer-side when a binary is available. Never host semantic-equivalence evidence."
+    },
+    {
+      "id": "r10_bool_boundary_contract",
+      "path": "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm",
+      "sha256": "c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "unapplied R10 bool-boundary contract bytes \u2014 bounded input representation only, never host type-dispatch equivalence or approval",
+      "adoption_evidence": false,
+      "producer_note": "Unapplied R10 candidate contract bytes inside the bounded model only. They are not live lane input before a separate application decision and are never adoption, approval, host type-dispatch equivalence, or production-acceptance evidence."
+    },
+    {
+      "id": "r10_formalization_candidate",
+      "path": "scenarios/real_migration_ymd2ord/r10_formalization_candidate.json",
+      "sha256": "fee2694c1bf93f650de968d4826ea3fbf2ebf49b3aceb28513254d8b68834b4e",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "digest-bound unapplied R10 formalization candidate \u2014 proposed row only, never live row promotion or approval",
+      "adoption_evidence": false,
+      "producer_note": "Digest-bound unapplied R10 formalization candidate carrying the proposed row only. It does not apply live row promotion and is never adoption, approval, adequacy, or host-equivalence evidence."
+    },
+    {
+      "id": "r10_bool_boundary_proof_certificate",
+      "path": "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
+      "sha256": "c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "solver proof certificate for the bounded R10 candidate contract \u2014 never host equivalence, approval, or production acceptance",
+      "adoption_evidence": false,
+      "producer_note": "Solver proof certificate bytes for the bounded R10 candidate contract; certificate identity is pinned, validity is re-verified consumer-side when a binary is available. Never adoption, host equivalence, approval, or production-acceptance evidence."
     },
     {
       "id": "readiness_report",

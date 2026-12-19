@@ -111,6 +111,32 @@ R7_ADJACENT = {
     ),
 }
 
+# Candidate-scoped validation for the unapplied R10 bool-boundary contract.
+# This is deliberately not named *_reqlinked.json: REQ-R10 is still live
+# unformalized with empty linked_clauses, so treating this artifact as live
+# requirement-linked coverage would overclaim the candidate.
+R10_BOOL_BOUNDARY = {
+    "lane": "real_migration_ymd2ord",
+    "spec": "r10_candidate/bool_boundary.mm",
+    "proof_certificate": "r10_candidate/bool_boundary.proof.json",
+    "candidate": "r10_formalization_candidate.json",
+    "output": "spec_validation_r10_bool_boundary_candidate.json",
+    "pack_artifact_id": "spec_validation_r10_bool_boundary_candidate",
+    "after_pack_artifact_id": "spec_validation_r7_adjacent_reqlinked",
+    "pack_metadata_note": (
+        "candidate-scoped validation of the unapplied R10 bool-boundary contract — "
+        "internal-consistency evidence only, never live linkage, approval, host type-dispatch equivalence, or adequacy"
+    ),
+    "pack_entry_extra": {
+        "adoption_evidence": False,
+        "producer_note": (
+            "Candidate-scoped validation evidence for the unapplied R10 boundary contract. "
+            "It does not apply live row linkage or promotion and is never adoption, approval, "
+            "adequacy, host type-dispatch equivalence, or production-acceptance evidence."
+        ),
+    },
+}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -282,6 +308,73 @@ def _run_adjacent_validation(
         )
 
 
+def _r10_candidate_traceability(candidate_path: Path) -> tuple[dict, dict]:
+    candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+    proposed = candidate.get("proposed_traceability_row")
+    if not isinstance(proposed, dict):
+        raise SystemExit("R10 candidate proposed_traceability_row missing or malformed")
+    trace = {
+        "schema": "mumei-agent.requirement-traceability/v1",
+        "provenance": {
+            "kind": "agent_authored_fixture",
+            "note": (
+                "candidate-scoped proposed traceability for the unapplied R10 "
+                "bool-boundary formalization candidate; this is not live row evidence, "
+                "not approval, and not authorization to promote REQ-R10"
+            ),
+        },
+        "requirements": [proposed],
+        "revision": {
+            "number": 0,
+            "created_at": candidate.get("created_at"),
+            "generator": "scripts/generate_reqlinked_validation.py",
+            "change_reason": "validate only the digest-bound proposed REQ-R10 row without consuming live traceability",
+        },
+    }
+    rendered = _canonical_json(trace)
+    metadata = {
+        "kind": "candidate_scoped_proposed_traceability",
+        "live_traceability_used": False,
+        "included_requirement_ids": [proposed.get("requirement_id")],
+        "derived_sha256": hashlib.sha256(rendered.encode("utf-8")).hexdigest(),
+        "boundary": "the input is the candidate's proposed row only; it never evidences live linked_clauses or row promotion",
+    }
+    return trace, metadata
+
+
+def _run_r10_bool_boundary_validation(
+    agent_repo: Path,
+    lane_dir: Path,
+    mumei_bin: str,
+) -> tuple[dict, dict]:
+    """Validate bool_boundary.mm against the candidate's proposed row only.
+
+    The live traceability artifact is intentionally not consumed: REQ-R10 is
+    still unformalized there, and candidate validation must not turn into live
+    linkage evidence. Imported ordinal proof seeding stays in a temporary copy.
+    """
+    trace, metadata = _r10_candidate_traceability(lane_dir / R10_BOOL_BOUNDARY["candidate"])
+    with tempfile.TemporaryDirectory() as tmpdir:
+        work = Path(tmpdir)
+        for name in ("ymd2ord.mm", "ymd2ord.proof.json"):
+            shutil.copyfile(lane_dir / "mumei" / name, work / name)
+        for key in ("spec", "proof_certificate"):
+            shutil.copyfile(lane_dir / R10_BOOL_BOUNDARY[key], work / Path(R10_BOOL_BOUNDARY[key]).name)
+        seed = subprocess.run(
+            [mumei_bin, "verify", "ymd2ord.mm", "--proof-cert", "--json"],
+            cwd=work,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+        if seed.returncode != 0:
+            raise SystemExit(f"dependency proof seeding failed for ymd2ord.mm: {(seed.stderr or seed.stdout)[-400:]}")
+        trace_path = work / "traceability.r10-candidate.json"
+        trace_path.write_text(_canonical_json(trace), encoding="utf-8")
+        return _run_validation(agent_repo, work / "bool_boundary.mm", trace_path, mumei_bin), metadata
+
+
 def _run_validation(
     agent_repo: Path, spec_path: Path, traceability_path: Path, mumei_bin: str
 ) -> dict:
@@ -375,7 +468,16 @@ def _validate_output(doc: dict, agent_repo: Path) -> list[str]:
         sys.path.remove(str(agent_repo))
 
 
-def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: str, note: str, *, after_id: str | None = None) -> None:
+def _update_pack(
+    pack_path: Path,
+    artifact_id: str,
+    artifact_rel: str,
+    digest: str,
+    note: str,
+    *,
+    after_id: str | None = None,
+    extra_fields: dict | None = None,
+) -> None:
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
     original_id = after_id or artifact_id.replace("_reqlinked", "")
     original_entry = next((a for a in pack["artifacts"] if a["id"] == original_id), None)
@@ -389,6 +491,8 @@ def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: s
         "producer_classification": "content_identity",
         "producer_metadata_note": note,
     }
+    if extra_fields:
+        entry.update(extra_fields)
     artifacts = [a for a in pack["artifacts"] if a["id"] != artifact_id]
     insert_at = artifacts.index(original_entry) + 1
     artifacts.insert(insert_at, entry)
@@ -574,6 +678,86 @@ def generate_r7_adjacent(agent_repo: Path, mumei_bin: str, check: bool) -> list[
     return errors
 
 
+def _apply_r10_candidate_provenance(doc: dict, lane_dir: Path, scope: dict) -> dict:
+    spec_rel = R10_BOOL_BOUNDARY["spec"]
+    candidate_rel = R10_BOOL_BOUNDARY["candidate"]
+    dependency_path = lane_dir / "mumei" / "ymd2ord.mm"
+    dependency_cert_path = lane_dir / "mumei" / "ymd2ord.proof.json"
+    boundary_cert_path = lane_dir / R10_BOOL_BOUNDARY["proof_certificate"]
+    doc["spec_source"]["path"] = f"scenarios/{lane_dir.name}/{spec_rel}"
+    doc["validation_provenance"] = {
+        "kind": "candidate_scoped_validation_with_proposed_traceability",
+        "generated_by": "scripts/generate_reqlinked_validation.py",
+        "note": (
+            "additive candidate-scoped validation of the unapplied R10 bool-boundary "
+            "spec with a proposed traceability input derived from the candidate row; "
+            "solver and deterministic evidence freshly recomputed by the mumei-agent "
+            "validation implementation after regenerating the ordinal dependency proof "
+            "from pinned contract bytes in a temporary copy, never hand-authored; this is "
+            "not a live reqlinked shard and does not validate live row linkage or promotion; "
+            "internal-consistency evidence only — not approval, business adequacy, "
+            "extraction fidelity, correctness, host type-dispatch equivalence, or production acceptance"
+        ),
+        "inputs": {
+            "spec": {
+                "path": f"scenarios/{lane_dir.name}/{spec_rel}",
+                "sha256": _sha256(lane_dir / spec_rel),
+            },
+            "formalization_candidate": {
+                "path": f"scenarios/{lane_dir.name}/{candidate_rel}",
+                "digest_binding": "the candidate pins this validation artifact in one direction; this artifact pins the derived proposed-traceability input digest instead of the candidate bytes, avoiding a circular byte binding",
+            },
+            "traceability_scope": scope,
+            "dependency_contract": {
+                "path": f"scenarios/{lane_dir.name}/mumei/ymd2ord.mm",
+                "sha256": _sha256(dependency_path),
+            },
+            "dependency_proof_certificate": {
+                "path": f"scenarios/{lane_dir.name}/mumei/ymd2ord.proof.json",
+                "sha256": _sha256(dependency_cert_path),
+            },
+            "boundary_proof_certificate": {
+                "path": f"scenarios/{lane_dir.name}/{R10_BOOL_BOUNDARY['proof_certificate']}",
+                "sha256": _sha256(boundary_cert_path),
+            },
+        },
+    }
+    return doc
+
+
+def generate_r10_bool_boundary(agent_repo: Path, mumei_bin: str, check: bool) -> list[str]:
+    lane_dir = ROOT / "scenarios" / R10_BOOL_BOUNDARY["lane"]
+    output_path = lane_dir / R10_BOOL_BOUNDARY["output"]
+    artifact_rel = f"scenarios/{R10_BOOL_BOUNDARY['lane']}/{R10_BOOL_BOUNDARY['output']}"
+    try:
+        doc, scope = _run_r10_bool_boundary_validation(agent_repo, lane_dir, mumei_bin)
+    except (OSError, json.JSONDecodeError, SystemExit) as exc:
+        return [f"{R10_BOOL_BOUNDARY['lane']}: candidate-scoped R10 validation failed: {exc}"]
+    doc = _apply_r10_candidate_provenance(doc, lane_dir, scope)
+    validation_errors = _validate_output(doc, agent_repo)
+    if validation_errors:
+        return [f"{R10_BOOL_BOUNDARY['lane']}: generated candidate-scoped artifact invalid: {e}" for e in validation_errors]
+    rendered = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+    if check:
+        if not output_path.is_file():
+            return [f"{R10_BOOL_BOUNDARY['lane']}: candidate-scoped validation artifact missing: {artifact_rel}"]
+        if output_path.read_text(encoding="utf-8") != rendered:
+            return [f"{R10_BOOL_BOUNDARY['lane']}: committed candidate-scoped R10 validation artifact is stale — rerun scripts/generate_reqlinked_validation.py"]
+        return []
+    output_path.write_text(rendered, encoding="utf-8")
+    digest = hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+    _update_pack(
+        lane_dir / "evidence" / "pack.json",
+        R10_BOOL_BOUNDARY["pack_artifact_id"],
+        artifact_rel,
+        digest,
+        R10_BOOL_BOUNDARY["pack_metadata_note"],
+        after_id=R10_BOOL_BOUNDARY["after_pack_artifact_id"],
+        extra_fields=R10_BOOL_BOUNDARY["pack_entry_extra"],
+    )
+    return []
+
+
 def main() -> int:
     args = build_parser().parse_args()
     agent_repo = _find_agent_repo()
@@ -582,6 +766,7 @@ def main() -> int:
     for lane in LANES:
         errors.extend(generate_lane(lane, agent_repo, mumei_bin, args.check))
     errors.extend(generate_r7_adjacent(agent_repo, mumei_bin, args.check))
+    errors.extend(generate_r10_bool_boundary(agent_repo, mumei_bin, args.check))
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)

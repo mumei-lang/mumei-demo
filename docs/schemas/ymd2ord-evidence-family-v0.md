@@ -6,8 +6,9 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
 `mumei-demo.ymd2ord-agent-spec-quality/v0`,
 `mumei-demo.ymd2ord-mutation-controls/v0`,
 `mumei-demo.easter3-mutation-controls/v0`,
-`mumei-demo.ymd2ord-r7-formalization-candidate/v0`, and
-`mumei-demo.ymd2ord-r7-formalization-application/v0`.
+`mumei-demo.ymd2ord-r7-formalization-candidate/v0`,
+`mumei-demo.ymd2ord-r7-formalization-application/v0`, and
+`mumei-demo.ymd2ord-r10-formalization-candidate/v0`.
 
 ## 1. Artifact identities
 
@@ -66,6 +67,28 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   observations and digest equality support the chain but are never sufficient
   formalization evidence by themselves.
 
+- `ymd2ord-r10-formalization-candidate/v0` — the unapplied R10 formalization
+  candidate for the Python bool-input boundary. Its contract and certificate
+  live under the candidate-only `r10_candidate/` area rather than the live
+  `mumei/` input surface, so an unapplied candidate cannot perturb existing
+  decision-application revalidation. It digest-binds the consumed
+  R10 decision packet and accept application, exact proposed clauses for
+  `bool_to_i64`, `int_like_to_i64`, and `ymd2ord_int_like_epoch_day`, the
+  boundary contract and proof certificate, and the imported ordinal contract
+  and proof certificate. The consumed packet schema has no `linked_clauses`
+  member and historical packet bytes are immutable, so exact future linkage is
+  carried only in `proposed_traceability_row.linked_clauses`; live
+  requirements/traceability rows remain `unformalized` with empty
+  `linked_clauses` in this candidate slice. Candidate validation uses
+  `spec_validation_r10_bool_boundary_candidate.json`, deliberately not a
+  `*_reqlinked.json` live supplementary shard because no live linkage exists.
+  The validation input is the candidate-scoped proposed row only, and the
+  one-way digest binding avoids a circular candidate/artifact byte reference.
+  `is_bool` tags are bounded-model input representations, never proof of host
+  Python type dispatch; finite observations and hash equality are never the
+  formalization basis; host type-dispatch equivalence, implementation approval,
+  production acceptance, and business adequacy remain out of scope.
+
 ## 2. Binding and versioning notes
 
 Curated traceability fixtures carry explicit curated provenance; their
@@ -78,3 +101,4 @@ as unavailability, never as evidence for or against.
 - v0 (2026-12-06): initial binding — schema registry batch D.
 - v0 (2026-12-19): added the unapplied R7 formalization candidate binding.
 - v0 (2026-12-20): added the disclosed R7 formalization application and scoped adjacent validation binding.
+- v0 (2026-12-20): added the unapplied R10 bool-boundary formalization candidate and candidate-scoped validation binding.
