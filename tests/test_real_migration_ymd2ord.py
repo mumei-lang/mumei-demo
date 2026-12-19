@@ -334,6 +334,27 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     assert "hidden" in edge["detail"]
 
 
+@pytest.mark.parametrize("mutation", ("missing", "duplicate"))
+def test_chain_extension_malformed_r11_row_count_fails_closed(tmp_path, monkeypatch, mutation):
+    """Malformed live traceability must produce a failed edge, never an indexing exception."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    if mutation == "missing":
+        doc["requirements"] = [row for row in doc["requirements"] if row["requirement_id"] != "REQ-R11"]
+    else:
+        row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R11")
+        doc["requirements"].append(dict(row))
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "REQ-R11 row not exactly once" in edge["detail"]
+
+
 def test_chain_extension_rollback_to_frozen_snapshot_fails(tmp_path, monkeypatch):
     """Reverting live traceability to the pre-decision snapshot is a hidden rollback."""
     module = load_rechecker()

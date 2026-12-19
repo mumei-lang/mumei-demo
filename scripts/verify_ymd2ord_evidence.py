@@ -431,7 +431,7 @@ def validate_epoch_refinement(root: Path) -> dict:
 def _diff_paths(obj_a, obj_b, path=""):
     """Recursive exact-shape diff — returns sorted list of leaf paths that differ.
     Used to prove that post-epoch divergence is exactly the disclosed decision
-    application and nothing else; any additional differing path is a hidden edit."""
+    applications and nothing else; any additional differing path is a hidden edit."""
     diffs = []
     if type(obj_a) is not type(obj_b):
         return [path or "$"]
@@ -603,6 +603,12 @@ def validate_decision_chain_extension(root: Path) -> dict:
                 "detail": f"post-epoch divergence present but extension evidence unreadable: {exc} — unexplained mutation fails closed"}
 
     problems: list[str] = []
+    r11_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R11"]
+    r7_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R7"]
+    if len(r11_indices) != 1:
+        problems.append("REQ-R11 row not exactly once in live traceability")
+    if len(r7_indices) != 1:
+        problems.append("REQ-R7 row not exactly once in live traceability")
     body = event.get("event", {}).get("body", "") if isinstance(event, dict) else ""
     try:
         command = json.loads(body) if isinstance(body, str) else {}
@@ -642,11 +648,9 @@ def validate_decision_chain_extension(root: Path) -> dict:
     if isinstance(packet_doc, dict) and (packet_doc.get("requirement_id") != "R11" or packet_doc.get("lane") != "real_migration_ymd2ord"):
         problems.append("consumed packet does not pin exactly R11/real_migration_ymd2ord — wrong or stale packet")
 
-    # exact-divergence closure: only the R11 row status and the digest re-pin
-    # may differ — anything else is a hidden edit, and even the expected
-    # divergence absent from this list means the transition is not actually applied
-    r11_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R11"]
-    r7_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R7"]
+    # exact-divergence closure: only the disclosed R11/R7 row transitions and
+    # the digest re-pin may differ — anything else is a hidden edit, and even
+    # an expected divergence absent from this list means the transition is not applied
     allowed = {"provenance.requirements_sha256"}
     for i in r11_indices:
         allowed.add(f"requirements[{i}].status")
@@ -656,13 +660,10 @@ def validate_decision_chain_extension(root: Path) -> dict:
     missing = sorted(allowed - set(diffs)) if len(r11_indices) == 1 and len(r7_indices) == 1 else []
     if unexpected:
         problems.append(f"hidden post-epoch edits outside the disclosed decision application: {unexpected[:5]}")
-    if len(r11_indices) != 1:
-        problems.append("REQ-R11 row not exactly once in live traceability")
-    if len(r7_indices) != 1:
-        problems.append("REQ-R7 row not exactly once in live traceability")
-    elif missing:
+    exactly_once = len(r11_indices) == 1 and len(r7_indices) == 1
+    if exactly_once and missing:
         problems.append(f"disclosed decision application not actually reflected: {missing}")
-    else:
+    elif exactly_once:
         idx = r11_indices[0]
         before_status = (frozen.get("requirements") or [{}])[idx].get("status") if len(frozen.get("requirements") or []) > idx else None
         after_status = current["requirements"][idx].get("status")
