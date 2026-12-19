@@ -405,9 +405,29 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             "chain integrity cannot be established, fail closed"
         )
     elif trace_pin != input_refs["traceability"]["sha256"]:
-        chain_problems.append(
-            "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
-        )
+        # The ymd2ord R7 validation artifacts are pinned historical evidence:
+        # their traceability input is the exact post-R7/pre-R10 chain state.
+        # Once the disclosed R10 application advances the live head, equality
+        # with the live traceability file is no longer the right digest test.
+        # Accept the historical pin only when byte-exact chain continuity
+        # R7-after == R10-before and R10-after == live is independently present.
+        historical_chain_pin = False
+        if lane == "real_migration_ymd2ord":
+            proofs = ROOT / "proofs" / "human-decision-application"
+            r7_after = proofs / "ymd2ord-r7-formalization" / "traceability.after.json"
+            r10_before = proofs / "ymd2ord-r10-formalization" / "traceability.before.json"
+            r10_after = proofs / "ymd2ord-r10-formalization" / "traceability.after.json"
+            live_trace = lane_dir / "agent_traceability.json"
+            if all(path.is_file() for path in (r7_after, r10_before, r10_after, live_trace)):
+                historical_chain_pin = (
+                    _sha256(r7_after) == trace_pin
+                    and r10_before.read_bytes() == r7_after.read_bytes()
+                    and live_trace.read_bytes() == r10_after.read_bytes()
+                )
+        if not historical_chain_pin:
+            chain_problems.append(
+                "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
+            )
     # --- root link: traceability must digest-pin the requirements.json it
     # mirrors, and structurally agree with it — otherwise editing
     # requirements.json would leave stale traceability undetected
@@ -633,10 +653,15 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     # all inputs resolved, and no unclassified requirement
     ready = not unclassified
     readiness = "ready_for_human_review" if ready else "not_ready"
+    chain_state_note = (
+        " Where a disclosed formalization chain has advanced the live head, scoped validation artifacts "
+        "may pin exact historical chain-state bytes only when byte-exact before/after continuity is present."
+        if lane == "real_migration_ymd2ord" else ""
+    )
     readiness_note = (
         "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit "
         "classification — the bundle is complete enough for a human reviewer to inspect the open decisions "
-        "and trust boundaries. This is reviewer-ready packaging only, never approval."
+        f"and trust boundaries.{chain_state_note} This is reviewer-ready packaging only, never approval."
         if ready else
         f"unclassified requirements present: {unclassified} — the bundle is not reviewer-ready"
     )

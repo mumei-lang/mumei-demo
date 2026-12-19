@@ -48,6 +48,25 @@ def load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+R10_APPLICATION = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
+R7_TRACE_AFTER = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization" / "traceability.after.json"
+R10_TRACE_BEFORE = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "traceability.before.json"
+R10_TRACE_AFTER = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "traceability.after.json"
+
+
+def validation_trace_input_path(lane_name: str) -> Path:
+    """Resolve the byte-state the pinned validation artifacts measured.
+
+    Once the R10 application advances live ymd2ord traceability, the immutable
+    R7-era validation artifacts remain bound to their exact post-R7/pre-R10
+    input bytes. The path member in those historical artifacts names the
+    logical traceability input, not a demand that the advanced live file rewind.
+    """
+    if lane_name == "ymd2ord" and R10_APPLICATION.is_file():
+        return R7_TRACE_AFTER
+    return LANES[lane_name]["dir"] / "agent_traceability.json"
+
+
 def lane(lane_name: str) -> dict:
     cfg = LANES[lane_name]
     return {
@@ -202,7 +221,7 @@ def test_easter3_warning_preserved_in_rollup():
 def test_no_approval_inference(lane_name):
     ctx = lane(lane_name)
     doc = ctx["reqlinked_doc"]
-    curated = load(ctx["dir"] / "agent_traceability.json")
+    curated = load(validation_trace_input_path(lane_name))
     curated_rows = {r["requirement_id"]: r for r in curated["requirements"]}
     for req in doc["requirements"]:
         row = curated_rows[req["requirement_id"]]
@@ -215,6 +234,14 @@ def test_no_approval_inference(lane_name):
             assert req["validation_rollup"] in {"valid", "warning", "unknown", "not_established"}, (
                 "validation outcome must never upgrade approval — the roll-up vocabulary has no approval state"
             )
+
+
+def test_ymd2ord_historical_validation_input_is_exact_disclosed_chain_state():
+    assert R10_APPLICATION.is_file()
+    assert R10_TRACE_BEFORE.read_bytes() == R7_TRACE_AFTER.read_bytes()
+    live = LANES["ymd2ord"]["dir"] / "agent_traceability.json"
+    assert live.read_bytes() == R10_TRACE_AFTER.read_bytes()
+    assert validation_trace_input_path("ymd2ord") == R7_TRACE_AFTER
 
 
 # --- provenance honesty ------------------------------------------------------
@@ -232,8 +259,9 @@ def test_regeneration_provenance_explicit(lane_name):
     for key in ("spec", "traceability", "original_validation"):
         assert key in inputs, f"provenance must pin the {key} input"
         pinned = inputs[key]
-        actual = hashlib.sha256((ROOT / pinned["path"]).read_bytes()).hexdigest()
-        assert actual == pinned["sha256"], f"{key} digest binding must match the committed bytes"
+        input_path = validation_trace_input_path(lane_name) if key == "traceability" else ROOT / pinned["path"]
+        actual = hashlib.sha256(input_path.read_bytes()).hexdigest()
+        assert actual == pinned["sha256"], f"{key} digest binding must match the resolved validation input bytes"
 
 
 @pytest.mark.parametrize("lane_name", sorted(LANES))
@@ -455,8 +483,9 @@ def test_adjacent_scoped_provenance_pins_validation_basis():
         "dependency_proof_certificate", "adjacent_proof_certificate",
     ):
         assert key in inputs
-        actual = hashlib.sha256((ROOT / inputs[key]["path"]).read_bytes()).hexdigest()
-        assert actual == inputs[key]["sha256"], f"{key} digest binding must match committed bytes"
+        input_path = validation_trace_input_path("ymd2ord") if key == "traceability" else ROOT / inputs[key]["path"]
+        actual = hashlib.sha256(input_path.read_bytes()).hexdigest()
+        assert actual == inputs[key]["sha256"], f"{key} digest binding must match resolved validation input bytes"
     assert inputs["traceability_scope"]["included_requirement_ids"] == ["REQ-R7"]
 
 

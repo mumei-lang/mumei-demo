@@ -105,6 +105,8 @@ def assemble() -> dict:
                         item = {"requirement_id": req.get("requirement_id"), "reason": "linked atoms outside validation input: " + ", ".join(outside)}
                         if req.get("requirement_id") == "REQ-R7":
                             item["covered_by"] = "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json"
+                        elif req.get("requirement_id") == "REQ-R10":
+                            item["covered_by"] = "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json"
                         excluded_requirements.append(item)
                     else:
                         scoped_requirements.append(req)

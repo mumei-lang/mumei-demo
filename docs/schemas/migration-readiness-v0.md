@@ -20,7 +20,11 @@ Exact top-level keys: `schema`, `created_at`, `lane`, `readiness`,
 - `inputs` — digested references to the five required inputs (requirements,
   validation_reqlinked, refinement_candidates, mutation_controls,
   traceability); a missing input fails closed — readiness is never
-  fabricated from partial inputs
+  fabricated from partial inputs. When a disclosed formalization chain has
+  advanced the live traceability head, a scoped validation artifact may pin
+  exact historical chain-state input bytes only if byte-exact before/after
+  continuity artifacts connect that historical state to the live head;
+  otherwise the digest mismatch is stale-chain evidence and fails closed
 - `semantic_equivalence` — verbatim constant "not_established — finite
   observations never upgrade to semantic equivalence"
 - `approval` — verbatim constant "none — no human review recorded; every
@@ -58,3 +62,8 @@ asserts approval, correctness, or semantic equivalence.
   no classification upgraded). Approval state: producer-authored, unreviewed —
   consumer re-derivation pins evolve through the consumer-pilot lane's
   fail-closed re-pin protocol.
+- v0 clarification (2026-12-20): documented the disclosed-chain exception for
+  scoped validation input pins. No top-level key or classification changed;
+  historical validation bytes may be resolved through byte-exact formalization
+  before/after continuity rather than requiring the advanced live head to
+  rewind. A mismatch without that continuity remains stale-chain evidence.

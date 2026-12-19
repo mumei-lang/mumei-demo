@@ -193,6 +193,9 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
         "validate_decision_record.py", "narrow_domain.py", "reformulate.py",
         "apply_ingested_decision.py", "ingest_human_decision.py",
         "check_ymd2ord_r7_formalization_candidate.py",
+        "check_ymd2ord_r10_formalization_candidate.py",
+        "check_ymd2ord_r10_formalization_application.py",
+        "generate_reqlinked_validation.py",
     ):
         shutil.copy2(ROOT / "scripts" / dependency, root / "scripts" / dependency)
     producer = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
@@ -201,7 +204,7 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     # the decision-application evidence is part of the lane evidentiary chain —
     # the chain-extension validation needs it to explain post-epoch divergence
     proofs = Path("proofs") / "human-decision-application"
-    for name in ("ymd2ord-r11", "ymd2ord-r7-decided", "ymd2ord-r10-decided", "ymd2ord-r7-formalization"):
+    for name in ("ymd2ord-r11", "ymd2ord-r7-decided", "ymd2ord-r10-decided", "ymd2ord-r7-formalization", "ymd2ord-r10-formalization"):
         evidence = ROOT / proofs / name
         if evidence.is_dir():
             shutil.copytree(evidence, root / proofs / name)
@@ -233,6 +236,8 @@ def test_consumer_recheck_passes_and_separates_established_from_gaps():
     assert edge_names["mutation_controls"]["status"] in {"established", "not_established"}
     assert edge_names["r7_formalization_candidate_validation"]["status"] == "established"
     assert "never approval or host equivalence" in edge_names["r7_formalization_candidate_validation"]["detail"]
+    assert edge_names["r10_formalization_application_validation"]["status"] == "established"
+    assert "never approval or host equivalence" in edge_names["r10_formalization_application_validation"]["detail"]
     gaps = {gap["name"] for gap in report["edges_not_established"]}
     assert "host_semantic_equivalence" in gaps
     assert "business_domain_adequacy" in gaps
@@ -325,8 +330,8 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
     doc = json.loads(current.read_text())
     for row in doc["requirements"]:
-        if row["requirement_id"] == "REQ-R10":
-            row["status"] = "formalized"
+        if row["requirement_id"] == "REQ-R4":
+            row["hidden_edit"] = True
     current.write_text(json.dumps(doc, indent=2) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
@@ -499,6 +504,102 @@ def test_chain_extension_missing_adjacent_validation_blocks_promotion(tmp_path, 
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
     assert "R7 formalization evidence invalid" in edge["detail"] or "validation" in edge["detail"]
+
+
+def test_chain_extension_r10_rollback_blocks_formalization(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R10")
+    row["status"] = "unformalized"
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R10" in edge["detail"] or "formalization evidence invalid" in edge["detail"]
+
+
+def test_chain_extension_r10_clause_mismatch_blocks_formalization(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R10")
+    row["linked_clauses"][0]["clause_text"] = row["linked_clauses"][0]["clause_text"].replace("{ 1 }", "{ 2 }", 1)
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R10" in edge["detail"] or "formalization evidence invalid" in edge["detail"]
+
+
+def test_chain_extension_missing_r10_validation_blocks_promotion(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    (root / "scenarios" / "real_migration_ymd2ord" / "spec_validation_r10_bool_boundary_candidate.json").unlink()
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R10 formalization evidence invalid" in edge["detail"] or "validation" in edge["detail"]
+
+
+def test_chain_extension_r10_before_digest_mismatch_blocks_promotion(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    app_path = root / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
+    app = json.loads(app_path.read_text())
+    app["applied_changes"]["requirements"]["before"]["sha256"] = "0" * 64
+    app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "sha256" in edge["detail"] or "formalization evidence invalid" in edge["detail"]
+
+
+def test_chain_extension_missing_r10_application_evidence_fails_closed(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    shutil.rmtree(root / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R10" in edge["detail"] or "cannot explain" in edge["detail"]
+
+
+def test_chain_extension_malformed_r10_application_shape_fails_closed(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    app = root / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
+    app.write_text("[]\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R10" in edge["detail"] or "application validation" in edge["detail"]
+
+
+def test_chain_extension_malformed_r10_candidate_shape_fails_closed_without_exception(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    (root / "scenarios" / "real_migration_ymd2ord" / "r10_formalization_candidate.json").write_text("[]\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "R10" in edge["detail"] or "hidden post-epoch edits" in edge["detail"]
 
 
 def test_chain_extension_application_digest_mismatch_blocks_promotion(tmp_path, monkeypatch):
@@ -723,8 +824,12 @@ def test_traceability_fixture_is_honestly_provenanced_v1() -> None:
 def test_traceability_links_target_real_atoms() -> None:
     doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
     atoms = set()
-    for spec_name in ("ymd2ord.mm", "adjacent_date.mm"):
-        contract = (ROOT / "scenarios" / "real_migration_ymd2ord" / "mumei" / spec_name).read_text(encoding="utf-8")
+    for contract_path in (
+        ROOT / "scenarios" / "real_migration_ymd2ord" / "mumei" / "ymd2ord.mm",
+        ROOT / "scenarios" / "real_migration_ymd2ord" / "mumei" / "adjacent_date.mm",
+        ROOT / "scenarios" / "real_migration_ymd2ord" / "r10_candidate" / "bool_boundary.mm",
+    ):
+        contract = contract_path.read_text(encoding="utf-8")
         atoms.update(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract))
     linked = [link["atom"] for req in doc["requirements"] for link in req["linked_clauses"]]
     assert linked, "fixture must link at least one clause"
@@ -739,7 +844,7 @@ def test_traceability_preserves_honest_gap_rows() -> None:
     statuses = {r["requirement_id"]: r["status"] for r in doc["requirements"]}
     # conversion must never launder honest gaps away
     assert statuses["REQ-R7"] == "formalized"  # disclosed validation-backed application — approval still unreviewed
-    assert statuses["REQ-R10"] == "unformalized"
+    assert statuses["REQ-R10"] == "formalized"  # disclosed validation-backed application — approval still unreviewed
     assert statuses["REQ-R9"] == "rejected"
     assert statuses["REQ-R11"] == "formalized"  # decision applied — approval still unreviewed
     r11 = next(r for r in doc["requirements"] if r["requirement_id"] == "REQ-R11")
@@ -755,12 +860,16 @@ def test_producer_wires_traceability_and_rollup(tmp_path: Path) -> None:
     fidelity = artifact["contract_fidelity"]
     assert fidelity["inputs"]["traceability"] == "present"
     entry = fidelity["contracts"][0]
-    # honest evidence connection: needs_review now for the TRUE reason —
-    # genuinely unformalized requirements — not for absent traceability
-    assert entry["status"] == "needs_review"
-    assert any("REQ-R10" in reason for reason in entry["reasons"])
+    # R7/R10 are deliberately scoped out of ymd2ord-only validation because
+    # their linked atoms live in the adjacent/candidate contracts and are
+    # covered by their own scoped validation artifacts.
+    assert entry["status"] == "supported"
+    assert not any("REQ-R10" in reason for reason in entry["reasons"])
+    excluded = {item["requirement_id"]: item for item in artifact["traceability_scope"]["excluded_requirements"]}
+    assert excluded["REQ-R7"]["covered_by"].endswith("spec_validation_r7_adjacent_reqlinked.json")
+    assert excluded["REQ-R10"]["covered_by"].endswith("spec_validation_r10_bool_boundary_candidate.json")
     rollup = artifact["requirements_rollup"]
-    assert rollup["total"] == 10  # REQ-R7 is scoped out of ymd2ord-only validation and covered by the adjacent artifact
+    assert rollup["total"] == 9  # REQ-R7/REQ-R10 are scoped out of ymd2ord-only validation
     assert rollup.get("valid", 0) >= 4  # R2..R6 validated with solver-positive atoms
     assert rollup.get("not_established", 0) >= 4  # unlinked rows never silently pass
 
@@ -1450,13 +1559,14 @@ def test_pack_digests_match_corrected_artifact_bytes():
         assert pin == actual, f"{artifact_id}: pack digest does not match corrected artifact bytes"
 
 
-def test_reqlinked_provenance_input_pins_corrected_traceability():
-    """the reqlinked artifact pins its traceability input by digest — the pin
-    must follow the corrected bytes or the input binding is broken."""
+def test_reqlinked_provenance_input_pins_r7_application_chain_state():
+    """The historical R7 support artifact pins the exact post-R7/pre-R10
+    traceability byte-state; later disclosed applications do not make it stale."""
     reqlinked = json.loads((FIXTURE / "spec_validation_after_epoch_refinement_reqlinked.json").read_text(encoding="utf-8"))
     pin = reqlinked["validation_provenance"]["inputs"]["traceability"]["sha256"]
-    actual = _sha256_bytes((FIXTURE / "agent_traceability.json").read_bytes())
-    assert pin == actual, "reqlinked traceability input pin stale after attribution correction"
+    r7_after = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization" / "traceability.after.json"
+    actual = _sha256_bytes(r7_after.read_bytes())
+    assert pin == actual, "reqlinked traceability input pin no longer matches the disclosed R7 application state"
     # the pin path must still be the stable relative form
     assert reqlinked["validation_provenance"]["inputs"]["traceability"]["path"] == "scenarios/real_migration_ymd2ord/agent_traceability.json"
 

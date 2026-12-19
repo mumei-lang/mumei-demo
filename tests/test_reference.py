@@ -461,6 +461,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/run_semantic_gap_controls.py": ["--controls", "--output", "--design-doc"],
         "scripts/check_ymd2ord_r7_formalization_candidate.py": ["--root", "--mumei-bin"],
         "scripts/check_ymd2ord_r10_formalization_candidate.py": ["--root", "--mumei-bin"],
+        "scripts/check_ymd2ord_r10_formalization_application.py": ["--root", "--mumei-bin"],
         "scripts/run_three_layer_spec_sqrt.py": ["--fixture", "--output", "--rubric", "--semantic-controls"],
     }
     for script_path, parser in capture_parsers():

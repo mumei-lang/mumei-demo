@@ -7,8 +7,9 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
 `mumei-demo.ymd2ord-mutation-controls/v0`,
 `mumei-demo.easter3-mutation-controls/v0`,
 `mumei-demo.ymd2ord-r7-formalization-candidate/v0`,
-`mumei-demo.ymd2ord-r7-formalization-application/v0`, and
-`mumei-demo.ymd2ord-r10-formalization-candidate/v0`.
+`mumei-demo.ymd2ord-r7-formalization-application/v0`,
+`mumei-demo.ymd2ord-r10-formalization-candidate/v0`, and
+`mumei-demo.ymd2ord-r10-formalization-application/v0`.
 
 ## 1. Artifact identities
 
@@ -25,9 +26,9 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   contract" — absence is never fabricated evidence. When requirement
   traceability contains links to atoms outside `ymd2ord.mm`, the artifact
   carries `traceability_scope` and validates only the matching atom subset;
-  REQ-R7's adjacent-date coverage is explicitly delegated to the scoped
-  adjacent validation artifact rather than fabricated as a dangling-link
-  verdict
+  REQ-R7's adjacent-date coverage and REQ-R10's bool-boundary coverage are
+  explicitly delegated to their scoped validation artifacts rather than
+  fabricated as dangling-link verdicts
 - `ymd2ord-mutation-controls/v0` / `easter3-mutation-controls/v0` —
   mutation-control artifacts consumed by the migration readiness report
   (`scripts/generate_migration_readiness_report.py`, required input
@@ -55,7 +56,11 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   `adjacent_epoch_day` is outside `ymd2ord.mm`; the supplementary
   `spec_validation_r7_adjacent_reqlinked.json` artifact validates exactly the
   matching REQ-R7/adjacent atom subset after regenerating the ordinal
-  dependency proof from pinned contract bytes in a temporary copy. Row promotion is fail-closed: digest
+  dependency proof from pinned contract bytes in a temporary copy. When a
+  later application advances live traceability, these pinned validation
+  artifacts remain evidence about the exact post-R7 application byte-state;
+  regeneration uses that frozen input state rather than rewriting them into
+  later-chain artifacts. Row promotion is fail-closed: digest
   mismatch, missing scoped validation support, a non-valid REQ-R7 roll-up, or
   undisclosed post-epoch divergence invalidates the application. The artifact
   also records the read-only consumer recheck method and certificate recheck
@@ -79,7 +84,7 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   member and historical packet bytes are immutable, so exact future linkage is
   carried only in `proposed_traceability_row.linked_clauses`; live
   requirements/traceability rows remain `unformalized` with empty
-  `linked_clauses` in this candidate slice. Candidate validation uses
+  `linked_clauses` in that historical candidate slice. Candidate validation uses
   `spec_validation_r10_bool_boundary_candidate.json`, deliberately not a
   `*_reqlinked.json` live supplementary shard because no live linkage exists.
   The validation input is the candidate-scoped proposed row only, and the
@@ -88,6 +93,26 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   Python type dispatch; finite observations and hash equality are never the
   formalization basis; host type-dispatch equivalence, implementation approval,
   production acceptance, and business adequacy remain out of scope.
+
+- `ymd2ord-r10-formalization-application/v0` — the disclosed application of
+  the exact R10 candidate clauses to the live R10/REQ-R10 rows. The artifact
+  pins strict byte copies of requirements/traceability before and after,
+  requires exact correspondence with
+  `proposed_traceability_row.linked_clauses`, and binds the candidate-scoped
+  validation artifact plus boundary/dependency contract and certificate
+  digests. Because the consumed packet schema has no `linked_clauses` member
+  and its historical bytes are immutable, exact linkage comes only from the
+  digest-bound proposed candidate row; the validation artifact validates that
+  exact candidate-scoped proposed REQ-R10 row rather than masquerading as a
+  pre-existing live reqlinked shard. Row promotion is fail-closed: candidate
+  digest mismatch, clause mismatch, missing validation support, a non-valid
+  roll-up, before/after byte mismatch, or undisclosed post-epoch divergence
+  invalidates the application. `formalized` remains a row-state/evidence-chain
+  classification only — never approval, production acceptance, host-language
+  equivalence, host Python type-dispatch equivalence, extraction fidelity,
+  correctness of the requirement itself, or business adequacy. Finite
+  observations and digest equality support the chain but are never sufficient
+  formalization evidence by themselves.
 
 ## 2. Binding and versioning notes
 
@@ -102,3 +127,4 @@ as unavailability, never as evidence for or against.
 - v0 (2026-12-19): added the unapplied R7 formalization candidate binding.
 - v0 (2026-12-20): added the disclosed R7 formalization application and scoped adjacent validation binding.
 - v0 (2026-12-20): added the unapplied R10 bool-boundary formalization candidate and candidate-scoped validation binding.
+- v0 (2026-12-20): added the disclosed R10 bool-boundary formalization application binding.

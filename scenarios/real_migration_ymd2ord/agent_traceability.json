@@ -1,7 +1,7 @@
 {
   "provenance": {
     "curated_source": "scenarios/real_migration_ymd2ord/requirements.json",
-    "requirements_sha256": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf",
+    "requirements_sha256": "459d78cc1914098545bd6fded902411093003ceb70b0235e82e163ee8707e80b",
     "kind": "agent_authored_fixture",
     "note": "Requirement rows and clause links authored against ymd2ord.mm; statuses mirror requirements.json exactly. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance — no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event — their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
     "relabeling_event": {
@@ -157,10 +157,35 @@
         "state": "unreviewed"
       },
       "extracted_text": "boolean inputs are excluded or intentionally accepted as integers",
-      "linked_clauses": [],
-      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.",
+      "linked_clauses": [
+        {
+          "atom": "bool_to_i64",
+          "clause_text": "result == (if value { 1 } else { 0 })",
+          "clause_type": "ensures",
+          "role": "false_true_to_zero_one"
+        },
+        {
+          "atom": "int_like_to_i64",
+          "clause_text": "result == (if is_bool { if bool_value { 1 } else { 0 } } else { int_value })",
+          "clause_type": "ensures",
+          "role": "tagged_int_like_input_conversion"
+        },
+        {
+          "atom": "ymd2ord_int_like_epoch_day",
+          "clause_text": "(if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) >= 1970 && (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) <= 9999 && (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) >= 1 && (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) <= 12 && (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) >= 1 && (((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 1 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 3 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 5 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 7 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 8 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 10 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 12) => (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 31) && (((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 4 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 6 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 9 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 11) => (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 30) && ((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 2 => ((if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 28 || ((if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) == 29 && (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 4 == 0 && ((if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 100 != 0 || (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 400 == 0))))",
+          "clause_type": "requires",
+          "role": "converted_values_inherit_valid_date_domain"
+        },
+        {
+          "atom": "ymd2ord_int_like_epoch_day",
+          "clause_text": "result == ordinal.ymd2ord_epoch_day( (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }), (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }), (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) )",
+          "clause_type": "ensures",
+          "role": "converted_values_applied_to_epoch_day"
+        }
+      ],
+      "rationale": "Formalized by bool_to_i64, int_like_to_i64, and ymd2ord_int_like_epoch_day in r10_candidate/bool_boundary.mm: exact linked clauses make False -> 0 / True -> 1 conversion and application of the existing valid-date domain to converted values explicit inside the bounded Mumei model. Live linkage is applied with candidate-scoped validation-chain evidence; formalized is not approval, production acceptance, host equivalence, host Python type-dispatch equivalence, or business adequacy.",
       "requirement_id": "REQ-R10",
-      "status": "unformalized"
+      "status": "formalized"
     },
     {
       "approval": {

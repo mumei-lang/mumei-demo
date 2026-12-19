@@ -41,6 +41,11 @@ def copy_evidence_root(tmp_path: Path) -> Path:
         "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.after.json",
         "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.before.json",
         "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/application.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.after.json",
     ):
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)

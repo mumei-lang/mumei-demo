@@ -1,0 +1,150 @@
+{
+  "applied_changes": {
+    "application_class": "formalization_evidence_application",
+    "atomicity_boundary": "the requirements-row and traceability-row edits are one logical application; consumers fail closed unless every disclosed change is present together, exact candidate clauses are preserved, supporting validation evidence pins match, and no undisclosed post-epoch divergence exists",
+    "linked_clauses_exactly_match_candidate": true,
+    "requirements": {
+      "after": {
+        "path": "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json",
+        "sha256": "459d78cc1914098545bd6fded902411093003ceb70b0235e82e163ee8707e80b"
+      },
+      "before": {
+        "derivation": "byte-exact reconstructed pre-formalization state, independently justified by replaying the pinned R11/R7/R10 decision applications and the disclosed R7 formalization application; never a rewrite of historical consumed packet or application bytes",
+        "path": "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json",
+        "sha256": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf"
+      },
+      "row_fields": {
+        "rationale": {
+          "after": "Formalized by ymd2ord_int_like_epoch_day in r10_candidate/bool_boundary.mm: tagged bool inputs convert False to 0 and True to 1 inside the bounded Mumei model, and converted year/month/day values inherit the existing valid-date domain before ordinal.ymd2ord_epoch_day is applied. This formalized row state is not approval, production acceptance, host equivalence, host Python type-dispatch equivalence, or business adequacy.",
+          "before": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge."
+        },
+        "status": {
+          "after": "formalized",
+          "before": "unformalized"
+        }
+      }
+    },
+    "traceability": {
+      "after": {
+        "path": "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.after.json",
+        "sha256": "65cf8921b437f7362b07ca9181276df80b6362a1ac5c0abcc5de60e190068dfa"
+      },
+      "before": {
+        "derivation": "byte-exact reconstructed pre-formalization state, independently justified by replaying the pinned R11/R7/R10 decision applications and the disclosed R7 formalization application; never a rewrite of historical consumed packet or application bytes",
+        "path": "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json",
+        "sha256": "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+      },
+      "provenance_requirements_sha256": {
+        "after": "459d78cc1914098545bd6fded902411093003ceb70b0235e82e163ee8707e80b",
+        "before": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf"
+      },
+      "row_fields": {
+        "linked_clauses": {
+          "after": [
+            {
+              "atom": "bool_to_i64",
+              "clause_text": "result == (if value { 1 } else { 0 })",
+              "clause_type": "ensures",
+              "role": "false_true_to_zero_one"
+            },
+            {
+              "atom": "int_like_to_i64",
+              "clause_text": "result == (if is_bool { if bool_value { 1 } else { 0 } } else { int_value })",
+              "clause_type": "ensures",
+              "role": "tagged_int_like_input_conversion"
+            },
+            {
+              "atom": "ymd2ord_int_like_epoch_day",
+              "clause_text": "(if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) >= 1970 && (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) <= 9999 && (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) >= 1 && (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) <= 12 && (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) >= 1 && (((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 1 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 3 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 5 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 7 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 8 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 10 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 12) => (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 31) && (((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 4 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 6 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 9 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 11) => (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 30) && ((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 2 => ((if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 28 || ((if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) == 29 && (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 4 == 0 && ((if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 100 != 0 || (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 400 == 0))))",
+              "clause_type": "requires",
+              "role": "converted_values_inherit_valid_date_domain"
+            },
+            {
+              "atom": "ymd2ord_int_like_epoch_day",
+              "clause_text": "result == ordinal.ymd2ord_epoch_day( (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }), (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }), (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) )",
+              "clause_type": "ensures",
+              "role": "converted_values_applied_to_epoch_day"
+            }
+          ],
+          "before": [],
+          "canonical_sha256": "47489ee646fd08c4c418f5bc535b8b324eb055e6345a642bffe51bf1c1b2f5d6"
+        },
+        "rationale": {
+          "after": "Formalized by bool_to_i64, int_like_to_i64, and ymd2ord_int_like_epoch_day in r10_candidate/bool_boundary.mm: exact linked clauses make False -> 0 / True -> 1 conversion and application of the existing valid-date domain to converted values explicit inside the bounded Mumei model. Live linkage is applied with candidate-scoped validation-chain evidence; formalized is not approval, production acceptance, host equivalence, host Python type-dispatch equivalence, or business adequacy.",
+          "before": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge."
+        },
+        "status": {
+          "after": "formalized",
+          "before": "unformalized"
+        }
+      }
+    }
+  },
+  "boundary": "formalized here means only that the exact disclosed Mumei clauses are linked and independently rechecked as internally consistent inside the bounded Mumei model. It is a row-state/evidence-chain classification, never approval, production acceptance, host-language equivalence, host Python type-dispatch equivalence, extraction fidelity, correctness of the requirement itself, or business adequacy. Finite observations and digest equality support the chain but are never sufficient formalization evidence by themselves.",
+  "candidate": {
+    "candidate_id": "ymd2ord-r10-bool-boundary-conversion",
+    "path": "scenarios/real_migration_ymd2ord/r10_formalization_candidate.json",
+    "schema": "mumei-demo.ymd2ord-r10-formalization-candidate/v0",
+    "sha256": "fee2694c1bf93f650de968d4826ea3fbf2ebf49b3aceb28513254d8b68834b4e"
+  },
+  "evidence_basis": {
+    "insufficient_alone": [
+      "finite host or model observations",
+      "hash equality or byte pinning by itself",
+      "benchmark or replay success",
+      "LLM-generated text or agent-produced prose"
+    ],
+    "sufficient_basis": "the exact formal requires/ensures clauses are linked unchanged; the pinned boundary proof certificate is structurally validated and independently rechecked with verify-cert as all_verified/unsat against the pinned contract and dependency certificate; and the candidate-scoped validation chain independently reports all boundary atoms and the proposed REQ-R10 roll-up valid with fresh solver-backed deterministic validation evidence; the linked-clauses-only ingestion rehearsal gate is not used as formal application evidence"
+  },
+  "lane": "real_migration_ymd2ord",
+  "original_decision_application": {
+    "application": {
+      "path": "proofs/human-decision-application/ymd2ord-r10-decided/application.json",
+      "row_status_after_accept": "unformalized",
+      "sha256": "d8440c6548dd983b92c3ad980d437fedb1fe2f02e8d2dd6904799029433fe013"
+    },
+    "boundary": "the original accept is a business/domain decision record only; because its consumed packet had formalization.state absent, it did not formalize the row",
+    "event_url": "https://github.com/mumei-lang/mumei-demo/issues/811#issuecomment-7723038122",
+    "packet": {
+      "formalization_state": "absent",
+      "path": "proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json",
+      "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252"
+    }
+  },
+  "requirement_id": "R10",
+  "schema": "mumei-demo.ymd2ord-r10-formalization-application/v0",
+  "state": "applied",
+  "traceability_requirement_id": "REQ-R10",
+  "validation_chain": {
+    "boundary_contract": {
+      "path": "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm",
+      "sha256": "c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317"
+    },
+    "boundary_proof_certificate": {
+      "path": "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
+      "sha256": "c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0"
+    },
+    "candidate_artifact": {
+      "atom_status": "valid",
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+      "requirement_rollup": "valid",
+      "role": "independently validates bool-boundary requires/ensures and the proposed REQ-R10 roll-up before application",
+      "sha256": "1ee4e0a452abca951fdb17017b03e52ff7b77c0bc04bacd278ac34c2e16d6c95",
+      "validation_schema": "mumei-agent.spec-validation/v1"
+    },
+    "consumer_recheck": {
+      "boundary": "consumer recheck establishes only read-only internal evidence-chain consistency for the pinned bytes; it is never approval, correctness, production acceptance, host-language equivalence, host Python type-dispatch equivalence, or business adequacy",
+      "certificate_recheck": "mumei verify-cert bool_boundary.proof.json bool_boundary.mm and mumei verify-cert ymd2ord.proof.json ymd2ord.mm in a temporary copy, requiring all_verified with the pinned solver outcomes",
+      "method": "python3 scripts/check_ymd2ord_r10_formalization_candidate.py validates exact candidate/application correspondence, digest pins, schema/source identity, candidate-scoped validation roll-up, reconstruction provenance, and boundary text; python3 scripts/verify_ymd2ord_evidence.py replays the decision-application chain read-only and reruns the hidden-edit validation lane"
+    },
+    "dependency_contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+    },
+    "dependency_proof_certificate": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+      "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+    },
+    "scope_rule": "the consumed packet schema has no linked_clauses member and its historical bytes are immutable, so the exact linkage comes from the digest-bound candidate proposed row; the validation artifact validates that exact candidate-scoped proposed REQ-R10 row rather than masquerading as a pre-existing live reqlinked shard"
+  }
+}
