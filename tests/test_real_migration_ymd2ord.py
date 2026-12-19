@@ -334,6 +334,22 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     assert "hidden" in edge["detail"]
 
 
+def test_chain_extension_malformed_requirements_shape_fails_closed(tmp_path, monkeypatch):
+    """A non-list requirements payload must fail closed, never raise while counting rows."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    doc["requirements"] = None
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "requirements rows malformed" in edge["detail"]
+
+
 @pytest.mark.parametrize("mutation", ("missing", "duplicate"))
 def test_chain_extension_malformed_r11_row_count_fails_closed(tmp_path, monkeypatch, mutation):
     """Malformed live traceability must produce a failed edge, never an indexing exception."""

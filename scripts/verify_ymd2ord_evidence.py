@@ -603,8 +603,12 @@ def validate_decision_chain_extension(root: Path) -> dict:
                 "detail": f"post-epoch divergence present but extension evidence unreadable: {exc} — unexplained mutation fails closed"}
 
     problems: list[str] = []
-    r11_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R11"]
-    r7_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R7"]
+    current_rows_value = current.get("requirements")
+    current_rows = current_rows_value if isinstance(current_rows_value, list) else []
+    if not isinstance(current_rows_value, list):
+        problems.append("live traceability requirements rows malformed — fail closed")
+    r11_indices = [i for i, r in enumerate(current_rows) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R11"]
+    r7_indices = [i for i, r in enumerate(current_rows) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R7"]
     if len(r11_indices) != 1:
         problems.append("REQ-R11 row not exactly once in live traceability")
     if len(r7_indices) != 1:
@@ -666,17 +670,17 @@ def validate_decision_chain_extension(root: Path) -> dict:
     elif exactly_once:
         idx = r11_indices[0]
         before_status = (frozen.get("requirements") or [{}])[idx].get("status") if len(frozen.get("requirements") or []) > idx else None
-        after_status = current["requirements"][idx].get("status")
+        after_status = current_rows[idx].get("status")
         if before_status != "needs_review" or after_status != "formalized":
             problems.append(f"R11 transition {before_status!r} -> {after_status!r} is not exactly needs_review -> formalized")
         frozen_links = _trace_snapshot((frozen.get("requirements") or [{}])[idx])
-        current_links = _trace_snapshot(current["requirements"][idx])
+        current_links = _trace_snapshot(current_rows[idx])
         if (frozen_links or {}).get("linked_clauses") != (current_links or {}).get("linked_clauses"):
             problems.append("R11 linked clauses changed — linkage edits are not part of the disclosed decision application")
 
         r7_idx = r7_indices[0]
         frozen_r7 = (frozen.get("requirements") or [{}])[r7_idx] if len(frozen.get("requirements") or []) > r7_idx else {}
-        current_r7 = current["requirements"][r7_idx]
+        current_r7 = current_rows[r7_idx]
         if frozen_r7.get("status") != "unformalized" or current_r7.get("status") != "formalized":
             problems.append(f"R7 transition {frozen_r7.get('status')!r} -> {current_r7.get('status')!r} is not exactly unformalized -> formalized")
         try:
