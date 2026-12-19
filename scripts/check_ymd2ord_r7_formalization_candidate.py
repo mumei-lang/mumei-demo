@@ -595,6 +595,26 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         _expect(phrase in boundary, problems, f"application boundary missing required phrase: {phrase}")
 
 
+def _validate_disclosed_r10_application(root: Path, problems: list[str]) -> None:
+    """Re-check the later R10 chain head when it is present.
+
+    The historical R7 validation-input bytes are ambiguous unless the R10
+    application evidence carries the strict byte-state binding. Once that later
+    application exists, this checker must not treat byte continuity alone as
+    sufficient; the R10 consumer checker owns the strict binding validation.
+    """
+    r10_application = root / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
+    if not r10_application.is_file():
+        return
+    try:
+        import check_ymd2ord_r10_formalization_application as r10_application_checker
+
+        r10_problems = r10_application_checker.validate_application(root)
+    except (ImportError, OSError, ValueError, TypeError, AttributeError) as exc:
+        r10_problems = [f"R10 application validation could not run: {type(exc).__name__}"]
+    problems.extend(f"R10 formalization chain invalid: {problem}" for problem in r10_problems)
+
+
 def validate_candidate(root: Path) -> list[str]:
     """Fail-closed public wrapper: malformed artifact shapes become validation
     problems rather than uncaught consumer exceptions."""
@@ -605,6 +625,7 @@ def validate_candidate(root: Path) -> list[str]:
             _validate_application(root, candidate, problems)
         elif not any("candidate" in problem for problem in problems):
             problems.append(error or "candidate unreadable for application validation")
+        _validate_disclosed_r10_application(root, problems)
         return problems
     except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         return [f"candidate validation error: {type(exc).__name__}"]

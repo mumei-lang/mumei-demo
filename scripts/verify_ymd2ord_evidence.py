@@ -766,8 +766,17 @@ def validate_decision_chain_extension(root: Path) -> dict:
             problems.append("R10 rationale does not carry the required formalized-row boundary")
 
     if problems:
+        shape_prefixes = (
+            "live traceability provenance malformed",
+            "live traceability requirements rows malformed",
+            "frozen traceability requirements rows malformed",
+            "REQ-R11 row not exactly once",
+            "REQ-R7 row not exactly once",
+            "REQ-R10 row not exactly once",
+        )
+        shape_first = [problem for problem in problems if problem.startswith(shape_prefixes)]
         hidden_first = [problem for problem in problems if problem.startswith("hidden post-epoch edits")]
-        ordered = hidden_first + [problem for problem in problems if problem not in hidden_first]
+        ordered = shape_first + hidden_first + [problem for problem in problems if problem not in shape_first and problem not in hidden_first]
         return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "; ".join(ordered)[:500]}
     later_accepts = " plus the recorded accepts without formalization" if _hl.sha256(live_after).hexdigest() != after_digest else ""
     return {"name": name, "edge_class": edge_class, "status": "established",

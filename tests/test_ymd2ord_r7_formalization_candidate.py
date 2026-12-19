@@ -34,6 +34,12 @@ def copy_evidence_root(tmp_path: Path) -> Path:
         "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
         "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
         "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
+        "scenarios/real_migration_ymd2ord/r10_formalization_candidate.json",
+        "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.mm",
+        "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+        "proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json",
+        "proofs/human-decision-application/ymd2ord-r10-decided/application.json",
         "proofs/human-decision-application/ymd2ord-r7-decided/decision-packet.consumed.json",
         "proofs/human-decision-application/ymd2ord-r7-decided/application.json",
         "proofs/human-decision-application/ymd2ord-r7-formalization/application.json",
@@ -382,6 +388,23 @@ def test_validation_schema_mismatch_blocks_row_promotion(tmp_path: Path, validat
     validation_path.write_text(json.dumps(validation, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     problems = checker.validate_candidate(root)
     assert any(message in problem for problem in problems)
+
+
+def test_missing_r10_historical_input_binding_blocks_r7_chain_validation(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json"
+    app = json.loads(app_path.read_text(encoding="utf-8"))
+    del app["validation_chain"]["historical_traceability_input_binding"]
+    app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    problems = checker.validate_candidate(root)
+    assert any("R10 formalization chain invalid" in problem and "historical traceability input binding" in problem for problem in problems)
+
+
+def test_missing_historical_byte_state_blocks_r7_chain_validation(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    (root / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json").unlink()
+    problems = checker.validate_candidate(root)
+    assert any("historical traceability byte-state artifact missing" in problem or "R10 formalization chain invalid" in problem for problem in problems)
 
 
 def test_consumer_recheck_method_mutation_blocks_row_promotion(tmp_path: Path) -> None:

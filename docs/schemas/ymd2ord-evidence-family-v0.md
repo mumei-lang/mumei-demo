@@ -104,7 +104,13 @@ binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
   and its historical bytes are immutable, exact linkage comes only from the
   digest-bound proposed candidate row; the validation artifact validates that
   exact candidate-scoped proposed REQ-R10 row rather than masquerading as a
-  pre-existing live reqlinked shard. Row promotion is fail-closed: candidate
+  pre-existing live reqlinked shard. Its machine-readable
+  `historical_traceability_input_binding` is the strict consumer rule for the
+  immutable R7-era validation artifacts: `inputs.traceability.path` is only a
+  logical input name, while `inputs.traceability.sha256` pins exact
+  validation-time bytes at the disclosed R7-after/R10-before byte-state path.
+  Consumers must resolve that digest through the byte-exact continuity chain;
+  path-only or current-live-byte interpretation is invalid. Row promotion is fail-closed: candidate
   digest mismatch, clause mismatch, missing validation support, a non-valid
   roll-up, before/after byte mismatch, or undisclosed post-epoch divergence
   invalidates the application. `formalized` remains a row-state/evidence-chain

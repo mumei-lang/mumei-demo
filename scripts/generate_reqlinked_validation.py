@@ -212,10 +212,13 @@ def _ymd2ord_r7_chain_trace_input(lane_dir: Path) -> Path:
     chain head the historical R7 application validated. The R7 after-bytes are
     the exact input state for those pinned artifacts; using the advanced live
     file would make a byte-stable historical artifact falsely appear stale.
+    If the R10 application exists but this byte-state file is absent, returning
+    the missing path makes regeneration fail closed rather than silently
+    rebinding the historical artifact to the advanced live head.
     """
     r10_application = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
     r7_after = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization" / "traceability.after.json"
-    if r10_application.is_file() and r7_after.is_file():
+    if r10_application.is_file():
         return r7_after
     return lane_dir / "agent_traceability.json"
 

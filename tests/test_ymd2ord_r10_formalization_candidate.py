@@ -36,8 +36,11 @@ def copy_evidence_root(tmp_path: Path) -> Path:
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
         "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
         "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
         "proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json",
         "proofs/human-decision-application/ymd2ord-r10-decided/application.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
         "proofs/human-decision-application/ymd2ord-r10-formalization/application.json",
         "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json",
         "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json",
@@ -371,6 +374,63 @@ def test_application_recheck_method_must_pin_application_checker(tmp_path: Path)
     mutate_json(app_path, mutate)
     problems = application_checker.validate_application(root)
     assert any("consumer recheck method" in problem for problem in problems)
+
+
+def test_historical_traceability_binding_is_machine_readable() -> None:
+    app = json.loads((ROOT / application_checker.APPLICATION_PATH).read_text(encoding="utf-8"))
+    binding = app["validation_chain"]["historical_traceability_input_binding"]
+    assert binding["path_semantics"] == "logical_input_name"
+    assert binding["sha256_semantics"] == "exact_validation_time_input_bytes"
+    assert binding["byte_state_resolution"] == "disclosed_formalization_chain_state"
+    assert binding["byte_state_path"] == "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+    assert binding["byte_state_sha256"] == "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+    assert len(binding["affected_validation_artifacts"]) == 2
+    assert "path-only or live-byte interpretation is invalid" in binding["note"]
+
+
+def test_missing_historical_traceability_binding_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        del doc["validation_chain"]["historical_traceability_input_binding"]
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("historical traceability input binding missing" in problem or "validation chain keys differ" in problem for problem in problems)
+
+
+def test_live_byte_interpretation_of_historical_input_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        binding = doc["validation_chain"]["historical_traceability_input_binding"]
+        binding["sha256_semantics"] = "current_logical_path_bytes"
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("sha256 semantics" in problem for problem in problems)
+
+
+def test_historical_byte_state_digest_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        doc["validation_chain"]["historical_traceability_input_binding"]["byte_state_sha256"] = "0" * 64
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("byte-state sha256 mismatch" in problem for problem in problems)
+
+
+def test_historical_byte_state_file_mutation_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    byte_state = root / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+    byte_state.write_bytes(byte_state.read_bytes() + b" ")
+    problems = application_checker.validate_application(root)
+    assert any("byte-state sha256 mismatch" in problem or "do not continue exactly" in problem for problem in problems)
 
 
 def test_validation_rollup_nonvalid_fails_closed(tmp_path: Path) -> None:

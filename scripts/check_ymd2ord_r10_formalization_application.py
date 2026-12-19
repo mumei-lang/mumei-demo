@@ -160,12 +160,96 @@ def _validate_before_after_bytes(root: Path, app: dict, candidate: dict, problem
             _expect(set(diffs) == expected, problems, f"traceability before/after divergence is not exactly the disclosed R10 application: {diffs}")
 
 
+def _validate_historical_traceability_input_binding(root: Path, chain: dict, problems: list[str]) -> None:
+    binding = chain.get("historical_traceability_input_binding")
+    if not isinstance(binding, dict):
+        problems.append("historical traceability input binding missing or malformed")
+        return
+    _expect_exact_keys(
+        binding,
+        {
+            "affected_validation_artifacts", "binding_version", "byte_state_path", "byte_state_resolution",
+            "byte_state_sha256", "chain_continuity", "logical_path", "live_traceability_sha256", "note",
+            "path_semantics", "sha256_semantics",
+        },
+        "historical traceability input binding",
+        problems,
+    )
+    _expect(binding.get("binding_version") == "v0", problems, "historical traceability input binding version mismatch")
+    _expect(binding.get("path_semantics") == "logical_input_name", problems, "historical traceability input path semantics are not explicitly logical")
+    _expect(binding.get("sha256_semantics") == "exact_validation_time_input_bytes", problems, "historical traceability input sha256 semantics are not explicitly validation-time bytes")
+    _expect(binding.get("byte_state_resolution") == "disclosed_formalization_chain_state", problems, "historical traceability byte-state resolution mismatch")
+
+    r7_after_rel = Path("proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json")
+    r10_before_rel = APPLICATION_DIR / "traceability.before.json"
+    r10_after_rel = APPLICATION_DIR / "traceability.after.json"
+    live_rel = Path("scenarios/real_migration_ymd2ord/agent_traceability.json")
+    _expect(binding.get("byte_state_path") == str(r7_after_rel), problems, "historical traceability byte-state path mismatch")
+    _expect(binding.get("logical_path") == str(live_rel), problems, "historical traceability logical path mismatch")
+    continuity = binding.get("chain_continuity")
+    _expect_exact_keys(continuity, {"r7_after_equals_r10_before", "r10_after_equals_live_traceability"}, "historical traceability chain continuity", problems)
+    if isinstance(continuity, dict):
+        _expect(continuity.get("r7_after_equals_r10_before") is True, problems, "historical traceability binding does not assert R7/R10 continuity")
+        _expect(continuity.get("r10_after_equals_live_traceability") is True, problems, "historical traceability binding does not assert R10/live continuity")
+
+    r7_after_path = root / r7_after_rel
+    if not r7_after_path.is_file():
+        problems.append("historical traceability byte-state artifact missing")
+        byte_state = None
+    else:
+        byte_state = r7_after_path.read_bytes()
+    if byte_state is not None:
+        byte_state_sha256 = hashlib.sha256(byte_state).hexdigest()
+        _expect(binding.get("byte_state_sha256") == byte_state_sha256, problems, "historical traceability byte-state sha256 mismatch")
+        r10_before = (root / r10_before_rel).read_bytes()
+        r10_after = (root / r10_after_rel).read_bytes()
+        live = (root / live_rel).read_bytes()
+        _expect(r10_before == byte_state, problems, "historical traceability byte-state does not exactly continue into R10 before bytes")
+        _expect(live == r10_after, problems, "live traceability does not exactly match R10 after bytes")
+        _expect(binding.get("live_traceability_sha256") == hashlib.sha256(live).hexdigest(), problems, "historical traceability live sha256 mismatch")
+    else:
+        byte_state_sha256 = None
+
+    affected = binding.get("affected_validation_artifacts")
+    _expect(isinstance(affected, list) and len(affected) == 2, problems, "historical traceability binding must pin exactly two affected validation artifacts")
+    if isinstance(affected, list):
+        expected_paths = {
+            "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+            "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
+        }
+        seen = set()
+        for index, entry in enumerate(affected):
+            if not isinstance(entry, dict):
+                problems.append(f"historical validation artifact entry {index} malformed")
+                continue
+            _expect_exact_keys(entry, {"path", "sha256", "traceability_input_path", "traceability_input_sha256"}, f"historical validation artifact entry {index}", problems)
+            path = entry.get("path")
+            seen.add(path)
+            artifact_path = root / str(path)
+            if not artifact_path.is_file():
+                problems.append(f"historical validation artifact missing: {path}")
+                continue
+            artifact_bytes = artifact_path.read_bytes()
+            _expect(entry.get("sha256") == hashlib.sha256(artifact_bytes).hexdigest(), problems, f"historical validation artifact sha256 mismatch: {path}")
+            artifact, error = strict_json(artifact_path)
+            if error or artifact is None:
+                problems.append(f"historical validation artifact unreadable: {path}")
+                continue
+            trace_ref = ((artifact.get("validation_provenance") or {}).get("inputs") or {}).get("traceability") or {}
+            _expect(entry.get("traceability_input_path") == trace_ref.get("path") == str(live_rel), problems, f"historical validation artifact traceability logical path mismatch: {path}")
+            _expect(byte_state_sha256 is not None and entry.get("traceability_input_sha256") == trace_ref.get("sha256") == byte_state_sha256, problems, f"historical validation artifact traceability digest does not pin the disclosed byte-state bytes: {path}")
+        _expect(seen == expected_paths, problems, "historical traceability binding affected artifact set mismatch")
+
+    note = str(binding.get("note", ""))
+    _expect("logical traceability input" in note and "exact validation-time input bytes" in note and "path-only or live-byte interpretation is invalid" in note, problems, "historical traceability input binding note does not exclude path-only/live-byte interpretation")
+
+
 def _validate_validation_chain(root: Path, app: dict, problems: list[str]) -> None:
     chain = app.get("validation_chain")
     if not isinstance(chain, dict):
         problems.append("validation chain missing or malformed")
         return
-    _expect_exact_keys(chain, {"scope_rule", "candidate_artifact", "dependency_contract", "dependency_proof_certificate", "boundary_contract", "boundary_proof_certificate", "consumer_recheck"}, "validation chain", problems)
+    _expect_exact_keys(chain, {"scope_rule", "candidate_artifact", "dependency_contract", "dependency_proof_certificate", "boundary_contract", "boundary_proof_certificate", "consumer_recheck", "historical_traceability_input_binding"}, "validation chain", problems)
     scope_rule = str(chain.get("scope_rule", ""))
     _expect("consumed packet schema has no linked_clauses member" in scope_rule and "historical bytes are immutable" in scope_rule and "candidate-scoped" in scope_rule, problems, "validation chain does not disclose the scoped packet-linkage deviation")
     artifact_ref = chain.get("candidate_artifact")
@@ -179,6 +263,7 @@ def _validate_validation_chain(root: Path, app: dict, problems: list[str]) -> No
     _check_reference_bytes(root, problems, chain.get("dependency_proof_certificate"), DEPENDENCY_CERT_PATH, "validation dependency proof certificate")
     _check_reference_bytes(root, problems, chain.get("boundary_contract"), CONTRACT_PATH, "validation boundary contract")
     _check_reference_bytes(root, problems, chain.get("boundary_proof_certificate"), CERT_PATH, "validation boundary proof certificate")
+    _validate_historical_traceability_input_binding(root, chain, problems)
 
     consumer_recheck = chain.get("consumer_recheck")
     if not isinstance(consumer_recheck, dict):

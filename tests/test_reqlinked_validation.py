@@ -11,6 +11,7 @@ committed artifacts themselves are never mutated.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import sys
@@ -242,6 +243,43 @@ def test_ymd2ord_historical_validation_input_is_exact_disclosed_chain_state():
     live = LANES["ymd2ord"]["dir"] / "agent_traceability.json"
     assert live.read_bytes() == R10_TRACE_AFTER.read_bytes()
     assert validation_trace_input_path("ymd2ord") == R7_TRACE_AFTER
+
+    app = load(R10_APPLICATION)
+    binding = app["validation_chain"]["historical_traceability_input_binding"]
+    historical_sha256 = hashlib.sha256(R7_TRACE_AFTER.read_bytes()).hexdigest()
+    assert binding["path_semantics"] == "logical_input_name"
+    assert binding["sha256_semantics"] == "exact_validation_time_input_bytes"
+    assert binding["byte_state_sha256"] == historical_sha256
+    affected = {entry["path"]: entry for entry in binding["affected_validation_artifacts"]}
+    primary = LANES["ymd2ord"]["reqlinked"]
+    adjacent = "spec_validation_r7_adjacent_reqlinked.json"
+    for artifact_name in (primary, adjacent):
+        artifact_rel = f"scenarios/real_migration_ymd2ord/{artifact_name}"
+        artifact = LANES["ymd2ord"]["dir"] / artifact_name
+        assert artifact_rel in affected
+        assert affected[artifact_rel]["sha256"] == hashlib.sha256(artifact.read_bytes()).hexdigest()
+        trace_ref = load(artifact)["validation_provenance"]["inputs"]["traceability"]
+        assert trace_ref["path"] == "scenarios/real_migration_ymd2ord/agent_traceability.json"
+        assert trace_ref["sha256"] == historical_sha256
+
+
+def test_missing_historical_byte_state_does_not_rebind_regeneration_to_live(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("reqlinked_generator_for_chain_state_test", ROOT / "scripts" / "generate_reqlinked_validation.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    r10_application = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json"
+    r10_application.parent.mkdir(parents=True)
+    r10_application.write_text("{}\n")
+    lane_dir = tmp_path / "scenarios/real_migration_ymd2ord"
+    lane_dir.mkdir(parents=True)
+    live = lane_dir / "agent_traceability.json"
+    live.write_text("{}\n")
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    resolved = module._ymd2ord_r7_chain_trace_input(lane_dir)
+    assert resolved == tmp_path / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+    assert resolved != live
+    assert not resolved.is_file(), "the missing byte-state path must surface as a read failure instead of silently using live bytes"
 
 
 # --- provenance honesty ------------------------------------------------------
