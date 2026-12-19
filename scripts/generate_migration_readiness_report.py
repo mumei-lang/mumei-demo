@@ -60,6 +60,7 @@ import re
 import sys
 from pathlib import Path
 
+from check_ymd2ord_r10_formalization_application import APPLICATION_SCHEMA as R10_APPLICATION_SCHEMA
 from run_decision_rehearsal import is_open_row, recorded_accept_decision
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -435,7 +436,7 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
                     application_doc = None
                 historical_chain_pin = (
                     isinstance(application_doc, dict)
-                    and application_doc.get("schema") == "mumei-demo.ymd2ord-r10-formalization-application/v0"
+                    and application_doc.get("schema") == R10_APPLICATION_SCHEMA
                     and _sha256(r7_after) == trace_pin
                     and r10_before.read_bytes() == r7_after.read_bytes()
                     and live_trace.read_bytes() == r10_after.read_bytes()
