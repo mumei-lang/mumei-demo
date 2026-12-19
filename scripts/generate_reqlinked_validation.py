@@ -127,6 +127,14 @@ R10_BOOL_BOUNDARY = {
         "candidate-scoped validation of the unapplied R10 bool-boundary contract — "
         "internal-consistency evidence only, never live linkage, approval, host type-dispatch equivalence, or adequacy"
     ),
+    "pack_entry_extra": {
+        "adoption_evidence": False,
+        "producer_note": (
+            "Candidate-scoped validation evidence for the unapplied R10 boundary contract. "
+            "It does not apply live row linkage or promotion and is never adoption, approval, "
+            "adequacy, host type-dispatch equivalence, or production-acceptance evidence."
+        ),
+    },
 }
 
 
@@ -460,7 +468,16 @@ def _validate_output(doc: dict, agent_repo: Path) -> list[str]:
         sys.path.remove(str(agent_repo))
 
 
-def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: str, note: str, *, after_id: str | None = None) -> None:
+def _update_pack(
+    pack_path: Path,
+    artifact_id: str,
+    artifact_rel: str,
+    digest: str,
+    note: str,
+    *,
+    after_id: str | None = None,
+    extra_fields: dict | None = None,
+) -> None:
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
     original_id = after_id or artifact_id.replace("_reqlinked", "")
     original_entry = next((a for a in pack["artifacts"] if a["id"] == original_id), None)
@@ -474,6 +491,8 @@ def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: s
         "producer_classification": "content_identity",
         "producer_metadata_note": note,
     }
+    if extra_fields:
+        entry.update(extra_fields)
     artifacts = [a for a in pack["artifacts"] if a["id"] != artifact_id]
     insert_at = artifacts.index(original_entry) + 1
     artifacts.insert(insert_at, entry)
@@ -734,6 +753,7 @@ def generate_r10_bool_boundary(agent_repo: Path, mumei_bin: str, check: bool) ->
         digest,
         R10_BOOL_BOUNDARY["pack_metadata_note"],
         after_id=R10_BOOL_BOUNDARY["after_pack_artifact_id"],
+        extra_fields=R10_BOOL_BOUNDARY["pack_entry_extra"],
     )
     return []
 

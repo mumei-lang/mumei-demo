@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_ymd2ord_r10_formalization_candidate as checker  # noqa: E402
+import generate_reqlinked_validation as reqlinked  # noqa: E402
 
 FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
 CANDIDATE = FIXTURE / "r10_formalization_candidate.json"
@@ -104,6 +105,7 @@ def test_evidence_pack_marks_unapplied_candidate_as_non_adoption_evidence() -> N
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     entries = {artifact["id"]: artifact for artifact in pack["artifacts"]}
     for artifact_id in (
+        "spec_validation_r10_bool_boundary_candidate",
         "r10_bool_boundary_contract",
         "r10_formalization_candidate",
         "r10_bool_boundary_proof_certificate",
@@ -112,6 +114,30 @@ def test_evidence_pack_marks_unapplied_candidate_as_non_adoption_evidence() -> N
         assert entry["adoption_evidence"] is False
         assert "/mumei/bool_boundary" not in entry["path"]
         assert "never" in entry["producer_note"].lower()
+
+
+def test_r10_validation_pack_regeneration_preserves_non_adoption_metadata(tmp_path: Path) -> None:
+    pack_path = tmp_path / "pack.json"
+    original_id = reqlinked.R10_BOOL_BOUNDARY["after_pack_artifact_id"]
+    pack_path.write_text(json.dumps({"artifacts": [{"id": original_id}]}), encoding="utf-8")
+    extra = reqlinked.R10_BOOL_BOUNDARY["pack_entry_extra"]
+    assert extra["adoption_evidence"] is False
+
+    reqlinked._update_pack(
+        pack_path,
+        reqlinked.R10_BOOL_BOUNDARY["pack_artifact_id"],
+        "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+        "0" * 64,
+        reqlinked.R10_BOOL_BOUNDARY["pack_metadata_note"],
+        after_id=original_id,
+        extra_fields=extra,
+    )
+
+    regenerated = json.loads(pack_path.read_text(encoding="utf-8"))
+    entry = next(item for item in regenerated["artifacts"] if item["id"] == reqlinked.R10_BOOL_BOUNDARY["pack_artifact_id"])
+    assert entry["adoption_evidence"] is False
+    assert "never adoption" in entry["producer_note"].lower()
+    assert "unapplied" in entry["producer_note"].lower()
 
 
 def test_linked_clauses_exactly_match_contract_source() -> None:
