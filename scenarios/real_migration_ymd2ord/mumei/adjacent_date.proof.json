@@ -1,0 +1,158 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-19T17:20:31Z",
+  "mumei_version": "0.7.6",
+  "z3_version": "4.14.1",
+  "file": "adjacent_date.mm",
+  "atoms": [
+    {
+      "name": "adjacent_epoch_day",
+      "z3_check_result": "unsat",
+      "content_hash": "49740e220231c9884d105145544950aed024cde83b490abcbdd27fd23ac9b143",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "adjacent_date.mm"
+        },
+        "traceability_hash": "f80aab82a3c105e91a886e315fed6ae10231a7cb392be799cec5468b5fba47ca",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "f152d8d287e3ab89860009d11b07ef33391451af4a97d8e0192b5a3a54f07867",
+      "dependencies": [
+        "ymd2ord_epoch_day"
+      ],
+      "dependency_hashes": {
+        "atom:ordinal::ymd2ord_epoch_day": "a4ecfdf7ed5053cbc6a0d1525f49577289ffaeb29f4bb6c36cbfadcc432d22bc"
+      },
+      "effects": [],
+      "requires": "year_a >= 1970 && year_a <= 9999 && month_a >= 1 && month_a <= 12 && year_b >= 1970 && year_b <= 9999 && month_b >= 1 && month_b <= 12 && day_a >= 1 &&((month_a == 1 || month_a == 3 || month_a == 5 || month_a == 7 || month_a == 8 || month_a == 10 || month_a == 12) => day_a <= 31) &&((month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11) => day_a <= 30) &&(month_a == 2 =>(day_a <= 28 ||(day_a == 29 && year_a % 4 == 0 &&(year_a % 100 != 0 || year_a % 400 == 0)))) && day_b >= 1 &&((month_b == 1 || month_b == 3 || month_b == 5 || month_b == 7 || month_b == 8 || month_b == 10 || month_b == 12) => day_b <= 31) &&((month_b == 4 || month_b == 6 || month_b == 9 || month_b == 11) => day_b <= 30) &&(month_b == 2 =>(day_b <= 28 ||(day_b == 29 && year_b % 4 == 0 &&(year_b % 100 != 0 || year_b % 400 == 0)))) &&((year_b == year_a && month_b == month_a && day_b == day_a + 1) ||(year_b == year_a && month_b == month_a + 1 && day_b == 1 && day_a ==(if month_a == 2 { if year_a % 4 == 0 &&(year_a % 100 != 0 || year_a % 400 == 0) { 29} else { 28}} else if month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11 { 30} else { 31})) ||(year_b == year_a + 1 && month_a == 12 && day_a == 31 && month_b == 1 && day_b == 1))",
+      "ensures": "result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1",
+      "forall_constraints": [],
+      "body_expr": "{ ordinal.ymd2ord_epoch_day(year_b, month_b, day_b) }",
+      "body_summary": "{ ordinal.ymd2ord_epoch_day(year_b, month_b, day_b) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "day_a": "day_a",
+        "day_b": "day_b",
+        "month_a": "month_a",
+        "month_b": "month_b",
+        "result": "result",
+        "year_a": "year_a",
+        "year_b": "year_b"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "year_a",
+            "lean_name": "year_a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "month_a",
+            "lean_name": "month_a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "day_a",
+            "lean_name": "day_a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "year_b",
+            "lean_name": "year_b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "month_b",
+            "lean_name": "month_b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "day_b",
+            "lean_name": "day_b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(year_a >= 1970 && year_a <= 9999 && month_a >= 1 && month_a <= 12 && year_b >= 1970 && year_b <= 9999 && month_b >= 1 && month_b <= 12 && day_a >= 1 &&((month_a == 1 || month_a == 3 || month_a == 5 || month_a == 7 || month_a == 8 || month_a == 10 || month_a == 12) => day_a <= 31) &&((month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11) => day_a <= 30) &&(month_a == 2 =>(day_a <= 28 ||(day_a == 29 && year_a % 4 == 0 &&(year_a % 100 != 0 || year_a % 400 == 0)))) && day_b >= 1 &&((month_b == 1 || month_b == 3 || month_b == 5 || month_b == 7 || month_b == 8 || month_b == 10 || month_b == 12) => day_b <= 31) &&((month_b == 4 || month_b == 6 || month_b == 9 || month_b == 11) => day_b <= 30) &&(month_b == 2 =>(day_b <= 28 ||(day_b == 29 && year_b % 4 == 0 &&(year_b % 100 != 0 || year_b % 400 == 0)))) &&((year_b == year_a && month_b == month_a && day_b == day_a + 1) ||(year_b == year_a && month_b == month_a + 1 && day_b == 1 && day_a ==(if month_a == 2 { if year_a % 4 == 0 &&(year_a % 100 != 0 || year_a % 400 == 0) { 29} else { 28}} else if month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11 { 30} else { 31})) ||(year_b == year_a + 1 && month_a == 12 && day_a == 31 && month_b == 1 && day_b == 1))) -> (result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1)",
+        "provenance_span": {
+          "file": "adjacent_date.mm",
+          "line": 3,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e741b16d04a8a62c1c80fe1cfaa6f19e50a14bf31177c865c5c36a22c46bdd33",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-19T17:20:31Z"
+      }
+    }
+  ],
+  "certificate_hash": "701039bdd7cbd4f0af49e1044c11dcf5292ea03bcd9d79892e545fb9271466e0",
+  "all_verified": true,
+  "verifier_policy_version": 79,
+  "core_build_identity": {
+    "git_commit": "2bc2af22578b8445b4141db2a577631df50261dc",
+    "build_profile": "debug",
+    "target_triple": "x86_64-unknown-linux-gnu"
+  },
+  "std_tree_digest": "187356684779e5826426a6c8bc427e244c10366c43da793f47decd9732dcaeb1"
+}

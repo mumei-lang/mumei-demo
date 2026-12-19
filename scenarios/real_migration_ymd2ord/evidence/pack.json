@@ -144,9 +144,37 @@
       "sha256": "5567536bf9ba2aec14fa8c721727b261a94721279b99d56121758656a0ab282f"
     },
     {
+      "id": "r7_adjacent_contract",
+      "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.mm",
+      "sha256": "b59c1f8e6b8405563f28252595be4d778a085437fa93fe0b7622aa500dadd93b",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "additive bounded-model two-input adjacent-date contract bytes \u2014 never host semantic-equivalence or production-acceptance evidence"
+    },
+    {
+      "id": "r7_formalization_candidate",
+      "path": "scenarios/real_migration_ymd2ord/r7_formalization_candidate.json",
+      "sha256": "224687141fe12c1c4671c28f6cd7824dfb20ea773a2f0d1dd0b76be1a19a6e1e",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "role": "formalization_candidate",
+      "adoption_evidence": false,
+      "producer_note": "Unapplied R7 formalization candidate digest-binding the consumed decision packet, exact proposed linked clauses, sources, and certificate bytes. It does not apply the live row-state transition and is never approval, adequacy, or host-equivalence evidence."
+    },
+    {
+      "id": "r7_adjacent_proof_certificate",
+      "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
+      "sha256": "58ceae8056400b36877f267a0491b01a07f84cefdbe68fdb9a7affc19dfe7658",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "role": "proof_certificate",
+      "adoption_evidence": false,
+      "producer_note": "Z3 proof certificate bytes for adjacent_epoch_day; certificate identity is pinned, validity is re-verified consumer-side when a binary is available. Never host semantic-equivalence evidence."
+    },
+    {
       "id": "readiness_report",
       "path": "scenarios/real_migration_ymd2ord/readiness_report.json",
-      "sha256": "5f803adb1a44cbccdf6c5441689f60db8c5d2a22e9a8106a3e3b9399e16d9b79",
+      "sha256": "2c89e4ee02fb5d055669642cf034c1b1fa66dd062ae84ab3fbc0107294539787",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
       "producer_metadata_note": "deterministic readiness packaging over digest-pinned lane evidence \u2014 ready_for_human_review is reviewer-ready packaging only, never approval/correctness/adequacy; open business decisions stay visible"

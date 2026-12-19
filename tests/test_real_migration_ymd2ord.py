@@ -192,6 +192,7 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
         "producer_edge_metadata.py", "evidence_edges.py", "run_decision_rehearsal.py",
         "validate_decision_record.py", "narrow_domain.py", "reformulate.py",
         "apply_ingested_decision.py", "ingest_human_decision.py",
+        "check_ymd2ord_r7_formalization_candidate.py",
     ):
         shutil.copy2(ROOT / "scripts" / dependency, root / "scripts" / dependency)
     producer = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
@@ -230,6 +231,8 @@ def test_consumer_recheck_passes_and_separates_established_from_gaps():
     assert "mumei_verification" in edge_names
     assert edge_names["mutation_controls"]["edge_class"] == "finite_observation"
     assert edge_names["mutation_controls"]["status"] in {"established", "not_established"}
+    assert edge_names["r7_formalization_candidate_validation"]["status"] == "established"
+    assert "unapplied candidate only" in edge_names["r7_formalization_candidate_validation"]["detail"]
     gaps = {gap["name"] for gap in report["edges_not_established"]}
     assert "host_semantic_equivalence" in gaps
     assert "business_domain_adequacy" in gaps
@@ -270,7 +273,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 17  # R7 and R10 packets were consumed
+    assert len(pack["artifacts"]) == 20  # R7 candidate artifacts are additive; R7 and R10 packets were consumed
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]

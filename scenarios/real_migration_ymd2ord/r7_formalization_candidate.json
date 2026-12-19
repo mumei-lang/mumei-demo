@@ -1,0 +1,98 @@
+{
+  "schema": "mumei-demo.ymd2ord-r7-formalization-candidate/v0",
+  "candidate_id": "ymd2ord-r7-adjacent-epoch-day",
+  "created_at": "2026-12-19T17:20:31Z",
+  "lane": "real_migration_ymd2ord",
+  "requirement_id": "R7",
+  "traceability_requirement_id": "REQ-R7",
+  "requirement_text": "adjacent valid dates differ by one epoch day",
+  "state": "candidate_unapplied",
+  "application_boundary": {
+    "path": "proofs/human-decision-application/ymd2ord-r7-decided/application.json",
+    "sha256": "fd4c2ed8626dbcf4fa9b7a70c2482688281735f77fa3e4bdffc70f4c56f1c726",
+    "row_status_after_accept": "unformalized",
+    "note": "This artifact is only the formalization candidate. Applying the R7 row-state transition to formalized is reserved for a separate decision-application PR."
+  },
+  "packet": {
+    "path": "proofs/human-decision-application/ymd2ord-r7-decided/decision-packet.consumed.json",
+    "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
+    "schema": "mumei-demo.human-decision-packet/v0",
+    "formalization_state_at_decision": "absent",
+    "linked_clauses_boundary": "The consumed packet schema has no linked_clauses member and its historical bytes are immutable. live traceability linked_clauses intentionally remain empty until the separate decision-application PR because the canonical requirement-linked validation artifact currently validates only ymd2ord.mm, while adjacent_epoch_day lives in the separate importing adjacent_date.mm; the post-epoch hidden-edit validator also has no disclosed linkage-amendment lane. The exact future linked_clauses therefore live in proposed_traceability_row, digest-bound to the consumed packet, and the separate decision-application PR must apply them together with validation-chain support rather than silently editing live traceability."
+  },
+  "proposed_traceability_row": {
+    "requirement_id": "REQ-R7",
+    "status": "formalized",
+    "extracted_text": "adjacent valid dates differ by one epoch day",
+    "linked_clauses": [
+      {
+        "atom": "adjacent_epoch_day",
+        "clause_type": "requires",
+        "clause_text": "year_a >= 1970 && year_a <= 9999 && month_a >= 1 && month_a <= 12 && year_b >= 1970 && year_b <= 9999 && month_b >= 1 && month_b <= 12 && day_a >= 1 && ((month_a == 1 || month_a == 3 || month_a == 5 || month_a == 7 || month_a == 8 || month_a == 10 || month_a == 12) => day_a <= 31) && ((month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11) => day_a <= 30) && (month_a == 2 => (day_a <= 28 || (day_a == 29 && year_a % 4 == 0 && (year_a % 100 != 0 || year_a % 400 == 0)))) && day_b >= 1 && ((month_b == 1 || month_b == 3 || month_b == 5 || month_b == 7 || month_b == 8 || month_b == 10 || month_b == 12) => day_b <= 31) && ((month_b == 4 || month_b == 6 || month_b == 9 || month_b == 11) => day_b <= 30) && (month_b == 2 => (day_b <= 28 || (day_b == 29 && year_b % 4 == 0 && (year_b % 100 != 0 || year_b % 400 == 0)))) && ((year_b == year_a && month_b == month_a && day_b == day_a + 1) || (year_b == year_a && month_b == month_a + 1 && day_b == 1 && day_a == (if month_a == 2 { if year_a % 4 == 0 && (year_a % 100 != 0 || year_a % 400 == 0) { 29 } else { 28 } } else if month_a == 4 || month_a == 6 || month_a == 9 || month_a == 11 { 30 } else { 31 })) || (year_b == year_a + 1 && month_a == 12 && day_a == 31 && month_b == 1 && day_b == 1))",
+        "role": "bounded_two_date_domain_and_calendar_adjacency"
+      },
+      {
+        "atom": "adjacent_epoch_day",
+        "clause_type": "ensures",
+        "clause_text": "result == ordinal.ymd2ord_epoch_day(year_a, month_a, day_a) + 1",
+        "role": "two_input_epoch_day_difference_is_one"
+      }
+    ],
+    "approval": {
+      "state": "unreviewed"
+    },
+    "rationale": "The adjacent-date atom makes the two-input relation explicit: calendar adjacency is defined in the requires clause without subtracting ordinal outputs, and the ensures clause equates the second ordinal result with the first plus one. This is a proposed traceability row only until the separate decision application lands."
+  },
+  "formal_artifacts": {
+    "contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.mm",
+      "sha256": "b59c1f8e6b8405563f28252595be4d778a085437fa93fe0b7622aa500dadd93b"
+    },
+    "dependency_contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+    },
+    "proof_certificate": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/adjacent_date.proof.json",
+      "sha256": "58ceae8056400b36877f267a0491b01a07f84cefdbe68fdb9a7affc19dfe7658",
+      "certificate_hash": "701039bdd7cbd4f0af49e1044c11dcf5292ea03bcd9d79892e545fb9271466e0"
+    }
+  },
+  "verification": {
+    "method": "mumei verify --proof-cert; consumer rechecks adjacent and R4 dependency certificates with mumei verify-cert",
+    "evidence_class": "solver_symbolic_contract_verification",
+    "status": "verified",
+    "atom": "adjacent_epoch_day",
+    "proof_hash": "f152d8d287e3ab89860009d11b07ef33391451af4a97d8e0192b5a3a54f07867",
+    "z3_check_result": "unsat",
+    "dependency_hashes": {
+      "atom:ordinal::ymd2ord_epoch_day": "a4ecfdf7ed5053cbc6a0d1525f49577289ffaeb29f4bb6c36cbfadcc432d22bc"
+    },
+    "boundary": "The certificate records a symbolic solver verification of the bounded Mumei model and its exact dependency hashes. Finite input observations and hash equality are not the formalization basis. This evidence does not establish host datetime equivalence, implementation approval, business adequacy, production acceptance, or correctness outside the stated bounded model.",
+    "r4_evidence_connection": {
+      "requirement_id": "R4",
+      "traceability_requirement_id": "REQ-R4",
+      "dependency_atom": "ordinal.ymd2ord_epoch_day",
+      "dependency_contract_sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+      "dependency_proof_certificate": {
+        "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+        "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf",
+        "certificate_hash": "13dae4559caec709c51e6f9fb0c25444d7bb3538b1f76b5bfae60a0a73aa2955",
+        "atom_proof_hash": "11477be9fb56374a9aae89e4141fa45017ac05fac7a76d2b79c12fb470856a05",
+        "atom_status": "verified",
+        "atom_z3_check_result": "unsat",
+        "mumei_version": "0.7.3",
+        "verifier_policy_version": 66
+      },
+      "dependency_hash_in_adjacent_certificate": "a4ecfdf7ed5053cbc6a0d1525f49577289ffaeb29f4bb6c36cbfadcc432d22bc",
+      "boundary": "R4 evidence establishes the imported ordinal contract inside the bounded model; it does not by itself prove adjacency, approval, host equivalence, or production acceptance. The dependency certificate is an existing mumei v0.7.3 / verifier-policy-66 artifact with less precise generation provenance than the regenerated adjacent certificate; consumers recheck it rather than treating its age as either invalidity or upgraded proof."
+    }
+  },
+  "non_goals": [
+    "applying the R7 requirements row-state transition to formalized",
+    "applying live traceability linked_clauses before the validation chain can validate adjacent_epoch_day",
+    "host datetime equivalence or production acceptance",
+    "finite-input observation as the formalization basis",
+    "execution of counterexample-like or LLM-generated free text"
+  ]
+}

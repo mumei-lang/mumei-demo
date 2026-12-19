@@ -99,6 +99,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.ymd2ord-evidence-pack/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
     "mumei-demo.ymd2ord-agent-spec-quality/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
     "mumei-demo.ymd2ord-mutation-controls/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
+    "mumei-demo.ymd2ord-r7-formalization-candidate/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
     "mumei-demo.easter3-mutation-controls/v0": "docs/schemas/ymd2ord-evidence-family-v0.md",
     "mumei-demo.requirement-traceability-slice/v0": "docs/schemas/requirement-traceability-slice-v0.md",
     "mumei-demo.replacement-recheck-classification/v1": "docs/schemas/replacement-recheck-family.md",

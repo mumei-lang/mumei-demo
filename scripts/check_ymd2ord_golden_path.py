@@ -162,6 +162,9 @@ EXPECTED_PRODUCER_CLASSES = {
     "spec_refinement_candidates": "content_identity",
     "readiness_report": "content_identity",
     "proof_certificate": "content_identity",
+    "r7_adjacent_contract": "content_identity",
+    "r7_formalization_candidate": "content_identity",
+    "r7_adjacent_proof_certificate": "content_identity",
     "vacuity_witnesses": "finite_observation",
 }
 

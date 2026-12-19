@@ -622,6 +622,48 @@ def validate_decision_chain_extension(root: Path) -> dict:
             "detail": f"post-epoch divergence is exactly the recorded R11 narrow_domain decision application{later_accepts} — no hidden edits; internal consistency only, never approval/correctness/adequacy"}
 
 
+def validate_r7_formalization_candidate(root: Path) -> dict:
+    """Consumer re-check of the unapplied R7 formalization candidate.
+
+    The candidate is additive evidence only: exact clause/digest binding and,
+    when a verifier binary is available, certificate re-checking. It never
+    applies the live row-state transition and never upgrades the result to
+    approval, host equivalence, or production acceptance.
+    """
+    name = "r7_formalization_candidate_validation"
+    edge_class = "finite_observation"
+    checker_path = root / "scripts" / "check_ymd2ord_r7_formalization_candidate.py"
+    if not checker_path.is_file():
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": "candidate consumer checker missing"}
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ymd2ord_r7_candidate_checker", checker_path)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        problems = module.validate_candidate(root)
+    except (OSError, ImportError, AttributeError, AssertionError) as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": f"candidate validation could not run: {type(exc).__name__}"}
+    if problems:
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": "; ".join(problems)[:500]}
+    binary = find_mumei(root)
+    certificate = "certificate not reran — no mumei binary available"
+    if binary is not None:
+        ok, detail = module.recheck_certificate(root, binary)
+        certificate = detail
+        if not ok:
+            return {"name": name, "edge_class": edge_class, "status": "failed", "detail": detail}
+    return {
+        "name": name,
+        "edge_class": edge_class,
+        "status": "established",
+        "detail": "candidate digest/clause/packet bindings validated; " + certificate + "; unapplied candidate only, never approval or host equivalence",
+    }
+
+
 def verify_certificate(root: Path) -> dict:
     """Consumer re-check of the pinned proof certificate: structural integrity
     plus, when a binary is available, independent regeneration whose semantic
@@ -806,6 +848,10 @@ def recheck(root: Path = ROOT) -> dict:
     if chain_extension["status"] == "failed":
         errors.append("decision-application chain-extension validation failed")
 
+    r7_candidate = validate_r7_formalization_candidate(root)
+    if r7_candidate["status"] == "failed":
+        errors.append("R7 formalization-candidate re-check failed")
+
     certificate = verify_certificate(root)
     if certificate["status"] == "failed":
         errors.append("consumer proof-certificate re-check failed")
@@ -841,7 +887,7 @@ def recheck(root: Path = ROOT) -> dict:
             "detail": "the contract deliberately excludes invalid dates rather than claiming host behavior for them",
         },
     ]
-    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement, chain_extension, certificate, vacuity]
+    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement, chain_extension, r7_candidate, certificate, vacuity]
     return {
         "schema": SCHEMA,
         "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
