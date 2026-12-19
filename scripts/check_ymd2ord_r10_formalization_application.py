@@ -188,7 +188,7 @@ def _validate_validation_chain(root: Path, app: dict, problems: list[str]) -> No
         method = str(consumer_recheck.get("method", ""))
         certificate_recheck = str(consumer_recheck.get("certificate_recheck", ""))
         boundary = str(consumer_recheck.get("boundary", ""))
-        _expect("check_ymd2ord_r10_formalization_candidate.py" in method and "verify_ymd2ord_evidence.py" in method and "read-only" in method, problems, "consumer recheck method does not pin the read-only application and hidden-edit validators")
+        _expect("check_ymd2ord_r10_formalization_candidate.py" in method and "check_ymd2ord_r10_formalization_application.py" in method and "verify_ymd2ord_evidence.py" in method and "read-only" in method, problems, "consumer recheck method does not pin the read-only candidate, application, and hidden-edit validators")
         _expect("verify-cert bool_boundary.proof.json bool_boundary.mm" in certificate_recheck and "verify-cert ymd2ord.proof.json ymd2ord.mm" in certificate_recheck, problems, "consumer recheck method does not pin both certificate rechecks")
         _expect("never approval" in boundary and "production acceptance" in boundary and "host Python type-dispatch equivalence" in boundary, problems, "consumer recheck boundary is incomplete")
 

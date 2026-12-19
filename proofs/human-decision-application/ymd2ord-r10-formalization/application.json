@@ -135,7 +135,7 @@
     "consumer_recheck": {
       "boundary": "consumer recheck establishes only read-only internal evidence-chain consistency for the pinned bytes; it is never approval, correctness, production acceptance, host-language equivalence, host Python type-dispatch equivalence, or business adequacy",
       "certificate_recheck": "mumei verify-cert bool_boundary.proof.json bool_boundary.mm and mumei verify-cert ymd2ord.proof.json ymd2ord.mm in a temporary copy, requiring all_verified with the pinned solver outcomes",
-      "method": "python3 scripts/check_ymd2ord_r10_formalization_candidate.py validates exact candidate/application correspondence, digest pins, schema/source identity, candidate-scoped validation roll-up, reconstruction provenance, and boundary text; python3 scripts/verify_ymd2ord_evidence.py replays the decision-application chain read-only and reruns the hidden-edit validation lane"
+      "method": "python3 scripts/check_ymd2ord_r10_formalization_candidate.py revalidates the merged candidate artifact digest/content, certificate pins, candidate-scoped validation roll-up, and exact live clause correspondence; python3 scripts/check_ymd2ord_r10_formalization_application.py validates the closed application evidence shape, exact before/after bytes, atomicity boundary, validation-chain pins, and this recheck method; python3 scripts/verify_ymd2ord_evidence.py replays the decision-application chain read-only and reruns the hidden-edit validation lane"
     },
     "dependency_contract": {
       "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",

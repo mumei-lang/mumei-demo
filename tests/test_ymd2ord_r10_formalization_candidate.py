@@ -359,6 +359,20 @@ def test_application_rehearsal_gate_evidence_claim_is_required(tmp_path: Path) -
     assert any("rehearsal gate" in problem for problem in problems)
 
 
+def test_application_recheck_method_must_pin_application_checker(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        doc["validation_chain"]["consumer_recheck"]["method"] = doc["validation_chain"]["consumer_recheck"]["method"].replace(
+            "python3 scripts/check_ymd2ord_r10_formalization_application.py validates the closed application evidence shape, exact before/after bytes, atomicity boundary, validation-chain pins, and this recheck method; ", ""
+        )
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("consumer recheck method" in problem for problem in problems)
+
+
 def test_validation_rollup_nonvalid_fails_closed(tmp_path: Path) -> None:
     root = copy_evidence_root(tmp_path)
 

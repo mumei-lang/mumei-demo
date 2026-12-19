@@ -40,7 +40,7 @@ producer cooperation.
 
 | artifact | sha256 |
 |---|---|
-| `proofs/human-decision-application/ymd2ord-r10-formalization/application.json` | `7e352b803547c1c6385191022b3ef1b6a9dc87b70d3aa973d759f038efcffe01` |
+| `proofs/human-decision-application/ymd2ord-r10-formalization/application.json` | `8325a485a7d4e0cb19c1a152f755a71b6db2151f3cfd115ceab8a78b13757d67` |
 | `proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json` | `e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf` |
 | `proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json` | `459d78cc1914098545bd6fded902411093003ceb70b0235e82e163ee8707e80b` |
 | `proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json` | `98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d` |
