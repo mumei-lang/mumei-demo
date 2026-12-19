@@ -7,7 +7,8 @@ repos:
         # Hash-recorded artifacts (proofs/, reports/) and the planted-defect
         # corpus (specimens/) must never be rewritten: a whitespace change
         # after hashing invalidates verification. Lane C evidence
-        # (vendored runner logs and audit artifacts) is digest-pinned too.
+        # (vendored runner logs and audit artifacts) and generated proof
+        # certificates are digest-pinned too.
         exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-|prompt-round3/)|docs/evidence/2026-12-13-contract-bench-round4/(analysis/)?measurement/preflight/response-body\.bin$|scenarios/[^/]+/mumei/[^/]*\.proof\.json)'
       - id: trailing-whitespace
         exclude: '^(proofs/|specimens/|reports/|docs/analysis/evidence/(lane-c-|prompt-round3/)|docs/evidence/2026-12-13-contract-bench-round4/(analysis/)?measurement/preflight/response-body\.bin$|scenarios/[^/]+/mumei/[^/]*\.proof\.json)'

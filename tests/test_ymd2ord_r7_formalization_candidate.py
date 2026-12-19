@@ -249,6 +249,8 @@ def test_r4_evidence_connection_binds_imported_ordinal_contract() -> None:
     assert connection["dependency_proof_certificate"]["sha256"] == checker.sha256(dependency_cert_path)
     assert connection["dependency_proof_certificate"]["certificate_hash"] == dependency_cert["certificate_hash"]
     assert connection["dependency_proof_certificate"]["atom_proof_hash"] == dependency_atom["proof_hash"]
+    assert connection["dependency_proof_certificate"]["mumei_version"] == dependency_cert["mumei_version"]
+    assert connection["dependency_proof_certificate"]["verifier_policy_version"] == dependency_cert["verifier_policy_version"]
     assert connection["dependency_hash_in_adjacent_certificate"] == candidate["verification"]["dependency_hashes"]["atom:ordinal::ymd2ord_epoch_day"]
     assert "does not by itself prove adjacency" in connection["boundary"]
 
@@ -261,3 +263,42 @@ def test_r4_dependency_hash_mutation_fails_closed(tmp_path: Path) -> None:
 
     mutate_candidate(root, mutate)
     assert any("R4 dependency atom proof hash mismatch" in problem for problem in checker.validate_candidate(root))
+
+
+def test_malformed_verification_shape_fails_closed_without_exception(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["verification"]["dependency_hashes"] = "not-an-object"
+
+    mutate_candidate(root, mutate)
+    problems = checker.validate_candidate(root)
+    assert problems
+    assert any("candidate validation error" in problem or "adjacent dependency hash mismatch" in problem for problem in problems)
+
+
+def test_certificate_recheck_missing_binary_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    ok, detail = checker.recheck_certificate(root, str(tmp_path / "missing-mumei"))
+    assert ok is False
+    assert detail == "verify-cert could not run"
+
+
+def test_unexpected_nested_key_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+
+    def mutate(doc):
+        doc["verification"]["unexpected_upgrade"] = "production_approval"
+
+    mutate_candidate(root, mutate)
+    assert any("verification section keys differ" in problem for problem in checker.validate_candidate(root))
+
+
+def test_r4_live_traceability_link_removal_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    trace_path = root / "scenarios/real_migration_ymd2ord/agent_traceability.json"
+    trace = json.loads(trace_path.read_text(encoding="utf-8"))
+    row = next(item for item in trace["requirements"] if item["requirement_id"] == "REQ-R4")
+    row["linked_clauses"] = []
+    trace_path.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
+    assert any("requires a live ensures link" in problem for problem in checker.validate_candidate(root))

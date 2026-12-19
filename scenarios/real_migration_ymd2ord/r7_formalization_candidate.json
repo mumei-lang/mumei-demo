@@ -59,7 +59,7 @@
     }
   },
   "verification": {
-    "method": "mumei verify --proof-cert, rechecked with mumei verify-cert",
+    "method": "mumei verify --proof-cert; consumer rechecks adjacent and R4 dependency certificates with mumei verify-cert",
     "evidence_class": "solver_symbolic_contract_verification",
     "status": "verified",
     "atom": "adjacent_epoch_day",
@@ -80,10 +80,12 @@
         "certificate_hash": "13dae4559caec709c51e6f9fb0c25444d7bb3538b1f76b5bfae60a0a73aa2955",
         "atom_proof_hash": "11477be9fb56374a9aae89e4141fa45017ac05fac7a76d2b79c12fb470856a05",
         "atom_status": "verified",
-        "atom_z3_check_result": "unsat"
+        "atom_z3_check_result": "unsat",
+        "mumei_version": "0.7.3",
+        "verifier_policy_version": 66
       },
       "dependency_hash_in_adjacent_certificate": "a4ecfdf7ed5053cbc6a0d1525f49577289ffaeb29f4bb6c36cbfadcc432d22bc",
-      "boundary": "R4 evidence establishes the imported ordinal contract inside the bounded model; it does not by itself prove adjacency, approval, host equivalence, or production acceptance."
+      "boundary": "R4 evidence establishes the imported ordinal contract inside the bounded model; it does not by itself prove adjacency, approval, host equivalence, or production acceptance. The dependency certificate is an existing mumei v0.7.3 / verifier-policy-66 artifact with less precise generation provenance than the regenerated adjacent certificate; consumers recheck it rather than treating its age as either invalidity or upgraded proof."
     }
   },
   "non_goals": [

@@ -71,6 +71,10 @@ def extract_contract_clauses(path: Path) -> tuple[str, str]:
     return normalized(requires), normalized(ensures)
 
 
+
+def _expect_exact_keys(value: object, expected: set[str], label: str, problems: list[str]) -> None:
+    _expect(isinstance(value, dict) and set(value) == expected, problems, f"{label} keys differ from the closed v0 layout")
+
 def _expect(condition: bool, problems: list[str], message: str) -> None:
     if not condition:
         problems.append(message)
@@ -92,7 +96,7 @@ def _check_reference(root: Path, problems: list[str], reference: object, expecte
     return doc
 
 
-def validate_candidate(root: Path) -> list[str]:
+def _validate_candidate(root: Path) -> list[str]:
     problems: list[str] = []
     candidate_file = root / CANDIDATE_PATH
     candidate, error = strict_json(candidate_file)
@@ -111,6 +115,7 @@ def validate_candidate(root: Path) -> list[str]:
     packet = candidate.get("packet")
     packet_doc = _check_reference(root, problems, packet, PACKET_PATH, "decision packet")
     if isinstance(packet, dict):
+        _expect_exact_keys(packet, {"path", "sha256", "schema", "formalization_state_at_decision", "linked_clauses_boundary"}, "decision packet reference", problems)
         _expect(packet.get("schema") == "mumei-demo.human-decision-packet/v0", problems, "decision packet schema pin mismatch")
         _expect(packet.get("formalization_state_at_decision") == "absent", problems, "decision-time formalization state pin mismatch")
         linkage_boundary = packet.get("linked_clauses_boundary", "")
@@ -125,6 +130,7 @@ def validate_candidate(root: Path) -> list[str]:
     boundary = candidate.get("application_boundary")
     application_doc = _check_reference(root, problems, boundary, APPLICATION_PATH, "decision application")
     if isinstance(boundary, dict):
+        _expect_exact_keys(boundary, {"path", "sha256", "row_status_after_accept", "note"}, "application boundary", problems)
         _expect(boundary.get("row_status_after_accept") == "unformalized", problems, "application boundary must pin the still-unformalized row state")
         note = boundary.get("note", "")
         _expect("separate decision-application PR" in note, problems, "application boundary does not reserve row-state application for a separate PR")
@@ -141,6 +147,8 @@ def validate_candidate(root: Path) -> list[str]:
     else:
         rows = [row for row in requirements_doc.get("requirements", []) if row.get("id") == "R7"]
         _expect(len(rows) == 1 and rows[0].get("status") == "unformalized", problems, "live requirements R7 row must remain unformalized in the candidate PR")
+        r4_rows = [row for row in requirements_doc.get("requirements", []) if row.get("id") == "R4"]
+        _expect(len(r4_rows) == 1 and r4_rows[0].get("status") == "formalized", problems, "R4 evidence connection requires the live requirements R4 row to remain formalized")
 
     trace_doc, trace_error = strict_json(root / "scenarios/real_migration_ymd2ord/agent_traceability.json")
     if trace_error or trace_doc is None:
@@ -151,14 +159,22 @@ def validate_candidate(root: Path) -> list[str]:
         if len(rows) == 1:
             _expect(rows[0].get("status") == "unformalized", problems, "live traceability REQ-R7 status must remain unformalized")
             _expect(rows[0].get("linked_clauses") == [], problems, "live traceability linked_clauses must remain untouched before application")
+        r4_rows = [row for row in trace_doc.get("requirements", []) if row.get("requirement_id") == "REQ-R4"]
+        _expect(len(r4_rows) == 1, problems, "live traceability REQ-R4 row absent or ambiguous")
+        if len(r4_rows) == 1:
+            r4_links = r4_rows[0].get("linked_clauses") if isinstance(r4_rows[0].get("linked_clauses"), list) else []
+            _expect(r4_rows[0].get("status") == "formalized", problems, "R4 evidence connection requires live traceability REQ-R4 to remain formalized")
+            _expect(any(isinstance(link, dict) and link.get("atom") == "ymd2ord_epoch_day" and link.get("clause_type") == "ensures" for link in r4_links), problems, "R4 evidence connection requires a live ensures link to ymd2ord_epoch_day")
 
     proposed = candidate.get("proposed_traceability_row")
     if not isinstance(proposed, dict):
         problems.append("proposed traceability row missing or malformed")
         links = []
     else:
+        _expect_exact_keys(proposed, {"requirement_id", "status", "extracted_text", "linked_clauses", "approval", "rationale"}, "proposed traceability row", problems)
         _expect(proposed.get("requirement_id") == "REQ-R7", problems, "proposed row id mismatch")
         _expect(proposed.get("status") == "formalized", problems, "proposed row must be the future formalized state")
+        _expect_exact_keys(proposed.get("approval"), {"state"}, "proposed row approval", problems)
         _expect((proposed.get("approval") or {}).get("state") == "unreviewed", problems, "proposed row must not claim review")
         links = proposed.get("linked_clauses") if isinstance(proposed.get("linked_clauses"), list) else []
         _expect(len(links) == 2, problems, "proposed row must link exactly the requires and ensures clauses")
@@ -168,6 +184,7 @@ def validate_candidate(root: Path) -> list[str]:
     _expect(requires_link is not None and ensures_link is not None, problems, "requires/ensures linked clauses missing")
     for link in (requires_link, ensures_link):
         if link is not None:
+            _expect_exact_keys(link, {"atom", "clause_type", "clause_text", "role"}, "linked clause", problems)
             _expect(link.get("atom") == "adjacent_epoch_day", problems, "linked clause atom mismatch")
     if ensures_link is not None:
         _expect(ensures_link.get("clause_text") == EXPECTED_ENSURES, problems, "ensures linked clause is not the exact two-input plus-one relation")
@@ -179,6 +196,11 @@ def validate_candidate(root: Path) -> list[str]:
     if not isinstance(artifacts, dict):
         problems.append("formal artifact references missing or malformed")
         artifacts = {}
+    else:
+        _expect_exact_keys(artifacts, {"contract", "dependency_contract", "proof_certificate"}, "formal artifacts", problems)
+        _expect_exact_keys(artifacts.get("contract"), {"path", "sha256"}, "contract reference", problems)
+        _expect_exact_keys(artifacts.get("dependency_contract"), {"path", "sha256"}, "dependency contract reference", problems)
+        _expect_exact_keys(artifacts.get("proof_certificate"), {"path", "sha256", "certificate_hash"}, "proof certificate reference", problems)
     _check_reference_bytes(root, problems, artifacts.get("contract"), CONTRACT_PATH, "contract")
     _check_reference_bytes(root, problems, artifacts.get("dependency_contract"), DEPENDENCY_PATH, "dependency contract")
     _check_reference_bytes(root, problems, artifacts.get("proof_certificate"), CERT_PATH, "proof certificate")
@@ -201,6 +223,11 @@ def validate_candidate(root: Path) -> list[str]:
         atoms = cert.get("atoms") if isinstance(cert.get("atoms"), list) else []
         _expect(cert.get("file") == "adjacent_date.mm", problems, "proof certificate file binding mismatch")
         _expect(cert.get("all_verified") is True, problems, "proof certificate is not all_verified")
+        _expect(isinstance(cert.get("mumei_version"), str) and bool(cert.get("mumei_version")), problems, "proof certificate missing mumei version provenance")
+        _expect(isinstance(cert.get("z3_version"), str) and bool(cert.get("z3_version")), problems, "proof certificate missing solver version provenance")
+        _expect(type(cert.get("verifier_policy_version")) is int, problems, "proof certificate missing verifier policy provenance")
+        identity = cert.get("core_build_identity")
+        _expect(isinstance(identity, dict) and isinstance(identity.get("git_commit"), str) and len(identity.get("git_commit")) == 40 and identity.get("build_profile") in {"debug", "release"} and bool(identity.get("target_triple")), problems, "proof certificate core build identity is incomplete")
         _expect(len(atoms) == 1, problems, "proof certificate must contain exactly adjacent_epoch_day")
         if len(atoms) == 1 and isinstance(atoms[0], dict):
             atom = atoms[0]
@@ -223,13 +250,17 @@ def validate_candidate(root: Path) -> list[str]:
     if not isinstance(verification, dict):
         problems.append("verification section missing or malformed")
     else:
-        _expect(verification.get("method") == "mumei verify --proof-cert, rechecked with mumei verify-cert", problems, "verification method mismatch")
+        _expect_exact_keys(verification, {"method", "evidence_class", "status", "atom", "proof_hash", "z3_check_result", "dependency_hashes", "r4_evidence_connection", "boundary"}, "verification section", problems)
+        _expect(verification.get("method") == "mumei verify --proof-cert; consumer rechecks adjacent and R4 dependency certificates with mumei verify-cert", problems, "verification method mismatch")
         _expect(verification.get("evidence_class") == "solver_symbolic_contract_verification", problems, "verification evidence class mismatch")
         _expect(verification.get("status") == "verified", problems, "verification status mismatch")
+        dependency_hashes = verification.get("dependency_hashes")
+        _expect(isinstance(dependency_hashes, dict) and set(dependency_hashes) == {"atom:ordinal::ymd2ord_epoch_day"}, problems, "verification dependency hashes must cover exactly the imported ordinal atom")
         connection = verification.get("r4_evidence_connection")
         if not isinstance(connection, dict):
             problems.append("R4 evidence connection missing or malformed")
         else:
+            _expect_exact_keys(connection, {"requirement_id", "traceability_requirement_id", "dependency_atom", "dependency_contract_sha256", "dependency_proof_certificate", "dependency_hash_in_adjacent_certificate", "boundary"}, "R4 evidence connection", problems)
             _expect(connection.get("requirement_id") == "R4", problems, "R4 evidence connection requirement id mismatch")
             _expect(connection.get("traceability_requirement_id") == "REQ-R4", problems, "R4 evidence connection traceability id mismatch")
             _expect(connection.get("dependency_atom") == "ordinal.ymd2ord_epoch_day", problems, "R4 evidence connection dependency atom mismatch")
@@ -241,6 +272,7 @@ def validate_candidate(root: Path) -> list[str]:
             if not isinstance(dependency_cert_ref, dict):
                 problems.append("R4 dependency proof certificate reference missing or malformed")
             else:
+                _expect_exact_keys(dependency_cert_ref, {"path", "sha256", "certificate_hash", "atom_proof_hash", "atom_status", "atom_z3_check_result", "mumei_version", "verifier_policy_version"}, "R4 dependency proof certificate reference", problems)
                 dependency_cert_path = root / "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json"
                 _expect(dependency_cert_ref.get("path") == str(dependency_cert_path.relative_to(root)), problems, "R4 dependency proof certificate path mismatch")
                 if dependency_cert_path.is_file():
@@ -257,10 +289,13 @@ def validate_candidate(root: Path) -> list[str]:
                             _expect(dependency_cert_ref.get("atom_proof_hash") == dependency_atom.get("proof_hash"), problems, "R4 dependency atom proof hash mismatch")
                             _expect(dependency_cert_ref.get("atom_status") == dependency_atom.get("status") == "verified", problems, "R4 dependency atom is not verified")
                             _expect(dependency_cert_ref.get("atom_z3_check_result") == dependency_atom.get("z3_check_result") == "unsat", problems, "R4 dependency solver result is not unsat")
+                            _expect(dependency_cert_ref.get("mumei_version") == dependency_cert.get("mumei_version"), problems, "R4 dependency mumei version mismatch")
+                            _expect(dependency_cert_ref.get("verifier_policy_version") == dependency_cert.get("verifier_policy_version"), problems, "R4 dependency verifier policy version mismatch")
                 else:
                     problems.append("R4 dependency proof certificate artifact missing")
             connection_boundary = connection.get("boundary", "")
             _expect("does not by itself prove adjacency" in connection_boundary, problems, "R4 evidence connection boundary does not separate ordinal evidence from adjacency")
+            _expect("verifier-policy-66" in connection_boundary and "less precise generation provenance" in connection_boundary, problems, "R4 evidence connection boundary does not disclose dependency certificate provenance age")
         boundary_text = verification.get("boundary", "")
         for phrase in (
             "symbolic solver verification",
@@ -271,8 +306,22 @@ def validate_candidate(root: Path) -> list[str]:
             _expect(phrase in boundary_text, problems, f"verification boundary missing required phrase: {phrase}")
 
     non_goals = candidate.get("non_goals")
-    _expect(isinstance(non_goals, list) and "applying the R7 requirements row-state transition to formalized" in non_goals, problems, "non-goals do not exclude row-state application")
+    _expect(non_goals == [
+        "applying the R7 requirements row-state transition to formalized",
+        "host datetime equivalence or production acceptance",
+        "finite-input observation as the formalization basis",
+        "execution of counterexample-like or LLM-generated free text",
+    ], problems, "non-goals differ from the closed v0 boundary")
     return problems
+
+
+def validate_candidate(root: Path) -> list[str]:
+    """Fail-closed public wrapper: malformed artifact shapes become validation
+    problems rather than uncaught consumer exceptions."""
+    try:
+        return _validate_candidate(root)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+        return [f"candidate validation error: {type(exc).__name__}"]
 
 
 def _check_reference_bytes(root: Path, problems: list[str], reference: object, expected_path: Path, label: str) -> None:
@@ -301,22 +350,37 @@ def find_mumei(root: Path) -> str | None:
 def recheck_certificate(root: Path, binary: str) -> tuple[bool, str]:
     with tempfile.TemporaryDirectory(prefix="ymd2ord-r7-cert-") as tmp:
         work = Path(tmp)
-        for source in (CONTRACT_PATH, DEPENDENCY_PATH, CERT_PATH):
+        for source in (CONTRACT_PATH, DEPENDENCY_PATH, CERT_PATH, Path("scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json")):
             shutil.copyfile(root / source, work / source.name)
-        proc = subprocess.run(
-            [binary, "verify-cert", CERT_PATH.name, CONTRACT_PATH.name],
-            cwd=work,
-            text=True,
-            capture_output=True,
-            timeout=60,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                [binary, "verify-cert", CERT_PATH.name, CONTRACT_PATH.name],
+                cwd=work,
+                text=True,
+                capture_output=True,
+                timeout=60,
+                check=False,
+            )
+            dependency_proc = subprocess.run(
+                [binary, "verify-cert", "ymd2ord.proof.json", DEPENDENCY_PATH.name],
+                cwd=work,
+                text=True,
+                capture_output=True,
+                timeout=60,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return False, "verify-cert could not run"
     output = proc.stdout + proc.stderr
-    if proc.returncode != 0:
+    dependency_output = dependency_proc.stdout + dependency_proc.stderr
+    if proc.returncode != 0 or dependency_proc.returncode != 0:
         return False, "verify-cert exited nonzero"
     if "All verified: true" not in output or "1 proven" not in output:
-        return False, "verify-cert output does not report one proven atom"
-    return True, "verify-cert rechecked the pinned certificate against the pinned sources"
+        return False, "verify-cert output does not report one proven adjacent atom"
+    if "All verified: true" not in dependency_output or "3 proven" not in dependency_output:
+        return False, "verify-cert output does not report three proven R4 dependency atoms"
+    dependency_note = "; dependency certificate carries the disclosed superseded-policy warning" if "superseded verifier semantics" in dependency_output else ""
+    return True, "verify-cert rechecked the pinned adjacent and R4 dependency certificates against the pinned sources" + dependency_note
 
 
 def build_parser() -> argparse.ArgumentParser:

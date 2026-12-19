@@ -17,7 +17,7 @@ Validated with Mumei develop at
 From the repository root, after building the sibling develop CLI:
 
 ```bash
-MUMEI_BIN="$PWD/../mumei/target/debug/mumei" python3 -m pytest tests/test_ymd2ord_adjacent_date.py -q
+MUMEI_BIN="$PWD/../mumei/target/debug/mumei" python3 -m pytest tests/test_ymd2ord_adjacent_date.py tests/test_ymd2ord_r7_formalization_candidate.py -q
 ```
 
 The test requires a reachable, proved postcondition, rejects both
