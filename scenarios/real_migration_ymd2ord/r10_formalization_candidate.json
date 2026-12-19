@@ -1,0 +1,148 @@
+{
+  "application_boundary": {
+    "note": "This artifact is only the formalization candidate. Applying the R10 row-state transition to formalized is reserved for a separate decision-application PR; live requirements and traceability rows are intentionally unchanged here.",
+    "path": "proofs/human-decision-application/ymd2ord-r10-decided/application.json",
+    "row_status_after_accept": "unformalized",
+    "sha256": "d8440c6548dd983b92c3ad980d437fedb1fe2f02e8d2dd6904799029433fe013"
+  },
+  "boundary_interpretation": {
+    "bool_year_case": "When the year input is represented as bool, the conversion expression evaluates only to 0 or 1, so it cannot satisfy the normal year lower bound 1970 in the bounded model. This arithmetic consequence is disclosed as boundary interpretation and is not treated as a separate vacuous proof artifact.",
+    "host_boundary": "is_bool/int_value/bool_value are tagged input representations in the bounded Mumei model. They model the chosen Python boundary interpretation for this candidate; they do not prove Python host type dispatch, arbitrary host type behavior, or semantic equivalence with the host runtime.",
+    "valid_int_like_nonempty_case": "The wrapper precondition is not vacuous: solver precondition-satisfiability evidence in the validation artifact establishes that valid tagged integer inputs exist. Because bool-converted years are only 0/1, that non-emptiness cannot rest on bool year inputs alone."
+  },
+  "candidate_id": "ymd2ord-r10-bool-boundary-conversion",
+  "created_at": "2026-12-19T20:23:01Z",
+  "formal_artifacts": {
+    "contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/bool_boundary.mm",
+      "sha256": "c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317"
+    },
+    "dependency_contract": {
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+    },
+    "dependency_proof_certificate": {
+      "atom_proof_hash": "11477be9fb56374a9aae89e4141fa45017ac05fac7a76d2b79c12fb470856a05",
+      "atom_status": "verified",
+      "atom_z3_check_result": "unsat",
+      "certificate_hash": "13dae4559caec709c51e6f9fb0c25444d7bb3538b1f76b5bfae60a0a73aa2955",
+      "mumei_version": "0.7.3",
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+      "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf",
+      "verifier_policy_version": 66
+    },
+    "proof_certificate": {
+      "certificate_hash": "c513f8907241f28e23512e3eb89a2e2b0c42a70e6a567da5a0af20d1bad022dc",
+      "path": "scenarios/real_migration_ymd2ord/mumei/bool_boundary.proof.json",
+      "sha256": "c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0"
+    }
+  },
+  "lane": "real_migration_ymd2ord",
+  "non_goals": [
+    "applying the R10 requirements row-state transition to formalized",
+    "applying live traceability linked_clauses in this candidate PR",
+    "host Python type-dispatch equivalence or production acceptance",
+    "implementation approval or business adequacy",
+    "finite-input observation or hash equality as the formalization basis",
+    "execution of counterexample-like or LLM-generated free text"
+  ],
+  "packet": {
+    "formalization_state_at_decision": "absent",
+    "linked_clauses_boundary": "The consumed packet schema has no linked_clauses member and its historical bytes are immutable. Live traceability linked_clauses intentionally remain empty in this unapplied candidate PR. The exact future linked_clauses therefore live in proposed_traceability_row, digest-bound to the consumed packet, and the separate decision-application PR must apply them together with validation-chain support rather than silently editing live traceability.",
+    "path": "proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json",
+    "schema": "mumei-demo.human-decision-packet/v0",
+    "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252"
+  },
+  "proposed_traceability_row": {
+    "approval": {
+      "state": "unreviewed"
+    },
+    "extracted_text": "boolean inputs are excluded or intentionally accepted as integers",
+    "linked_clauses": [
+      {
+        "atom": "bool_to_i64",
+        "clause_text": "result == (if value { 1 } else { 0 })",
+        "clause_type": "ensures",
+        "role": "false_true_to_zero_one"
+      },
+      {
+        "atom": "int_like_to_i64",
+        "clause_text": "result == (if is_bool { if bool_value { 1 } else { 0 } } else { int_value })",
+        "clause_type": "ensures",
+        "role": "tagged_int_like_input_conversion"
+      },
+      {
+        "atom": "ymd2ord_int_like_epoch_day",
+        "clause_text": "(if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) >= 1970 && (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) <= 9999 && (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) >= 1 && (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) <= 12 && (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) >= 1 && (((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 1 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 3 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 5 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 7 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 8 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 10 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 12) => (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 31) && (((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 4 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 6 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 9 || (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 11) => (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 30) && ((if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }) == 2 => ((if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) <= 28 || ((if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) == 29 && (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 4 == 0 && ((if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 100 != 0 || (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }) % 400 == 0))))",
+        "clause_type": "requires",
+        "role": "converted_values_inherit_valid_date_domain"
+      },
+      {
+        "atom": "ymd2ord_int_like_epoch_day",
+        "clause_text": "result == ordinal.ymd2ord_epoch_day( (if year_is_bool { if year_bool { 1 } else { 0 } } else { year_int }), (if month_is_bool { if month_bool { 1 } else { 0 } } else { month_int }), (if day_is_bool { if day_bool { 1 } else { 0 } } else { day_int }) )",
+        "clause_type": "ensures",
+        "role": "converted_values_applied_to_epoch_day"
+      }
+    ],
+    "rationale": "The boundary contract makes the bounded-model interpretation explicit: tagged bool inputs convert False to 0 and True to 1, then the converted year/month/day values must satisfy the same calendar and range constraints before ordinal.ymd2ord_epoch_day is applied. The is_bool tags are input representations inside the bounded Mumei model, not a proof of host Python type dispatch. This is a proposed traceability row only until the separate decision application lands.",
+    "requirement_id": "REQ-R10",
+    "status": "formalized"
+  },
+  "requirement_id": "R10",
+  "requirement_text": "boolean inputs are excluded or intentionally accepted as integers",
+  "schema": "mumei-demo.ymd2ord-r10-formalization-candidate/v0",
+  "state": "candidate_unapplied",
+  "traceability_requirement_id": "REQ-R10",
+  "validation_chain": {
+    "artifact": {
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+      "sha256": "953079c3195f2c42aaf0b8e4ebfe49867d077f3d0fa882322af25ca968dbbb97"
+    },
+    "boundary": "The validation artifact independently rechecks the proposed boundary contract clauses with a candidate-scoped proposed traceability row. It is not a live supplementary requirement-linked shard and does not validate or authorize live row promotion. The artifact digest is pinned here in one direction; the artifact pins the derived proposed-traceability input digest rather than the candidate digest, avoiding a circular byte binding.",
+    "kind": "candidate_scoped_validation_with_proposed_traceability",
+    "live_traceability_used": false,
+    "required_checks": [
+      "clause_informativeness",
+      "disconnected_clauses",
+      "duplicate_clauses",
+      "postcondition_vacuity",
+      "precondition_satisfiability"
+    ]
+  },
+  "verification": {
+    "atoms": [
+      {
+        "atom": "bool_to_i64",
+        "dependency_hashes": {},
+        "proof_hash": "9c5399688d7b5a9e0f4d868ef88f22e434b8b758d2599fe9ec85cec7ef1f8fda",
+        "status": "verified",
+        "z3_check_result": "unsat"
+      },
+      {
+        "atom": "int_like_to_i64",
+        "dependency_hashes": {
+          "atom:bool_to_i64": "ee9cf8ae47ca1ea8e25c95ce3025a0e9554088f17e20f4c542b35caae772974a"
+        },
+        "proof_hash": "950b5f74526a5f6d4a711d9e7c0b66468b322f97174a48f40eb59ed6b4b85cd6",
+        "status": "verified",
+        "z3_check_result": "unsat"
+      },
+      {
+        "atom": "ymd2ord_int_like_epoch_day",
+        "dependency_hashes": {
+          "atom:bool_to_i64": "ee9cf8ae47ca1ea8e25c95ce3025a0e9554088f17e20f4c542b35caae772974a",
+          "atom:int_like_to_i64": "25cc6ec618406afab2cc9f886847cbd9bf77b9cf3c0be6b36b2ff0f99e4c2849",
+          "atom:ordinal::ymd2ord_epoch_day": "a4ecfdf7ed5053cbc6a0d1525f49577289ffaeb29f4bb6c36cbfadcc432d22bc"
+        },
+        "proof_hash": "efdff2cc4fa7eb9642d0188c963ca6a64809f2597e508c146500eb5926ac4818",
+        "status": "verified",
+        "z3_check_result": "unsat"
+      }
+    ],
+    "boundary": "The certificate records symbolic solver verification of the bounded Mumei model and exact dependency hashes. Finite input observations and hash equality are not the formalization basis. This evidence does not establish host Python type-dispatch equivalence, implementation approval, business adequacy, production acceptance, or correctness outside the stated bounded model.",
+    "evidence_class": "solver_symbolic_contract_verification",
+    "method": "mumei verify --proof-cert; consumer rechecks boundary and ordinal dependency certificates with mumei verify-cert",
+    "status": "verified",
+    "wrapper_atom": "ymd2ord_int_like_epoch_day"
+  }
+}

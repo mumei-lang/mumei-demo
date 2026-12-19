@@ -1,0 +1,373 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-19T20:21:19Z",
+  "mumei_version": "0.7.6",
+  "z3_version": "4.14.1",
+  "file": "bool_boundary.mm",
+  "atoms": [
+    {
+      "name": "bool_to_i64",
+      "z3_check_result": "unsat",
+      "content_hash": "d8d3c7dbdae4b7b3a444fb9bb23fdbee298bb09513abd71a6c40fc38ce65f3ab",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "bool_boundary.mm"
+        },
+        "traceability_hash": "5a656747bcc81a30aaedb32a6f1e00886016aaed52e190f91a2b579fb8831bed",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "9c5399688d7b5a9e0f4d868ef88f22e434b8b758d2599fe9ec85cec7ef1f8fda",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result ==(if value { 1} else { 0})",
+      "forall_constraints": [],
+      "body_expr": "{ if value { 1 } else { 0 } }",
+      "body_summary": "{ if value { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "value": "value"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "value",
+            "lean_name": "value",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result ==(if value { 1} else { 0}))",
+        "provenance_span": {
+          "file": "bool_boundary.mm",
+          "line": 3,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5fbaec62e0d22d855cd35e8411d8e5d203921fb716f8284875ead4470f7a52c8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-19T20:21:19Z"
+      }
+    },
+    {
+      "name": "int_like_to_i64",
+      "z3_check_result": "unsat",
+      "content_hash": "375cd38f0f0861d52ef44be3f6b0f7b0603e1e95bac9ea411d54bd66f07c36a9",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "bool_boundary.mm"
+        },
+        "traceability_hash": "27def33f8f20f7be5510b2bcf8a5cc61613f594f9590afb3832df9ac1a534971",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "950b5f74526a5f6d4a711d9e7c0b66468b322f97174a48f40eb59ed6b4b85cd6",
+      "dependencies": [
+        "bool_to_i64"
+      ],
+      "dependency_hashes": {
+        "atom:bool_to_i64": "ee9cf8ae47ca1ea8e25c95ce3025a0e9554088f17e20f4c542b35caae772974a"
+      },
+      "effects": [],
+      "requires": "true",
+      "ensures": "result ==(if is_bool { if bool_value { 1} else { 0}} else { int_value})",
+      "forall_constraints": [],
+      "body_expr": "{ if is_bool { bool_to_i64(bool_value) } else { int_value } }",
+      "body_summary": "{ if is_bool { bool_to_i64(bool_value) } else { int_value } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "bool_value": "bool_value",
+        "int_value": "int_value",
+        "is_bool": "is_bool",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "is_bool",
+            "lean_name": "is_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "int_value",
+            "lean_name": "int_value",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "bool_value",
+            "lean_name": "bool_value",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result ==(if is_bool { if bool_value { 1} else { 0}} else { int_value}))",
+        "provenance_span": {
+          "file": "bool_boundary.mm",
+          "line": 9,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b7f6eee69ee58da5a974c1927022b5827eafbb99497ab90f00a65efff49524fa",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-19T20:21:19Z"
+      }
+    },
+    {
+      "name": "ymd2ord_int_like_epoch_day",
+      "z3_check_result": "unsat",
+      "content_hash": "b70e8164eaf79075d4df365c28a475676d8ba640670ee498ede51741521a7e99",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "bool_boundary.mm"
+        },
+        "traceability_hash": "1564c37ea649a4b03c6f7bf3bc61461e4492a849566fa9c72a4d9bde7e2314e5",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "efdff2cc4fa7eb9642d0188c963ca6a64809f2597e508c146500eb5926ac4818",
+      "dependencies": [
+        "int_like_to_i64",
+        "ymd2ord_epoch_day"
+      ],
+      "dependency_hashes": {
+        "atom:bool_to_i64": "ee9cf8ae47ca1ea8e25c95ce3025a0e9554088f17e20f4c542b35caae772974a",
+        "atom:int_like_to_i64": "25cc6ec618406afab2cc9f886847cbd9bf77b9cf3c0be6b36b2ff0f99e4c2849",
+        "atom:ordinal::ymd2ord_epoch_day": "a4ecfdf7ed5053cbc6a0d1525f49577289ffaeb29f4bb6c36cbfadcc432d22bc"
+      },
+      "effects": [],
+      "requires": "(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) >= 1970 &&(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) <= 9999 &&(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) >= 1 &&(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) <= 12 &&(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) >= 1 &&(((if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 1 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 3 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 5 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 7 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 8 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 10 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 12) =>(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) <= 31) &&(((if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 4 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 6 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 9 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 11) =>(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) <= 30) &&((if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 2 =>((if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) <= 28 ||((if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) == 29 &&(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) % 4 == 0 &&((if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) % 100 != 0 ||(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) % 400 == 0))))",
+      "ensures": "result == ordinal.ymd2ord_epoch_day((if year_is_bool { if year_bool { 1} else { 0}} else { year_int}),(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}),(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}))",
+      "forall_constraints": [],
+      "body_expr": "{ let year = int_like_to_i64(year_is_bool, year_int, year_bool); let month = int_like_to_i64(month_is_bool, month_int, month_bool); let day = int_like_to_i64(day_is_bool, day_int, day_bool); ordinal.ymd2ord_epoch_day(year, month, day) }",
+      "body_summary": "{ let year = int_like_to_i64(year_is_bool, year_int, year_bool); let month = int_like_to_i64(month_is_bool, month_int, month_bool); let day = int_like_to_i64(day_is_bool, day_int, day_bool); ordinal.ymd2ord_epoch_day(year, month, day) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "day_bool": "day_bool",
+        "day_int": "day_int",
+        "day_is_bool": "day_is_bool",
+        "month_bool": "month_bool",
+        "month_int": "month_int",
+        "month_is_bool": "month_is_bool",
+        "result": "result",
+        "year_bool": "year_bool",
+        "year_int": "year_int",
+        "year_is_bool": "year_is_bool"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "year_is_bool",
+            "lean_name": "year_is_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "year_int",
+            "lean_name": "year_int",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "year_bool",
+            "lean_name": "year_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "month_is_bool",
+            "lean_name": "month_is_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "month_int",
+            "lean_name": "month_int",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "month_bool",
+            "lean_name": "month_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "day_is_bool",
+            "lean_name": "day_is_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "day_int",
+            "lean_name": "day_int",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "day_bool",
+            "lean_name": "day_bool",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "((if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) >= 1970 &&(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) <= 9999 &&(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) >= 1 &&(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) <= 12 &&(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) >= 1 &&(((if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 1 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 3 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 5 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 7 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 8 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 10 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 12) =>(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) <= 31) &&(((if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 4 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 6 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 9 ||(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 11) =>(if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) <= 30) &&((if month_is_bool { if month_bool { 1} else { 0}} else { month_int}) == 2 =>((if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) <= 28 ||((if day_is_bool { if day_bool { 1} else { 0}} else { day_int}) == 29 &&(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) % 4 == 0 &&((if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) % 100 != 0 ||(if year_is_bool { if year_bool { 1} else { 0}} else { year_int}) % 400 == 0))))) -> (result == ordinal.ymd2ord_epoch_day((if year_is_bool { if year_bool { 1} else { 0}} else { year_int}),(if month_is_bool { if month_bool { 1} else { 0}} else { month_int}),(if day_is_bool { if day_bool { 1} else { 0}} else { day_int})))",
+        "provenance_span": {
+          "file": "bool_boundary.mm",
+          "line": 15,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "56b4a8d6e44c37c6951c68b8511d808931c80fc787f79946f67ca438bc8cdc49",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-19T20:21:19Z"
+      }
+    }
+  ],
+  "certificate_hash": "c513f8907241f28e23512e3eb89a2e2b0c42a70e6a567da5a0af20d1bad022dc",
+  "all_verified": true,
+  "verifier_policy_version": 79,
+  "core_build_identity": {
+    "git_commit": "2bc2af22578b8445b4141db2a577631df50261dc",
+    "build_profile": "debug",
+    "target_triple": "x86_64-unknown-linux-gnu"
+  },
+  "std_tree_digest": "187356684779e5826426a6c8bc427e244c10366c43da793f47decd9732dcaeb1"
+}

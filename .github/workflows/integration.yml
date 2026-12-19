@@ -177,7 +177,7 @@ jobs:
         working-directory: mumei-demo
         env:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
-        run: python3 -m pytest tests/test_ymd2ord_adjacent_date.py tests/test_ymd2ord_r7_formalization_candidate.py -q
+        run: python3 -m pytest tests/test_ymd2ord_adjacent_date.py tests/test_ymd2ord_r7_formalization_candidate.py tests/test_ymd2ord_r10_formalization_candidate.py -q
       - name: Verify Machine-TV pilot sources check every contract clause
         working-directory: mumei-demo
         env:
