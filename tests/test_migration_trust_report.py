@@ -306,6 +306,15 @@ class TestPathConfinement:
         assert "pack_presence:readiness_report" in lr["digest_edges_failed"]
 
 
+    def test_required_scoped_validation_shard_deletion_fails_closed(self, tmp_path):
+        root = mirror_lane(tmp_path, YMD)
+        pack_path = root / YMD / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "spec_validation_r7_adjacent_reqlinked")]
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root, [YMD]), YMD)
+        assert "pack_presence:validation_reqlinked" in lr["digest_edges_failed"]
+
     def test_duplicate_scoped_validation_shard_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path, YMD)
         pack_path = root / YMD / "evidence" / "pack.json"
