@@ -363,6 +363,31 @@ def _load_byte_reference(root: Path, problems: list[str], reference: object, exp
     return data
 
 
+def _expected_live_bytes_after_disclosed_r10(root: Path, problems: list[str], r7_after: bytes | None, stem: str) -> bytes | None:
+    """Return the expected chain-head bytes after a later disclosed R10 application.
+
+    The R7 application remains historically exact. When the later R10 lane is
+    present, the R7 after-bytes must be exactly its before-bytes and the live
+    chain head is the R10 after-bytes; otherwise the R7 application itself is
+    still the head. This helper only chains byte identities — the R10 consumer
+    checker remains responsible for validating that later application.
+    """
+    if r7_after is None:
+        return None
+    directory = root / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization"
+    if not (directory / "application.json").is_file():
+        return r7_after
+    before_path = directory / f"{stem}.before.json"
+    after_path = directory / f"{stem}.after.json"
+    if not before_path.is_file() or not after_path.is_file():
+        problems.append(f"R10 formalization application is present but {stem} before/after bytes are incomplete")
+        return r7_after
+    before = before_path.read_bytes()
+    after = after_path.read_bytes()
+    _expect(before == r7_after, problems, f"R10 formalization {stem} before bytes do not continue exactly from the R7 after bytes")
+    return after
+
+
 def _validate_application(root: Path, candidate: dict, problems: list[str]) -> None:
     app, error = strict_json(root / FORMALIZATION_APPLICATION_PATH)
     if error or app is None:
@@ -422,7 +447,8 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         _expect_exact_keys(before_ref, {"path", "sha256", "derivation"}, "requirements before reference", problems)
         _expect("reconstructed pre-formalization state" in str(before_ref.get("derivation", "")) and "never a rewrite" in str(before_ref.get("derivation", "")), problems, "requirements before reference does not disclose reconstruction provenance")
         live_req = (root / "scenarios/real_migration_ymd2ord/requirements.json").read_bytes()
-        _expect(req_after == live_req, problems, "requirements after bytes do not match the live requirements exactly")
+        expected_req = _expected_live_bytes_after_disclosed_r10(root, problems, req_after, "requirements")
+        _expect(expected_req == live_req, problems, "requirements after bytes do not match the live requirements exactly")
         fields = requirements.get("row_fields")
         _expect_exact_keys(fields, {"status", "rationale"}, "requirements row field changes", problems)
         if isinstance(fields, dict):
@@ -452,7 +478,8 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         _expect_exact_keys(before_ref, {"path", "sha256", "derivation"}, "traceability before reference", problems)
         _expect("reconstructed pre-formalization state" in str(before_ref.get("derivation", "")) and "never a rewrite" in str(before_ref.get("derivation", "")), problems, "traceability before reference does not disclose reconstruction provenance")
         live_trace = (root / "scenarios/real_migration_ymd2ord/agent_traceability.json").read_bytes()
-        _expect(trace_after == live_trace, problems, "traceability after bytes do not match the live traceability exactly")
+        expected_trace = _expected_live_bytes_after_disclosed_r10(root, problems, trace_after, "traceability")
+        _expect(expected_trace == live_trace, problems, "traceability after bytes do not match the live traceability exactly")
         provenance_pin = traceability.get("provenance_requirements_sha256")
         _expect_exact_keys(provenance_pin, {"before", "after"}, "traceability provenance digest transition", problems)
         fields = traceability.get("row_fields")
@@ -536,7 +563,8 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
             trace_input = inputs.get("traceability") if isinstance(inputs.get("traceability"), dict) else {}
             candidate_input = inputs.get("formalization_candidate") if isinstance(inputs.get("formalization_candidate"), dict) else {}
             scope = inputs.get("traceability_scope") if isinstance(inputs.get("traceability_scope"), dict) else {}
-            _expect(trace_input.get("sha256") == hashlib.sha256((root / "scenarios/real_migration_ymd2ord/agent_traceability.json").read_bytes()).hexdigest(), problems, "adjacent validation does not pin the live traceability digest")
+            r7_trace_after = root / FORMALIZATION_APPLICATION_DIR / "traceability.after.json"
+            _expect(trace_input.get("sha256") == (hashlib.sha256(r7_trace_after.read_bytes()).hexdigest() if r7_trace_after.is_file() else None), problems, "adjacent validation does not pin the disclosed R7 traceability after-state digest")
             _expect(candidate_input.get("sha256") == hashlib.sha256((root / CANDIDATE_PATH).read_bytes()).hexdigest(), problems, "adjacent validation does not pin the candidate digest")
             _expect(scope.get("included_requirement_ids") == ["REQ-R7"], problems, "adjacent validation scope is not exactly REQ-R7")
             _expect((inputs.get("spec") or {}).get("sha256") == sha256(root / CONTRACT_PATH), problems, "adjacent validation does not pin adjacent_date.mm")
@@ -567,6 +595,26 @@ def _validate_application(root: Path, candidate: dict, problems: list[str]) -> N
         _expect(phrase in boundary, problems, f"application boundary missing required phrase: {phrase}")
 
 
+def _validate_disclosed_r10_application(root: Path, problems: list[str]) -> None:
+    """Re-check the later R10 chain head when it is present.
+
+    The historical R7 validation-input bytes are ambiguous unless the R10
+    application evidence carries the strict byte-state binding. Once that later
+    application exists, this checker must not treat byte continuity alone as
+    sufficient; the R10 consumer checker owns the strict binding validation.
+    """
+    r10_application = root / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
+    if not r10_application.is_file():
+        return
+    try:
+        import check_ymd2ord_r10_formalization_application as r10_application_checker
+
+        r10_problems = r10_application_checker.validate_application(root)
+    except (ImportError, OSError, ValueError, TypeError, AttributeError) as exc:
+        r10_problems = [f"R10 application validation could not run: {type(exc).__name__}"]
+    problems.extend(f"R10 formalization chain invalid: {problem}" for problem in r10_problems)
+
+
 def validate_candidate(root: Path) -> list[str]:
     """Fail-closed public wrapper: malformed artifact shapes become validation
     problems rather than uncaught consumer exceptions."""
@@ -577,6 +625,7 @@ def validate_candidate(root: Path) -> list[str]:
             _validate_application(root, candidate, problems)
         elif not any("candidate" in problem for problem in problems):
             problems.append(error or "candidate unreadable for application validation")
+        _validate_disclosed_r10_application(root, problems)
         return problems
     except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         return [f"candidate validation error: {type(exc).__name__}"]

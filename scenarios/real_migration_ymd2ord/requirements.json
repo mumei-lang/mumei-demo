@@ -65,9 +65,9 @@
     },
     {
       "id": "R10",
-      "status": "unformalized",
+      "status": "formalized",
       "requirement": "boolean inputs are excluded or intentionally accepted as integers",
-      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.", "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/811#issuecomment-7723038122 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence"
+      "rationale": "Formalized by ymd2ord_int_like_epoch_day in r10_candidate/bool_boundary.mm: tagged bool inputs convert False to 0 and True to 1 inside the bounded Mumei model, and converted year/month/day values inherit the existing valid-date domain before ordinal.ymd2ord_epoch_day is applied. This formalized row state is not approval, production acceptance, host equivalence, host Python type-dispatch equivalence, or business adequacy.", "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/811#issuecomment-7723038122 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence"
     },
     {
       "id": "R11",

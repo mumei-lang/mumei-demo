@@ -47,7 +47,7 @@
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
         "status": "present"
       },
-      "unformalized_modeling_limitation_count": 1
+      "unformalized_modeling_limitation_count": 0
     },
     "unverifiable_not_established": {
       "not_established_requirement_rollups": 5,
@@ -74,12 +74,12 @@
     "requirements": {
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
       "resolved": true,
-      "sha256": "e10ffcc84a32cbe96f7fd477569920812aeb4fedacffbea3f807175cb2acffdf"
+      "sha256": "459d78cc1914098545bd6fded902411093003ceb70b0235e82e163ee8707e80b"
     },
     "traceability": {
       "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
       "resolved": true,
-      "sha256": "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+      "sha256": "65cf8921b437f7362b07ca9181276df80b6362a1ac5c0abcc5de60e190068dfa"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
@@ -104,7 +104,7 @@
   },
   "open_business_decisions": [],
   "readiness": "ready_for_human_review",
-  "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
+  "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. Where a disclosed formalization chain has advanced the live head, scoped validation artifacts may pin exact historical chain-state bytes only when byte-exact before/after continuity is present. This is reviewer-ready packaging only, never approval.",
   "requirements": [
     {
       "approval_state": "unreviewed",
@@ -171,7 +171,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "unformalized",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "boolean inputs are excluded or intentionally accepted as integers",
       "requirement_id": "R10"
@@ -220,16 +220,11 @@
         "unlinked": 1
       },
       "formalized": {
-        "count": 8,
-        "linked": 6,
+        "count": 9,
+        "linked": 7,
         "unlinked": 2
       },
       "rejected": {
-        "count": 1,
-        "linked": 0,
-        "unlinked": 1
-      },
-      "unformalized": {
         "count": 1,
         "linked": 0,
         "unlinked": 1
@@ -339,11 +334,27 @@
       },
       {
         "approval_state": "unreviewed",
-        "linked_clause_count": 0,
-        "linked_clause_refs": [],
+        "linked_clause_count": 4,
+        "linked_clause_refs": [
+          {
+            "atom": "bool_to_i64",
+            "clause_type": "ensures"
+          },
+          {
+            "atom": "int_like_to_i64",
+            "clause_type": "ensures"
+          },
+          {
+            "atom": "ymd2ord_int_like_epoch_day",
+            "clause_type": "requires"
+          },
+          {
+            "atom": "ymd2ord_int_like_epoch_day",
+            "clause_type": "ensures"
+          }
+        ],
         "requirement_id": "REQ-R10",
-        "status": "unformalized",
-        "unlink_classification": "open_decision_packet_governed"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",
@@ -355,20 +366,8 @@
       }
     ],
     "unlink_classification_note": "every zero-link row carries an explicit unlink_classification from a closed vocabulary: rejected_out_of_scope_by_design (linkage meaningless for rejected rows), modeling_premise_no_clause_locus (assumptions about the host domain are never contract clauses), open_decision_packet_governed (open rows are governed by their decision packets), formalized_residual_linkage_gap (a formalized row whose linkage curation is decision-machinery-gated and not yet applied \u2014 a recorded residual gap, never hidden, never correctness evidence)",
-    "unlinked_open_or_unformalized": [
-      "REQ-R10"
-    ],
-    "unlinked_open_or_unformalized_count": 1
+    "unlinked_open_or_unformalized": [],
+    "unlinked_open_or_unformalized_count": 0
   },
-  "unformalized_modeling_limitations": [
-    {
-      "business_decision": null,
-      "classification": "unformalized",
-      "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/811#issuecomment-7723038122 \u2014 business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence",
-      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
-      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.",
-      "requirement": "boolean inputs are excluded or intentionally accepted as integers",
-      "requirement_id": "R10"
-    }
-  ]
+  "unformalized_modeling_limitations": []
 }

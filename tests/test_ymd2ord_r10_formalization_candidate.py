@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import check_ymd2ord_r10_formalization_application as application_checker  # noqa: E402
 import check_ymd2ord_r10_formalization_candidate as checker  # noqa: E402
 import generate_reqlinked_validation as reqlinked  # noqa: E402
 
@@ -35,8 +36,16 @@ def copy_evidence_root(tmp_path: Path) -> Path:
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
         "scenarios/real_migration_ymd2ord/r10_candidate/bool_boundary.proof.json",
         "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+        "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
         "proofs/human-decision-application/ymd2ord-r10-decided/decision-packet.consumed.json",
         "proofs/human-decision-application/ymd2ord-r10-decided/application.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/application.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.after.json",
     ):
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -47,7 +56,7 @@ def copy_evidence_root(tmp_path: Path) -> Path:
 def mutate_json(path: Path, mutation) -> None:
     doc = json.loads(path.read_text(encoding="utf-8"))
     mutation(doc)
-    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def mutate_candidate(root: Path, mutation) -> None:
@@ -80,16 +89,41 @@ def test_cli_reports_passed_certificate_recheck_when_verifier_available() -> Non
     assert result["problems"] == []
 
 
-def test_candidate_is_unapplied_and_live_rows_are_unchanged() -> None:
+def test_application_cli_reports_passed_certificate_recheck_when_verifier_available() -> None:
+    binary = os.environ.get("MUMEI_BIN") or str(ROOT.parent / "mumei" / "target" / "debug" / "mumei")
+    if not Path(binary).is_file():
+        pytest.skip("mumei binary is not available")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_ymd2ord_r10_formalization_application.py"), "--mumei-bin", binary],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    result = json.loads(proc.stdout)
+    assert result["status"] == "passed"
+    assert result["certificate_recheck"] == "passed"
+    assert result["problems"] == []
+
+
+def test_candidate_is_historically_unapplied_and_live_rows_match_disclosed_application() -> None:
     candidate = load_candidate()
     assert candidate["state"] == "candidate_unapplied"
     assert candidate["application_boundary"]["row_status_after_accept"] == "unformalized"
     requirements = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     traceability = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
-    assert next(row for row in requirements["requirements"] if row["id"] == "R10")["status"] == "unformalized"
+    assert next(row for row in requirements["requirements"] if row["id"] == "R10")["status"] == "formalized"
     trace_row = next(row for row in traceability["requirements"] if row["requirement_id"] == "REQ-R10")
-    assert trace_row["status"] == "unformalized"
-    assert trace_row["linked_clauses"] == []
+    assert trace_row["status"] == "formalized"
+    assert trace_row["linked_clauses"] == candidate["proposed_traceability_row"]["linked_clauses"]
+    application = json.loads((ROOT / application_checker.APPLICATION_PATH).read_text(encoding="utf-8"))
+    assert application["state"] == "applied"
+    assert application["applied_changes"]["linked_clauses_exactly_match_candidate"] is True
+
+
+def test_committed_application_validates_cleanly() -> None:
+    assert application_checker.validate_application(ROOT) == []
 
 
 def test_unapplied_candidate_artifacts_stay_outside_live_input_surface() -> None:
@@ -302,6 +336,103 @@ def test_missing_certificate_fails_closed(tmp_path: Path) -> None:
     assert any("boundary proof certificate artifact missing" in problem for problem in checker.validate_candidate(root))
 
 
+def test_tampered_certificate_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    certificate_path = root / checker.CERT_PATH
+
+    def mutate(doc):
+        doc["atoms"][0]["proof_hash"] = "0" * 64
+
+    mutate_json(certificate_path, mutate)
+    problems = checker.validate_candidate(root)
+    assert any("proof hash mismatch" in problem or "certificate hash pin mismatch" in problem for problem in problems)
+
+
+def test_application_rehearsal_gate_evidence_claim_is_required(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        doc["evidence_basis"]["sufficient_basis"] = doc["evidence_basis"]["sufficient_basis"].replace(
+            "; the linked-clauses-only ingestion rehearsal gate is not used as formal application evidence", ""
+        )
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("rehearsal gate" in problem for problem in problems)
+
+
+def test_application_recheck_method_must_pin_application_checker(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        doc["validation_chain"]["consumer_recheck"]["method"] = doc["validation_chain"]["consumer_recheck"]["method"].replace(
+            "python3 scripts/check_ymd2ord_r10_formalization_application.py validates the closed application evidence shape, exact before/after bytes, atomicity boundary, validation-chain pins, and this recheck method; ", ""
+        )
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("consumer recheck method" in problem for problem in problems)
+
+
+def test_historical_traceability_binding_is_machine_readable() -> None:
+    app = json.loads((ROOT / application_checker.APPLICATION_PATH).read_text(encoding="utf-8"))
+    binding = app["validation_chain"]["historical_traceability_input_binding"]
+    assert binding["path_semantics"] == "logical_input_name"
+    assert binding["sha256_semantics"] == "exact_validation_time_input_bytes"
+    assert binding["byte_state_resolution"] == "disclosed_formalization_chain_state"
+    assert binding["byte_state_path"] == "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+    assert binding["byte_state_sha256"] == "98507d7f3dad6064c93e1be32e7c0647bd49de8c43a4b12d246bbc5580899b3d"
+    assert len(binding["affected_validation_artifacts"]) == 2
+    assert "path-only or live-byte interpretation is invalid" in binding["note"]
+
+
+def test_missing_historical_traceability_binding_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        del doc["validation_chain"]["historical_traceability_input_binding"]
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("historical traceability input binding missing" in problem or "validation chain keys differ" in problem for problem in problems)
+
+
+def test_live_byte_interpretation_of_historical_input_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        binding = doc["validation_chain"]["historical_traceability_input_binding"]
+        binding["sha256_semantics"] = "current_logical_path_bytes"
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("sha256 semantics" in problem for problem in problems)
+
+
+def test_historical_byte_state_digest_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    app_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        doc["validation_chain"]["historical_traceability_input_binding"]["byte_state_sha256"] = "0" * 64
+
+    mutate_json(app_path, mutate)
+    problems = application_checker.validate_application(root)
+    assert any("byte-state sha256 mismatch" in problem for problem in problems)
+
+
+def test_historical_byte_state_file_mutation_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    byte_state = root / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+    byte_state.write_bytes(byte_state.read_bytes() + b" ")
+    problems = application_checker.validate_application(root)
+    assert any("byte-state sha256 mismatch" in problem or "do not continue exactly" in problem for problem in problems)
+
+
 def test_validation_rollup_nonvalid_fails_closed(tmp_path: Path) -> None:
     root = copy_evidence_root(tmp_path)
 
@@ -376,16 +507,69 @@ def test_validation_scope_digest_mismatch_fails_closed(tmp_path: Path) -> None:
     assert any("derived input digest mismatch" in problem for problem in checker.validate_candidate(root))
 
 
-def test_live_row_application_mutation_fails_closed(tmp_path: Path) -> None:
+def test_live_row_rollback_mutation_fails_closed(tmp_path: Path) -> None:
     root = copy_evidence_root(tmp_path)
     trace_path = root / "scenarios/real_migration_ymd2ord/agent_traceability.json"
 
     def mutate(doc):
         row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R10")
-        row["status"] = "formalized"
+        row["status"] = "unformalized"
 
     mutate_json(trace_path, mutate)
-    assert any("live traceability REQ-R10 status must remain unformalized" in problem for problem in checker.validate_candidate(root))
+    problems = checker.validate_candidate(root)
+    assert any("live traceability REQ-R10 status must be formalized" in problem for problem in problems)
+
+
+def test_live_clause_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    trace_path = root / "scenarios/real_migration_ymd2ord/agent_traceability.json"
+
+    def mutate(doc):
+        row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R10")
+        row["linked_clauses"][0]["clause_text"] = row["linked_clauses"][0]["clause_text"].replace("{ 1 }", "{ 2 }", 1)
+
+    mutate_json(trace_path, mutate)
+    assert any("exactly match the digest-pinned candidate clauses" in problem for problem in checker.validate_candidate(root))
+
+
+def test_application_before_digest_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    application_path = root / application_checker.APPLICATION_PATH
+
+    def mutate(doc):
+        doc["applied_changes"]["requirements"]["before"]["sha256"] = "0" * 64
+
+    mutate_json(application_path, mutate)
+    assert any("requirements before bytes sha256" in problem for problem in application_checker.validate_application(root))
+
+
+def test_application_after_byte_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    after_path = root / application_checker.APPLICATION_DIR / "requirements.after.json"
+    after_path.write_bytes(after_path.read_bytes().replace(b'"formalized"', b'"unformalized"', 1))
+    problems = application_checker.validate_application(root)
+    assert any("requirements after bytes" in problem for problem in problems)
+
+
+def test_application_hidden_live_edit_fails_closed(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    requirements_path = root / "scenarios/real_migration_ymd2ord/requirements.json"
+
+    def mutate(doc):
+        row = next(row for row in doc["requirements"] if row["id"] == "R10")
+        row["hidden_edit"] = True
+
+    mutate_json(requirements_path, mutate)
+    assert any("requirements after bytes do not match the live requirements exactly" in problem for problem in application_checker.validate_application(root))
+
+
+def test_malformed_application_shape_fails_closed_without_exception(tmp_path: Path) -> None:
+    root = copy_evidence_root(tmp_path)
+    (root / application_checker.APPLICATION_PATH).write_text(json.dumps({"schema": application_checker.APPLICATION_SCHEMA}) + "\n", encoding="utf-8")
+    problems = application_checker.validate_application(root)
+    assert problems
+    assert any("top-level keys differ" in problem or "application validation error" in problem for problem in problems)
+    assert all(not problem.startswith("Traceback") for problem in problems)
 
 
 def test_host_boundary_overclaim_mutation_fails_closed(tmp_path: Path) -> None:

@@ -98,6 +98,144 @@ class TestDeterministicReproduction:
         assert gen.canonical(corrupted) != (lane_dir("real_migration_easter3") / "readiness_report.json").read_text(encoding="utf-8")
 
 
+def mirror_ymd2ord_formalization_chain_proofs(tmp_path: Path) -> None:
+    for rel in (
+        "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json",
+        "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.after.json",
+        "proofs/human-decision-application/ymd2ord-r10-formalization/application.json",
+    ):
+        dest = tmp_path / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, dest)
+
+
+class TestHistoricalValidationChainPins:
+    lane = "real_migration_ymd2ord"
+
+    def test_scoped_historical_trace_pin_accepted_with_exact_continuity(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert problems == []
+        assert report["readiness"] == "ready_for_human_review"
+
+    def test_scoped_historical_trace_pin_fails_without_continuity_proof(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_application_evidence_missing(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        (tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json").unlink()
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_application_shape_malformed(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        (tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json").write_text("[]\n")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_requirements_continuity_diverges(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        before = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/requirements.before.json"
+        before.write_text(before.read_text() + " ")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_scoped_historical_trace_pin_fails_when_r10_before_diverges(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        before = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.before.json"
+        before.write_text(before.read_text() + " ")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_historical_pin_fails_when_byte_state_binding_missing(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        app_path = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json"
+        app = json.loads(app_path.read_text())
+        del app["validation_chain"]["historical_traceability_input_binding"]
+        app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_historical_pin_fails_when_live_byte_semantics_are_asserted(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        app_path = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/application.json"
+        app = json.loads(app_path.read_text())
+        app["validation_chain"]["historical_traceability_input_binding"]["sha256_semantics"] = "current_logical_path_bytes"
+        app_path.write_text(json.dumps(app, indent=2, sort_keys=True) + "\n")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_historical_pin_fails_when_byte_state_artifact_missing(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        (tmp_path / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json").unlink()
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_historical_pin_fails_when_byte_state_bytes_diverge(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        byte_state = tmp_path / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+        byte_state.write_text(byte_state.read_text() + " ")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_historical_pin_fails_when_r10_after_bytes_escape_application_digest_pin(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        after = tmp_path / "proofs/human-decision-application/ymd2ord-r10-formalization/traceability.after.json"
+        after.write_text(after.read_text() + " ")
+        (tmp_path / input_rels(self.lane)["traceability"]).write_bytes(after.read_bytes())
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale chain" in problem for problem in problems)
+
+    def test_live_traceability_rewind_does_not_bypass_chain_validation(self, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, self.lane)
+        mirror_ymd2ord_formalization_chain_proofs(tmp_path)
+        historical_trace = tmp_path / "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+        historical_requirements = tmp_path / "proofs/human-decision-application/ymd2ord-r7-formalization/requirements.after.json"
+        (tmp_path / input_rels(self.lane)["traceability"]).write_bytes(historical_trace.read_bytes())
+        (tmp_path / input_rels(self.lane)["requirements"]).write_bytes(historical_requirements.read_bytes())
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(self.lane)
+        assert report["readiness"] == "not_ready"
+        assert any("rollback or hidden head edit" in problem or "stale chain" in problem for problem in problems)
+
+
 class TestDigestBoundInputs:
     @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_all_inputs_resolved_and_hex(self, lane: str) -> None:
@@ -581,21 +719,25 @@ class TestRequirementClassification:
         assert all(r["requirement_id"] != "R7" for r in report["unformalized_modeling_limitations"])
         assert "R7" in report["decision_classification_coverage"]["closed_vocabulary_classified_rows"]
 
-    @pytest.mark.parametrize("row_id", ["R10"])
-    def test_accepted_unformalized_rows_keep_v0_classifications(self, row_id: str) -> None:
+    def test_formalized_r10_keeps_decision_record_and_exact_boundary(self) -> None:
         lane = "real_migration_ymd2ord"
+        row_id = "R10"
         report, problems = gen.build_report(lane)
         assert not problems
         requirement = next(r for r in json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
                            if r["id"] == row_id)
+        assert requirement["status"] == "formalized"
         assert requirement["decision"].startswith("human decision accept per ")
+        assert "not approval, production acceptance, host equivalence" in requirement["rationale"]
         coverage = next(r for r in report["traceability_coverage"]["per_requirement"]
                         if r["requirement_id"] == f"REQ-{row_id}")
-        assert coverage["status"] == "unformalized"
-        assert coverage["linked_clause_count"] == 0
-        assert coverage["unlink_classification"] == "open_decision_packet_governed"
-        limitation = next(r for r in report["unformalized_modeling_limitations"] if r["requirement_id"] == row_id)
-        assert limitation["decision"] == requirement["decision"]
+        assert coverage["status"] == "formalized"
+        assert coverage["approval_state"] == "unreviewed"
+        assert coverage["linked_clause_count"] == 4
+        assert {ref["atom"] for ref in coverage["linked_clause_refs"]} == {
+            "bool_to_i64", "int_like_to_i64", "ymd2ord_int_like_epoch_day"
+        }
+        assert all(r["requirement_id"] != row_id for r in report["unformalized_modeling_limitations"])
         assert row_id not in report["decision_classification_coverage"]["packet_governed_open_rows"]
         assert row_id in report["decision_classification_coverage"]["closed_vocabulary_classified_rows"]
 

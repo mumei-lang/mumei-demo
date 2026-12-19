@@ -21,7 +21,11 @@ Why additive regeneration is not history rewriting:
 
 The regeneration never edits specs, never changes approval states, never
 suppresses warnings and never chases acceptance rates. Requirement-linked
-validation is internal-consistency evidence only.
+validation is internal-consistency evidence only. Once a later disclosed
+formalization application advances live traceability, validation artifacts
+pinned by an earlier application are regenerated from that earlier
+application's exact after-state bytes, not from the advanced live head; this
+keeps historical evidence reproducible without rewriting it.
 """
 
 from __future__ import annotations
@@ -199,6 +203,24 @@ def _atom_names(spec_path: Path) -> set[str]:
 
 def _canonical_json(doc: dict) -> str:
     return json.dumps(doc, indent=2, sort_keys=True) + "\n"
+
+
+def _ymd2ord_r7_chain_trace_input(lane_dir: Path) -> Path:
+    """Return the traceability byte-state that the pinned R7 validation artifacts measure.
+
+    Once the later R10 application exists, live traceability is no longer the
+    chain head the historical R7 application validated. The R7 after-bytes are
+    the exact input state for those pinned artifacts; using the advanced live
+    file would make a byte-stable historical artifact falsely appear stale.
+    If the R10 application exists but this byte-state file is absent, returning
+    the missing path makes regeneration fail closed rather than silently
+    rebinding the historical artifact to the advanced live head.
+    """
+    r10_application = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r10-formalization" / "application.json"
+    r7_after = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r7-formalization" / "traceability.after.json"
+    if r10_application.is_file():
+        return r7_after
+    return lane_dir / "agent_traceability.json"
 
 
 def _scoped_traceability(
@@ -411,7 +433,7 @@ def _run_validation(
         return json.loads(output.read_text(encoding="utf-8"))
 
 
-def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: str, trace_rel: str, trace_kind: str) -> dict:
+def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: str, trace_rel: str, trace_kind: str, trace_input_path: Path | None = None) -> dict:
     """Attach explicit regeneration provenance and stable relative paths.
 
     The provenance is what makes this additive rather than history rewriting:
@@ -419,7 +441,7 @@ def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: st
     states plainly that the original artifact is the historical record.
     """
     original_path = lane_dir / Path(original_rel).name
-    trace_path = lane_dir / Path(trace_rel).name
+    trace_path = trace_input_path or lane_dir / Path(trace_rel).name
     spec_path = lane_dir / spec_rel
     # spec_source.path must be a stable repo-relative reference — the original
     # artifacts carry machine-absolute paths, which are not portable evidence.
@@ -511,7 +533,8 @@ def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> 
     output_path = lane_dir / lane["output"]
     artifact_rel = f"scenarios/{lane['lane']}/{lane['output']}"
 
-    trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))
+    validation_trace_path = _ymd2ord_r7_chain_trace_input(lane_dir) if lane["lane"] == "real_migration_ymd2ord" else trace_path
+    trace_doc = json.loads(validation_trace_path.read_text(encoding="utf-8"))
     # fail closed on unknown/missing provenance kinds instead of mirroring them
     # into the reqlinked artifact — reuse the canonical mumei-agent validator so
     # human-implying kinds without a review_reference are equally refused.
@@ -531,16 +554,19 @@ def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> 
         return errors
     trace_kind = trace_doc["provenance"]["kind"]
     if lane["lane"] == "real_migration_ymd2ord":
-        coverage_notes = {"REQ-R7": "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json"}
+        coverage_notes = {
+            "REQ-R7": "scenarios/real_migration_ymd2ord/spec_validation_r7_adjacent_reqlinked.json",
+            "REQ-R10": "scenarios/real_migration_ymd2ord/spec_validation_r10_bool_boundary_candidate.json",
+        }
         doc, traceability_scope = _run_validation_with_scoped_trace(
-            agent_repo, spec_path, trace_path, mumei_bin, coverage_notes=coverage_notes
+            agent_repo, spec_path, validation_trace_path, mumei_bin, coverage_notes=coverage_notes
         )
     else:
         # unrelated lanes keep their existing byte-stable semantics; scoped
         # multi-spec coverage is specific to ymd2ord's importing adjacent atom
         doc = _run_validation(agent_repo, spec_path, trace_path, mumei_bin)
         traceability_scope = None
-    doc = _apply_provenance(doc, lane_dir, lane["spec"], lane["original"], lane["traceability"], trace_kind)
+    doc = _apply_provenance(doc, lane_dir, lane["spec"], lane["original"], lane["traceability"], trace_kind, validation_trace_path)
     if traceability_scope is not None:
         doc["validation_provenance"]["inputs"]["traceability_scope"] = traceability_scope
     validation_errors = _validate_output(doc, agent_repo)
@@ -583,7 +609,7 @@ def _validate_trace_provenance(agent_repo: Path, trace_doc: dict, lane_name: str
     return []
 
 
-def _apply_r7_scoped_provenance(doc: dict, lane_dir: Path, trace_kind: str, scope: dict) -> dict:
+def _apply_r7_scoped_provenance(doc: dict, lane_dir: Path, trace_kind: str, scope: dict, trace_input_path: Path) -> dict:
     spec_rel = R7_ADJACENT["spec"]
     trace_rel = R7_ADJACENT["traceability"]
     candidate_path = lane_dir / "r7_formalization_candidate.json"
@@ -611,7 +637,7 @@ def _apply_r7_scoped_provenance(doc: dict, lane_dir: Path, trace_kind: str, scop
             },
             "traceability": {
                 "path": f"scenarios/{lane_dir.name}/{trace_rel}",
-                "sha256": _sha256(lane_dir / trace_rel),
+                "sha256": _sha256(trace_input_path),
                 "kind": trace_kind,
             },
             "traceability_scope": scope,
@@ -642,8 +668,9 @@ def generate_r7_adjacent(agent_repo: Path, mumei_bin: str, check: bool) -> list[
     trace_path = lane_dir / R7_ADJACENT["traceability"]
     output_path = lane_dir / R7_ADJACENT["output"]
     artifact_rel = f"scenarios/{R7_ADJACENT['lane']}/{R7_ADJACENT['output']}"
+    validation_trace_path = _ymd2ord_r7_chain_trace_input(lane_dir)
     try:
-        trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))
+        trace_doc = json.loads(validation_trace_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return [f"{R7_ADJACENT['lane']}: traceability unreadable for scoped adjacent validation: {type(exc).__name__}"]
     provenance_errors = _validate_trace_provenance(agent_repo, trace_doc, R7_ADJACENT["lane"])
@@ -651,10 +678,10 @@ def generate_r7_adjacent(agent_repo: Path, mumei_bin: str, check: bool) -> list[
         return provenance_errors
     trace_kind = trace_doc["provenance"]["kind"]
     try:
-        doc, scope = _run_adjacent_validation(agent_repo, lane_dir, trace_path, mumei_bin)
+        doc, scope = _run_adjacent_validation(agent_repo, lane_dir, validation_trace_path, mumei_bin)
     except SystemExit as exc:
         return [f"{R7_ADJACENT['lane']}: scoped adjacent validation failed: {exc}"]
-    doc = _apply_r7_scoped_provenance(doc, lane_dir, trace_kind, scope)
+    doc = _apply_r7_scoped_provenance(doc, lane_dir, trace_kind, scope, validation_trace_path)
     validation_errors = _validate_output(doc, agent_repo)
     if validation_errors:
         return [f"{R7_ADJACENT['lane']}: generated scoped artifact invalid: {e}" for e in validation_errors]

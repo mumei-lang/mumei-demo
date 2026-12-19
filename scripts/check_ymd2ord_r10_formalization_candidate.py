@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consumer check for the unapplied ymd2ord R10 bool-boundary formalization candidate."""
+"""Consumer check for the ymd2ord R10 bool-boundary formalization candidate evidence."""
 
 from __future__ import annotations
 
@@ -174,13 +174,16 @@ def _linked_clause_map(candidate: dict, problems: list[str]) -> dict[tuple[str, 
     return result
 
 
-def _validate_live_rows_unchanged(root: Path, problems: list[str]) -> None:
+def _validate_live_rows_applied(root: Path, candidate: dict, problems: list[str]) -> None:
     requirements, req_error = strict_json(root / "scenarios/real_migration_ymd2ord/requirements.json")
     if req_error or requirements is None:
         problems.append(req_error or "requirements unreadable")
     else:
         rows = [row for row in requirements.get("requirements", []) if isinstance(row, dict) and row.get("id") == "R10"]
-        _expect(len(rows) == 1 and rows[0].get("status") == "unformalized", problems, "live requirements R10 row must remain unformalized in this candidate PR")
+        _expect(len(rows) == 1 and rows[0].get("status") == "formalized", problems, "live requirements R10 row must be formalized only through the disclosed application")
+        if len(rows) == 1:
+            rationale = str(rows[0].get("rationale", ""))
+            _expect("not approval, production acceptance, host equivalence" in rationale and "business adequacy" in rationale, problems, "live requirements R10 rationale missing formalized-row boundary")
     traceability, trace_error = strict_json(root / "scenarios/real_migration_ymd2ord/agent_traceability.json")
     if trace_error or traceability is None:
         problems.append(trace_error or "traceability unreadable")
@@ -188,8 +191,8 @@ def _validate_live_rows_unchanged(root: Path, problems: list[str]) -> None:
         rows = [row for row in traceability.get("requirements", []) if isinstance(row, dict) and row.get("requirement_id") == "REQ-R10"]
         _expect(len(rows) == 1, problems, "live traceability REQ-R10 row absent or ambiguous")
         if len(rows) == 1:
-            _expect(rows[0].get("status") == "unformalized", problems, "live traceability REQ-R10 status must remain unformalized")
-            _expect(rows[0].get("linked_clauses") == [], problems, "live traceability linked_clauses must remain empty in this candidate PR")
+            _expect(rows[0].get("status") == "formalized", problems, "live traceability REQ-R10 status must be formalized only through the disclosed application")
+            _expect(rows[0].get("linked_clauses") == (candidate.get("proposed_traceability_row") or {}).get("linked_clauses"), problems, "live traceability linked_clauses must exactly match the digest-pinned candidate clauses")
 
 
 def _validate_validation_artifact(root: Path, candidate: dict, problems: list[str]) -> None:
@@ -321,7 +324,7 @@ def _validate_candidate(root: Path) -> list[str]:
         _expect(application_doc.get("decision") == "accept", problems, "pinned application decision mismatch")
         _expect(row_change.get("after") == "unformalized", problems, "pinned application does not keep R10 unformalized")
 
-    _validate_live_rows_unchanged(root, problems)
+    _validate_live_rows_applied(root, candidate, problems)
     links = _linked_clause_map(candidate, problems)
     expected_link_keys = {
         ("bool_to_i64", "ensures"),
@@ -503,7 +506,7 @@ def recheck_certificate(root: Path, binary: str) -> tuple[bool, str]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Validate the unapplied ymd2ord R10 formalization candidate: digest bindings, "
+            "Validate the ymd2ord R10 formalization candidate evidence: digest bindings, "
             "exact proposed clause linkage, candidate-scoped validation support, and optional proof-certificate recheck."
         )
     )

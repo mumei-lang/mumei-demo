@@ -60,6 +60,7 @@ import re
 import sys
 from pathlib import Path
 
+from check_ymd2ord_r10_formalization_application import APPLICATION_SCHEMA as R10_APPLICATION_SCHEMA
 from run_decision_rehearsal import is_open_row, recorded_accept_decision
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -174,6 +175,55 @@ def _sha256(path: Path) -> str:
 
 def _pin_is_wellformed(pin) -> bool:
     return isinstance(pin, str) and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin)
+
+
+def _valid_historical_traceability_binding(application_doc: dict, trace_pin: str, validation_ref: dict, live_sha256: str) -> bool:
+    """Strict consumer interpretation for ymd2ord's historical validation input.
+
+    The historical validation artifacts are immutable. Their traceability ``path``
+    is only the logical input name; the digest is valid only when the R10
+    application evidence explicitly binds it to the disclosed byte-state artifact.
+    Without that machine-readable binding, a consumer must treat the reference as
+    ambiguous rather than silently choosing path-only or live-byte semantics.
+    """
+    chain = application_doc.get("validation_chain") if isinstance(application_doc, dict) else None
+    binding = (chain or {}).get("historical_traceability_input_binding") if isinstance(chain, dict) else None
+    if not isinstance(binding, dict):
+        return False
+    logical_path = "scenarios/real_migration_ymd2ord/agent_traceability.json"
+    byte_state_path = "proofs/human-decision-application/ymd2ord-r7-formalization/traceability.after.json"
+    continuity = binding.get("chain_continuity")
+    note = str(binding.get("note", ""))
+    affected = binding.get("affected_validation_artifacts")
+    matching_artifact = False
+    if isinstance(affected, list):
+        for entry in affected:
+            if not isinstance(entry, dict):
+                continue
+            if set(entry) != {"path", "sha256", "traceability_input_path", "traceability_input_sha256"}:
+                continue
+            if (
+                entry.get("path") == validation_ref.get("path")
+                and entry.get("sha256") == validation_ref.get("sha256")
+                and entry.get("traceability_input_path") == logical_path
+                and entry.get("traceability_input_sha256") == trace_pin
+            ):
+                matching_artifact = True
+    return (
+        binding.get("binding_version") == "v0"
+        and binding.get("path_semantics") == "logical_input_name"
+        and binding.get("sha256_semantics") == "exact_validation_time_input_bytes"
+        and binding.get("byte_state_resolution") == "disclosed_formalization_chain_state"
+        and binding.get("byte_state_path") == byte_state_path
+        and binding.get("byte_state_sha256") == trace_pin
+        and binding.get("logical_path") == logical_path
+        and binding.get("live_traceability_sha256") == live_sha256
+        and isinstance(continuity, dict)
+        and continuity.get("r7_after_equals_r10_before") is True
+        and continuity.get("r10_after_equals_live_traceability") is True
+        and "path-only or live-byte interpretation is invalid" in note
+        and matching_artifact
+    )
 
 
 def _structural_crosscheck(requirements_doc: dict, traceability_doc: dict) -> list[str]:
@@ -385,6 +435,17 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     # consistent digest chain, or the report packages stale evidence
     chain_problems: list[str] = []
 
+    if lane == "real_migration_ymd2ord":
+        proofs = ROOT / "proofs" / "human-decision-application"
+        r10_application = proofs / "ymd2ord-r10-formalization" / "application.json"
+        r10_after = proofs / "ymd2ord-r10-formalization" / "traceability.after.json"
+        live_trace = lane_dir / "agent_traceability.json"
+        if r10_application.is_file():
+            if not r10_after.is_file():
+                chain_problems.append("R10 application evidence exists but its traceability after-bytes are missing — live head cannot be validated")
+            elif live_trace.read_bytes() != r10_after.read_bytes():
+                chain_problems.append("live traceability diverges from the disclosed R10 after-bytes — rollback or hidden head edit fails closed")
+
     cand_input = (candidates_doc.get("inputs") or {}).get("validation") or {}
     cand_pin = cand_input.get("sha256")
     if not _pin_is_wellformed(cand_pin):
@@ -405,9 +466,52 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             "chain integrity cannot be established, fail closed"
         )
     elif trace_pin != input_refs["traceability"]["sha256"]:
-        chain_problems.append(
-            "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
-        )
+        # The ymd2ord R7 validation artifacts are pinned historical evidence:
+        # their traceability input is the exact post-R7/pre-R10 chain state.
+        # Once the disclosed R10 application advances the live head, equality
+        # with the live traceability file is no longer the right digest test.
+        # Accept the historical pin only when byte-exact chain continuity
+        # R7-after == R10-before and R10-after == live is independently present.
+        historical_chain_pin = False
+        if lane == "real_migration_ymd2ord":
+            proofs = ROOT / "proofs" / "human-decision-application"
+            r7_after = proofs / "ymd2ord-r7-formalization" / "traceability.after.json"
+            r10_before = proofs / "ymd2ord-r10-formalization" / "traceability.before.json"
+            r10_after = proofs / "ymd2ord-r10-formalization" / "traceability.after.json"
+            r10_application = proofs / "ymd2ord-r10-formalization" / "application.json"
+            r7_requirements_after = proofs / "ymd2ord-r7-formalization" / "requirements.after.json"
+            r10_requirements_before = proofs / "ymd2ord-r10-formalization" / "requirements.before.json"
+            r10_requirements_after = proofs / "ymd2ord-r10-formalization" / "requirements.after.json"
+            live_trace = lane_dir / "agent_traceability.json"
+            live_requirements = lane_dir / "requirements.json"
+            required_chain_files = (
+                r7_after, r10_before, r10_after, r10_application,
+                r7_requirements_after, r10_requirements_before, r10_requirements_after,
+                live_trace, live_requirements,
+            )
+            if all(path.is_file() for path in required_chain_files):
+                try:
+                    application_doc = json.loads(r10_application.read_text(encoding="utf-8"))
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    application_doc = None
+                historical_chain_pin = (
+                    isinstance(application_doc, dict)
+                    and application_doc.get("schema") == R10_APPLICATION_SCHEMA
+                    and _valid_historical_traceability_binding(application_doc, trace_pin, input_refs["validation_reqlinked"], _sha256(live_trace))
+                    and ((((application_doc.get("applied_changes") or {}).get("traceability") or {}).get("before") or {}).get("sha256") == _sha256(r10_before))
+                    and ((((application_doc.get("applied_changes") or {}).get("traceability") or {}).get("after") or {}).get("sha256") == _sha256(r10_after))
+                    and ((((application_doc.get("applied_changes") or {}).get("requirements") or {}).get("before") or {}).get("sha256") == _sha256(r10_requirements_before))
+                    and ((((application_doc.get("applied_changes") or {}).get("requirements") or {}).get("after") or {}).get("sha256") == _sha256(r10_requirements_after))
+                    and _sha256(r7_after) == trace_pin
+                    and r10_before.read_bytes() == r7_after.read_bytes()
+                    and live_trace.read_bytes() == r10_after.read_bytes()
+                    and r10_requirements_before.read_bytes() == r7_requirements_after.read_bytes()
+                    and live_requirements.read_bytes() == r10_requirements_after.read_bytes()
+                )
+        if not historical_chain_pin:
+            chain_problems.append(
+                "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
+            )
     # --- root link: traceability must digest-pin the requirements.json it
     # mirrors, and structurally agree with it — otherwise editing
     # requirements.json would leave stale traceability undetected
@@ -633,10 +737,15 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     # all inputs resolved, and no unclassified requirement
     ready = not unclassified
     readiness = "ready_for_human_review" if ready else "not_ready"
+    chain_state_note = (
+        " Where a disclosed formalization chain has advanced the live head, scoped validation artifacts "
+        "may pin exact historical chain-state bytes only when byte-exact before/after continuity is present."
+        if lane == "real_migration_ymd2ord" else ""
+    )
     readiness_note = (
         "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit "
         "classification — the bundle is complete enough for a human reviewer to inspect the open decisions "
-        "and trust boundaries. This is reviewer-ready packaging only, never approval."
+        f"and trust boundaries.{chain_state_note} This is reviewer-ready packaging only, never approval."
         if ready else
         f"unclassified requirements present: {unclassified} — the bundle is not reviewer-ready"
     )
