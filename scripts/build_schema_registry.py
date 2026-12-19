@@ -152,6 +152,9 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.semantic-gap-control-manifest/v1": "docs/schemas/semantic-gap-controls-family-v1.md",
     "mumei-demo.reviewer-comprehension-rubric/v1": "docs/schemas/semantic-gap-controls-family-v1.md",
     "mumei-demo.semantic-gap-controls/v1": "docs/schemas/semantic-gap-controls-family-v1.md",
+    "mumei-demo.three-layer-spec-scenario-fixture/v1": "docs/schemas/three-layer-specification-scenario-v1.md",
+    "mumei-demo.three-layer-spec-ideal/v1": "docs/schemas/three-layer-specification-scenario-v1.md",
+    "mumei-demo.three-layer-spec-scenario/v1": "docs/schemas/three-layer-specification-scenario-v1.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",

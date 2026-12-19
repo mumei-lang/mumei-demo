@@ -1,0 +1,11 @@
+{
+  "schema_version": "mumei-demo.three-layer-spec-ideal/v1",
+  "artifact_id": "mathematical_ideal",
+  "kind": "mathematical_ideal_specification",
+  "postcondition": {
+    "result_relation": "floor_integer_square_root",
+    "lower_bound": "result * result <= x",
+    "upper_bound": "x < (result + 1) * (result + 1)",
+    "outside_domain": "reject"
+  }
+}

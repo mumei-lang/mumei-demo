@@ -262,6 +262,20 @@ It stays in `OPTIONAL_SCENARIOS` — the default 18-scenario sequence is unchang
 The report is control evidence only: it does not claim end-to-end verifier
 detection, semantic equivalence, deductive correctness, termination, or progress.
 
+## Optional three-layer specification scenario
+
+The optional [three_layer_spec_sqrt scenario](../scenarios/three_layer_spec_sqrt/README.md)
+implements the first bounded integer-square-root slice of the
+[three-layer specification design](design/three-layer-specification-scenario.md).
+It fixes machine-readable artifact identity, input domain, exact tolerance,
+deterministic input generation, resource/failure boundaries, explicit cross-layer
+relations, finite execution observations, and four fail-closed negative controls.
+It stays in `OPTIONAL_SCENARIOS` — the default 18-scenario sequence is unchanged.
+The report applies the shared reviewer-comprehension rubric and digest-links the
+semantic-gap control manifest, but finite execution remains observation only: it
+is not full-domain proof, termination/progress evidence, semantic equivalence, or
+a speed benchmark.
+
 ## Cross-project no-.mm scenario contract
 
 `mumei-lang/mumei/docs/CROSS_PROJECT_ROADMAP.md` owns the global V1 order. Demo scenarios that cover the no-`.mm` path must keep the same `audit -> migrate-suggest -> heal` gate order as `mumei-agent audit --auto-migrate --auto-heal` and MCP `scan_and_fix`.

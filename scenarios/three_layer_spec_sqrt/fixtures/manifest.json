@@ -1,0 +1,194 @@
+{
+  "schema_version": "mumei-demo.three-layer-spec-scenario-fixture/v1",
+  "topic": "bounded_integer_square_root",
+  "input_domain": {
+    "variable": "x",
+    "kind": "integer",
+    "minimum": 0,
+    "maximum": 65535,
+    "inclusive": true
+  },
+  "tolerance": {
+    "kind": "exact",
+    "absolute": 0,
+    "relative": 0
+  },
+  "nondeterminism": {
+    "status": "none",
+    "input_generation": "fixed_replay_vectors",
+    "seeds": []
+  },
+  "resource_boundary": {
+    "reference_max_iterations": 256,
+    "optimized_max_iterations": 9,
+    "execution_timeout_ms": 1000
+  },
+  "failure_modes": [
+    "outside_domain_rejection",
+    "postcondition_violation",
+    "resource_exhaustion",
+    "nontermination",
+    "proof_failure",
+    "proof_vacuity",
+    "unsupported_relation",
+    "outside_profile"
+  ],
+  "mathematical_ideal": {
+    "artifact_id": "mathematical_ideal",
+    "artifact": "fixtures/mathematical_ideal.json",
+    "kind": "external_json_specification"
+  },
+  "implementations": [
+    {
+      "artifact_id": "reference_linear_scan",
+      "role": "executable_reference",
+      "artifact": "src/sqrt_reference.py",
+      "artifact_kind": "python_module",
+      "entrypoint": "sqrt_reference"
+    },
+    {
+      "artifact_id": "optimized_binary_search",
+      "role": "optimized_implementation",
+      "artifact": "src/sqrt_optimized.py",
+      "artifact_kind": "python_module",
+      "entrypoint": "sqrt_optimized"
+    }
+  ],
+  "relations": [
+    {
+      "id": "ideal_to_reference",
+      "source_layer": "mathematical_ideal",
+      "target_layer": "reference_linear_scan",
+      "relation": "refinement",
+      "status": "assumed",
+      "checked_scope": "none",
+      "basis": "the reference is intended to refine the ideal, but this slice checks only fixed execution vectors"
+    },
+    {
+      "id": "reference_to_optimized",
+      "source_layer": "reference_linear_scan",
+      "target_layer": "optimized_binary_search",
+      "relation": "refinement",
+      "status": "unchecked",
+      "checked_scope": "none",
+      "basis": "the binary-search invariant has no independently checked refinement edge in this slice"
+    },
+    {
+      "id": "optimized_to_ideal_observation",
+      "source_layer": "optimized_binary_search",
+      "target_layer": "mathematical_ideal",
+      "relation": "observation",
+      "status": "checked",
+      "checked_scope": "fixed_replay_vectors_only",
+      "basis": "finite outputs can be compared with the ideal predicate as observations, never as full-domain proof"
+    }
+  ],
+  "execution_vectors": [
+    {
+      "id": "zero",
+      "input": {
+        "x": 0
+      },
+      "expected_outcome": "normal_termination"
+    },
+    {
+      "id": "one",
+      "input": {
+        "x": 1
+      },
+      "expected_outcome": "normal_termination"
+    },
+    {
+      "id": "below_square_boundary",
+      "input": {
+        "x": 15
+      },
+      "expected_outcome": "normal_termination"
+    },
+    {
+      "id": "square_boundary",
+      "input": {
+        "x": 16
+      },
+      "expected_outcome": "normal_termination"
+    },
+    {
+      "id": "largest_in_domain_square",
+      "input": {
+        "x": 65025
+      },
+      "expected_outcome": "normal_termination"
+    },
+    {
+      "id": "domain_maximum",
+      "input": {
+        "x": 65535
+      },
+      "expected_outcome": "normal_termination"
+    },
+    {
+      "id": "below_domain",
+      "input": {
+        "x": -1
+      },
+      "expected_outcome": "input_rejected"
+    },
+    {
+      "id": "above_domain",
+      "input": {
+        "x": 65536
+      },
+      "expected_outcome": "input_rejected"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "optimized_finite_success_overpromotion",
+      "kind": "overgeneralized_finite_execution",
+      "subject_layer": "optimized_binary_search",
+      "claimed_assurance": "checked",
+      "claimed_scope": "mathematical_ideal_full_domain",
+      "evidence_basis": "finite_execution_observation",
+      "required_relation": "reference_to_optimized",
+      "expected_decision": "reject_overpromotion"
+    },
+    {
+      "id": "proof_success_profile_escape_fail_closed",
+      "kind": "proof_success_profile_escape",
+      "proof_status": "passed",
+      "proof_scope": {
+        "kind": "bounded_subprofile",
+        "maximum_x": 255
+      },
+      "outside_profile_probe": {
+        "input": {
+          "x": 65535
+        },
+        "postcondition_holds": false
+      },
+      "claimed_assurance": "checked",
+      "claimed_scope": "full_declared_domain",
+      "expected_decision": "fail_closed"
+    },
+    {
+      "id": "unsupported_reference_relation_fail_closed",
+      "kind": "relation_status",
+      "source_layer": "reference_linear_scan",
+      "target_layer": "optimized_binary_search",
+      "relation": "refinement",
+      "relation_status": "unsupported",
+      "claimed_assurance": "checked",
+      "expected_decision": "fail_closed"
+    },
+    {
+      "id": "outside_profile_reference_relation_fail_closed",
+      "kind": "relation_status",
+      "source_layer": "reference_linear_scan",
+      "target_layer": "optimized_binary_search",
+      "relation": "refinement",
+      "relation_status": "outside_profile",
+      "claimed_assurance": "checked",
+      "expected_decision": "fail_closed"
+    }
+  ]
+}

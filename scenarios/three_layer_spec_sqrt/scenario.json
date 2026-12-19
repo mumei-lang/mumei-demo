@@ -1,0 +1,87 @@
+{
+  "name": "Three-Layer Specification: Bounded Integer Square Root",
+  "version": "1.0.0",
+  "description": "Minimal deterministic three-layer specification scenario for mathematical ideal, executable reference, and optimized implementation evidence boundaries.",
+  "layers": [
+    "l1_z3"
+  ],
+  "narrative": {
+    "intro": [
+      "Step 1: Execute fixed bounded vectors against committed reference and optimized implementation artifacts.",
+      "Step 2: Separate finite observations from assumed, unchecked, and unsupported full-domain claims.",
+      "Step 3: Apply the reviewer-comprehension rubric and link the semantic-gap control manifest by digest."
+    ],
+    "before": "A passing optimized implementation can be misread as proof of the mathematical ideal over the whole domain.",
+    "after": "The report separates artifact identity, input domain, exact tolerance, failure modes, finite observations, cross-layer relations, and fail-closed negative controls.",
+    "audit_status": "ADAPTER-LEVEL THREE-LAYER EVIDENCE SLICE",
+    "moment": "Finite execution is evidence only inside its fixed replay profile; no full-domain proof is claimed."
+  },
+  "result_message": "Result: three-layer square-root evidence slice completed with overpromotion and unsupported/outside-profile relations fail-closed.",
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": [
+      "l1_z3"
+    ],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Register the minimal executable three-layer specification slice without overstating finite execution as deductive evidence.",
+    "artifact_contracts": [
+      "scenarios/three_layer_spec_sqrt/fixtures/manifest.json is the versioned machine-readable fixture manifest; fixtures/mathematical_ideal.json is the independent mathematical-ideal artifact.",
+      "three_layer_spec_sqrt.json uses mumei-demo.three-layer-spec-scenario/v1 and carries layer artifact identities, domain, tolerance, nondeterminism, resource/failure boundaries, observations, relations, negative controls, assurance matrix, and reviewer-comprehension application.",
+      "Reference-to-optimized refinement is explicit and remains unchecked in this slice; optimized-to-ideal comparison is observation only.",
+      "The report digest-links the semantic-gap control manifest and applies the shared reviewer-comprehension rubric.",
+      "Fixture JSON is data; no fixture counterexample or free text is executed. Only the committed implementation artifacts named by the manifest are executed for fixed vectors.",
+      "Harness proof-density display is step-pass density for this adapter-level control scenario only; it is not a correctness, termination, progress, or proof claim."
+    ]
+  },
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1.0,
+    "source_intent": "Implement the minimal three-layer specification scenario slice while preserving checked, assumed, unchecked, and unsupported claim boundaries.",
+    "success_criteria": [
+      "The scenario runs deterministically in fixture mode.",
+      "All three layers carry machine-readable artifact identity, input domain, exact tolerance, nondeterminism, resource and failure boundaries.",
+      "Optimized finite success is not promoted to mathematical-ideal full-domain proof.",
+      "Unsupported and outside-profile reference relations are visible as fail-closed controls.",
+      "Reviewer-comprehension dimensions are applied to the generated report."
+    ],
+    "drift_risk": "Low: all inputs are deterministic committed fixtures and malformed fixture data fails closed."
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "three_layer_spec_sqrt",
+        "name": "Run three-layer bounded square-root evidence slice",
+        "command": "python3 scripts/run_three_layer_spec_sqrt.py --fixture scenarios/three_layer_spec_sqrt/fixtures/manifest.json --rubric scenarios/semantic_gap_controls/fixtures/reviewer_comprehension_rubric.json --semantic-controls scenarios/semantic_gap_controls/fixtures/controls.json --output {output_dir}/three_layer_spec_sqrt.json && cat {output_dir}/three_layer_spec_sqrt.json",
+        "expected_exit": 0,
+        "expected_patterns": [
+          "mumei-demo.three-layer-spec-scenario/v1",
+          "\"fixture_manifest\"",
+          "mathematical_ideal.json",
+          "mumei-demo.three-layer-spec-ideal/v1",
+          "\"layers\": 3",
+          "\"consistent_observations\": 16",
+          "\"violating_observations\": 0",
+          "\"negative_controls_fail_closed\": 4",
+          "\"negative_controls_failed\": 0",
+          "\"full_domain_proof_claims_checked\": 0",
+          "\"overpromotions_accepted\": 0",
+          "\"unsupported_claims_accepted\": 0",
+          "finite_execution_observation",
+          "not a full-domain correctness proof",
+          "\"status\": \"applied\"",
+          "\"status\": \"linked\""
+        ],
+        "artifacts": [
+          "three_layer_spec_sqrt.json"
+        ],
+        "harness_stage": "S1_three_layer_spec_sqrt",
+        "artifact_contract": [
+          "three_layer_spec_sqrt.json is regenerated atomically and carries schema, boundary, exact input domain, exact tolerance, failure modes, per-layer artifact identity, observations, negative controls, assurance matrix, reviewer rubric application, and semantic-gap-control digest link.",
+          "The runner exits nonzero when any fixed observation violates the fixture, any negative control fails to close, or an overpromoted/unsupported claim is accepted."
+        ],
+        "verifier_gate": "The deterministic runner exits 0 only when every fixed observation is consistent and every negative control is fail-closed."
+      }
+    ]
+  }
+}
