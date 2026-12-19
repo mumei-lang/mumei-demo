@@ -633,8 +633,8 @@ def recheck_certificate(root: Path, binary: str) -> tuple[bool, str]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Validate the unapplied ymd2ord R7 formalization candidate: digest bindings, "
-            "exact clause linkage, live-row non-application, and optional proof-certificate recheck."
+            "Validate the ymd2ord R7 formalization candidate and disclosed application: digest bindings, "
+            "exact live clause linkage, scoped validation support, and optional proof-certificate recheck."
         )
     )
     parser.add_argument("--root", type=Path, default=ROOT)
