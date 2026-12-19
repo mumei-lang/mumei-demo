@@ -332,7 +332,7 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     for row in doc["requirements"]:
         if row["requirement_id"] == "REQ-R4":
             row["hidden_edit"] = True
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
@@ -362,7 +362,7 @@ def test_chain_extension_malformed_provenance_shape_fails_closed(tmp_path, monke
     current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
     doc = json.loads(current.read_text())
     doc["provenance"] = "malformed"
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
@@ -378,7 +378,7 @@ def test_chain_extension_malformed_requirements_shape_fails_closed(tmp_path, mon
     current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
     doc = json.loads(current.read_text())
     doc["requirements"] = None
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
@@ -399,7 +399,7 @@ def test_chain_extension_malformed_r11_row_count_fails_closed(tmp_path, monkeypa
     else:
         row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R11")
         doc["requirements"].append(dict(row))
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
@@ -474,7 +474,7 @@ def test_chain_extension_linkage_edit_fails(tmp_path, monkeypatch):
     for row in doc["requirements"]:
         if row["requirement_id"] == "REQ-R11":
             row["linked_clauses"] = [{"atom": "ghost", "clause_type": "requires", "clause_text": "x"}]
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
@@ -515,7 +515,7 @@ def test_chain_extension_r10_rollback_blocks_formalization(tmp_path, monkeypatch
     doc = json.loads(current.read_text())
     row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R10")
     row["status"] = "unformalized"
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"
@@ -531,7 +531,7 @@ def test_chain_extension_r10_clause_mismatch_blocks_formalization(tmp_path, monk
     doc = json.loads(current.read_text())
     row = next(row for row in doc["requirements"] if row["requirement_id"] == "REQ-R10")
     row["linked_clauses"][0]["clause_text"] = row["linked_clauses"][0]["clause_text"].replace("{ 1 }", "{ 2 }", 1)
-    current.write_text(json.dumps(doc, indent=2) + "\n")
+    current.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     report = module.recheck(root)
     edge = _chain_extension(report)
     assert edge["status"] == "failed"

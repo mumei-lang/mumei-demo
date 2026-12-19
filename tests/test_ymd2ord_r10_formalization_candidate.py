@@ -53,7 +53,7 @@ def copy_evidence_root(tmp_path: Path) -> Path:
 def mutate_json(path: Path, mutation) -> None:
     doc = json.loads(path.read_text(encoding="utf-8"))
     mutation(doc)
-    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def mutate_candidate(root: Path, mutation) -> None:
