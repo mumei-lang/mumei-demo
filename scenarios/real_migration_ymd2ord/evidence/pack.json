@@ -193,7 +193,9 @@
       "sha256": "c80302160d3c3e346814cdd62ddac06a76ed4531350edca335b5887a69f1e317",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "unapplied R10 bool-boundary contract bytes \u2014 bounded input representation only, never host type-dispatch equivalence or approval"
+      "producer_metadata_note": "unapplied R10 bool-boundary contract bytes \u2014 bounded input representation only, never host type-dispatch equivalence or approval",
+      "adoption_evidence": false,
+      "producer_note": "Unapplied R10 candidate contract bytes inside the bounded model only. They are not live lane input before a separate application decision and are never adoption, approval, host type-dispatch equivalence, or production-acceptance evidence."
     },
     {
       "id": "r10_formalization_candidate",
@@ -201,7 +203,9 @@
       "sha256": "fee2694c1bf93f650de968d4826ea3fbf2ebf49b3aceb28513254d8b68834b4e",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "digest-bound unapplied R10 formalization candidate \u2014 proposed row only, never live row promotion or approval"
+      "producer_metadata_note": "digest-bound unapplied R10 formalization candidate \u2014 proposed row only, never live row promotion or approval",
+      "adoption_evidence": false,
+      "producer_note": "Digest-bound unapplied R10 formalization candidate carrying the proposed row only. It does not apply live row promotion and is never adoption, approval, adequacy, or host-equivalence evidence."
     },
     {
       "id": "r10_bool_boundary_proof_certificate",
@@ -209,7 +213,9 @@
       "sha256": "c1ba58df0f621d2b09571266db3e9262cf157e3d90ea7062e596d07f0bcd3dd0",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "solver proof certificate for the bounded R10 candidate contract \u2014 never host equivalence, approval, or production acceptance"
+      "producer_metadata_note": "solver proof certificate for the bounded R10 candidate contract \u2014 never host equivalence, approval, or production acceptance",
+      "adoption_evidence": false,
+      "producer_note": "Solver proof certificate bytes for the bounded R10 candidate contract; certificate identity is pinned, validity is re-verified consumer-side when a binary is available. Never adoption, host equivalence, approval, or production-acceptance evidence."
     },
     {
       "id": "readiness_report",

@@ -91,6 +91,29 @@ def test_candidate_is_unapplied_and_live_rows_are_unchanged() -> None:
     assert trace_row["linked_clauses"] == []
 
 
+def test_unapplied_candidate_artifacts_stay_outside_live_input_surface() -> None:
+    live_specs = {path.name for path in (FIXTURE / "mumei").glob("*.mm")}
+    live_certificates = {path.name for path in (FIXTURE / "mumei").glob("*.proof.json")}
+    assert "bool_boundary.mm" not in live_specs
+    assert "bool_boundary.proof.json" not in live_certificates
+    assert (FIXTURE / "r10_candidate" / "bool_boundary.mm").is_file()
+    assert CERT.is_file()
+
+
+def test_evidence_pack_marks_unapplied_candidate_as_non_adoption_evidence() -> None:
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    entries = {artifact["id"]: artifact for artifact in pack["artifacts"]}
+    for artifact_id in (
+        "r10_bool_boundary_contract",
+        "r10_formalization_candidate",
+        "r10_bool_boundary_proof_certificate",
+    ):
+        entry = entries[artifact_id]
+        assert entry["adoption_evidence"] is False
+        assert "/mumei/bool_boundary" not in entry["path"]
+        assert "never" in entry["producer_note"].lower()
+
+
 def test_linked_clauses_exactly_match_contract_source() -> None:
     candidate = load_candidate()
     links = candidate["proposed_traceability_row"]["linked_clauses"]
