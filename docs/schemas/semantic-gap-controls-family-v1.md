@@ -26,7 +26,7 @@ Each control entry carries:
 - `title` — human-reviewable title;
 - `gap_kind` — semantic-gap class;
 - `evaluator` — deterministic evaluator name;
-- `fixture` — strict relative fixture path beneath the scenario fixture directory;
+- `fixture` — strict relative fixture path beneath the scenario fixture directory; traversal and symlink components fail closed;
 - `expected_detection_surface` — the exact surface the control is intended to exercise;
 - `boundary` — honesty boundary for that control.
 
@@ -60,6 +60,8 @@ Dimension ids must be unique. Unsupported per-dimension fields fail closed; addi
 Each control result carries the control identity, `expected_detection_surface`, closed status (`detected` or `not_detected` in v1), a deterministic detection evidence object, fixture path, fixture sha256, and per-control boundary. Evidence objects may contain digests, counts, labels, statuses, and bounded structural facts needed for consumer recheck. They must not contain secrets or execute fixture text.
 
 ## 5. Field semantics and honesty boundary
+
+Consumers fail closed on duplicate JSON object keys and non-finite numeric values rather than silently accepting ambiguous input.
 
 `detected` means only that the deterministic control evaluator surfaced the planted semantic-gap representation. It does not mean the production verifier, compiler, translator, or Lean bridge detects that class end to end.
 

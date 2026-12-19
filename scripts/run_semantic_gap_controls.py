@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -94,9 +95,20 @@ def _sha256_file(path: Path) -> str:
     return _sha256_bytes(path.read_bytes())
 
 
+def _object_without_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ControlInputError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
 def _load_json(path: Path, description: str) -> Any:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        value = json.loads(
+            path.read_text(encoding="utf-8"), object_pairs_hook=_object_without_duplicate_keys
+        )
     except OSError as exc:
         raise ControlInputError(f"cannot read {description} {path}: {exc}") from exc
     except json.JSONDecodeError as exc:
@@ -220,6 +232,8 @@ def _evaluate_vacuity_unreachable_cover(fixture: dict[str, Any]) -> tuple[bool, 
 def _number(value: Any, context: str) -> int | float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ControlInputError(f"{context} must be numeric")
+    if not math.isfinite(value):
+        raise ControlInputError(f"{context} must be finite")
     return value
 
 
@@ -339,7 +353,13 @@ def _contained_fixture_path(base_dir: Path, fixture: str) -> Path:
     if rel is None:
         raise ControlInputError(f"fixture path is not a strict relative path: {fixture!r}")
     root = base_dir.resolve()
-    path = (root / rel).resolve()
+    candidate = root / rel
+    current = root
+    for part in rel.split("/"):
+        current = current / part
+        if current.is_symlink():
+            raise ControlInputError(f"fixture path contains a symlink component: {fixture!r}")
+    path = candidate.resolve()
     try:
         path.relative_to(root)
     except ValueError as exc:

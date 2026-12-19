@@ -141,6 +141,13 @@ def test_bounded_profile_escape_correctly_scoped_claim_is_not_detected() -> None
     assert evidence["finite_replay_claim_scope"] == "bounded_profile"
 
 
+def test_bounded_profile_rejects_non_finite_numeric_input() -> None:
+    data = fixture("bounded_profile_escape.json")
+    data["outside_profile_probe"]["input"]["x"] = float("nan")
+    with pytest.raises(ControlInputError, match="must be finite"):
+        EVALUATORS["bounded_profile_escape"](data)
+
+
 def test_bounded_profile_probe_inside_declared_domain_fails_closed() -> None:
     data = fixture("bounded_profile_escape.json")
     data["outside_profile_probe"]["input"]["x"] = 255
@@ -205,6 +212,27 @@ def test_fixture_path_traversal_fails_closed(tmp_path: Path) -> None:
         evaluate_controls(manifest_path, tmp_path / "report.json", DESIGN_DOC)
 
 
+def test_fixture_symlink_component_fails_closed(tmp_path: Path) -> None:
+    fixtures = copy_fixture_tree(tmp_path)
+    (fixtures / "canonical_surface_diff.json").unlink()
+    (fixtures / "canonical_surface_diff.json").symlink_to(fixtures / "vacuity_unreachable_cover.json")
+
+    with pytest.raises(ControlInputError, match="symlink component"):
+        evaluate_controls(fixtures / "controls.json", tmp_path / "report.json", DESIGN_DOC)
+
+
+def test_duplicate_json_object_keys_fail_closed(tmp_path: Path) -> None:
+    fixtures = copy_fixture_tree(tmp_path)
+    canonical_path = fixtures / "canonical_surface_diff.json"
+    canonical_path.write_text(
+        '{"surface_contract": {}, "surface_contract": {}, "canonical_contract": {}}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ControlInputError, match="duplicate JSON object key"):
+        evaluate_controls(fixtures / "controls.json", tmp_path / "report.json", DESIGN_DOC)
+
+
 def test_manifest_rejects_unsupported_control_fields(tmp_path: Path) -> None:
     fixtures = copy_fixture_tree(tmp_path)
     manifest_path = fixtures / "controls.json"
@@ -262,6 +290,31 @@ def test_reviewer_rubric_requires_all_comprehension_dimensions(tmp_path: Path) -
 
     with pytest.raises(ControlInputError, match="evidence_freshness"):
         evaluate_controls(fixtures / "controls.json", tmp_path / "report.json", DESIGN_DOC)
+
+
+def test_undetected_control_exits_nonzero_but_writes_machine_readable_report(tmp_path: Path) -> None:
+    fixtures = copy_fixture_tree(tmp_path)
+    canonical_path = fixtures / "canonical_surface_diff.json"
+    canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+    canonical["canonical_contract"] = canonical["surface_contract"]
+    canonical_path.write_text(json.dumps(canonical), encoding="utf-8")
+    output = tmp_path / "semantic_gap_controls.json"
+
+    result = main([
+        "--controls",
+        str(fixtures / "controls.json"),
+        "--output",
+        str(output),
+        "--design-doc",
+        str(DESIGN_DOC),
+    ])
+
+    assert result == 1
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["summary"]["detected"] == 5
+    assert report["summary"]["not_detected"] == 1
+    assert report["controls"][0]["id"] == "canonical_surface_diff"
+    assert report["controls"][0]["status"] == "not_detected"
 
 
 def test_output_symlink_is_refused(tmp_path: Path) -> None:
