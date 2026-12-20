@@ -184,7 +184,16 @@ def run_suite(
             fault_incomplete += 1
         if rec["outcome"] == "assertion_failed":
             fault_assertion_failures += 1
-        if rec["outcome"] != expected_outcome or not rec["call_path"]:
+        expected_reason = (
+            "budget_exceeded"
+            if expected_outcome == "incomplete_execution"
+            else expected_outcome
+        )
+        if (
+            rec["outcome"] != expected_outcome
+            or rec["termination_reason"] != expected_reason
+            or not rec["call_path"]
+        ):
             all_passed = False
         runs.append(rec)
 

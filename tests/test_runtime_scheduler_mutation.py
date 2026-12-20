@@ -109,6 +109,13 @@ def test_runner_classifies_unexpected_exit_as_incomplete_execution(tmp_path: Pat
     assert rec["termination_reason"] == "signal_terminated"
     assert "unexpected exit code 1" in (rec["failure_detail"] or "")
 
+    _, code = runner.run_suite(
+        mock_bin,
+        baseline_cases=(("sched_a", 3),),
+        fault_cases=(("sched_a", 3, "unknown_fault", "incomplete_execution"),),
+    )
+    assert code == 1
+
 
 def test_compile_harness_fails_closed_when_sources_missing(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
