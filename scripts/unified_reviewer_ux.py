@@ -22,7 +22,7 @@ from human_intake import PROVENANCE_SCHEMA, TERMINAL_STATES, validate_provenance
 from io_behavioral_refinement_concrete import Event, Trace
 from native_chain_coverage import SCHEMA as CHAIN_SCHEMA
 from native_chain_coverage import STAGES
-from run_io_behavioral_refinement import CONTROL_COUNT, PROFILE, check_trace
+from run_io_behavioral_refinement import CONTROL_COUNT, PROFILE, check_trace, project_failure_mapping
 from run_io_behavioral_refinement import REPORT_SCHEMA as IO_SCHEMA
 
 SCHEMA = "mumei-demo.unified-reviewer-ux/v1"
@@ -526,6 +526,7 @@ def io_report(doc, row):
     require(doc.get("profile") == PROFILE and doc.get("evidence_kind") == "finite_execution_observation")
     spec = digest(doc.get("spec_sha256"))
     observations = objects(doc.get("observations"), nonempty=True)
+    has_failure_mapping = "transformation_edge" in doc or "immediate_failure_control" in doc
     cases = {}
     for case in observations:
         case_id = enum(case.get("id"), IO_CASES)
@@ -547,9 +548,13 @@ def io_report(doc, row):
                               "abort_after_line": (1, 1), "abort_before_eof": (1, 16)}
             low, high = expected_sizes[case_id]
             fault = None if case_id in ("empty", "normal") else len(lines)
-            require(low <= len(lines) <= high and
-                    check_trace(Trace(events, termination), lines, fault)["status"] == "PASS",
-                    "io_observation_not_established")
+            checked = check_trace(Trace(events, termination), lines, fault)
+            require(low <= len(lines) <= high and checked["status"] == "PASS", "io_observation_not_established")
+            if has_failure_mapping:
+                field = "pending_request_at_checked_prefix"
+                pending = case.get(field)
+                require(field in case and type(pending) is type(checked[field]) and pending == checked[field],
+                        "io_failure_mapping_not_established")
         else:
             objects(case.get("input_events"))
             objects(case.get("observable_events"))
@@ -559,6 +564,19 @@ def io_report(doc, row):
                 termination == ("normal" if case_id in ("empty", "normal") else "modeled_read_failure")))
         cases[case_id] = {"status": status, "termination": termination}
     require(set(cases) == set(IO_CASES))
+    if has_failure_mapping:
+        # Verify the evidence references and the control against the recorded
+        # rows without rerunning the instrumented execution.
+        edge, expected_control = project_failure_mapping(observations, spec)
+        actual_control = doc.get("immediate_failure_control")
+        require(
+            doc.get("transformation_edge") == edge
+            and isinstance(actual_control, dict)
+            and actual_control == expected_control
+            and actual_control.get("accepted_as_success") is expected_control["accepted_as_success"]
+            and edge["status"] == "checked",
+            "io_failure_mapping_not_established",
+        )
     controls = objects(doc.get("controls"))
     matched = 0
     control_ids = set()

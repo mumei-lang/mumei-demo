@@ -247,7 +247,7 @@ def _is_success_witness(row: dict) -> bool:
     )
 
 
-def _failure_projection(observations: list[dict], spec_sha256: str) -> tuple[dict, dict]:
+def project_failure_mapping(observations: list[dict], spec_sha256: str) -> tuple[dict, dict]:
     by_id = {row["id"]: row for row in observations}
     normal, immediate = by_id["normal"], by_id["abort_first"]
     normal_accepted = _is_success_witness(normal)
@@ -311,7 +311,7 @@ def run_scenario(raw: bytes, *, controls: bool) -> tuple[dict, int]:
         for case_id, case in sorted(cases.items())
     ]
     spec_sha256 = hashlib.sha256(raw).hexdigest()
-    edge, immediate_failure_control = _failure_projection(observations, spec_sha256)
+    edge, immediate_failure_control = project_failure_mapping(observations, spec_sha256)
     passed = all(row["status"] == "PASS" for row in observations) and edge["status"] == "checked"
     rejected = []
     if controls and passed:

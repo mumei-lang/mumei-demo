@@ -347,6 +347,40 @@ def test_io_negative_control_requires_recorded_trace(field, problem):
     assert not row["layers"]["checked"]
 
 
+def test_io_review_accepts_legacy_reports_without_failure_projection():
+    doc, _ = io.run_scenario(io.SPEC_PATH.read_bytes(), controls=False)
+    del doc["transformation_edge"]
+    del doc["immediate_failure_control"]
+    assert review_one("io_behavioral_refinement", doc)[0]["status"] == "review_ready"
+
+
+@pytest.mark.parametrize("problem", [
+    "failure_as_witness", "altered_occurrence", "missing_control", "false_as_number", "forged_pending",
+])
+def test_io_review_rejects_inconsistent_failure_projection(problem):
+    doc, _ = io.run_scenario(io.SPEC_PATH.read_bytes(), controls=False)
+    mapping = doc["transformation_edge"]["failure_mapping"]
+    control = doc["immediate_failure_control"]
+    if problem == "failure_as_witness":
+        mapping["success_witness"] = control["evidence"]
+    elif problem == "altered_occurrence":
+        mapping["event_occurrences"][0]["evidence"]["sha256"] = "0" * 64
+    elif problem == "missing_control":
+        del doc["immediate_failure_control"]
+    elif problem == "false_as_number":
+        control["accepted_as_success"] = 0
+    else:
+        failure = next(row for row in doc["observations"] if row["id"] == "abort_first")
+        failure["pending_request_at_checked_prefix"] = True
+        doc["transformation_edge"], doc["immediate_failure_control"] = io.project_failure_mapping(
+            doc["observations"], doc["spec_sha256"],
+        )
+    report, row = review_one("io_behavioral_refinement", doc)
+    assert report["status"] == "rejected"
+    assert row["fail_closed_reasons"] == ["io_failure_mapping_not_established"]
+    assert not row["layers"]["checked"]
+
+
 def test_dashboard_view_imports_without_streamlit():
     result = subprocess.run(
         [sys.executable, "-c", "import sys; sys.modules['streamlit'] = None; "
