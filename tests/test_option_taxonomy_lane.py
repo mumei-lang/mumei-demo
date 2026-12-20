@@ -46,6 +46,22 @@ def test_workflow_step_binding_is_independent_of_command_spelling(binding, tmp_p
     assert not canary.exists()
 
 
+def test_bound_workflow_publishes_matrix_for_inspection(binding):
+    yaml = pytest.importorskip("yaml", reason="PyYAML is installed by the Contract Vocabulary lane")
+    source = binding["source"]
+    workflow = yaml.safe_load((ROOT / source["workflow"]).read_text(encoding="utf-8"))
+    step = lane.resolve_workflow_step(binding, workflow)
+    steps = workflow["jobs"][source["job_id"]]["steps"]
+    uploads = [
+        candidate["with"] for candidate in steps[steps.index(step) + 1:]
+        if candidate.get("uses", "").startswith("actions/upload-artifact@")
+        and candidate.get("with", {}).get("name") == "evidence-completeness-matrix"
+    ]
+    assert len(uploads) == 1
+    assert uploads[0]["path"] == "${{ runner.temp }}/evidence-matrix.json"
+    assert uploads[0]["if-no-files-found"] == "error"
+
+
 @pytest.mark.parametrize(("jobs", "error"), [
     ({"renamed-job": {"steps": []}}, "job is missing"),
     ({"scenario-contracts": {"steps": [None]}}, "malformed steps"),
