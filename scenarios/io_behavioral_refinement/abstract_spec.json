@@ -1,0 +1,11 @@
+{
+  "schema": "mumei-demo.io-behavioral-refinement-spec/v1",
+  "profile": "serial_in_memory_line_read/v1",
+  "cases": {
+    "empty": {"lines": [], "fail_after": null},
+    "normal": {"lines": ["first", "", "終"], "fail_after": null},
+    "abort_first": {"lines": ["first"], "fail_after": 0},
+    "abort_after_line": {"lines": ["first", "second"], "fail_after": 1},
+    "abort_before_eof": {"lines": ["first"], "fail_after": 1}
+  }
+}

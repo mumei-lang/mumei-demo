@@ -276,6 +276,16 @@ semantic-gap control manifest, but finite execution remains observation only: it
 is not full-domain proof, termination/progress evidence, semantic equivalence, or
 a speed benchmark.
 
+## Optional IO behavioral refinement scenario (Horizon 3)
+
+The optional [IO behavioral refinement scenario](../scenarios/io_behavioral_refinement/README.md)
+checks finite observable traces of a serial in-memory line reader against an
+abstract protocol. It checks order, request/response identity and values,
+and whether termination leaves a pending request. Negative controls reject
+trace violations even when the effect itself is allowed. This adapter-level
+scenario does not claim deductive refinement or OS/runtime correspondence and
+does not change the default scenario sequence.
+
 ## Cross-project no-.mm scenario contract
 
 `mumei-lang/mumei/docs/CROSS_PROJECT_ROADMAP.md` owns the global V1 order. Demo scenarios that cover the no-`.mm` path must keep the same `audit -> migrate-suggest -> heal` gate order as `mumei-agent audit --auto-migrate --auto-heal` and MCP `scan_and_fix`.

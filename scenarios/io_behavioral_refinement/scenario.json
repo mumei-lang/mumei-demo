@@ -1,0 +1,68 @@
+{
+  "name": "IO Behavioral Refinement: Serial Line Reads",
+  "version": "1.0.0",
+  "description": "Check finite observable traces of an instrumented in-memory line reader against an abstract serial IO protocol.",
+  "layers": ["l1_z3"],
+  "narrative": {
+    "intro": [
+      "Check observable request/response order, values, EOF, and termination after projecting away internal buffer events.",
+      "Reject trace mutations that can preserve the allowed effect while violating the protocol."
+    ],
+    "before": "An effect allowlist says which operations can occur, not which observable behavior is correct.",
+    "after": "The fixed executions and negative controls are checked without claiming a proof of all executions.",
+    "audit_status": "FINITE IO TRACE CONFORMANCE",
+    "moment": "Modeled abnormal termination leaves a pending request; it is not normal success."
+  },
+  "result_message": "The finite IO traces match the modeled protocol and the negative controls are rejected.",
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": ["l1_z3"],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Validate finite projected traces, not deductive refinement, termination, progress, or OS correspondence.",
+    "artifact_contracts": [
+      "io_observations.json records five positive observations, including modeled failures.",
+      "io_controls.json records exact expected rejection diagnostics for the mutated traces.",
+      "Both reports use the versioned finite IO trace report layout. The l1_z3 bucket is harness routing, not SMT evidence."
+    ]
+  },
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1.0,
+    "source_intent": "Check observable IO behavior against the abstract protocol for the listed finite executions only.",
+    "success_criteria": [
+      "Normal executions reach EOF with no pending request.",
+      "Modeled failures occur at their specified request and leave it pending.",
+      "Every negative control is rejected for its expected reason."
+    ],
+    "drift_risk": "Instrumentation fidelity is assumed; the checker does not establish capture authenticity or deductive refinement."
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "io_observations",
+        "name": "Check projected concrete traces against the abstract IO protocol",
+        "command": "python3 scripts/run_io_behavioral_refinement.py --output {output_dir}/io_observations.json",
+        "expected_exit": 0,
+        "expected_patterns": ["\"observation_passes\": 5", "\"deductive_proofs\": 0"],
+        "artifacts": ["io_observations.json"],
+        "harness_stage": "S1_io_observations",
+        "artifact_contract": ["io_observations.json carries verdicts, projected traces, and the assumption boundary."],
+        "verifier_gate": "The deterministic protocol checker exits 0 only when all five fixture executions conform."
+      },
+      {
+        "id": "io_controls",
+        "name": "Reject IO traces that violate observable behavior",
+        "command": "python3 scripts/run_io_behavioral_refinement.py --negative-controls --output {output_dir}/io_controls.json",
+        "expected_exit": 1,
+        "expect_failure": true,
+        "depends_on": ["io_observations"],
+        "expected_patterns": ["\"controls_matched\": 12", "\"deductive_proofs\": 0"],
+        "artifacts": ["io_controls.json"],
+        "harness_stage": "S2_io_controls",
+        "artifact_contract": ["io_controls.json carries actual and expected rejection diagnostics for all controls."],
+        "verifier_gate": "The checker exits 1 only when the positive executions conform and every control has the expected rejection."
+      }
+    ]
+  }
+}
