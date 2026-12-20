@@ -213,13 +213,13 @@ def run_suite(
     return report, (0 if all_passed else 1)
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--mumei-repo",
         type=Path,
-        default=Path(os.environ.get("MUMEI_REPO", str(Path(__file__).resolve().parents[2] / "mumei"))),
-        help="Path to the sibling mumei repository.",
+        default=None,
+        help="Path to the sibling mumei repository (defaults to MUMEI_REPO or ../mumei).",
     )
     parser.add_argument(
         "--output",
@@ -227,10 +227,17 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional path to write the JSON report.",
     )
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    mumei_repo = args.mumei_repo or Path(
+        os.environ.get("MUMEI_REPO", str(Path(__file__).resolve().parents[2] / "mumei"))
+    )
 
     with tempfile.TemporaryDirectory(prefix="mumei_sched_demo_") as tmp:
-        binary = compile_harness(args.mumei_repo, Path(tmp))
+        binary = compile_harness(mumei_repo, Path(tmp))
         report, code = run_suite(binary)
 
     rendered = json.dumps(report, indent=2) + "\n"
