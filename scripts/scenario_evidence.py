@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from typing import Iterable
 
 from evidence_containment import read_source_problem
 
@@ -146,6 +147,26 @@ def external_check_paths(config: object) -> tuple[Path, dict[str, Path]]:
     return _artifact_name(config["claim"]), {
         dimension: _artifact_name(inputs[dimension]) for dimension in EXTERNAL_CHECK_DIMENSIONS
     }
+
+
+def external_claim_artifacts(config: object, root: Path, artifacts: Iterable[str]) -> set[str]:
+    """Exclude the historical claim from raw artifact previews, not inventories."""
+    if not isinstance(config, dict):
+        return set()
+    try:
+        claim = _artifact_name(config.get("claim"))
+    except EvidenceError:
+        return set()
+
+    excluded = set()
+    for artifact in artifacts:
+        try:
+            name = _artifact_name(artifact)
+            if name == claim or (root / name).samefile(root / claim):
+                excluded.add(artifact)
+        except (OSError, ValueError):
+            continue
+    return excluded
 
 
 def _read_external_check_file(path: Path, limit: int) -> bytes:
@@ -571,7 +592,17 @@ def load_result(path: Path) -> dict:
     data = _json(path)
     data.pop("external_check_freshness", None)
     if "external_check" in data:
-        data["external_check_freshness"] = project_external_check(data["external_check"], path.parent)
+        config = data["external_check"]
+        payloads = data.get("artifact_payloads")
+        if isinstance(payloads, dict):
+            excluded = external_claim_artifacts(config, path.parent, payloads)
+            excluded.update(
+                artifact for artifact, payload in payloads.items()
+                if isinstance(payload, dict) and payload.get("schema") == EXTERNAL_CHECK_SCHEMA
+            )
+            for artifact in excluded:
+                payloads.pop(artifact)
+        data["external_check_freshness"] = project_external_check(config, path.parent)
     if any(key in data for key in ("evidence_requirements", "evidence_identities", "evidence_summary")):
         data["evidence_summary"] = aggregate_evidence(data, path.parent)
         if data["evidence_summary"]["status"] != "satisfied":

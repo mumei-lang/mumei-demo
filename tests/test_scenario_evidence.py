@@ -653,6 +653,23 @@ def test_external_claim_never_changes_required_evidence(evidence, external_claim
     assert incomplete["overall_status"] == "FAIL"
 
 
+def test_stale_claim_cannot_reappear_via_cached_artifact_preview(external_claim):
+    result, claim_path, claim, data = external_claim
+    alias = result.parent / "claim.proof.json"
+    alias.hardlink_to(claim_path)
+    data["artifact_payloads"] = {"recorded/./claim.json": claim, alias.name: claim, "other.json": {"value": 1}}
+    data["artifacts"] = list(data["artifact_payloads"])
+    result.write_text(json.dumps(data))
+    (result.parent / "current/profile.json").write_bytes(b"changed")
+    loaded = load_result(result)
+    assert loaded["external_check_freshness"]["status"] == "stale"
+    assert loaded["artifact_payloads"] == {"other.json": {"value": 1}}
+    assert loaded["artifacts"] == data["artifacts"]
+    alias.unlink()
+    assert load_result(result)["artifact_payloads"] == {"other.json": {"value": 1}}
+    assert json.loads(result.read_bytes())["artifact_payloads"]["recorded/./claim.json"] == claim
+
+
 def test_markdown_cli_summary_and_highlights_share_revalidation(evidence, tmp_path):
     from generate_report import render_scenario_markdown, write_summary, write_highlights
     from dashboard.cli_report import render

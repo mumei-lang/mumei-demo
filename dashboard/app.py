@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from scenario_evidence import load_result, render_evidence
+from scenario_evidence import external_claim_artifacts, load_result, render_evidence
 
 st = None
 
@@ -416,8 +416,10 @@ def main() -> None:
                     st.code(f"{step.get('stdout', '')}\n{step.get('stderr', '')}", language="text")
 
     st.subheader("Proof Certificates")
-    for artifact in data.get("artifacts", []):
-        if artifact.endswith((".proof.json", ".lean-cert.json")):
+    artifacts = data.get("artifacts", [])
+    excluded = external_claim_artifacts(data.get("external_check"), report_dir, artifacts)
+    for artifact in artifacts:
+        if artifact not in excluded and artifact.endswith((".proof.json", ".lean-cert.json")):
             path = report_dir / artifact
             if path.exists():
                 with st.expander(artifact):

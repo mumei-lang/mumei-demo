@@ -1561,10 +1561,16 @@ def main(argv: list[str]) -> int:
             "entries": test_observations_entries,
             "totals": test_observations_totals(test_observations_entries),
         }
-    if "external_check" in scenario:
-        result["external_check"] = scenario["external_check"]
-    if "evidence_requirements" in scenario:
+    if "external_check" in scenario or "evidence_requirements" in scenario:
         sys.path.insert(0, str(root / "scripts"))
+    preview_artifacts = artifacts
+    if "external_check" in scenario:
+        from scenario_evidence import external_claim_artifacts
+
+        result["external_check"] = scenario["external_check"]
+        excluded = external_claim_artifacts(scenario["external_check"], output_dir, artifacts)
+        preview_artifacts = [artifact for artifact in artifacts if artifact not in excluded]
+    if "evidence_requirements" in scenario:
         from scenario_evidence import aggregate_evidence, capture_identities
 
         result["evidence_requirements"] = scenario["evidence_requirements"]
@@ -1573,7 +1579,7 @@ def main(argv: list[str]) -> int:
         if result["evidence_summary"]["status"] != "satisfied":
             overall_status = "FAIL"
             result["overall_status"] = overall_status
-    result["artifact_payloads"] = artifact_payloads(output_dir, artifacts)
+    result["artifact_payloads"] = artifact_payloads(output_dir, preview_artifacts)
     result["verification_evidence"] = verification_evidence(results)
     state_file = output_dir / "harness_state.json"
     result["harness_state_file"] = str(state_file)
