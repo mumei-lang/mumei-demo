@@ -14,8 +14,11 @@ three cases: a fresh multifile build, the same pinned bundle with a changed
 live dependency, and a separate build that needs an unprovided effect.
 The Chain Evidence workflow checks those fixture outcomes, including that
 contract coherence and runtime-region isolation remain `unchecked`.
-The runner does not make an acceptance decision of its own. Its build IDs
-are derived from these local fixture builds, not authenticated external pins.
+The runner checks that each report's outcome matches the producer's process
+exit code; it does not make an acceptance decision of its own. The runner's
+exit code indicates whether collection succeeded, not whether any individual
+link was accepted. The build IDs are derived from local fixture builds, not
+authenticated external pins.
 This lane does not change the v4 chain or its evidence format.
 
 ## Audit pack and benchmark

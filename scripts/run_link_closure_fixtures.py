@@ -16,6 +16,7 @@ from evidence_containment import UntrustedSourceRefused, closed_read_bytes
 FIXTURES = Path(__file__).resolve().parents[1] / "chain-evidence" / "link-closure"
 SCHEMA = "mumei.native-link-closure/v1"
 TIMEOUT_SECONDS = 120
+REPORT_OUTCOMES = {0: "accepted", 1: "rejected", 3: "inconclusive"}
 
 
 def _run(binary: Path, work: Path, action: str, *args: str) -> subprocess.CompletedProcess:
@@ -58,6 +59,8 @@ def _collect(binary: Path, work: Path, source: str, build_id: str) -> dict:
         raise RuntimeError("native-bundle accept-link produced an unsupported report")
     if report.get("build_id") != build_id:
         raise RuntimeError("native-bundle accept-link report did not echo the fixture build ID")
+    if result.returncode not in REPORT_OUTCOMES or report.get("outcome") != REPORT_OUTCOMES[result.returncode]:
+        raise RuntimeError("native-bundle accept-link report does not match the process exit status")
     return {"exit_code": result.returncode, "report": report}
 
 

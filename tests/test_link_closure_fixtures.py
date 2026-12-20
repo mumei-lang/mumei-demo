@@ -25,7 +25,7 @@ def cases():
         cwd=ROOT,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=5 * lane.TIMEOUT_SECONDS + 10,
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
@@ -77,6 +77,27 @@ def test_reports_with_invalid_transport_or_identity_are_not_collected(monkeypatc
     monkeypatch.setattr(lane, "_run", lambda *_: subprocess.CompletedProcess([], 1, stdout, b""))
     with pytest.raises(RuntimeError, match=message):
         lane._collect(tmp_path / "mumei", tmp_path, "app.mm", "0" * 64)
+
+
+@pytest.mark.parametrize(
+    ("exit_code", "outcome"),
+    [(-9, "accepted"), (2, "rejected"), (1, "accepted"), (0, "rejected"), (1, None)],
+)
+def test_report_must_match_process_exit_status(monkeypatch, tmp_path, exit_code, outcome):
+    report = {"schema_version": lane.SCHEMA, "build_id": "0" * 64}
+    if outcome is not None:
+        report["outcome"] = outcome
+    monkeypatch.setattr(
+        lane, "_run", lambda *_: subprocess.CompletedProcess([], exit_code, json.dumps(report).encode(), b"")
+    )
+    with pytest.raises(RuntimeError, match="does not match the process exit status"):
+        lane._collect(tmp_path / "mumei", tmp_path, "app.mm", "0" * 64)
+
+
+def test_inconclusive_report_is_collected_without_reclassifying_it(monkeypatch, tmp_path):
+    report = {"schema_version": lane.SCHEMA, "build_id": "0" * 64, "outcome": "inconclusive"}
+    monkeypatch.setattr(lane, "_run", lambda *_: subprocess.CompletedProcess([], 3, json.dumps(report).encode(), b""))
+    assert lane._collect(tmp_path / "mumei", tmp_path, "app.mm", "0" * 64) == {"exit_code": 3, "report": report}
 
 
 def test_child_record_symlink_is_refused(monkeypatch, tmp_path):
