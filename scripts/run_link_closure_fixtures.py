@@ -67,7 +67,8 @@ def _collect(binary: Path, work: Path, source: str, build_id: str) -> dict:
 def collect(mumei_bin: Path) -> dict:
     binary = mumei_bin.expanduser().resolve()
     with tempfile.TemporaryDirectory(prefix="link-closure-fixtures-") as tmp:
-        work = Path(tmp)
+        # Resolve the owned scratch root, not any files created by the child.
+        work = Path(tmp).resolve()
         pure = work / "pure"
         effect = work / "effect"
         pure.mkdir()

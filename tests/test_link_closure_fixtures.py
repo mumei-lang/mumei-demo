@@ -16,13 +16,17 @@ import run_link_closure_fixtures as lane  # noqa: E402
 
 
 @pytest.fixture(scope="module")
-def cases():
+def cases(tmp_path_factory):
     binary = os.environ.get("MUMEI_BIN")
     if not binary:
         pytest.skip("set MUMEI_BIN to a built CLI with native-bundle accept-link")
+    real_tmp = tmp_path_factory.mktemp("link-closure-scratch")
+    alias = real_tmp.with_name(f"{real_tmp.name}-alias")
+    alias.symlink_to(real_tmp, target_is_directory=True)
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), "--mumei-bin", binary],
         cwd=ROOT,
+        env={**os.environ, "TMPDIR": str(alias)},
         capture_output=True,
         text=True,
         timeout=5 * lane.TIMEOUT_SECONDS + 10,
