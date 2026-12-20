@@ -330,6 +330,23 @@ def test_io_pass_needs_nonempty_consistent_trace(events, replace_input):
     assert not row["layers"]["checked"]
 
 
+@pytest.mark.parametrize("field", ["input_events", "observable_events"])
+@pytest.mark.parametrize("problem", ["missing", "not_a_list", "unexpectedly_empty"])
+def test_io_negative_control_requires_recorded_trace(field, problem):
+    doc, exit_code = io.run_scenario(io.SPEC_PATH.read_bytes(), controls=True)
+    assert exit_code == 1
+    assert review_one("io_behavioral_refinement", doc)[0]["status"] == "review_ready"
+    control = next(row for row in doc["controls"] if row["id"] == "wrong_response_id")
+    if problem == "missing":
+        del control[field]
+    else:
+        control[field] = {} if problem == "not_a_list" else []
+    report, row = review_one("io_behavioral_refinement", doc)
+    assert report["status"] == "rejected"
+    assert row["fail_closed_reasons"] == ["io_negative_controls_not_established"]
+    assert not row["layers"]["checked"]
+
+
 def test_dashboard_view_imports_without_streamlit():
     result = subprocess.run(
         [sys.executable, "-c", "import sys; sys.modules['streamlit'] = None; "

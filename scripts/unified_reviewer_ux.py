@@ -565,6 +565,12 @@ def io_report(doc, row):
     for control in controls:
         require(isinstance(control.get("id"), str) and control["id"] not in control_ids)
         control_ids.add(control["id"])
+        for field in ("input_events", "observable_events"):
+            events = control.get(field)
+            require(isinstance(events, list)
+                    and bool(events) == (control["id"] != "empty_normal")
+                    and all(isinstance(event, dict) and set(event) == {"kind", "request_id", "value"}
+                            for event in events), "io_negative_controls_not_established")
         if (control.get("evidence_kind") == "synthetic_trace_mutation" and control.get("status") == "REJECTED"
                 and isinstance(control.get("expected_diagnostic"), str) and control["expected_diagnostic"] == control.get("diagnostic")):
             matched += 1
