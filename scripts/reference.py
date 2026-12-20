@@ -139,6 +139,7 @@ CLI_SCRIPTS = (
     ("scripts/build_werkzeug_positive_control_closeout_report.py", "build_werkzeug_positive_control_closeout_report"),
     ("scripts/run_semantic_gap_controls.py", "run_semantic_gap_controls"),
     ("scripts/run_three_layer_spec_sqrt.py", "run_three_layer_spec_sqrt"),
+    ("scripts/run_io_behavioral_refinement.py", "run_io_behavioral_refinement"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (

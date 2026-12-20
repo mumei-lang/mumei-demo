@@ -12,6 +12,8 @@ make setup && make demo
 
 Use `CI_FIXTURE_MODE=1 make demo-ci` for the deterministic validation path. Setup, every demo target, dashboards, optional experiments, and troubleshooting are in [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md); command and environment details are in [`docs/REFERENCE.md`](docs/REFERENCE.md). The GitHub Actions audit-evidence adoption path is in [`docs/CI_REFERENCE.md`](docs/CI_REFERENCE.md).
 
+The optional [IO behavioral refinement scenario](scenarios/io_behavioral_refinement/README.md) checks finite request/response traces and rejects observable protocol violations without claiming deductive refinement.
+
 ## What the evidence says
 
 Three benchmark lanes measure three different claims. There is no combined score, because the claims are different — confusing them is the main way to misread this repository.
