@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,21 @@ BINDING_PATH = CONTRACT_DIR / "workflow-lane-binding.v1.json"
 UPSTREAM_PATH = CONTRACT_DIR / "mumei-subset.v1.json"
 BINDING_SCHEMA = "mumei-demo.workflow-lane-binding/v1"
 UPSTREAM_SHA256 = "7430de509da6b2c409147ee99f9c573a330eaebe6b2caa5b7b9628536bb15c1a"
+WORKFLOW_PATH = re.compile(r"\.github/workflows/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.ya?ml")
+WORKFLOW_ID = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate workflow binding key")
+        result[key] = value
+    return result
+
+
+def load_binding(path: Path = BINDING_PATH) -> dict:
+    return json.loads(path.read_bytes(), object_pairs_hook=_unique_object)
 
 
 def load_upstream() -> dict:
@@ -47,9 +63,11 @@ def validate_binding(binding: dict, upstream: dict) -> None:
             raise ValueError(f"unsupported workflow binding {key}")
     source = binding["source"]
     if (
-        not isinstance(binding["mapping_revision"], str) or not binding["mapping_revision"]
+        not isinstance(binding["mapping_revision"], str) or not binding["mapping_revision"].strip()
         or not isinstance(source, dict) or set(source) != {"workflow", "job_id", "step_id"}
-        or not all(isinstance(value, str) and value.strip() for value in source.values())
+        or not all(isinstance(value, str) for value in source.values())
+        or not WORKFLOW_PATH.fullmatch(source["workflow"])
+        or not all(WORKFLOW_ID.fullmatch(source[key]) for key in ("job_id", "step_id"))
     ):
         raise ValueError("malformed workflow binding source or revision")
     facets = binding["effect_facets"]
@@ -66,11 +84,15 @@ def validate_binding(binding: dict, upstream: dict) -> None:
 
 def resolve_workflow_step(binding: dict, workflow: dict) -> dict:
     source = binding["source"]
-    job = workflow.get("jobs", {}).get(source["job_id"], {})
-    steps = [step for step in job.get("steps", []) if step.get("id") == source["step_id"]]
-    if len(steps) != 1 or not steps[0].get("run"):
+    jobs = workflow.get("jobs") if isinstance(workflow, dict) else None
+    job = jobs.get(source["job_id"]) if isinstance(jobs, dict) else None
+    steps = job.get("steps") if isinstance(job, dict) else None
+    if not isinstance(steps, list) or any(not isinstance(step, dict) for step in steps):
+        raise ValueError("bound workflow job is missing or has malformed steps")
+    matches = [step for step in steps if step.get("id") == source["step_id"]]
+    if len(matches) != 1 or not isinstance(matches[0].get("run"), str) or not matches[0]["run"].strip():
         raise ValueError("bound workflow step is missing, ambiguous, or not a run step")
-    return steps[0]
+    return matches[0]
 
 
 def render_binding(binding: dict, upstream: dict) -> str:

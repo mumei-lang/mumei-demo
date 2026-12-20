@@ -10,6 +10,9 @@ on:
     paths:
       - 'scenarios/spec_code_verification_suite/scenario.json'
       - 'scenarios/no_mm_audit/scenario.json'
+      - 'scenarios/real_migration_easter3/**'
+      - 'scenarios/real_migration_payment_ledger/**'
+      - 'scenarios/real_migration_ymd2ord/**'
       - 'scenarios/no_mm_audit/README.md'
       - 'scenarios/spec_code_verification_suite/README.md'
       - 'README.md'
@@ -21,7 +24,9 @@ on:
       - 'schemas/option-taxonomy/**'
       - 'scripts/check_scenario_contracts.py'
       - 'scripts/evidence_completeness_matrix.py'
+      - 'scripts/native_chain_coverage.py'
       - 'scripts/option_taxonomy_lane.py'
+      - 'scripts/run_decision_rehearsal.py'
       - 'tests/fixtures/option-taxonomy/**'
       - 'tests/test_check_scenario_contracts.py'
       - 'tests/test_option_taxonomy_lane.py'
@@ -53,9 +58,11 @@ jobs:
             python3 scripts/check_scenario_contracts.py
             python3 -m pytest tests/test_check_scenario_contracts.py -v
 
-      - name: Check the option taxonomy binding and consumer fixture
-        run: python3 -m pytest tests/test_option_taxonomy_lane.py -v
-
       - name: Build the report-only evidence completeness matrix
         id: evidence-matrix
         run: python3 scripts/evidence_completeness_matrix.py --json-out "$RUNNER_TEMP/evidence-matrix.json"
+
+      - name: Check the option taxonomy binding and consumer fixture
+        run: |
+          python3 -m json.tool "$RUNNER_TEMP/evidence-matrix.json" >/dev/null
+          python3 -m pytest tests/test_option_taxonomy_lane.py -v

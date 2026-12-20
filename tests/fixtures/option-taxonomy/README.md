@@ -29,3 +29,10 @@ documents 9 dimensions, while the actual demo matrix emits 12 under the same
 label (mumei#2047). The binding identifies the lane, not a 12-dimension layout
 contract. The fixture does not project the current producer matrix as
 canonical v0 claim rows.
+
+To regenerate the checked-in binding Markdown from the static mapping, run
+from the demo repository root:
+
+```sh
+PYTHONPATH=scripts python3 -c 'from option_taxonomy_lane import load_binding, load_upstream, render_binding; print(render_binding(load_binding(), load_upstream()), end="")' > docs/WORKFLOW_LANE_BINDING.md
+```
