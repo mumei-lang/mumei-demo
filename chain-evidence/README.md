@@ -1,5 +1,28 @@
 # Chain-evidence audit-pack and benchmark lane
 
+## Separate multifile link closure fixtures
+
+With a Mumei build that includes
+[`native-bundle accept-link`](https://github.com/mumei-lang/mumei/pull/2122), run:
+
+```bash
+python3 scripts/run_link_closure_fixtures.py --mumei-bin ../mumei/target/debug/mumei
+```
+
+The runner prints the producer's JSON report and exit code for each of
+three cases: a fresh multifile build, the same pinned bundle with a changed
+live dependency, and a separate build that needs an unprovided effect.
+The Chain Evidence workflow checks those fixture outcomes, including that
+contract coherence and runtime-region isolation remain `unchecked`.
+The runner checks that each report's outcome matches the producer's process
+exit code; it does not make an acceptance decision of its own. The runner's
+exit code indicates whether collection succeeded, not whether any individual
+link was accepted. The build IDs are derived from local fixture builds, not
+authenticated external pins.
+This lane does not change the v4 chain or its evidence format.
+
+## Audit pack and benchmark
+
 This lane links `chain.mm` through `mumei verify --proof-cert`, a native bundle, the `native-bundle verify` result, and an `accept-object` machine-TV descriptor. It also joins the mumei-agent audit evidence pack through the reviewed `divide` reference atom's content hash and checks one retained machine-TV benchmark case (`GO01-D02`). The consumer recomputes digests and joins from the files; it does not trust the claims in `chain-evidence.json`. The checker requires a mumei `develop` binary with #1600's consumed-input digests and a mumei-agent checkout with its audit dependencies installed.
 
 Run from the repository root with a built mumei develop binary and the agent virtual environment:

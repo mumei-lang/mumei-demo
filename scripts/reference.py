@@ -33,6 +33,7 @@ CLI_SCRIPTS = (
     ("scripts/check_machine_tv_stability.py", "check_machine_tv_stability"),
     ("scripts/check_execution_chain.py", "check_execution_chain"),
     ("scripts/run_chain_evidence.py", "run_chain_evidence"),
+    ("scripts/run_link_closure_fixtures.py", "run_link_closure_fixtures"),
     ("scripts/verify_chain_evidence.py", "verify_chain_evidence"),
     ("scripts/build_trust_report.py", "build_trust_report"),
     ("scripts/build_migration_trust_report.py", "build_migration_trust_report"),

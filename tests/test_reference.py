@@ -301,6 +301,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--source",
             "--output",
         ],
+        "scripts/run_link_closure_fixtures.py": ["--mumei-bin"],
         "scripts/verify_chain_evidence.py": ["--mumei-bin", "--json", "--tsa-ca-bundle", "--sigsum-policy", "--online"],
         "scripts/build_trust_report.py": ["--online", "--mumei-bin", "--tsa-ca-bundle", "--sigsum-policy", "--accept-producer-declared", "--json"],
         "scripts/build_migration_trust_report.py": ["--root", "--lane", "--accept-producer-declared", "--output", "--json"],
