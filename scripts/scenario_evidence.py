@@ -8,6 +8,7 @@ from pathlib import Path
 SCHEMA = "mumei-demo.scenario-evidence/v1"
 GRADES = ("G0", "G1", "G2", "G3", "G4", "G5")
 SUCCESS = {"PASS", "REJECTED", "CERTIFIED"}
+PREMISE_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "environment-premise-ledger.schema.json"
 
 
 class EvidenceError(ValueError):
@@ -72,6 +73,33 @@ def _unique(rows: list[dict], key: str) -> dict:
             raise EvidenceError(f"duplicate {key} identifier: {row[key]}")
         result[row[key]] = row
     return result
+
+
+def resolve_environment_premises(scenario: dict, scenario_dir: Path) -> list[dict]:
+    """Resolve declared premises without changing their recorded confirmation state."""
+    if "environment_premise_ids" not in scenario:
+        return []
+    refs = scenario["environment_premise_ids"]
+    if not _strings(refs) or any(not ref.strip() for ref in refs):
+        raise EvidenceError("environment_premise_ids must be a list of nonempty identifiers")
+    if len(set(refs)) != len(refs):
+        raise EvidenceError("duplicate environment premise reference")
+
+    # Only the opt-in contract check needs JSON Schema; report readers do not.
+    from jsonschema import Draft202012Validator
+
+    ledger = _json(_path(scenario_dir, "environment-premise-ledger.json"))
+    error = next(Draft202012Validator(_json(PREMISE_SCHEMA_PATH)).iter_errors(ledger), None)
+    if error is not None:
+        raise EvidenceError(f"{error.json_path}: invalid environment premise ledger ({error.validator})")
+    try:
+        premises = _unique(ledger["premises"], "id")
+    except EvidenceError:
+        raise EvidenceError("duplicate environment premise ID") from None
+    for index, ref in enumerate(refs):
+        if ref not in premises:
+            raise EvidenceError(f"environment_premise_ids[{index}]: unknown premise ID")
+    return [premises[ref] for ref in refs]
 
 
 def capture_identities(data: dict, root: Path) -> dict:
