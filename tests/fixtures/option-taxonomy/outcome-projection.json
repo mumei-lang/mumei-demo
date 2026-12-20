@@ -1,0 +1,50 @@
+{
+  "schema_version": "mumei.evidence-outcome-projection/v1.3",
+  "projection_id": "demo_matrix_not_executed",
+  "provenance": {
+    "shared_taxonomy_version": "mumei.evidence-outcome-taxonomy/v1.3",
+    "producer_artifact_schema_version": "mumei-demo.evidence-completeness-matrix/v0",
+    "producer_tool": {"name": "mumei-demo", "version": "0.7.6"},
+    "producer_semantics_version": "mumei-demo.evidence-completeness-matrix/v0",
+    "mapping_revision": "mumei.core-outcome-map/v1.3",
+    "consumer_policy_revision": "consumer-policy/example-v1"
+  },
+  "row_facts": [],
+  "artifact_lane_facts": {
+    "artifacts": [
+      {
+        "artifact_id": "evidence-matrix",
+        "expected": true,
+        "state": "missing_before_row_generation",
+        "schema_version": "mumei-demo.evidence-completeness-matrix/v0"
+      }
+    ],
+    "lanes": [
+      {
+        "lane_id": "demo-evidence-matrix",
+        "execution_state": "not_run",
+        "row_claim_outcome_effect": "none",
+        "failure_classes": ["artifact_missing"]
+      }
+    ]
+  },
+  "consumer_evaluation": {
+    "mapping_state": "not_evaluated",
+    "binding_evaluation": "not_evaluated",
+    "freshness_evaluation": "not_evaluated",
+    "validation_outcome": "fail_closed",
+    "independence_evaluation": "unavailable",
+    "policy_disposition": "not_evaluated",
+    "trust_admission": "not_evaluated",
+    "policy_effects": ["none"],
+    "evaluation_basis": {
+      "validation": "consumer_artifact_validation",
+      "binding": "not_evaluated",
+      "freshness": "not_evaluated",
+      "independence": "unavailable",
+      "policy": "not_evaluated",
+      "trust": "not_evaluated"
+    }
+  },
+  "boundary": "proposition-relative projection only; not implementation correctness, defect verdict, approval, production acceptance, host equivalence, semantic equivalence, deductive proof, or producer authenticity"
+}
