@@ -101,18 +101,35 @@ def test_runner_exits_nonzero_when_fault_is_not_distinguished(tmp_path: Path) ->
     assert report["summary"]["fault_distinguished"] == 0
 
 
+def test_runner_classifies_unexpected_exit_as_incomplete_execution(tmp_path: Path) -> None:
+    mock_bin = _write_mock_harness(tmp_path / "mock_harness.py")
+    rec = runner.run_isolated_case(mock_bin, "sched_a", 3, "unknown_fault", 500)
+    assert rec["outcome"] == "incomplete_execution"
+    assert rec["incomplete_execution"] is True
+    assert rec["termination_reason"] == "signal_terminated"
+    assert "unexpected exit code 1" in (rec["failure_detail"] or "")
+
+
+def test_compile_harness_fails_closed_when_sources_missing(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        runner.compile_harness(tmp_path / "nonexistent_mumei", tmp_path)
+
+
 def test_live_runtime_scheduler_matches_upstream_schema(tmp_path: Path) -> None:
     mumei_repo = Path(os.environ.get("MUMEI_REPO", str(ROOT.parent / "mumei")))
     schema_path = mumei_repo / "schema" / "runtime-scheduler-report.schema.json"
     if not schema_path.is_file():
         pytest.skip(f"upstream mumei repo not present at {mumei_repo}")
 
-    binary = runner.compile_harness(mumei_repo, tmp_path)
-    report, code = runner.run_suite(binary)
+    out_path = tmp_path / "report.json"
+    code = runner.main(["--mumei-repo", str(mumei_repo), "--output", str(out_path)])
     assert code == 0
+    report = json.loads(out_path.read_text(encoding="utf-8"))
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(report)
     assert report["summary"]["baseline_completed"] == report["summary"]["baseline_total"] == 9
     assert report["summary"]["fault_distinguished"] == report["summary"]["fault_total"] == 9
     assert report["summary"]["fault_incomplete_executions"] == 6
     assert report["summary"]["fault_assertion_failures"] == 3
+    for run in report["runs"]:
+        assert run["call_path"], f"empty call_path for {run['schedule']}/{run['fault']}"
