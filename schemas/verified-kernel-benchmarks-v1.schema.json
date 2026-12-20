@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mumei-lang.github.io/mumei-demo/schemas/verified-kernel-benchmarks-v1.schema.json",
+  "title": "Verified kernel benchmark raw result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "mode", "source_sha256", "calls_per_batch", "live", "rows"],
+  "properties": {
+    "schema": {"const": "mumei-demo.verified-kernel-benchmarks/v1"},
+    "mode": {"enum": ["fixture", "live"]},
+    "calls_per_batch": {},
+    "live": {},
+    "source_sha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernels.mm", "driver.c"],
+      "properties": {
+        "kernels.mm": {"$ref": "#/$defs/digest"},
+        "driver.c": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/row"}
+    }
+  },
+  "if": {"properties": {"mode": {"const": "fixture"}}},
+  "then": {
+    "properties": {
+      "calls_per_batch": {"type": "null"},
+      "live": {"type": "null"},
+      "rows": {"items": {"properties": {"arms": {"additionalProperties": {"properties": {
+        "batch_ns": {"type": "null"}
+      }}}}}}
+    }
+  },
+  "else": {
+    "properties": {
+      "calls_per_batch": {"const": 6144},
+      "live": {"$ref": "#/$defs/live"},
+      "rows": {"items": {"properties": {"arms": {"additionalProperties": {"properties": {
+        "batch_ns": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807}
+        }
+      }}}}}}
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+    "label": {"type": "string", "minLength": 1, "maxLength": 200},
+    "outputs": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"type": "integer", "minimum": 0, "maximum": 16777216}
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputs", "batch_ns"],
+      "properties": {
+        "outputs": {"$ref": "#/$defs/outputs"},
+        "batch_ns": {}
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernel", "scale", "inputs", "ideal", "arms"],
+      "properties": {
+        "kernel": {"enum": ["sum_odds", "interval_count"]},
+        "scale": {"enum": [16, 256, 4096]},
+        "inputs": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {"type": "integer", "minimum": 0, "maximum": 4096}
+          }
+        },
+        "ideal": {"$ref": "#/$defs/outputs"},
+        "arms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["optimized", "baseline"],
+          "properties": {
+            "optimized": {"$ref": "#/$defs/arm"},
+            "baseline": {"$ref": "#/$defs/arm"}
+          }
+        }
+      }
+    },
+    "live": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system", "machine", "kernel_release", "mumei_version", "z3_version",
+        "llc_version", "cc_version", "mumei_sha256", "executable_sha256", "source_verification"
+      ],
+      "properties": {
+        "system": {"$ref": "#/$defs/label"},
+        "machine": {"$ref": "#/$defs/label"},
+        "kernel_release": {"$ref": "#/$defs/label"},
+        "mumei_version": {"$ref": "#/$defs/label"},
+        "z3_version": {"$ref": "#/$defs/label"},
+        "llc_version": {"$ref": "#/$defs/label"},
+        "cc_version": {"$ref": "#/$defs/label"},
+        "mumei_sha256": {"$ref": "#/$defs/digest"},
+        "executable_sha256": {"$ref": "#/$defs/digest"},
+        "source_verification": {"const": {"sum_odds": "unsat", "interval_count": "unsat"}}
+      }
+    }
+  }
+}
