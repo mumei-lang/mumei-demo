@@ -209,7 +209,7 @@ def _validate_test_observations(value: Any, context: str) -> list[str]:
 def _check_file(path: Path) -> list[str]:
     rel = path.relative_to(REPO_ROOT)
     try:
-        data = _json(path)
+        data = _json(path, strict_numbers=True)
     except EvidenceError as exc:
         return [f"{rel}: {exc}"]
     failures: list[str] = []

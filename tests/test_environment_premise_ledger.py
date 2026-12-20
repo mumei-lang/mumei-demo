@@ -47,6 +47,22 @@ def test_scenario_contract_check_reports_unknown_id(tmp_path, monkeypatch, ledge
 
 
 @pytest.mark.parametrize(
+    "invalid_json",
+    [
+        '{"environment_premise_ids": [], "environment_premise_ids": []}',
+        '{"environment_premise_ids": [], "unused": NaN}',
+        '{"environment_premise_ids": [], "unused": Infinity}',
+        '{"environment_premise_ids": [], "unused": -Infinity}',
+    ],
+)
+def test_scenario_contract_rejects_invalid_json(tmp_path, monkeypatch, invalid_json):
+    monkeypatch.setattr(contracts, "REPO_ROOT", tmp_path)
+    path = tmp_path / "scenario.json"
+    path.write_text(invalid_json, encoding="utf-8")
+    assert contracts._check_file(path) == ["scenario.json: missing or invalid JSON artifact"]
+
+
+@pytest.mark.parametrize(
     ("refs", "message"),
     [
         (["IO.fixed-input-stream"], "unknown premise ID"),
@@ -92,6 +108,13 @@ def test_opt_in_requires_ledger_but_legacy_scenarios_do_not(tmp_path):
     assert resolve_environment_premises({}, tmp_path) == []
     with pytest.raises(EvidenceError, match="missing or invalid JSON artifact"):
         resolve_environment_premises({"environment_premise_ids": []}, tmp_path)
+
+
+def test_ledger_rejects_duplicate_json_keys(ledger):
+    data = ledger.read_text(encoding="utf-8").replace('"status": "assumed"', '"status": "assumed", "status": "tested"')
+    ledger.write_text(data, encoding="utf-8")
+    with pytest.raises(EvidenceError, match="missing or invalid JSON artifact"):
+        resolve_environment_premises({"environment_premise_ids": []}, ledger.parent)
 
 
 def test_empty_ledger_has_no_resolvable_ids(ledger):

@@ -24,9 +24,17 @@ def _object(pairs: list[tuple]) -> dict:
     return result
 
 
-def _json(path: Path) -> dict:
+def _reject_nonfinite(_value: str) -> None:
+    raise EvidenceError("non-finite JSON constant")
+
+
+def _json(path: Path, *, strict_numbers: bool = False) -> dict:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_object)
+        value = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_object,
+            parse_constant=_reject_nonfinite if strict_numbers else None,
+        )
     except (OSError, UnicodeError, ValueError, RecursionError):
         raise EvidenceError("missing or invalid JSON artifact") from None
     if not isinstance(value, dict):
@@ -88,7 +96,7 @@ def resolve_environment_premises(scenario: dict, scenario_dir: Path) -> list[dic
     # Only the opt-in contract check needs JSON Schema; report readers do not.
     from jsonschema import Draft202012Validator
 
-    ledger = _json(_path(scenario_dir, "environment-premise-ledger.json"))
+    ledger = _json(_path(scenario_dir, "environment-premise-ledger.json"), strict_numbers=True)
     error = next(Draft202012Validator(_json(PREMISE_SCHEMA_PATH)).iter_errors(ledger), None)
     if error is not None:
         raise EvidenceError(f"{error.json_path}: invalid environment premise ledger ({error.validator})")

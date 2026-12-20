@@ -7,6 +7,8 @@ its `scenario.json`. The scenario contract checker resolves each exact ID
 against the adjacent `environment-premise-ledger.json`. The v1 schema in
 `schemas/environment-premise-ledger.schema.json` is a copy of the producer
 schema so this check also works without a sibling checkout.
+To run the check locally, use `python3 scripts/check_scenario_contracts.py`
+with `jsonschema` installed.
 
 This checks the declaration only: it distinguishes `assumed` from `tested`
 and rejects malformed ledgers or unknown IDs, but does not test whether a
