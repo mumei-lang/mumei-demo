@@ -8,7 +8,6 @@ on regular English prose.
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -16,6 +15,7 @@ from typing import Any
 
 from run_io_behavioral_refinement import SCENARIO_DIR as IO_SCENARIO_DIR
 from run_io_behavioral_refinement import load_spec, read_spec_bytes
+from scenario_evidence import EvidenceError, _json, resolve_environment_premises
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Scenario files under the full contract (fixed phrases, exact artifact keys,
@@ -208,8 +208,15 @@ def _validate_test_observations(value: Any, context: str) -> list[str]:
 
 def _check_file(path: Path) -> list[str]:
     rel = path.relative_to(REPO_ROOT)
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = _json(path, strict_numbers=True)
+    except EvidenceError as exc:
+        return [f"{rel}: {exc}"]
     failures: list[str] = []
+    try:
+        resolve_environment_premises(data, path.parent)
+    except EvidenceError as exc:
+        failures.append(f"{rel}: environment premise references: {exc}")
 
     strict = path in STRICT_SCENARIO_FILES
     if strict:
