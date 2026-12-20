@@ -1,0 +1,66 @@
+{
+  "name": "Deterministic Runtime Scheduler and Mutation Tests",
+  "version": "1.0.0",
+  "description": "Replay representative concurrency runtime wait, cancel, notify, and join schedules using test-only hooks and measure detection sensitivity against predefined runtime faults in isolated subprocesses.",
+  "layers": ["l1_z3"],
+  "narrative": {
+    "intro": [
+      "Step 1: Compile runtime/mumei_runtime.c with test-only hooks (-DMUMEI_RUNTIME_TEST_HOOKS) and replay representative baseline schedules.",
+      "Step 2: Inject six predefined runtime faults in isolated subprocesses under a bounded wall-clock protection budget and record seed, call_path, and incomplete_execution."
+    ],
+    "before": "Static lock-order checks alone do not observe actual runtime wakeup, cancellation, release, and join behavior.",
+    "after": "Normal schedules complete deterministically while predefined runtime faults are distinguished via state/event assertions or bounded incomplete_execution traces.",
+    "audit_status": "RUNTIME SCHEDULER AND MUTATION SENSITIVITY",
+    "moment": "Wall-clock budgets guard against stalled mutants and record incomplete_execution; they are not liveness proofs."
+  },
+  "result_message": "All representative baseline schedules completed and every predefined runtime fault fixture was distinguished with recorded seed, call_path, and incomplete_execution status.",
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": ["l1_z3"],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Measure runtime test detection sensitivity on fixed schedules and predefined faults without changing production builds or claiming a liveness proof.",
+    "artifact_contracts": [
+      "runtime_scheduler_mutation.json uses mumei.runtime-scheduler-report/v1.",
+      "Every baseline run completes with a non-empty ordered call_path and incomplete_execution=false.",
+      "Every predefined fault run is distinguished from baseline and preserves its seed, partial or full call_path, and incomplete_execution flag.",
+      "The report explicitly states that wall-clock budgets are test protection only and not a liveness proof."
+    ]
+  },
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1.0,
+    "source_intent": "Display deterministic runtime scheduler replay and runtime mutation sensitivity results produced from the mumei runtime test-hook harness.",
+    "success_criteria": [
+      "All 9 baseline schedule runs complete cleanly.",
+      "All 9 predefined fault runs are distinguished from baseline (both assertion failures and bounded incomplete_execution stalls).",
+      "Every run records seed, call_path, and incomplete_execution and conforms to mumei.runtime-scheduler-report/v1."
+    ],
+    "drift_risk": "Low: test-only hooks are compiled out of production builds, and the harness fails closed on unknown schedules, faults, or seeds."
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "runtime_scheduler_mutation",
+        "name": "Run deterministic runtime schedules and predefined fault mutations",
+        "command": "python3 scripts/run_runtime_scheduler_mutation.py --mumei-repo {mumei_repo} --output {output_dir}/runtime_scheduler_mutation.json",
+        "expected_exit": 0,
+        "expected_patterns": [
+          "mumei.runtime-scheduler-report/v1",
+          "\"baseline_completed\": 9",
+          "\"fault_distinguished\": 9",
+          "\"incomplete_execution\": true",
+          "not a liveness proof"
+        ],
+        "artifacts": [
+          "runtime_scheduler_mutation.json"
+        ],
+        "harness_stage": "S1_runtime_scheduler_mutation",
+        "artifact_contract": [
+          "runtime_scheduler_mutation.json conforms to mumei/schema/runtime-scheduler-report.schema.json and records seed, call_path, and incomplete_execution for every baseline and fault run."
+        ],
+        "verifier_gate": "The runner exits 0 only when all baseline schedules complete and all predefined fault fixtures are distinguished with non-empty call paths."
+      }
+    ]
+  }
+}

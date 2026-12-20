@@ -2,9 +2,9 @@ SCENARIOS := ownership_transfer rtgs_settlement regtech_compliance nl_to_verifie
 # Large-scale (Priority 16) targets. Kept out of SCENARIOS on purpose: they are
 # separate targets so the deterministic fixture-mode CI run stays unchanged.
 SCALE_SCENARIOS := medical_device_scale rtgs_settlement_scale regtech_compliance_scale defi_invariant_scale ownership_transfer_scale
-OPTIONAL_SCENARIOS := record_execution_demo go_summaries ts_summaries rust_summaries sol_summaries rust_bindings sol_bindings ts_bindings audit_summaries translation_validation ci_evidence_pack verify_recheck verify_attempt native_recheck evidence_identity evidence_check_accept evidence_compare native_attempt native_check native_artifact_recheck native_refined_attempt native_refined_widened_attempt verify_accept evidence_acceptance_eval evidence_fold_eval check_spec_health evidence_accept_list evidence_check_adapter evidence_check_attempt_acceptance evidence_check_list evidence_check_consistency native_accept native_evidence_recheck native_evidence_accept native_source_recheck native_exit_status_recheck native_exit_status_accept native_stdout_recheck native_stdout_accept native_stderr_recheck native_stderr_accept native_observations_accept native_observations_recheck native_object_accept native_object_recheck native_machine_tv_recheck native_machine_tv_branch_call_recheck native_machine_tv_bounded_loop_recheck native_machine_tv_f64_recheck native_machine_tv_composite_recheck evidence_check_schedule native_observations_recovery native_composite_attempt evidence_check summaries_plan summaries_attempt summaries_reuse_attempt verify_plan evidence_producer producer_signature_recovery agent_signature_sign claimbook_acceptance_gate schedule_export_gate semantic_gap_controls three_layer_spec_sqrt io_behavioral_refinement
+OPTIONAL_SCENARIOS := record_execution_demo go_summaries ts_summaries rust_summaries sol_summaries rust_bindings sol_bindings ts_bindings audit_summaries translation_validation ci_evidence_pack verify_recheck verify_attempt native_recheck evidence_identity evidence_check_accept evidence_compare native_attempt native_check native_artifact_recheck native_refined_attempt native_refined_widened_attempt verify_accept evidence_acceptance_eval evidence_fold_eval check_spec_health evidence_accept_list evidence_check_adapter evidence_check_attempt_acceptance evidence_check_list evidence_check_consistency native_accept native_evidence_recheck native_evidence_accept native_source_recheck native_exit_status_recheck native_exit_status_accept native_stdout_recheck native_stdout_accept native_stderr_recheck native_stderr_accept native_observations_accept native_observations_recheck native_object_accept native_object_recheck native_machine_tv_recheck native_machine_tv_branch_call_recheck native_machine_tv_bounded_loop_recheck native_machine_tv_f64_recheck native_machine_tv_composite_recheck evidence_check_schedule native_observations_recovery native_composite_attempt evidence_check summaries_plan summaries_attempt summaries_reuse_attempt verify_plan evidence_producer producer_signature_recovery agent_signature_sign claimbook_acceptance_gate schedule_export_gate semantic_gap_controls three_layer_spec_sqrt io_behavioral_refinement runtime_scheduler_mutation
 # Optional scenarios with custom fixture, repository-argument, or reporting behavior.
-OPTIONAL_CUSTOM_SCENARIOS := record_execution_demo go_summaries ts_summaries rust_summaries sol_summaries rust_bindings sol_bindings ts_bindings audit_summaries translation_validation io_behavioral_refinement
+OPTIONAL_CUSTOM_SCENARIOS := record_execution_demo go_summaries ts_summaries rust_summaries sol_summaries rust_bindings sol_bindings ts_bindings audit_summaries translation_validation io_behavioral_refinement runtime_scheduler_mutation
 # Uniform optional scenarios use the same public target shape:
 # demo-<scenario-with-hyphens> runs the scenario with both sibling repository arguments.
 DUAL_REPO_SCENARIOS := $(filter-out $(OPTIONAL_CUSTOM_SCENARIOS),$(OPTIONAL_SCENARIOS))
@@ -16,7 +16,7 @@ MUMEI_AGENT_REPO ?= ../mumei-agent
 .PHONY: demo demo-ownership demo-settlement demo-regtech demo-nl demo-no-mm demo-no-mm-multilang demo-spec-code demo-mumei-develop-audit demo-smart-contract demo-blockchain demo-medical demo-aviation demo-merkle demo-defi demo-arklib demo-charter demo-negative-controls demo-test-observation demo-self-correction demo-human-review demo-all demo-ci report setup help \
 	demo-scale demo-medical-scale demo-settlement-scale demo-regtech-scale demo-defi-scale demo-ownership-scale \
 	demo-go-summaries demo-ts-summaries demo-rust-summaries demo-sol-summaries demo-rust-bindings demo-sol-bindings demo-ts-bindings demo-audit-summaries \
-	demo-translation-validation demo-io-behavioral-refinement
+	demo-translation-validation demo-io-behavioral-refinement demo-runtime-scheduler-mutation
 
 demo: ## Run the default scenario set and regenerate summary reports.
 	@status=0; \
@@ -191,6 +191,10 @@ demo-translation-validation: ## Build --emit binary translation-validation advis
 
 demo-io-behavioral-refinement: ## Check finite in-memory IO traces and reject observable protocol violations.
 	@./scripts/run_scenario.sh io_behavioral_refinement
+
+demo-runtime-scheduler-mutation: ## Replay deterministic runtime schedules and predefined fault mutations.
+	@./scripts/run_scenario.sh runtime_scheduler_mutation \
+		--mumei-repo "$(MUMEI_REPO)"
 
 .PHONY: $(DUAL_REPO_SCENARIO_TARGETS)
 $(DUAL_REPO_SCENARIO_TARGETS): demo-%:
