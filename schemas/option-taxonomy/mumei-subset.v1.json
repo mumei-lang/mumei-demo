@@ -1,0 +1,33 @@
+{
+  "commit": "0a36806baf91e2cbf6445ea2c50a7f8c0457990e",
+  "source_sha256": {
+    "conformance/option-taxonomy.v1.json": "9fb1f0034f8a1fe9fbeaef2121e5ff3031d3572850f23ebe29afd90c97947d46",
+    "conformance/capability-contract.v1.json": "7aafa3ece1d7692b894820665df7ec91d21f430994dc9ecdad840b3035e6be8f"
+  },
+  "taxonomy_ref": {
+    "schema_version": "mumei.option-taxonomy/v1",
+    "taxonomy_revision": "2026-12-20",
+    "path": "conformance/option-taxonomy.v1.json"
+  },
+  "capability_contract_ref": {
+    "schema_version": "mumei.capability-contract/v1",
+    "contract_revision": "2026-12-20",
+    "path": "conformance/capability-contract.v1.json"
+  },
+  "capabilities": {
+    "verify_contract": "v1",
+    "conformance_traceability": "v1"
+  },
+  "lane_bindings": {
+    "verify-main": "verify_contract",
+    "demo-evidence-matrix": "conformance_traceability",
+    "verify-proof-store": "verify_contract"
+  },
+  "effect_facets": {
+    "semantic_model.integer_encoding": "semantic_mode",
+    "semantic_model.f64_model": "semantic_mode",
+    "trust_admission.strict_imports": "trust_admission",
+    "solver_resource.timeout": "solver_resource_bound",
+    "artifact_output.evidence_emission": "artifact_shape"
+  }
+}

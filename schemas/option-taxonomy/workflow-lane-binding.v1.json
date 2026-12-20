@@ -1,0 +1,25 @@
+{
+  "schema_version": "mumei-demo.workflow-lane-binding/v1",
+  "mapping_revision": "1",
+  "producer_repo": "mumei-lang/mumei-demo",
+  "taxonomy_ref": {
+    "schema_version": "mumei.option-taxonomy/v1",
+    "taxonomy_revision": "2026-12-20",
+    "path": "conformance/option-taxonomy.v1.json"
+  },
+  "capability_contract_ref": {
+    "schema_version": "mumei.capability-contract/v1",
+    "contract_revision": "2026-12-20",
+    "path": "conformance/capability-contract.v1.json"
+  },
+  "surface_kind": "workflow_lane",
+  "source": {
+    "workflow": ".github/workflows/contract-vocabulary.yml",
+    "job_id": "scenario-contracts",
+    "step_id": "evidence-matrix"
+  },
+  "capability_id": "conformance_traceability",
+  "execution_lane_instance_id": "demo-evidence-matrix",
+  "effect_facets": ["artifact_output.evidence_emission"],
+  "evidence_identity_roles": ["artifact_shape"]
+}
