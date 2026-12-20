@@ -62,6 +62,26 @@ def test_bound_workflow_publishes_matrix_for_inspection(binding):
     assert uploads[0]["if-no-files-found"] == "error"
 
 
+def test_bound_workflow_triggers_on_matrix_inputs(binding):
+    yaml = pytest.importorskip("yaml", reason="PyYAML is installed by the Contract Vocabulary lane")
+    workflow = yaml.load((ROOT / binding["source"]["workflow"]).read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    matrix_paths = {
+        "scripts/evidence_completeness_matrix.py",
+        "scripts/formalization_support.py",
+        "scripts/narrow_domain.py",
+        "scripts/native_chain_coverage.py",
+        "scripts/reformulate.py",
+        "scripts/run_decision_rehearsal.py",
+        "scripts/validate_decision_record.py",
+        *(f"{directory.relative_to(ROOT).as_posix()}/**" for directory in matrix.LANES.values()),
+    }
+    triggers = workflow["on"]
+    assert triggers["push"]["paths"] == triggers["pull_request"]["paths"]
+    for event in ("pull_request", "push"):
+        assert triggers[event]["branches"] == ["main"]
+        assert matrix_paths <= set(triggers[event]["paths"])
+
+
 @pytest.mark.parametrize(("jobs", "error"), [
     ({"renamed-job": {"steps": []}}, "job is missing"),
     ({"scenario-contracts": {"steps": [None]}}, "malformed steps"),

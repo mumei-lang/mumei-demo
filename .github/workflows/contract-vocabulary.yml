@@ -7,7 +7,7 @@ name: Contract Vocabulary
 on:
   pull_request:
     branches: [main]
-    paths:
+    paths: &contract_paths
       - 'scenarios/spec_code_verification_suite/scenario.json'
       - 'scenarios/no_mm_audit/scenario.json'
       - 'scenarios/real_migration_easter3/**'
@@ -24,13 +24,20 @@ on:
       - 'schemas/option-taxonomy/**'
       - 'scripts/check_scenario_contracts.py'
       - 'scripts/evidence_completeness_matrix.py'
+      - 'scripts/formalization_support.py'
+      - 'scripts/narrow_domain.py'
       - 'scripts/native_chain_coverage.py'
       - 'scripts/option_taxonomy_lane.py'
+      - 'scripts/reformulate.py'
       - 'scripts/run_decision_rehearsal.py'
+      - 'scripts/validate_decision_record.py'
       - 'tests/fixtures/option-taxonomy/**'
       - 'tests/test_check_scenario_contracts.py'
       - 'tests/test_option_taxonomy_lane.py'
       - '.github/workflows/contract-vocabulary.yml'
+  push:
+    branches: [main]
+    paths: *contract_paths
   workflow_dispatch:
 
 concurrency:
