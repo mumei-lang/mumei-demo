@@ -64,7 +64,9 @@ accepts the same JSON bytes and pins through its read-only reviewer view.
   decision). `curated_guidance` is static
   explanation. Nothing transfers freshness or trust from one file to another
   merely because both appear together. A recorded drift or rejection blocks
-  readiness. An otherwise valid file may inherently be unable to establish
+  readiness, as does a recorded noncompliant scenario harness. IO reports
+  are checked for internal trace consistency, not against separately stored
+  abstract spec bytes. An otherwise valid file may inherently be unable to establish
   a stronger claim (e.g. fixture timings or live freshness).
 - Bytes are strictly parsed (bounded regular files, UTF-8, no duplicate keys
   or nonfinite JSON). The output consists of typed allowlisted fields, fixed
@@ -73,6 +75,7 @@ accepts the same JSON bytes and pins through its read-only reviewer view.
   override fields are rejected, even in nested objects.
 - Canonical JSON uses sorted keys and no invocation time. Markdown presents
   the same policy decision and distinctions. Optional report files are
-  created without replacing an existing path, including any input.
+  created without replacing an existing path, including any input. The two
+  output paths must be distinct and cannot contain parent-directory traversal.
 
 Machine-readable output schema: [unified-reviewer-ux-v1.schema.json](../../schemas/unified-reviewer-ux-v1.schema.json).

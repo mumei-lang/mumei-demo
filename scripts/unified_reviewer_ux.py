@@ -19,9 +19,10 @@ from evidence_completeness_matrix import CELL_STATUSES, DIMENSIONS, LANES
 from evidence_completeness_matrix import SCHEMA as MATRIX_SCHEMA
 from evidence_containment import OverwriteConflict, SymlinkTargetRefused, atomic_write_bytes, read_source_problem
 from human_intake import PROVENANCE_SCHEMA, TERMINAL_STATES, validate_provenance
+from io_behavioral_refinement_concrete import Event, Trace
 from native_chain_coverage import SCHEMA as CHAIN_SCHEMA
 from native_chain_coverage import STAGES
-from run_io_behavioral_refinement import CONTROL_COUNT, PROFILE
+from run_io_behavioral_refinement import CONTROL_COUNT, PROFILE, check_trace
 from run_io_behavioral_refinement import REPORT_SCHEMA as IO_SCHEMA
 
 SCHEMA = "mumei-demo.unified-reviewer-ux/v1"
@@ -201,11 +202,18 @@ def proof(doc, row):
     require(doc.get("version") in ("1.0", "1.1"), "unknown_schema_version")
     row["input_schema"] = "proof-certificate/" + doc["version"]
     require(type(doc.get("all_verified")) is bool)
-    if doc.get("certificate_hash"):
+    if "certificate_hash" in doc and doc["certificate_hash"] != "":
         digest(doc["certificate_hash"])
     output = []
     for atom in objects(doc.get("atoms"), nonempty=True):
         digest(atom.get("content_hash"))
+        if "proof_hash" in atom and atom["proof_hash"] != "":
+            digest(atom["proof_hash"])
+        if atom.get("spec_validation_result") is not None:
+            validation = mapping(atom["spec_validation_result"])
+            require(type(validation.get("is_satisfiable")) is bool)
+            if not validation["is_satisfiable"]:
+                gap(row, "certificate_proof_not_established")
         status = enum(atom.get("status"), ("verified", "trusted", "skipped", "failed", "unknown",
                                            "escalation_candidate", "unverifiable"))
         result = enum(atom.get("z3_check_result"), ("unsat", "lean_verified", "skipped", "sat", "unknown",
@@ -236,13 +244,15 @@ def proof(doc, row):
         row["producer_runtime_provenance"] = runtime_projection(mapping(doc["runtime_effective_configuration"]))
         if not row["producer_runtime_provenance"]["complete_for_slice"]:
             gap(row, "runtime_provenance_not_established")
+        declare(row, "assumed", "Embedded effective settings are producer runtime declarations, not a consumer policy result.")
 
 
 def runtime_projection(doc):
     schema_for(doc, "schema", (RUNTIME_SCHEMA,))
     binding = mapping(doc.get("lane_binding"))
     producer = mapping(doc.get("producer"))
-    require(producer.get("name") == "mumei" and isinstance(producer.get("version"), str))
+    require(producer.get("name") == "mumei" and isinstance(producer.get("version"), str) and producer["version"])
+    require(producer.get("producer_schema_revision") == "2026-12-20", "unknown_schema_version")
     coverage = mapping(doc.get("coverage"))
     require(type(coverage.get("complete_for_slice")) is bool)
     unmapped = coverage.get("unmapped_evidence_affecting_surfaces")
@@ -250,7 +260,9 @@ def runtime_projection(doc):
     upstream = taxonomy.load_upstream()
     require(doc.get("taxonomy") == {key: value for key, value in upstream["taxonomy_ref"].items() if key != "path"},
             "unknown_schema_version")
-    schema_for(mapping(doc.get("static_mapping")), "schema_version", ("mumei.option-surface-mapping/v1",))
+    static_mapping = mapping(doc.get("static_mapping"))
+    schema_for(static_mapping, "schema_version", ("mumei.option-surface-mapping/v1",))
+    require(static_mapping.get("mapping_revision") == "2026-12-20.1", "unknown_schema_version")
     objects(doc.get("surface_inputs"))
     objects(doc.get("atoms"))
     for lane in [binding, *objects(doc.get("lanes"))]:
@@ -335,7 +347,14 @@ def scenario(doc, row):
     for index, (name, layer) in enumerate(sorted(layers.items()), start=1):
         layer = mapping(layer)
         state = enum(layer.get("status"), ("PASS", "SKIPPED", "FAIL"))
-        steps = Counter(enum(step.get("status"), STEP_STATES) for step in objects(layer.get("steps")))
+        steps = Counter()
+        for step in objects(layer.get("steps")):
+            outcome = enum(step.get("status"), STEP_STATES)
+            if outcome == "REJECTED":
+                require(step.get("expect_failure") is True and type(step.get("exit_code")) is int
+                        and type(step.get("expected_exit")) is int and step["exit_code"] == step["expected_exit"],
+                        "scenario_unconfirmed_expected_failure")
+            steps[outcome] += 1
         require(state == ("FAIL" if steps["FAIL"] else "SKIPPED" if steps and sum(steps.values()) == steps["SKIPPED"] else "PASS"))
         total.update(steps)
         layer_reports.append({"layer": name if name in SCENARIO_LAYERS else f"layer_{index}",
@@ -362,6 +381,11 @@ def scenario(doc, row):
             report[key] = {field: count(part.get(field)) for field in fields}
             require(report[key][fields[0]] <= report[key][fields[1]])
             report[key]["status"] = part["status"] if part.get("status") in statuses else "unprojected"
+            if key == "harness_contract_compliance":
+                passed, total_checks = (report[key][field] for field in fields)
+                require(total_checks > 0 and part.get("status") == ("COMPLIANT" if passed == total_checks else "ATTENTION"))
+                if passed != total_checks:
+                    gap(row, "scenario_harness_not_compliant")
     if "claim_book" in doc:
         book = mapping(doc["claim_book"])
         entries = objects(book.get("entries"), nonempty=True)
@@ -453,7 +477,10 @@ def matrix(doc, row):
         }
     else:
         require("native_chain_coverage" not in doc)
-    if any(cell["status"] == "not_established" for cells in result.values() for cell in cells.values()):
+    statuses = {cell["status"] for cells in result.values() for cell in cells.values()}
+    if statuses & {"producer_declared", "assumed"}:
+        declare(row, "assumed", "The matrix includes producer declarations or assumptions, not consumer checks.")
+    if statuses & {"not_established", "unsupported"}:
         declare(row, "not_established", "Matrix includes evidence gaps; this is not a lane failure or an approval.")
     declare(row, "unchecked", "The matrix inventories finite, independent, declared and historical evidence without rechecking it.")
 
@@ -505,8 +532,27 @@ def io_report(doc, row):
         require(case_id not in cases and case.get("evidence_kind") == "finite_execution_observation")
         status = enum(case.get("status"), ("PASS", "REJECTED"))
         termination = enum(case.get("termination"), ("normal", "modeled_read_failure"))
-        for key in ("input_events", "observable_events"):
-            objects(case.get(key))
+        if status == "PASS":
+            input_events = objects(case.get("input_events"), nonempty=True)
+            observable = objects(case.get("observable_events"), nonempty=True)
+            require(observable == [event for event in input_events if event != {
+                "kind": "buffer_update", "request_id": None, "value": None,
+            }], "io_observation_not_established")
+            for event in input_events:
+                require(set(event) == {"kind", "request_id", "value"})
+            events = tuple(Event(**event) for event in input_events)
+            lines = [event.value for event in events if event.kind == "line"]
+            require(len(lines) <= 16 and all(isinstance(line, str) and len(line) <= 128 for line in lines))
+            expected_sizes = {"empty": (0, 0), "normal": (2, 16), "abort_first": (0, 0),
+                              "abort_after_line": (1, 1), "abort_before_eof": (1, 16)}
+            low, high = expected_sizes[case_id]
+            fault = None if case_id in ("empty", "normal") else len(lines)
+            require(low <= len(lines) <= high and
+                    check_trace(Trace(events, termination), lines, fault)["status"] == "PASS",
+                    "io_observation_not_established")
+        else:
+            objects(case.get("input_events"))
+            objects(case.get("observable_events"))
         if status != "PASS" or case.get("capture_complete") is not True:
             gap(row, "io_observation_not_established")
         require(status != "PASS" or (case.get("diagnostic") is None and
@@ -530,7 +576,7 @@ def io_report(doc, row):
     row["recorded_observations"] = {"profile": PROFILE, "spec_sha256": spec, "cases": cases, "controls_matched": matched}
     declare(row, "checked", "Recorded finite trace checks cover the listed serial in-memory executions only.")
     declare(row, "assumed", "Instrumentation faithfully and completely captures the events.")
-    declare(row, "unchecked", "Deductive IO refinement, universal progress, concurrent execution and OS effects are not checked.")
+    declare(row, "unchecked", "The abstract spec bytes, deductive IO refinement, universal progress, concurrent execution and OS effects are not checked.")
 
 
 def benchmarks(doc, row):
@@ -807,8 +853,11 @@ def main(argv=None):
         outputs = [(path, content) for path, content in
                    ((args.json_out, encoded), (args.markdown_out, markdown)) if path is not None]
         if outputs:
+            if any(".." in path.parts for path, _ in outputs):
+                raise OverwriteConflict
             input_paths = {Path(path).absolute() for path in artifacts.values()}
-            if any(path.resolve() in input_paths for path, _ in outputs):
+            output_paths = {path.absolute() for path, _ in outputs}
+            if len(output_paths) != len(outputs) or output_paths & input_paths:
                 raise OverwriteConflict
         for path, content in outputs:
             atomic_write_bytes(path, content.encode("utf-8"))

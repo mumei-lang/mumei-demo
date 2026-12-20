@@ -3,10 +3,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
+from contextlib import nullcontext
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import Mock
 
+from jsonschema import Draft202012Validator
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +27,7 @@ BINDING = ROOT / "schemas/option-taxonomy/workflow-lane-binding.v1.json"
 CERT = ROOT / "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json"
 CLI = ROOT / "scripts/unified_reviewer_ux.py"
 HEX = "f" * 64
+OUTPUT_SCHEMA = ROOT / "schemas/unified-reviewer-ux-v1.schema.json"
 
 
 def encode(value):
@@ -42,7 +48,10 @@ def sample_scenario():
     return {
         "scenario": "test",
         "version": "1.0.0",
-        "layers": {"l1_z3": {"status": "PASS", "steps": [{"status": "PASS"}, {"status": "REJECTED"}]}},
+        "layers": {"l1_z3": {"status": "PASS", "steps": [
+            {"status": "PASS"},
+            {"status": "REJECTED", "expect_failure": True, "exit_code": 1, "expected_exit": 1},
+        ]}},
         "overall_status": "PASS",
         "proof_density": {"verified": 2, "total": 2, "percentage": 100.0},
         "harness_contract_compliance": {"status": "COMPLIANT", "passed": 8, "total": 8},
@@ -125,17 +134,41 @@ def test_real_recorded_artifacts_in_one_review(monkeypatch):
     assert rows["verify_cert_policy"]["producer_runtime_provenance"] is None
     assert rows["machine_tv"]["layers"]["assumed"]
     assert rows["machine_tv"]["layers"]["unchecked"]
+    assert rows["evidence_matrix"]["layers"]["assumed"]
     text = ux.render_markdown(review)
     assert "Producer runtime provenance" in text and "Recorded verify-cert evaluation (not replayed)" in text
 
 
 def test_output_schema_agrees_with_fixed_artifact_inventory():
-    schema = json.loads((ROOT / "schemas/unified-reviewer-ux-v1.schema.json").read_bytes())
+    schema = json.loads(OUTPUT_SCHEMA.read_bytes())
+    Draft202012Validator.check_schema(schema)
     report = ux.build_review({})
     assert schema["properties"]["schema"]["const"] == report["schema"]
     assert set(schema["required"]) == set(report)
     assert set(schema["$defs"]["kind"]["enum"]) == set(report["artifacts"])
     assert all(set(schema["$defs"]["artifact"]["required"]) == set(row) for row in report["artifacts"].values())
+
+
+@pytest.mark.parametrize(("raw", "status"), [
+    (None, "incomplete"),
+    (BENCH.read_bytes(), "review_ready"),
+    (b"", "rejected"),
+])
+def test_emitted_schema_and_determinism_across_hash_seeds(tmp_path, raw, status):
+    args = [sys.executable, str(CLI), "--require", "verified_kernel_benchmarks", "--format", "both"]
+    if raw is not None:
+        path = tmp_path / "input.json"
+        path.write_bytes(raw)
+        args += ["--artifact", f"verified_kernel_benchmarks={path}", "--expected-sha256", f"verified_kernel_benchmarks={sha(raw)}"]
+    runs = [subprocess.run(args, capture_output=True, env={**os.environ, "PYTHONHASHSEED": seed})
+            for seed in ("1", "2")]
+    assert runs[0].stdout == runs[1].stdout
+    assert all(run.returncode == int(status != "review_ready") and run.stderr == b"" for run in runs)
+    payload, markdown = runs[0].stdout.split(b"\n# Unified Reviewer UX", 1)
+    report = json.loads(payload)
+    assert report["status"] == status
+    assert markdown
+    Draft202012Validator(json.loads(OUTPUT_SCHEMA.read_bytes())).validate(report)
 
 
 def test_default_scope_requires_missing_and_unpinned_files(tmp_path):
@@ -152,6 +185,8 @@ def test_default_scope_requires_missing_and_unpinned_files(tmp_path):
     (b'{"schema":', "malformed_json"),
     (b'\xff', "malformed_json"),
     (b'{"value": NaN}', "malformed_json"),
+    (b'{"value": Infinity}', "malformed_json"),
+    (b'{"value": -Infinity}', "malformed_json"),
     (b'{"value": 1e999}', "malformed_json"),
     (b"[]", "non_object_json"),
     (b'{"nested": {"value": 1, "value": 2}}', "duplicate_json_key"),
@@ -177,6 +212,16 @@ def test_refuses_symlinks_directories_and_tampered_bytes(tmp_path):
                              required=("verified_kernel_benchmarks",))
     assert result["artifacts"]["verified_kernel_benchmarks"]["fail_closed_reasons"] == ["digest_mismatch"]
     assert result["artifacts"]["verified_kernel_benchmarks"]["consumer_policy_evaluation"]["sha256_pin"] == "mismatch"
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="FIFO is not supported on this platform")
+def test_refuses_fifo_without_opening_it(tmp_path):
+    path = tmp_path / "evidence"
+    os.mkfifo(path)
+    result = subprocess.run([sys.executable, str(CLI), "--require", "machine_tv",
+                             "--artifact", f"machine_tv={path}"], capture_output=True, timeout=5)
+    assert result.returncode == 1 and not result.stderr
+    assert json.loads(result.stdout)["artifacts"]["machine_tv"]["fail_closed_reasons"] == ["unreadable_artifact"]
 
 
 @pytest.mark.parametrize("key", ["consumer_verdict", "overall_verdict", "bypass_policy", "trusted_override",
@@ -232,6 +277,59 @@ def test_honesty_view_detects_hidden_remainder():
     assert report["status"] == "rejected"
 
 
+def test_embedded_runtime_is_assumed_and_unknown_revisions_are_rejected():
+    runtime = json.loads(RUNTIME.read_bytes())
+    certificate = json.loads(CERT.read_bytes())
+    certificate["runtime_effective_configuration"] = runtime
+    report, row = review_one("proof_certificate", certificate)
+    assert report["status"] == "review_ready"
+    assert "proof_certificate" in report["layers"]["assumed"]
+    assert row["producer_runtime_provenance"] and row["recorded_consumer_policy_evaluation"] is None
+    for section, field in (("static_mapping", "mapping_revision"), ("producer", "producer_schema_revision")):
+        changed = {**runtime, section: {**runtime[section], field: "unknown"}}
+        report, row = review_one("runtime_config", changed)
+        assert report["status"] == "rejected"
+        assert row["fail_closed_reasons"] == ["unknown_schema_version"]
+
+
+def test_failed_spec_validation_cannot_be_hidden_by_certificate_summary():
+    certificate = json.loads(CERT.read_bytes())
+    certificate["atoms"][0]["spec_validation_result"] = {"is_satisfiable": False}
+    report, row = review_one("proof_certificate", certificate)
+    assert report["status"] == "rejected"
+    assert row["fail_closed_reasons"] == ["certificate_proof_not_established"]
+    assert not row["layers"]["checked"]
+
+
+@pytest.mark.parametrize("failure", ["unexpected_rejection", "harness_attention"])
+def test_scenario_gates_require_supporting_outcomes(failure):
+    doc = sample_scenario()
+    if failure == "unexpected_rejection":
+        doc["layers"]["l1_z3"]["steps"][1]["expect_failure"] = False
+        reason = "scenario_unconfirmed_expected_failure"
+    else:
+        doc["harness_contract_compliance"].update(passed=7, status="ATTENTION")
+        reason = "scenario_harness_not_compliant"
+    report, row = review_one("scenario_result", doc)
+    assert report["status"] == "rejected"
+    assert row["fail_closed_reasons"] == [reason]
+
+
+@pytest.mark.parametrize(("events", "replace_input"), [
+    ([], False),
+    ([{"kind": "eof", "request_id": 2, "value": None}], False),
+    ([{"kind": "eof", "request_id": 2, "value": None}], True),
+])
+def test_io_pass_needs_nonempty_consistent_trace(events, replace_input):
+    doc, _ = io.run_scenario(io.SPEC_PATH.read_bytes(), controls=False)
+    doc["observations"][0]["observable_events"] = events
+    if replace_input:
+        doc["observations"][0]["input_events"] = events
+    report, row = review_one("io_behavioral_refinement", doc)
+    assert report["status"] == "rejected"
+    assert not row["layers"]["checked"]
+
+
 def test_dashboard_view_imports_without_streamlit():
     result = subprocess.run(
         [sys.executable, "-c", "import sys; sys.modules['streamlit'] = None; "
@@ -240,6 +338,35 @@ def test_dashboard_view_imports_without_streamlit():
         cwd=ROOT, capture_output=True, text=True, check=True,
     )
     assert result.stderr == ""
+
+
+@pytest.mark.parametrize(("raw", "status"), [(None, "incomplete"), (b"", "rejected"), (BENCH.read_bytes(), "review_ready")])
+def test_dashboard_review_handles_uploaded_bytes(raw, status):
+    from dashboard.unified_reviewer_view import render_view
+
+    st = Mock()
+    st.multiselect.return_value = ["verified_kernel_benchmarks"]
+    st.form.side_effect = lambda _: nullcontext()
+    upload = BytesIO(raw) if raw is not None else None
+    if upload:
+        upload.seek(len(raw))
+    st.file_uploader.return_value = upload
+    st.text_input.return_value = sha(raw) if raw is not None else ""
+    st.form_submit_button.return_value = True
+    render_view(st)
+    assert st.method_calls[2][0] == "multiselect"
+    assert st.method_calls[3][0] == "form"
+    assert f"Consumer review: {status}" in st.markdown.call_args.args[0]
+
+
+def test_dashboard_empty_selection_does_not_open_form():
+    from dashboard.unified_reviewer_view import render_view
+
+    st = Mock()
+    st.multiselect.return_value = []
+    render_view(st)
+    st.warning.assert_called_once()
+    st.form.assert_not_called()
 
 
 def test_cli_outputs_omit_all_untrusted_text_and_never_overwrite(tmp_path):
@@ -272,6 +399,17 @@ def test_cli_outputs_omit_all_untrusted_text_and_never_overwrite(tmp_path):
     )
     assert (overwrite.returncode, invalid.returncode, rejected.returncode) == (1, 2, 1)
     assert missing_overlap.returncode == 1 and "output refused" in missing_overlap.stderr
+    assert not missing.exists()
+    nested = tmp_path / "nested"
+    nested.mkdir()
+    traversing = subprocess.run(
+        [*cmd, "--artifact", f"human_intake={missing}", "--json-out", str(nested / ".." / missing.name)],
+        capture_output=True, text=True,
+    )
+    duplicate_output = subprocess.run(
+        [*cmd, "--json-out", str(missing), "--markdown-out", str(missing)], capture_output=True, text=True,
+    )
+    assert traversing.returncode == duplicate_output.returncode == 1
     assert not missing.exists()
     assert path.read_bytes() == raw
     for artifact in (first.stdout, first.stderr, overwrite.stderr, invalid.stderr, rejected.stdout, rejected.stderr,
