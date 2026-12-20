@@ -29,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import formalization_support as fs
 import narrow_domain as nd
 import reformulate as rf
 import validate_decision_record as vdr  # noqa: E402
@@ -116,6 +117,51 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
         return {"schema": SCHEMA, "status": "not_established", "problems": problems}
 
     decision = record["decision"]
+    traceability_path = lane_dir / "agent_traceability.json"
+    traceability_sha256 = _sha256(traceability_path.read_bytes()) if traceability_path.is_file() else None
+    formalization_assessment = {"status": "not_applicable", "problems": []}
+    formalization_recheck = None
+    if decision == "accept":
+        try:
+            formalization_assessment = fs.assess_packet_formalization(
+                packet_bytes,
+                root=ROOT,
+                lane=lane,
+                row=row,
+                trace_path=lane_dir / "agent_traceability.json",
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return {"schema": SCHEMA, "status": "not_established", "problems": [f"formalization evidence unreadable: {exc}"]}
+        if formalization_assessment["status"] == "invalid":
+            return {
+                "schema": SCHEMA,
+                "status": "not_established",
+                "problems": [f"formalization support invalid: {problem}" for problem in formalization_assessment["problems"]],
+            }
+        if formalization_assessment["status"] == "valid":
+            recheck_problems = fs.recheck_support_certificates(formalization_assessment["support"], root=ROOT, mumei_bin=mumei_bin)
+            if recheck_problems:
+                return {
+                    "schema": SCHEMA,
+                    "status": "not_established",
+                    "problems": [f"formalization consumer recheck failed: {problem}" for problem in recheck_problems],
+                }
+            formalization_recheck = {
+                "method": "mumei_verify_cert",
+                "status": "passed",
+                "read_only": True,
+                "producer_text_executed": False,
+                "certificates": [
+                    {
+                        "path": certificate.get("path"),
+                        "sha256": certificate.get("sha256"),
+                        "contract_path": certificate.get("contract_path"),
+                        "contract_sha256": certificate.get("contract_sha256"),
+                    }
+                    for certificate in formalization_assessment["support"]["consumer_recheck"]["certificates"]
+                ],
+            }
+    unformalized_accept = decision == "accept" and formalization_assessment["status"] != "valid"
     with tempfile.TemporaryDirectory(prefix="decision-rehearsal-") as tmp:
         work = Path(tmp) / "lane_copy"
         shutil.copytree(lane_dir, work, ignore=shutil.ignore_patterns(".mumei"))
@@ -133,14 +179,8 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
 
         before_status = target.get("status")
         refinement_actions = []
-        if decision == "accept":
-            target["status"] = "formalized"
-            target["decision_provenance"] = "REHEARSAL ONLY — synthetic agent-authored decision, never human approval"
-            refinement_actions.append(f"{row}: status {before_status} -> formalized (rehearsal)")
-        elif decision == "reject":
-            target["status"] = "rejected"
-            target["decision_provenance"] = "REHEARSAL ONLY — synthetic agent-authored decision, never human approval"
-            refinement_actions.append(f"{row}: status {before_status} -> rejected (rehearsal)")
+        if decision in ("accept", "reject"):
+            pass  # decided-status transitions apply only after measured-success re-validation — see below
         elif decision == "defer":
             refinement_actions.append(f"{row}: deferred — row stays open, no status change")
         elif decision == "narrow_domain":
@@ -173,29 +213,53 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
         spec_edit_needed = decision in ("narrow_domain", "reformulate") and spec_edit is not None
         if spec_files and (decision in ("accept", "defer", "reject") or spec_edit_needed):
+            # measurement isolation: verifier build artifacts stay in a throwaway
+            # copy even though rehearsal only emits selected artifacts
+            verify_root = Path(tmp) / "verify_copy_mumei"
+            shutil.copytree(work / "mumei", verify_root)
+            selection_problems = []
             if spec_edit_needed and spec_edit is not None:
                 edited_names = sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")])
-                verify_specs = [work / "mumei" / n for n in edited_names]
+                verify_specs = [verify_root / n for n in edited_names]
             else:
-                verify_specs = [spec_files[0]]
+                try:
+                    packet_doc = fs.strict_loads(packet_bytes.decode("utf-8"))
+                    selected_specs, selection_problems = fs.select_copied_lane_specs(packet_doc, root=ROOT, lane=lane, spec_files=spec_files)
+                    verify_specs = [verify_root / spec.name for spec in selected_specs]
+                except (ValueError, UnicodeDecodeError) as exc:
+                    verify_specs = []
+                    selection_problems = [f"packet malformed while resolving the copied-lane validation set: {exc}"]
             per_file = []
             run_error = None
             for spec in verify_specs:
                 try:
-                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
+                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=verify_root, text=True, capture_output=True, timeout=60, check=False)
                     try:
                         verdict = json.loads(proc.stdout)
                         per_file.append({
                             "spec_file": spec.name,
-                            "verifier_status": verdict.get("status"),
+                            "verifier_status": verdict.get("status") if proc.returncode == 0 else "failed",
+                            "verifier_reported_status": verdict.get("status"),
+                            "exit_code": proc.returncode,
                             "spec_sha256": _sha256(spec.read_bytes()),
                         })
                     except json.JSONDecodeError:
-                        per_file.append({"spec_file": spec.name, "verifier_status": "unparseable"})
+                        per_file.append({
+                            "spec_file": spec.name,
+                            "verifier_status": "unparseable",
+                            "verifier_reported_status": None,
+                            "exit_code": proc.returncode,
+                            "spec_sha256": _sha256(spec.read_bytes()),
+                        })
                 except (subprocess.TimeoutExpired, OSError) as exc:
                     run_error = type(exc).__name__
                     break
-            if run_error is not None:
+            if selection_problems:
+                revalidation = {
+                    "status": "not_established",
+                    "reason": "multiple copied-lane .mm files without an exact digest-bound validation artifact set — ambiguity fails closed: " + "; ".join(selection_problems),
+                }
+            elif run_error is not None:
                 revalidation = {"status": "not_established", "reason": f"verifier failed to run: {run_error} — fail closed"}
             elif any(f["verifier_status"] in (None, "unparseable") for f in per_file):
                 revalidation = {"status": "not_established", "reason": "verifier output unparseable — fail closed", "per_file": per_file}
@@ -217,6 +281,26 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
                 # sha cannot represent multiple edited files honestly; consumers read per_file
         elif decision in ("narrow_domain", "reformulate"):
             revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit (rehearsal)"}
+
+        if decision in ("accept", "reject"):
+            verifier_ok = (
+                revalidation.get("status") == "measured"
+                and revalidation.get("verifier_status") == "success"
+            )
+            if verifier_ok:
+                if decision == "accept":
+                    target["status"] = "unformalized" if unformalized_accept else "formalized"
+                else:
+                    target["status"] = "rejected"
+                target["decision_provenance"] = "REHEARSAL ONLY — synthetic agent-authored decision, never human approval"
+                copy_reqs_path.write_text(json.dumps(copy_reqs, indent=2) + "\n", encoding="utf-8")
+                refinement_actions.append(f"{row}: status {before_status} -> {target['status']} (rehearsal)")
+            else:
+                refinement_actions.append(
+                    f"{row}: re-validation not measured-success (status {revalidation.get('status')!r}, "
+                    f"verifier {revalidation.get('verifier_status', revalidation.get('reason', 'not run'))!r}) — "
+                    f"row stays {target.get('status')!r}, never closed on failed or absent verification (rehearsal)"
+                )
 
         # --- regenerated readiness for the copy: recompute classification
         # visibility honestly — the copy's readiness is derived, never edited
@@ -255,6 +339,13 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
             "row": row,
             "decision": decision,
             "authority_class": "agent-authored-rehearsal",
+            "formalization_gate": {
+                "status": formalization_assessment["status"],
+                "support": fs.support_evidence_reference(formalization_assessment.get("support")),
+                "traceability_sha256": traceability_sha256,
+                "consumer_recheck": formalization_recheck,
+                "boundary": "rehearsal validation-chain support is a synthetic copied-lane mechanical gate only — never approval, correctness, production acceptance, business adequacy, host equivalence, or semantic-equivalence evidence",
+            },
             "authority_boundary": (
                 "REHEARSAL ONLY — the decision is synthetic and agent-authored; commit authorship is not human "
                 "review; nothing here is approval, correctness, adequacy, or semantic-equivalence evidence; "

@@ -27,6 +27,35 @@ Prepares review; never manufactures approval. Required state exactly
 Packet edges are review-preparation evidence only — never approval, adequacy,
 correctness, resolution, or requirement-status evidence.
 
+### Formalization support
+
+`formalization.validation_chain_support` is optional compatibility surface,
+not part of the historical packet bytes already consumed. When present it must
+be a closed `mumei-demo.formalization-support/v0` object as bound in
+`docs/schemas/formalization-support-v0.md`. A syntactic `linked_clauses` row
+alone is never formalization evidence. Honest absence still permits an
+unformalized copied-lane accept after measured successful revalidation;
+malformed, stale, contradictory, or ambiguous support fails closed and is
+never reinterpreted as absence.
+
+This is a compatible optional addition under the schema-registry versioning
+rule documented in `docs/analysis/2026-12-06-schema-registry-design.md` and
+precedented by the candidate-id/migration-readiness additive entries: no
+existing key is removed or reinterpreted. Consumers written to the current
+spec must tolerate presence and absence, and absence means only that
+validation-chain support is not present. It never means valid formalization.
+A legacy consumer pinned to the pre-addition closed exact-key packet layout
+must reject a packet carrying this additive field as
+unsupported rather than silently ignoring it; a consumer requiring
+validation-chain-aware formalization must treat its absence as no support /
+unformalized-only evidence, never as equivalent to the hardened gate.
+
 ### Changelog
 
 - 2026-12-06: initial canonical spec
+- 2026-12-20: compatible optional addition — documented the validation-chain
+  support contract, its honest-absence/fail-closed distinction, and the
+  legacy-consumer rejection posture for mumei-demo#966. Historical consumed
+  packet bytes remain immutable and are not retroactively rewritten. No schema
+  version bump because no existing key is removed or reinterpreted; additive
+  presence must never be silently ignored by exact-closed legacy consumers.

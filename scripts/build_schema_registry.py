@@ -47,6 +47,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.human-decision-packet/v0": "docs/schemas/human-decision-packet-v0.md",
     "mumei-demo.human-decision-ingestion/v0": "docs/schemas/human-decision-ingestion-v0.md",
     "mumei-demo.human-decision-application/v0": "docs/schemas/human-decision-application-v0.md",
+    "mumei-demo.formalization-support/v0": "docs/schemas/formalization-support-v0.md",
     "mumei-demo.decision-packet-pack-integration/v0": "docs/schemas/decision-packet-pack-integration-v0.md",
     "mumei-demo.decision-actor-policy/v0": "docs/schemas/decision-actor-policy-v0.md",
     "mumei-demo.decision-refinement-rehearsal/v0": "docs/schemas/decision-refinement-rehearsal-v0.md",

@@ -191,7 +191,7 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     for dependency in (
         "producer_edge_metadata.py", "evidence_edges.py", "run_decision_rehearsal.py",
         "validate_decision_record.py", "narrow_domain.py", "reformulate.py",
-        "apply_ingested_decision.py", "ingest_human_decision.py",
+        "apply_ingested_decision.py", "ingest_human_decision.py", "formalization_support.py",
         "check_ymd2ord_r7_formalization_candidate.py",
         "check_ymd2ord_r10_formalization_candidate.py",
         "check_ymd2ord_r10_formalization_application.py",

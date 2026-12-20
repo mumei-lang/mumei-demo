@@ -379,6 +379,17 @@ class TestRevalidationShapeConsumerCompat:
         assert rev["spec_unchanged"] is False
 
     def test_apply_accepts_accept_decision_top_level_fields(self, tmp_path):
+        lane_dir = tmp_path / "scenarios" / LANE
+        packet_path = lane_dir / "decision_packets" / "R10.json"
+        packet = json.loads(packet_path.read_text())
+        validation_rel = f"scenarios/{LANE}/spec_validation_after_epoch_refinement_reqlinked.json"
+        packet["digest_bound_references"] = [{
+            "label": "validation_evidence",
+            "path": validation_rel,
+            "present": True,
+            "sha256": hashlib.sha256((lane_dir / "spec_validation_after_epoch_refinement_reqlinked.json").read_bytes()).hexdigest(),
+        }]
+        packet_path.write_text(json.dumps(packet))
         body = json.loads(_command(schema="mumei-demo.human-decision-command/v0", decision="accept"))
         event_path = _event_for(json.dumps(body), tmp_path)
         out = aid.apply_decision(LANE, "R10", event_path, MUMEI_BIN, tmp_path / "applied2")
