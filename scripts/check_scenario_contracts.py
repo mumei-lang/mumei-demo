@@ -14,6 +14,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from run_io_behavioral_refinement import SCENARIO_DIR as IO_SCENARIO_DIR
+from run_io_behavioral_refinement import load_spec, read_spec_bytes
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Scenario files under the full contract (fixed phrases, exact artifact keys,
 # fixture checks). Every other scenario.json still gets the generic checks:
@@ -29,6 +32,7 @@ DOCS_UNDER_CONTRACT = [
     REPO_ROOT / "docs" / "SCENARIO_SPEC.md",
     REPO_ROOT / "scenarios" / "no_mm_audit" / "README.md",
     REPO_ROOT / "scenarios" / "spec_code_verification_suite" / "README.md",
+    IO_SCENARIO_DIR / "README.md",
 ]
 NO_MM_LANGUAGE_FIXTURES = {
     "python": {
@@ -372,6 +376,11 @@ def main() -> int:
     for path in SCENARIO_FILES:
         failures.extend(_check_file(path))
     failures.extend(_check_docs_forbidden_aliases())
+    io_spec = IO_SCENARIO_DIR / "abstract_spec.json"
+    try:
+        load_spec(read_spec_bytes(io_spec))
+    except (ValueError, OSError, RecursionError) as exc:
+        failures.append(f"{io_spec.relative_to(REPO_ROOT)}: {exc}")
     if failures:
         print("Scenario contract check failed:", file=sys.stderr)
         for failure in failures:
