@@ -147,6 +147,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
 | `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
 | `scripts/run_chain_evidence.py` | 5 | Produce one linked verification-to-native-bundle chain-evidence directory. |
+| `scripts/run_link_closure_fixtures.py` | 1 | Collect native link closure reports for the fixed multifile demo cases. |
 | `scripts/verify_chain_evidence.py` | 5 | Independently verify links in a mumei-demo chain-evidence directory. |
 | `scripts/build_trust_report.py` | 6 | Consumer trust report for a mumei-demo chain-evidence directory. The chain-evidence verifier answers "did every link check pass?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge, and what is not established at all?* Design rules: - The classification is not derived from the evidence; it is pinned in scripts/evidence_edges.py and drift-checked against the verifier itself. A producer cannot reclassify its own evidence by editing artifacts. - A passing check never upgrades an edge: ``verify_verdict`` stays producer-declared when it passes, because the descriptor is unsigned in this slice. Pass means "the structural/binding check held", nothing more. - ``unsupported``/``not_established`` edges are fail-closed by default: the report lists them with disposition ``fail_closed``. A consumer may explicitly opt in to producer-declared content with ``--accept-producer-declared`` — the opt-in is recorded in the report so downstream readers can see exactly what was accepted on trust. - Nothing here replaces the boolean verdict: ``ok`` is preserved verbatim from the verifier report, and the trust view is additive. |
 | `scripts/build_migration_trust_report.py` | 5 | Migration evidence pack trust report (mumei-demo#557). The readiness validators answer "is the packaging internally consistent?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge of the migration evidence pack, and what is not established at all?* Design rules — same discipline as build_trust_report.py, extended to the migration evidence chain: - Two layers are never conflated. Digest-pin and chain-pin edges are ``content_identity``: they establish WHICH bytes the evidence is about. Artifact content carries its own semantic edge class — requirements documents, readiness verdicts, decision packets and traceability correspondences stay producer-declared or assumed even when every digest matches. Classifying content as content_identity because it is pinned is a semantic overclaim. - The classification is pinned in scripts/evidence_edges.py, never derived from the evidence. Any pack artifact kind the taxonomy does not classify deliberately fails closed — silent passing is drift. - A passing check never upgrades an edge: the readiness verdict stays producer-declared even when the pack is byte-perfect. - ``producer_declared``/``assumed_correspondence`` content never becomes accepted semantic evidence without an explicit consumer opt-in, and the opt-in is recorded in the report. - Nothing here replaces the readiness validators or the consumer-pilot re-checks: this report is additive, and it never establishes approval, correctness, production or business adequacy, or host semantic equivalence. Cryptographic chain integrity and semantic chain correctness are different things. |
@@ -519,6 +520,14 @@ Produce one linked verification-to-native-bundle chain-evidence directory.
 | `--mumei-agent-python` | `<MUMEI_AGENT_PYTHON>` | yes | — | — |
 | `--source` | `<SOURCE>` | no | `chain-evidence/chain.mm` | — |
 | `--output` | `<OUTPUT>` | no | `reports/chain-evidence` | — |
+
+### `scripts/run_link_closure_fixtures.py`
+
+Collect native link closure reports for the fixed multifile demo cases.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
 
 ### `scripts/verify_chain_evidence.py`
 
