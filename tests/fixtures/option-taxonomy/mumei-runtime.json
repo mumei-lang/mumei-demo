@@ -1,0 +1,210 @@
+{
+  "schema": "mumei.runtime-effective-configuration/v1",
+  "taxonomy": {
+    "schema_version": "mumei.option-taxonomy/v1",
+    "taxonomy_revision": "2026-12-20"
+  },
+  "static_mapping": {
+    "schema_version": "mumei.option-surface-mapping/v1",
+    "mapping_revision": "2026-12-20.1"
+  },
+  "producer": {
+    "name": "mumei",
+    "version": "0.7.6",
+    "producer_schema_revision": "2026-12-20"
+  },
+  "lane_binding": {
+    "capability_id": "verify_contract",
+    "execution_lane_instance_id": "verify-main",
+    "invocation_surface": "mumei.cli.verify"
+  },
+  "surface_inputs": [
+    {
+      "canonical_id": "mumei.cli.verify.solver_timeout",
+      "surface_kind": "cli_option",
+      "spelling": "--solver-timeout",
+      "value": {
+        "kind": "integer",
+        "value": 1234
+      },
+      "provenance_kind": "explicit_cli",
+      "capture_point": "argv_pre_profile",
+      "resolution_state": "resolved",
+      "applicability_state": "applicable",
+      "secret_value_policy": "not_sensitive",
+      "source_detail": "clap_value_source"
+    }
+  ],
+  "effective_settings": [
+    {
+      "facet_id": "solver_resource.timeout",
+      "value": {
+        "kind": "integer",
+        "value": 1234
+      },
+      "input_refs": [
+        "mumei.cli.verify.solver_timeout"
+      ],
+      "resolution_state": "resolved",
+      "provenance_kind": "explicit_cli",
+      "applicability_state": "applicable",
+      "execution_state": "resolved",
+      "detail": "solver_base_timeout_ms"
+    },
+    {
+      "facet_id": "trust_admission.strict_imports",
+      "value": {
+        "kind": "boolean",
+        "value": true
+      },
+      "input_refs": [
+        "mumei.cli.verify.strict_imports"
+      ],
+      "resolution_state": "resolved",
+      "provenance_kind": "profile_expansion",
+      "applicability_state": "applicable",
+      "execution_state": "resolved",
+      "detail": "strict_imports"
+    }
+  ],
+  "lanes": [
+    {
+      "execution_lane_instance_id": "verify-main",
+      "capability_id": "verify_contract",
+      "execution_state": "resolved",
+      "applicability_state": "applicable",
+      "detail": "primary_verify_lane"
+    },
+    {
+      "execution_lane_instance_id": "verify-proof-store",
+      "capability_id": "verify_contract",
+      "execution_state": "feature_not_executed",
+      "applicability_state": "not_applicable",
+      "detail": "proof_store_disabled"
+    }
+  ],
+  "atoms": [
+    {
+      "atom_index": 0,
+      "semantic_model": {
+        "integer_encoding": {
+          "facet_id": "semantic_model.integer_encoding",
+          "value": {
+            "kind": "string",
+            "value": "int"
+          },
+          "input_refs": [
+            "mumei.cli.verify.bitvec_i64"
+          ],
+          "resolution_state": "defaulted",
+          "provenance_kind": "default",
+          "crosscheck": "consistent"
+        },
+        "f64_model": {
+          "facet_id": "semantic_model.f64_model",
+          "value": {
+            "kind": "string",
+            "value": "exact_rational"
+          },
+          "input_refs": [
+            "mumei.cli.verify.ieee754_f64"
+          ],
+          "resolution_state": "defaulted",
+          "provenance_kind": "default",
+          "crosscheck": "consistent"
+        }
+      },
+      "solver_timeout": {
+        "base_ms": 1234,
+        "multiplier": 1,
+        "multiplier_reasons": [],
+        "effective_ms": 1234,
+        "resolution_state": "resolved"
+      },
+      "solver_execution": {
+        "execution_state": "resolved",
+        "fresh_solver_invocation": true,
+        "reuse_kind": "none",
+        "detail": "solver_invocation_observed"
+      },
+      "cache_reuse": {
+        "project_cache": {
+          "applicability_state": "applicable",
+          "execution_state": "resolved",
+          "outcome": "miss",
+          "detail": "project_cache_lookup_miss"
+        },
+        "proof_store": {
+          "applicability_state": "not_applicable",
+          "execution_state": "not_applicable",
+          "outcome": "disabled",
+          "detail": "proof_store_disabled"
+        },
+        "query_cache": {
+          "applicability_state": "not_applicable",
+          "execution_state": "not_applicable",
+          "outcome": "disabled",
+          "detail": "query_cache_disabled"
+        },
+        "import_reuse": {
+          "applicability_state": "applicable",
+          "execution_state": "resolved",
+          "outcome": "miss",
+          "detail": "import_reuse_not_used"
+        }
+      },
+      "property_based_test": {
+        "configured": false,
+        "count": {
+          "kind": "integer",
+          "value": 100
+        },
+        "seed": {
+          "kind": "absent"
+        },
+        "max_shrink_steps": {
+          "kind": "integer",
+          "value": 50
+        },
+        "execution_state": "feature_not_executed"
+      },
+      "assurance_checks": {
+        "vacuity_check": {
+          "kind": "boolean",
+          "value": false
+        },
+        "fixed_width_overflow_check": {
+          "kind": "boolean",
+          "value": false
+        },
+        "loop_detection": {
+          "kind": "boolean",
+          "value": false
+        }
+      }
+    }
+  ],
+  "coverage": {
+    "complete_for_slice": true,
+    "unmapped_evidence_affecting_surfaces": [],
+    "notes": [
+      "solver_cache_scope_dead_write",
+      "runtime_facts_producer_declared"
+    ]
+  },
+  "semantic_crosscheck": {
+    "state": "consistent",
+    "checks": [
+      {
+        "atom_index": 0,
+        "dimension": "integer_encoding",
+        "state": "consistent"
+      },
+      {
+        "atom_index": 0,
+        "dimension": "f64_model",
+        "state": "consistent"
+      }
+    ]
+  }
+}
