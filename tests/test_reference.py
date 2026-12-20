@@ -464,6 +464,9 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/check_ymd2ord_r10_formalization_application.py": ["--root", "--mumei-bin"],
         "scripts/run_three_layer_spec_sqrt.py": ["--fixture", "--output", "--rubric", "--semantic-controls"],
         "scripts/run_io_behavioral_refinement.py": ["--spec", "--output", "--negative-controls"],
+        "scripts/run_verified_kernel_benchmarks.py": [
+            "--fixture", "--live", "--check", "--output", "--sha256", "--mumei-bin", "--llc-bin", "--cc-bin",
+        ],
     }
     for script_path, parser in capture_parsers():
         option_strings = [

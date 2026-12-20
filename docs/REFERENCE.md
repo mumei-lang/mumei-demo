@@ -253,6 +253,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_semantic_gap_controls.py` | 3 | Evaluate semantic-gap negative-control fixtures and write a machine-readable report without promoting the result to verifier evidence. |
 | `scripts/run_three_layer_spec_sqrt.py` | 4 | Run the bounded integer-square-root three-layer scenario slice without promoting finite execution to deductive evidence. |
 | `scripts/run_io_behavioral_refinement.py` | 3 | Check a finite observable refinement of an in-memory serial line reader. |
+| `scripts/run_verified_kernel_benchmarks.py` | 8 | Produce or independently recheck the bounded i64 kernel benchmark series. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/generate_report.py`
@@ -1633,6 +1634,21 @@ Check a finite observable refinement of an in-memory serial line reader.
 | `--spec` | `<SPEC>` | no | `scenarios/io_behavioral_refinement/abstract_spec.json` | Abstract IO spec fixture |
 | `--output` | `<OUTPUT>` | yes | — | Output JSON report |
 | `--negative-controls` | — | no | `false` | Run negative controls; exit 1 only when all expected rejections match |
+
+### `scripts/run_verified_kernel_benchmarks.py`
+
+Produce or independently recheck the bounded i64 kernel benchmark series.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--fixture` | — | no | `false` | Generate deterministic Python-model evidence (no timings). |
+| `--live` | — | no | `false` | Verify Mumei source, compile to native code and time both arms. |
+| `--check` | `<RESULT>` | no | — | Recheck a canonical raw result without executing it. |
+| `--output` | `<OUTPUT>` | no | — | New artifact path (required for --fixture or --live; never overwritten). |
+| `--sha256` | `<SHA256>` | no | — | Independently trusted raw artifact digest (required for --check). |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | `mumei` | Mumei executable; live only (default: mumei). |
+| `--llc-bin` | `<LLC_BIN>` | no | `llc-17` | LLVM code generator; live only (default: llc-17). |
+| `--cc-bin` | `<CC_BIN>` | no | `cc` | POSIX C compiler/linker; live only (default: cc). |
 
 ### `dashboard/cli_report.py`
 

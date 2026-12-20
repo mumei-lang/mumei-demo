@@ -14,6 +14,8 @@ Use `CI_FIXTURE_MODE=1 make demo-ci` for the deterministic validation path. Setu
 
 The optional [IO behavioral refinement scenario](scenarios/io_behavioral_refinement/README.md) checks finite request/response traces and rejects observable protocol violations without claiming deductive refinement.
 
+The [verified kernel benchmark series](docs/analysis/2026-12-20-high-performance-verified-benchmarks.md) compares two bounded i64 Mumei kernels with naive native loops, with reproducible fixtures, pinned live timings, and consumer rechecks.
+
 ## What the evidence says
 
 Three benchmark lanes measure three different claims. There is no combined score, because the claims are different — confusing them is the main way to misread this repository.
