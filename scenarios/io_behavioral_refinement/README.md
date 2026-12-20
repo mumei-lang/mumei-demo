@@ -15,9 +15,18 @@ The abstract protocol in the [layout specification](../../docs/schemas/io-behavi
 
 | Status | Scope |
 | --- | --- |
-| Checked | Five finite executions: immediate EOF, normal reads (including a blank and a Unicode line), and modeled read failure before the first line, after a line, or on the request that otherwise returns EOF. Twelve trace mutations must be rejected for their specific diagnostics. |
-| Assumed | The instrumentation has not omitted, invented, or reordered events; Python and its in-memory stream implement their documented semantics. |
-| Unchecked | All other executions, deductive refinement, termination, progress, and meaning of uninstrumented internal state. |
+| Checked | Five finite executions: immediate EOF, normal reads (including a blank and a Unicode line), and modeled read failure before the first line, after a line, or on the request that otherwise returns EOF. In negative-control mode, fourteen **synthetic mutations** must be rejected for their specific diagnostics; these are not observations of concrete executions. |
+| Assumed | The instrumentation has not omitted, invented, or reordered events; its capture-completeness flag is not independently verified. Python and its in-memory stream implement their documented semantics. |
+| Unchecked | All other executions, deductive refinement, termination, progress, meaning of uninstrumented internal state, and runtime-loaded code identity. The spec digest identifies only the input fixture bytes. |
 | Unsupported | Concurrent or multiple-file IO, OS/filesystem/loader correspondence, external intervention, real crash or timeout, and incomplete captures. |
 
-In the abstract protocol, EOF before all lines are delivered, a response without its pending request, a request after EOF, normal termination with a pending request, and a successful response at the modeled fault point are **unreachable accepted outcomes by definition**. The checker rejects such traces; this does not prove those paths unreachable in arbitrary concrete executions. A complete capture may legitimately end at a modeled failure with one unfinished request; in contrast, missing events in an *incomplete capture* do not establish what happened. No runtime progress or proof claim follows from this finite replay.
+### Unreachable accepted outcomes
+
+The following are excluded by the abstract protocol, not proved unreachable in arbitrary concrete executions:
+
+- A response before, without, or with the wrong pending request; a duplicate response; or overlapping requests.
+- A line value that differs from the next fixture line, premature EOF, or any observable event after EOF.
+- Normal termination without EOF or with a pending request, and a response at the configured fault point.
+- Modeled failure without a pending request at that fault point or with no fault configured; incomplete capture never qualifies as conformance.
+
+A **complete** capture may legitimately end at a modeled failure with one unfinished request: the read adapter raises an injected exception that the concrete reader records as abnormal termination. Missing events in an *incomplete* capture do not establish what happened. No runtime progress or proof claim follows from this finite replay.

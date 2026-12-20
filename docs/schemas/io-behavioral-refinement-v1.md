@@ -10,10 +10,14 @@ Begin with no pending request, no delivered lines, and no EOF. Each request has 
 
 Normal termination requires EOF, no outstanding request, and no configured fault. At the configured fault point (number of lines already delivered), the next request must end in `modeled_read_failure` without a response, leaving that request outstanding. This is allowed abnormal termination, not a successful normal read. Other termination modes and incomplete capture are rejected. The only projected-out concrete event is `buffer_update` with null identifier and value; unknown event kinds are not hidden.
 
+## File boundary
+
+The caller selects the input and report paths; the fixture cannot refer to other files. Parent traversal, symlink paths or ancestors, and non-regular input files are rejected. Report output cannot replace the supplied or committed spec. Atomic output replacement assumes a controlled directory; concurrent filesystem modification is outside the supported profile.
+
 ## Report
 
 `mumei-demo.io-behavioral-refinement-report/v1` contains `schema`, `profile`, `evidence_kind` (exactly `finite_execution_observation`), `spec_sha256` (digest of the raw fixture bytes), `boundary` (lists for `checked`, `assumed`, `unchecked`, and `unsupported`), `observations`, `controls`, and `summary`.
 
-Each observation or control includes an `id`, `status` (`PASS` or `REJECTED`), nullable `diagnostic`, ordered `observable_events` (entries with `kind`, `request_id`, `value`), `termination`, `capture_complete`, and nullable `pending_request_at_checked_prefix`. The state field reflects the valid prefix up to the first event violation, not a claim about the unvalidated suffix. Controls additionally specify `base_case` and `expected_diagnostic`. The summary counts `observation_passes`, `controls_matched`, and `deductive_proofs` (always zero).
+Each row includes an `id`, `status` (`PASS` or `REJECTED`), nullable `diagnostic`, its `evidence_kind`, ordered `input_events` before projection and `observable_events` after projection (entries with `kind`, `request_id`, `value`), `termination`, `capture_complete`, and nullable `pending_request_at_checked_prefix`. The state field reflects the valid prefix up to the first event violation, not a claim about the unvalidated suffix. The positive rows are `finite_execution_observation`; the control rows are `synthetic_trace_mutation` and additionally specify `base_case` and `expected_diagnostic`. Capture completeness is a producer declaration, not independently established. The summary counts `observation_passes`, `controls_matched`, and `deductive_proofs` (always zero).
 
 Exit 0 means all positive executions conformed (positive mode). Exit 1 is reserved for negative-control mode when all positives conform and all controls yield their expected rejection diagnostic. Exit 2 indicates a failed gate or input/output error. The report is finite evidence only: neither the fixture digest nor a passing check is deductive proof or an assertion about all concrete executions.

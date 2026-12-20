@@ -11,7 +11,12 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from evidence_containment import OverwriteConflict, SymlinkTargetRefused, atomic_replace_bytes
+from evidence_containment import (
+    OverwriteConflict,
+    SymlinkTargetRefused,
+    atomic_replace_bytes,
+    read_source_problem,
+)
 from io_behavioral_refinement_concrete import Event, Trace, read_all_lines
 
 SPEC_SCHEMA = "mumei-demo.io-behavioral-refinement-spec/v1"
@@ -19,18 +24,22 @@ REPORT_SCHEMA = "mumei-demo.io-behavioral-refinement-report/v1"
 SCENARIO_DIR = Path(__file__).resolve().parents[1] / "scenarios" / "io_behavioral_refinement"
 SPEC_PATH = SCENARIO_DIR / "abstract_spec.json"
 PROFILE = "serial_in_memory_line_read/v1"
+CONTROL_COUNT = 14
+MAX_SPEC_BYTES = 65536
 BOUNDARY = {
     "checked": [
-        "Finite concrete-to-abstract trace inclusion for the listed fixture executions only.",
-        "Observable order, response identity and value, EOF and termination obligations, and control rejection.",
+        "Per-case checks of finite concrete-to-abstract trace inclusion for the listed executions only.",
+        "Observable order, response identity and value, EOF and termination obligations; see row verdicts.",
     ],
     "assumed": [
         "The in-process instrumentation faithfully records each modeled request, response, and termination.",
+        "Capture completeness is an instrumentation declaration, not independently established.",
         "The Python interpreter and in-memory stream behave as specified.",
     ],
     "unchecked": [
         "All other executions; deductive refinement, termination, and progress.",
         "Meaning of uninstrumented internal state.",
+        "Runtime-loaded code identity; the fixture digest identifies only the abstract spec bytes.",
     ],
     "unsupported": [
         "Concurrent requests, external intervention, OS/filesystem/loader correspondence, and real crashes.",
@@ -43,30 +52,40 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"duplicate JSON key: {key}")
+            raise ValueError("duplicate JSON object key")
         result[key] = value
     return result
 
 
-def _reject_number(value: str) -> None:
-    raise ValueError(f"unsupported JSON number: {value}")
+def _reject_number(_value: str) -> None:
+    raise ValueError("unsupported JSON number")
 
 
 def read_spec_bytes(path: Path) -> bytes:
+    _require_explicit_path(path)
+    if problem := read_source_problem(path):
+        raise ValueError(problem)
     with path.open("rb") as source:
-        raw = source.read(65537)
-    if len(raw) > 65536:
-        raise ValueError("abstract spec exceeds 65536 bytes")
-    return raw
+        return source.read(MAX_SPEC_BYTES + 1)
+
+
+def _require_explicit_path(path: Path) -> None:
+    if ".." in path.parts:
+        raise ValueError("parent traversal is not supported in input or output paths")
 
 
 def load_spec(raw: bytes) -> dict[str, dict]:
-    spec = json.loads(
-        raw.decode("utf-8"),
-        object_pairs_hook=_no_duplicates,
-        parse_constant=_reject_number,
-        parse_float=_reject_number,
-    )
+    if len(raw) > MAX_SPEC_BYTES:
+        raise ValueError(f"abstract spec exceeds {MAX_SPEC_BYTES} bytes")
+    try:
+        spec = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_no_duplicates,
+            parse_constant=_reject_number,
+            parse_float=_reject_number,
+        )
+    except RecursionError:
+        raise ValueError("abstract spec nesting is too deep") from None
     if (
         not isinstance(spec, dict)
         or spec.keys() != {"schema", "profile", "cases"}
@@ -106,19 +125,20 @@ def load_spec(raw: bytes) -> dict[str, dict]:
     return cases
 
 
+def _project(events: tuple[Event, ...]) -> tuple[Event, ...]:
+    return tuple(event for event in events if event != Event("buffer_update"))
+
+
 def check_trace(trace: Trace, lines: list[str], fail_after: int | None) -> dict:
-    observable = []
+    observable = _project(trace.events)
     pending = None
     next_id = 1
     delivered = 0
     eof = False
     violation = None
-    for event in trace.events:
-        if event == Event("buffer_update"):
-            continue
-        observable.append(event)
+    for event in observable:
         if violation is not None:
-            continue
+            break
         if event.kind not in {"request", "line", "eof"}:
             violation = "unsupported_event"
         elif eof:
@@ -174,18 +194,20 @@ def check_trace(trace: Trace, lines: list[str], fail_after: int | None) -> dict:
     }
 
 
-def negative_controls(normal: Trace, aborted: Trace) -> list[tuple[str, Trace, str]]:
-    events = tuple(event for event in normal.events if event != Event("buffer_update"))
+def negative_controls(normal: Trace, aborted: Trace, fault_line: str) -> list[tuple[str, str, Trace, str]]:
+    events = _project(normal.events)
     request, response = events[:2]
-    return [
+    normal_controls = [
         ("response_before_request", replace(normal, events=(response, request) + events[2:]),
          "response_correspondence"),
         ("wrong_response_id", replace(normal, events=(request, replace(response, request_id=2)) + events[2:]),
          "response_correspondence"),
         ("duplicate_response", replace(normal, events=events[:2] + (response,) + events[2:]),
          "response_correspondence"),
-        ("wrong_payload", replace(normal, events=(request, replace(response, value=None)) + events[2:]),
+        ("wrong_payload", replace(normal, events=(request, replace(response, value=f"{response.value}!")) + events[2:]),
          "response_value"),
+        ("overlapping_request", replace(normal, events=(request, Event("request", 2), *events[1:])),
+         "request_order"),
         ("premature_eof", replace(normal, events=(request, Event("eof", 1))),
          "premature_or_invalid_eof"),
         ("request_after_eof", replace(normal, events=(*events, Event("request", len(events) // 2 + 1))),
@@ -196,7 +218,14 @@ def negative_controls(normal: Trace, aborted: Trace) -> list[tuple[str, Trace, s
         ("unsupported_effect", replace(normal, events=(Event("write"), *events)), "unsupported_event"),
         ("unmodeled_abort", replace(normal, events=events[:1], termination="modeled_read_failure"),
          "unexpected_modeled_read_failure"),
-        ("abort_as_success", replace(aborted, termination="normal"), "unfinished_normal_request"),
+    ]
+    fault_response = Event("line", 2, fault_line)
+    return [
+        *((control_id, "normal", trace, expected) for control_id, trace, expected in normal_controls),
+        ("abort_as_success", "abort_after_line", replace(aborted, termination="normal"),
+         "unfinished_normal_request"),
+        ("response_at_fault", "abort_after_line", replace(aborted, events=(*aborted.events, fault_response)),
+         "response_at_fault"),
     ]
 
 
@@ -204,19 +233,28 @@ def run_scenario(raw: bytes, *, controls: bool) -> tuple[dict, int]:
     cases = load_spec(raw)
     traces = {case_id: read_all_lines(**case) for case_id, case in cases.items()}
     observations = [
-        {"id": case_id, **check_trace(traces[case_id], **case)}
+        {
+            "id": case_id,
+            "evidence_kind": "finite_execution_observation",
+            "input_events": [asdict(event) for event in traces[case_id].events],
+            **check_trace(traces[case_id], **case),
+        }
         for case_id, case in sorted(cases.items())
     ]
     passed = all(row["status"] == "PASS" for row in observations)
     rejected = []
     if controls and passed:
-        for control_id, trace, expected in negative_controls(traces["normal"], traces["abort_after_line"]):
-            case_id = "abort_after_line" if control_id == "abort_as_success" else "normal"
+        fault_case_id = "abort_after_line"
+        for control_id, case_id, trace, expected in negative_controls(
+            traces["normal"], traces[fault_case_id], cases[fault_case_id]["lines"][1],
+        ):
             result = check_trace(trace, **cases[case_id])
             rejected.append({
                 "id": control_id,
                 "base_case": case_id,
                 "expected_diagnostic": expected,
+                "evidence_kind": "synthetic_trace_mutation",
+                "input_events": [asdict(event) for event in trace.events],
                 **result,
             })
     matched_controls = sum(
@@ -224,13 +262,16 @@ def run_scenario(raw: bytes, *, controls: bool) -> tuple[dict, int]:
         for row in rejected
     )
     if controls:
-        passed = passed and bool(rejected) and matched_controls == len(rejected)
+        passed = passed and matched_controls == len(rejected) == len({row["id"] for row in rejected}) == CONTROL_COUNT
+    checked = [*BOUNDARY["checked"]]
+    if rejected:
+        checked.append("Expected and actual rejection diagnostics for the listed synthetic controls.")
     report = {
         "schema": REPORT_SCHEMA,
         "profile": PROFILE,
         "evidence_kind": "finite_execution_observation",
         "spec_sha256": hashlib.sha256(raw).hexdigest(),
-        "boundary": BOUNDARY,
+        "boundary": {**BOUNDARY, "checked": checked},
         "observations": observations,
         "controls": rejected,
         "summary": {
@@ -263,6 +304,7 @@ def _reject_spec_overwrite(output: Path, spec: Path) -> None:
 def main() -> int:
     args = build_parser().parse_args()
     try:
+        _require_explicit_path(args.output)
         _reject_spec_overwrite(args.output, args.spec)
         _reject_spec_overwrite(args.output, SPEC_PATH)
         report, code = run_scenario(read_spec_bytes(args.spec), controls=args.negative_controls)

@@ -86,6 +86,8 @@ jobs:
         with:
           name: evidence-contract-tests
           path: reports/evidence-tests.xml
+      - name: Run IO behavioral refinement scenario through the harness
+        run: CI_FIXTURE_MODE=1 make demo-io-behavioral-refinement
 
   demo:
     runs-on: ubuntu-24.04

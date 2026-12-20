@@ -281,8 +281,8 @@ a speed benchmark.
 The optional [IO behavioral refinement scenario](../scenarios/io_behavioral_refinement/README.md)
 checks finite observable traces of a serial in-memory line reader against an
 abstract protocol. It checks order, request/response identity and values,
-and whether termination leaves a pending request. Negative controls reject
-trace violations even when the effect itself is allowed. This adapter-level
+and whether termination leaves a pending request. Synthetic negative controls
+reject trace violations even when the effect itself is allowed. This adapter-level
 scenario does not claim deductive refinement or OS/runtime correspondence and
 does not change the default scenario sequence.
 

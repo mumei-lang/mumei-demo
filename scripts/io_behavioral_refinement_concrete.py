@@ -19,14 +19,25 @@ class Trace:
     capture_complete: bool = True
 
 
+class ModeledReadFailure(OSError):
+    pass
+
+
+def _read_line(stream: StringIO, *, fault: bool) -> str:
+    if fault:
+        raise ModeledReadFailure
+    return stream.readline()
+
+
 def read_all_lines(lines: list[str], fail_after: int | None) -> Trace:
     events = []
     with StringIO("".join(line + "\n" for line in lines), newline="\n") as stream:
         for request_id in range(1, len(lines) + 2):
             events.append(Event("request", request_id))
-            if fail_after == request_id - 1:
+            try:
+                line = _read_line(stream, fault=fail_after == request_id - 1)
+            except ModeledReadFailure:
                 return Trace(tuple(events), "modeled_read_failure")
-            line = stream.readline()
             events.append(Event("buffer_update"))
             if not line:
                 events.append(Event("eof", request_id))
