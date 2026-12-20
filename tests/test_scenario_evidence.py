@@ -513,6 +513,123 @@ def test_legacy_result_remains_unchanged(tmp_path):
     assert render_evidence(data) == ""
 
 
+@pytest.fixture
+def external_claim(tmp_path):
+    recorded, current = tmp_path / "recorded", tmp_path / "current"
+    recorded.mkdir()
+    current.mkdir()
+    claim_path = recorded / "claim.json"
+    result = tmp_path / "result.json"
+    inputs = {name: f"current/{name}.json" for name in ("artifact", "toolchain", "options", "profile")}
+    key = {}
+    for name, path in inputs.items():
+        raw = f'{{"{name}": true}}\r\n'.encode()
+        (tmp_path / path).write_bytes(raw)
+        key[f"{name}_sha256"] = hashlib.sha256(raw).hexdigest()
+    claim = {
+        "schema": "mumei.external-check-claim/v1", "check": "translator_acceptance",
+        "freshness_key": key, "provenance": {"report_sha256": "f" * 64},
+        "reported_outcome": "passed",
+    }
+    data = {
+        "scenario": "external", "overall_status": "PASS", "layers": {},
+        "external_check": {"claim": "recorded/claim.json", "current_inputs": inputs},
+        "external_check_freshness": {"status": "freshness_only", "reported_outcome": "forged"},
+    }
+    claim_path.write_text(json.dumps(claim))
+    result.write_text(json.dumps(data))
+    return result, claim_path, claim, data
+
+
+@pytest.mark.parametrize("outcome", ["passed", "failed", "inconclusive"])
+def test_external_match_is_historical_in_cli_and_markdown(external_claim, outcome):
+    import jsonschema
+    from dashboard.cli_report import render
+    from generate_report import render_scenario_markdown
+
+    result, claim_path, claim, _ = external_claim
+    claim["reported_outcome"] = outcome
+    claim_path.write_text(json.dumps(claim))
+    schema = Path(__file__).resolve().parents[1] / "schemas/external-check-claim.schema.json"
+    jsonschema.Draft202012Validator(json.loads(schema.read_bytes())).validate(claim)
+    loaded = load_result(result)
+    assert loaded["external_check_freshness"] == {
+        "status": "freshness_only", "check": "translator_acceptance",
+        "reported_outcome": outcome, "provenance": claim["provenance"],
+    }
+    for rendered in (render(loaded), render_scenario_markdown(loaded, result.parent)):
+        assert "Previously reported outcome: " + outcome in rendered
+        assert "The check was not rerun; this is not proof or a verdict." in rendered
+        assert "forged" not in rendered
+    assert loaded["overall_status"] == "PASS"
+    assert "evidence_summary" not in loaded
+
+
+@pytest.mark.parametrize("changed", [
+    ["artifact"], ["toolchain"], ["options"], ["profile"], ["artifact", "toolchain", "options", "profile"],
+])
+def test_external_changed_bytes_exclude_historical_outcome(external_claim, changed):
+    result, claim_path, _, data = external_claim
+    before = claim_path.read_bytes()
+    for dimension in changed:
+        path = result.parent / data["external_check"]["current_inputs"][dimension]
+        path.write_bytes(path.read_bytes() + b" ")
+    loaded = load_result(result)
+    assert loaded["external_check_freshness"] == {
+        "status": "stale", "check": "translator_acceptance", "changed_dimensions": changed,
+    }
+    rendered = render_evidence(loaded)
+    assert "Changed dimensions: " + ", ".join(changed) in rendered
+    assert "Previously reported outcome" not in rendered
+    assert claim_path.read_bytes() == before
+
+
+@pytest.mark.parametrize("update", [
+    {"schema": "future"}, {"check": "FAKE_SECRET"}, {"reported_outcome": ["passed"]},
+    {"provenance": {}}, {"freshness_key": {"artifact_sha256": "A" * 64}},
+    {"current_inputs": {}},
+])
+def test_invalid_external_claim_never_projects_outcome(external_claim, update):
+    result, claim_path, claim, _ = external_claim
+    claim_path.write_text(json.dumps(claim | update))
+    loaded = load_result(result)
+    assert loaded["external_check_freshness"] == {"status": "unavailable"}
+    assert loaded["overall_status"] == "PASS"
+    assert "no outcome shown" in render_evidence(loaded)
+    assert "FAKE_SECRET" not in render_evidence(loaded)
+
+
+@pytest.mark.parametrize("invalid", ["missing_claim", "missing_input", "duplicate_key",
+                                     "oversized_claim", "escape", "null", "symlink_escape", "claim_as_input"])
+def test_external_selection_fails_closed(external_claim, invalid):
+    result, claim_path, _, data = external_claim
+    config = data["external_check"]
+    inputs = config["current_inputs"]
+    if invalid == "missing_claim":
+        claim_path.unlink()
+    elif invalid == "missing_input":
+        (result.parent / inputs["profile"]).unlink()
+    elif invalid == "duplicate_key":
+        claim_path.write_text('{"FAKE_SECRET": 0, "FAKE_SECRET": 1}')
+    elif invalid == "oversized_claim":
+        claim_path.write_bytes(claim_path.read_bytes() + b" " * (64 * 1024))
+    elif invalid == "escape":
+        inputs["profile"] = "../outside"
+    elif invalid == "null":
+        data["external_check"] = None
+    elif invalid == "symlink_escape":
+        link = result.parent / "symlink.json"
+        link.symlink_to(Path(__file__).resolve())
+        inputs["profile"] = link.name
+    else:
+        inputs["profile"] = config["claim"]
+    result.write_text(json.dumps(data))
+    loaded = load_result(result)
+    assert loaded["external_check_freshness"] == {"status": "unavailable"}
+    assert loaded["overall_status"] == "PASS"
+    assert "FAKE_SECRET" not in render_evidence(loaded)
+
+
 def test_markdown_cli_summary_and_highlights_share_revalidation(evidence, tmp_path):
     from generate_report import render_scenario_markdown, write_summary, write_highlights
     from dashboard.cli_report import render

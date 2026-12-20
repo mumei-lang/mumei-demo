@@ -909,7 +909,7 @@ def render_scenario_markdown(data: dict, root: Path) -> str:
     ]
     if "claim_book" in data:
         lines.extend(["", render_claim_book_markdown(data)])
-    if "evidence_summary" in data:
+    if "evidence_summary" in data or "external_check_freshness" in data:
         lines.extend(["", render_evidence(data)])
     if "charter_gate" in data:
         lines.extend(["", render_charter_gate_markdown(data)])
@@ -1151,6 +1151,8 @@ def main() -> int:
         }
         if "evidence_summary" in data:
             report["evidence_summary"] = data["evidence_summary"]
+        if "external_check_freshness" in data:
+            report["external_check_freshness"] = data["external_check_freshness"]
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0
 

@@ -1561,6 +1561,8 @@ def main(argv: list[str]) -> int:
             "entries": test_observations_entries,
             "totals": test_observations_totals(test_observations_entries),
         }
+    if "external_check" in scenario:
+        result["external_check"] = scenario["external_check"]
     if "evidence_requirements" in scenario:
         sys.path.insert(0, str(root / "scripts"))
         from scenario_evidence import aggregate_evidence, capture_identities

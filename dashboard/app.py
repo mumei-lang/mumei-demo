@@ -373,7 +373,7 @@ def main() -> None:
     has_lean = "l3_lean" in layers
     caption, density_title, density_unit = verification_labels(data)
     st.caption(f"Verification: **{caption}**")
-    if "evidence_summary" in data:
+    if "evidence_summary" in data or "external_check_freshness" in data:
         st.markdown(render_evidence(data))
 
     cols = st.columns(len(layers) or 1)

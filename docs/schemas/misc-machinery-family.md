@@ -19,7 +19,8 @@ binding `mumei-demo.intent-fidelity-adversarial/v1`,
 - `port-prompt-ablation/v1` — prompt ablation measurement written by
   `scripts/run_port_prompt_ablation.py`
 - `scenario-evidence/v1` — scenario evidence artifact written by
-  `scripts/scenario_evidence.py`
+  `scripts/scenario_evidence.py`. The separate
+  [external check display](#external-check-display) is not part of its gates.
 - `independent-model/v1` — independent model evidence written by
   `scripts/record_model_evidence.py`/`scripts/scenario_evidence.py`
 - `golden-path-live-llm-lane/v0` — live-LLM golden-path lane artifact written
@@ -36,6 +37,45 @@ binding `mumei-demo.intent-fidelity-adversarial/v1`,
 Every artifact in this family follows the repository-wide honesty contract:
 finite evidence is never semantic equivalence, approval, correctness, or
 adequacy; degraded states are explicit, never fabricated.
+
+### External check display
+
+To opt in, add an `external_check` selector to `scenario.json`. The
+runner copies it to `result.json`. Paths are relative to the result directory:
+
+```json
+{
+  "external_check": {
+    "claim": "recorded/claim.json",
+    "current_inputs": {
+      "artifact": "current/evidence.json",
+      "toolchain": "current/toolchain.json",
+      "options": "current/options.json",
+      "profile": "current/profile.json"
+    }
+  }
+}
+```
+
+Place a historical claim at the selected claim path. Select the current
+replay artifact and manifests independently of the historical bundle, using
+the exact bytes and manifest formats the checker uses. Do not compare a
+claim to its own archived inputs to infer current freshness.
+
+The reports recompute `external_check_freshness` from the upstream
+[`mumei.external-check-claim/v1`](../../schemas/external-check-claim.schema.json)
+claim and the four inputs, ignoring any stored projection:
+
+- `freshness_only`: all four SHA-256 digests match. The outcome is historical
+  and the report digest is a reference, not verified here.
+- `stale`: only the changed dimensions are shown, not the old outcome or
+  report reference.
+- `unavailable`: invalid or missing claim or input. No outcome is shown.
+
+Reading the report never reruns the checker or writes to its inputs. This
+comparison does not confirm environment premises or alter certificate
+acceptance, grades, verdicts, or existing evidence gates. The external schema
+is owned upstream; the local schema registry tracks this repository's IDs.
 
 ## 3. Changelog
 

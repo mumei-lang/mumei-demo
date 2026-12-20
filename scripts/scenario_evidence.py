@@ -3,12 +3,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 SCHEMA = "mumei-demo.scenario-evidence/v1"
 GRADES = ("G0", "G1", "G2", "G3", "G4", "G5")
 SUCCESS = {"PASS", "REJECTED", "CERTIFIED"}
 PREMISE_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "environment-premise-ledger.schema.json"
+EXTERNAL_CHECK_SCHEMA = "mumei.external-check-claim/v1"
+EXTERNAL_CHECK_DIMENSIONS = ("artifact", "toolchain", "options", "profile")
+EXTERNAL_CHECK_CLAIM_LIMIT = 64 * 1024
+EXTERNAL_CHECK_INPUT_LIMIT = 32 * 1024 * 1024
 
 
 class EvidenceError(ValueError):
@@ -30,12 +35,20 @@ def _reject_nonfinite(_value: str) -> None:
 
 def _json(path: Path, *, strict_numbers: bool = False) -> dict:
     try:
+        raw = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        raise EvidenceError("missing or invalid JSON artifact") from None
+    return _json_object(raw, strict_numbers=strict_numbers)
+
+
+def _json_object(raw: str | bytes, *, strict_numbers: bool) -> dict:
+    try:
         value = json.loads(
-            path.read_text(encoding="utf-8"),
+            raw.decode("utf-8") if isinstance(raw, bytes) else raw,
             object_pairs_hook=_object,
             parse_constant=_reject_nonfinite if strict_numbers else None,
         )
-    except (OSError, UnicodeError, ValueError, RecursionError):
+    except (UnicodeError, ValueError, RecursionError):
         raise EvidenceError("missing or invalid JSON artifact") from None
     if not isinstance(value, dict):
         raise EvidenceError("artifact must contain an object")
@@ -113,6 +126,68 @@ def resolve_environment_premises(scenario: dict, scenario_dir: Path) -> list[dic
         if ref not in premises:
             raise EvidenceError(f"environment_premise_ids[{index}]: unknown premise ID")
     return [premises[ref] for ref in refs]
+
+
+def external_check_paths(config: object, root: Path) -> tuple[Path, dict[str, Path]]:
+    if not isinstance(config, dict) or config.keys() != {"claim", "current_inputs"}:
+        raise EvidenceError("external check requires a claim and independent current_inputs")
+    inputs = config["current_inputs"]
+    if not isinstance(inputs, dict) or inputs.keys() != set(EXTERNAL_CHECK_DIMENSIONS):
+        raise EvidenceError("external check requires artifact, toolchain, options and profile inputs")
+    return _path(root, config["claim"]), {
+        dimension: _path(root, inputs[dimension]) for dimension in EXTERNAL_CHECK_DIMENSIONS
+    }
+
+
+def _read_external_check_file(path: Path, limit: int) -> bytes:
+    if not path.is_file():
+        raise EvidenceError("missing or unreadable external check file")
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise EvidenceError("external check file exceeds the size limit")
+    return raw
+
+
+def _external_digest_fields(fields: object, keys: set[str]) -> bool:
+    return isinstance(fields, dict) and fields.keys() == keys and all(
+        isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) for value in fields.values()
+    )
+
+
+def project_external_check(config: object, root: Path) -> dict:
+    """Project a historical claim without rechecking or admitting evidence."""
+    try:
+        claim_path, inputs = external_check_paths(config, root)
+        claim = _json_object(
+            _read_external_check_file(claim_path, EXTERNAL_CHECK_CLAIM_LIMIT), strict_numbers=True,
+        )
+        if (
+            claim.keys() != {"schema", "check", "freshness_key", "provenance", "reported_outcome"}
+            or claim["schema"] != EXTERNAL_CHECK_SCHEMA
+            or claim["check"] != "translator_acceptance"
+            or claim["reported_outcome"] not in ("passed", "failed", "inconclusive")
+            or not _external_digest_fields(claim["freshness_key"], {
+                f"{dimension}_sha256" for dimension in EXTERNAL_CHECK_DIMENSIONS
+            })
+            or not _external_digest_fields(claim["provenance"], {"report_sha256"})
+        ):
+            raise EvidenceError("invalid external check claim")
+        changed = []
+        for dimension, path in inputs.items():
+            raw = _read_external_check_file(path, EXTERNAL_CHECK_INPUT_LIMIT)
+            if path.samefile(claim_path):
+                raise EvidenceError("external check input must be separate from the claim")
+            if hashlib.sha256(raw).hexdigest() != claim["freshness_key"][f"{dimension}_sha256"]:
+                changed.append(dimension)
+    except (OSError, ValueError, RuntimeError):
+        return {"status": "unavailable"}
+
+    projection = {"check": claim["check"]}
+    if changed:
+        return {**projection, "status": "stale", "changed_dimensions": changed}
+    return {**projection, "status": "freshness_only",
+            "provenance": claim["provenance"], "reported_outcome": claim["reported_outcome"]}
 
 
 def capture_identities(data: dict, root: Path) -> dict:
@@ -482,6 +557,9 @@ def aggregate_evidence(data: dict, root: Path) -> dict:
 
 def load_result(path: Path) -> dict:
     data = _json(path)
+    data.pop("external_check_freshness", None)
+    if "external_check" in data:
+        data["external_check_freshness"] = project_external_check(data["external_check"], path.parent)
     if any(key in data for key in ("evidence_requirements", "evidence_identities", "evidence_summary")):
         data["evidence_summary"] = aggregate_evidence(data, path.parent)
         if data["evidence_summary"]["status"] != "satisfied":
@@ -492,7 +570,7 @@ def load_result(path: Path) -> dict:
 def render_evidence(data: dict) -> str:
     summary = data.get("evidence_summary")
     if not isinstance(summary, dict):
-        return ""
+        return _render_external_check(data)
     def cell(value: object) -> str:
         return str(value).replace("|", "\\|").replace("\n", " ")
     lines = ["## Scenario Evidence", "", f"Required evidence: **{summary['status']}** (not an application safety grade).",
@@ -533,4 +611,26 @@ def render_evidence(data: dict) -> str:
             lines.append("- None reported.")
     lines.extend(["", "### Artifact identities", "", "Hashes bind this local snapshot; they do not establish authenticity, semantic equivalence, or deployment safety."])
     lines.extend(f"- {cell(name)}: {digest}" for name, digest in summary["identities"].items())
+    external = _render_external_check(data)
+    if external:
+        lines.extend(["", external])
+    return "\n".join(lines)
+
+
+def _render_external_check(data: dict) -> str:
+    projection = data.get("external_check_freshness")
+    if projection is None:
+        return ""
+    lines = ["## External Check Claim", "",
+             "Freshness comparison only. The check was not rerun; this is not proof or a verdict."]
+    status = projection["status"]
+    if status == "freshness_only":
+        lines.extend(["", "**freshness_only** — all four current inputs match the recorded key.",
+                      f"- Previously reported outcome: {projection['reported_outcome']}",
+                      f"- Recorded report SHA-256 (not verified here): {projection['provenance']['report_sha256']}"])
+    elif status == "stale":
+        lines.extend(["", "**stale** — the previous outcome is excluded.",
+                      f"- Changed dimensions: {', '.join(projection['changed_dimensions'])}"])
+    else:
+        lines.extend(["", "**unavailable** — invalid or missing claim or current input; no outcome shown."])
     return "\n".join(lines)
