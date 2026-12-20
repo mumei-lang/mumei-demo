@@ -195,6 +195,9 @@ def test_option_count_counts_actions_not_aliases() -> None:
 
 def test_parser_option_strings_match_golden_lists() -> None:
     expected = {
+        "scripts/unified_reviewer_ux.py": [
+            "--artifact", "--expected-sha256", "--require", "--format", "--json-out", "--markdown-out",
+        ],
         "scripts/generate_report.py": [
             "--format",
             "--summary",
