@@ -56,6 +56,7 @@ on:
       - "tests/test_compare_machine_tv_runs.py"
       - "scripts/run_native_replay.py"
       - "tests/test_run_native_replay.py"
+      - "tests/test_exact_step_replay_projection.py"
       - "scripts/run_boundary_replay.py"
       - "tests/test_run_boundary_replay.py"
       - "scripts/run_port_divergence.py"
@@ -127,7 +128,7 @@ jobs:
       - name: Run CLI reference tests
         run: python3 -m pytest tests/test_reference.py -q
       - name: Run native-replay tests
-        run: python3 -m pytest tests/test_run_native_replay.py -q
+        run: python3 -m pytest tests/test_run_native_replay.py tests/test_exact_step_replay_projection.py -q
       - name: Check native-replay results (offline)
         run: python3 scripts/run_native_replay.py --check
       - name: Run boundary-replay tests
