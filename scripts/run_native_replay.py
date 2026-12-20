@@ -586,6 +586,61 @@ def summarize(doc: dict) -> dict:
     }
 
 
+def _exact_step_evidence(value: object) -> dict:
+    if isinstance(value, dict):
+        status, steps = value.get("status"), value.get("steps")
+        if isinstance(status, str) and status and type(steps) is int and steps >= 0:
+            return {"status": status, "steps": steps}
+    return {"status": "not_reported", "steps": None}
+
+
+def project_exact_step_observation(row: dict) -> dict:
+    """Project a Machine-TV function row without inferring evidence from native replay."""
+    observation = row.get("exact_step_observation")
+    if not isinstance(observation, dict):
+        observation = {}
+    profile = observation.get("profile")
+    if not isinstance(profile, dict):
+        profile = {}
+    target = profile.get("target_profile")
+    granularity = profile.get("observation_granularity")
+    target = target if isinstance(target, str) and target.strip() else None
+    granularity = granularity if isinstance(granularity, str) and granularity.strip() else None
+
+    exact_steps = observation.get("exact_steps")
+    unsupported_steps = observation.get("unsupported_steps")
+    is_exact = (observation.get("is_exact") is True
+                and type(exact_steps) is int and exact_steps > 0
+                and type(unsupported_steps) is int and unsupported_steps == 0
+                and target is not None and granularity is not None)
+    hardware = observation.get("hardware_observation")
+    return {
+        "target_profile": target,
+        "observation_granularity": granularity,
+        "replay": _exact_step_evidence(observation.get("replay")),
+        "reachability": _exact_step_evidence(observation.get("reachability")),
+        "hardware_observation": hardware if isinstance(hardware, str) and hardware.strip() else "not_observed",
+        "exactness": "exact" if is_exact else "unsupported",
+        "is_exact": is_exact,
+    }
+
+
+def format_exact_step_columns(row: dict) -> dict[str, str]:
+    """Return labeled display cells for a Machine-TV function row."""
+    projection = project_exact_step_observation(row)
+
+    def evidence_cell(evidence: dict) -> str:
+        status, steps = evidence["status"], evidence["steps"]
+        return status if steps is None else f"{status} ({steps})"
+
+    return {
+        "replay": evidence_cell(projection["replay"]),
+        "reachability": evidence_cell(projection["reachability"]),
+        "hardware_observation": projection["hardware_observation"],
+        "exactness": projection["exactness"],
+    }
+
+
 def render_markdown(doc: dict) -> str:
     s = doc["summary"]
     lines = ["# Native replay", "",
