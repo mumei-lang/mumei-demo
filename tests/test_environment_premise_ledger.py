@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -60,6 +61,37 @@ def test_scenario_contract_rejects_invalid_json(tmp_path, monkeypatch, invalid_j
     path = tmp_path / "scenario.json"
     path.write_text(invalid_json, encoding="utf-8")
     assert contracts._check_file(path) == ["scenario.json: missing or invalid JSON artifact"]
+
+
+def test_missing_jsonschema_reports_scenario_and_keeps_checking(tmp_path, ledger):
+    opted_in = tmp_path / "scenario.json"
+    opted_in.write_bytes((PILOT / "scenario.json").read_bytes())
+    other = tmp_path / "other" / "scenario.json"
+    other.parent.mkdir()
+    other.write_text('{"description": NaN}', encoding="utf-8")
+    runner = """
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+sys.modules["jsonschema"] = None
+import check_scenario_contracts as contracts
+contracts.REPO_ROOT = Path(sys.argv[2]).parent
+contracts.SCENARIO_FILES = [Path(sys.argv[2]), Path(sys.argv[3])]
+contracts.DOCS_UNDER_CONTRACT = []
+raise SystemExit(contracts.main())
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", runner, str(ROOT / "scripts"), str(opted_in), str(other)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 1
+    assert "scenario.json: environment premise references: checking the ledger requires jsonschema" in result.stderr
+    assert "pip install 'jsonschema>=4.18,<5'" in result.stderr
+    assert f"{other.relative_to(tmp_path)}: missing or invalid JSON artifact" in result.stderr
+    assert "Traceback" not in result.stderr
 
 
 @pytest.mark.parametrize(

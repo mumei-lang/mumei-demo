@@ -94,7 +94,12 @@ def resolve_environment_premises(scenario: dict, scenario_dir: Path) -> list[dic
         raise EvidenceError("duplicate environment premise reference")
 
     # Only the opt-in contract check needs JSON Schema; report readers do not.
-    from jsonschema import Draft202012Validator
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError:
+        raise EvidenceError(
+            "checking the ledger requires jsonschema; install it with python3 -m pip install 'jsonschema>=4.18,<5'"
+        ) from None
 
     ledger = _json(_path(scenario_dir, "environment-premise-ledger.json"), strict_numbers=True)
     error = next(Draft202012Validator(_json(PREMISE_SCHEMA_PATH)).iter_errors(ledger), None)
