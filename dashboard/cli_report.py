@@ -176,7 +176,7 @@ def render(data: dict) -> str:
     ])
     lines = [title, *table]
     output = box(lines, width=max(68, min(max(map(len, lines)) + 4, 120)))
-    if "evidence_summary" in data:
+    if "evidence_summary" in data or "external_check_freshness" in data:
         output += "\n\n" + render_evidence(data)
     return output
 

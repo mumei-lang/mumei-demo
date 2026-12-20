@@ -15,7 +15,7 @@ from typing import Any
 
 from run_io_behavioral_refinement import SCENARIO_DIR as IO_SCENARIO_DIR
 from run_io_behavioral_refinement import load_spec, read_spec_bytes
-from scenario_evidence import EvidenceError, _json, resolve_environment_premises
+from scenario_evidence import EvidenceError, _json, external_check_paths, resolve_environment_premises
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Scenario files under the full contract (fixed phrases, exact artifact keys,
@@ -217,6 +217,11 @@ def _check_file(path: Path) -> list[str]:
         resolve_environment_premises(data, path.parent)
     except EvidenceError as exc:
         failures.append(f"{rel}: environment premise references: {exc}")
+    if "external_check" in data:
+        try:
+            external_check_paths(data["external_check"])
+        except EvidenceError as exc:
+            failures.append(f"{rel}: external check selector: {exc}")
 
     strict = path in STRICT_SCENARIO_FILES
     if strict:

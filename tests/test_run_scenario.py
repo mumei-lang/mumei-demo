@@ -216,6 +216,7 @@ def _run_scenario(
     narrative: dict | None = None,
     result_message: str | None = None,
     evidence_requirements: dict | None = None,
+    external_check: dict | None = None,
 ) -> tuple[int, dict, Path]:
     root = tmp_path / "root"
     scenario_name = "claim_book_test"
@@ -223,9 +224,8 @@ def _run_scenario(
     scenario_dir.mkdir(parents=True)
     (root / "scripts").mkdir()
     (root / "scripts" / "generate_report.py").write_text("", encoding="utf-8")
-    (root / "scripts" / "scenario_evidence.py").write_text(
-        SCRIPT.with_name("scenario_evidence.py").read_text(encoding="utf-8"), encoding="utf-8"
-    )
+    for name in ("scenario_evidence.py", "evidence_containment.py"):
+        (root / "scripts" / name).write_bytes(SCRIPT.with_name(name).read_bytes())
     fixture_dir = root / "fixtures"
     fixture_dir.mkdir()
     for name, payload in (fixtures or {}).items():
@@ -259,6 +259,8 @@ def _run_scenario(
         scenario["result_message"] = result_message
     if evidence_requirements is not None:
         scenario["evidence_requirements"] = evidence_requirements
+    if external_check is not None:
+        scenario["external_check"] = external_check
     (scenario_dir / "scenario.json").write_text(json.dumps(scenario), encoding="utf-8")
 
     stub = _make_mumei_stub(root)
@@ -326,6 +328,46 @@ def test_incomplete_scenario_evidence_fails_after_saving_diagnostics(tmp_path, m
     state = json.loads(Path(result["harness_state_file"]).read_text())
     assert state["overall_status"] == "FAIL"
     assert state["evidence_summary"] == result["evidence_summary"]
+
+
+def test_external_claim_selector_is_recorded_without_becoming_a_gate(tmp_path, monkeypatch):
+    selector = {
+        "claim": "historical/claim.json",
+        "current_inputs": {name: f"current/{name}.json" for name in ("artifact", "toolchain", "options", "profile")},
+    }
+    exit_code, result, marker = _run_scenario(tmp_path, monkeypatch, [None], external_check=selector)
+    assert exit_code == 0
+    assert result["overall_status"] == "PASS"
+    assert result["external_check"] == selector
+    assert "external_check_freshness" not in result
+    assert "evidence_summary" not in result
+    assert not marker.exists()
+
+
+def test_external_claim_step_artifact_is_not_captured_as_a_generic_payload(tmp_path, monkeypatch):
+    claim_path = "historical/claim.json"
+    ordinary_path = "ordinary.json"
+    selector = {
+        "claim": claim_path,
+        "current_inputs": {name: f"current/{name}.json" for name in ("artifact", "toolchain", "options", "profile")},
+    }
+    step = {
+        "id": "record", "name": "Record artifacts",
+        "command": (
+            'mkdir -p {output_dir}/historical && cp {root_dir}/fixtures/claim.json '
+            '{output_dir}/historical/claim.json && cp {root_dir}/fixtures/ordinary.json '
+            '{output_dir}/ordinary.json'
+        ),
+        "expected_exit": 0, "artifacts": [claim_path, ordinary_path],
+    }
+    exit_code, result, _ = _run_scenario(
+        tmp_path, monkeypatch, [], external_check=selector, scenario_steps=[step],
+        fixtures={"claim": {"reported_outcome": "passed"}, "ordinary": {"value": 1}},
+    )
+    assert exit_code == 0
+    assert claim_path in result["artifacts"]
+    assert claim_path not in result["artifact_payloads"]
+    assert result["artifact_payloads"][ordinary_path] == {"value": 1}
 
 
 def test_generated_code_from_spec_has_no_return_statement():
