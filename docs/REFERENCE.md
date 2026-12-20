@@ -127,6 +127,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 
 | Script | Option count | Description |
 |---|---:|---|
+| `scripts/unified_reviewer_ux.py` | 6 | Review explicitly selected, recorded Mumei evidence without executing it. |
 | `scripts/generate_report.py` | 9 | Render a Mumei demo result. |
 | `scripts/run_specimen_audits.py` | 13 | Run `mumei-agent audit` over every specimen and score it against DEFECTS.json. |
 | `scripts/extract_adjudication_worksheet.py` | 4 | Extract unreviewed and stale specimen-audit findings into a human-review worksheet. |
@@ -255,6 +256,19 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_io_behavioral_refinement.py` | 3 | Check a finite observable refinement of an in-memory serial line reader. |
 | `scripts/run_verified_kernel_benchmarks.py` | 8 | Produce or independently recheck the bounded i64 kernel benchmark series. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
+
+### `scripts/unified_reviewer_ux.py`
+
+Review explicitly selected, recorded Mumei evidence without executing it.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--artifact` | `<KIND=PATH>` | no | `` | Recorded JSON input. Kinds: proof_certificate, runtime_config, scenario_result, evidence_matrix, io_behavioral_refinement, verified_kernel_benchmarks, machine_tv, human_intake, claim_book, workflow_lane_binding, verify_cert_policy, coverage_honesty |
+| `--expected-sha256` | `<KIND=HEX>` | no | `` | Independently obtained SHA-256 pin; an unpinned artifact cannot be review-ready. |
+| `--require` | `{proof_certificate, runtime_config, scenario_result, evidence_matrix, io_behavioral_refinement, verified_kernel_benchmarks, machine_tv, human_intake, claim_book, workflow_lane_binding, verify_cert_policy, coverage_honesty}` | no | — | Require this artifact kind (repeatable); defaults to the eight primary kinds. |
+| `--format` | `{json, markdown, both}` | no | `json` | Stdout format (both emits JSON followed by Markdown). |
+| `--json-out` | `<JSON_OUT>` | no | — | Write JSON to a new file without replacing existing files. |
+| `--markdown-out` | `<MARKDOWN_OUT>` | no | — | Write Markdown to a new file without replacing existing files. |
 
 ### `scripts/generate_report.py`
 

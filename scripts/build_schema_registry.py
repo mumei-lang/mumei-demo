@@ -31,6 +31,7 @@ SCHEMA_RE = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
 
 # canonical layout specs that exist today — phase 2 authors the rest
 KNOWN_LAYOUT_SPECS = {
+    "mumei-demo.unified-reviewer-ux/v1": "docs/schemas/unified-reviewer-ux-v1.md",
     "mumei-demo.human-intake-answer-transcript/v0": "docs/schemas/human-intake-family-v0.md",
     "mumei-demo.human-intake-attestation/v1": "docs/schemas/human-intake-family-v0.md",
     "mumei-demo.layout-spec-manifest/v0": "docs/schemas/layout-spec-manifest-v0.md",

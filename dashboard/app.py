@@ -3,12 +3,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import streamlit as st
-
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from scenario_evidence import load_result, render_evidence
+
+st = None
 
 SCENARIOS = ROOT / "scenarios"
 REPORTS = ROOT / "reports"
@@ -343,8 +342,19 @@ def render_harness_contract(data: dict) -> None:
 
 
 def main() -> None:
+    global st
+    import streamlit as st
+
     st.set_page_config(page_title="Mumei Demo Dashboard", layout="wide")
     st.title("Mumei Secure Verification Demo")
+    if st.sidebar.radio("View", ("Scenarios", "Unified Reviewer UX")) == "Unified Reviewer UX":
+        if __package__:
+            from .unified_reviewer_view import render_view
+        else:
+            from unified_reviewer_view import render_view
+
+        render_view(st)
+        return
 
     names = scenario_names()
     if not names:

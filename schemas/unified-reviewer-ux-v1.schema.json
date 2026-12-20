@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-demo/schemas/unified-reviewer-ux-v1.schema.json",
+  "title": "Mumei Demo Unified Reviewer UX v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "artifacts", "required_kinds", "layers", "consumer_policy_evaluation", "producer_runtime_provenance", "curated_guidance", "claim_summary"],
+  "properties": {
+    "schema": {"const": "mumei-demo.unified-reviewer-ux/v1"},
+    "status": {"$ref": "#/$defs/status"},
+    "artifacts": {
+      "type": "object",
+      "minProperties": 12,
+      "propertyNames": {"$ref": "#/$defs/kind"},
+      "additionalProperties": {"$ref": "#/$defs/artifact"}
+    },
+    "required_kinds": {"$ref": "#/$defs/kinds", "minItems": 1},
+    "layers": {"$ref": "#/$defs/layers", "additionalProperties": {"$ref": "#/$defs/kinds"}},
+    "consumer_policy_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "scope"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "scope": {"const": "recorded_bytes_only"}
+      }
+    },
+    "producer_runtime_provenance": {"$ref": "#/$defs/kinds"},
+    "curated_guidance": {"type": "string"},
+    "claim_summary": {"type": "string"}
+  },
+  "$defs": {
+    "status": {"enum": ["review_ready", "incomplete", "rejected"]},
+    "kind": {
+      "enum": ["proof_certificate", "runtime_config", "scenario_result", "evidence_matrix", "io_behavioral_refinement", "verified_kernel_benchmarks", "machine_tv", "human_intake", "claim_book", "workflow_lane_binding", "verify_cert_policy", "coverage_honesty"]
+    },
+    "kinds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/kind"}},
+    "layers": {
+      "type": "object",
+      "required": ["checked", "assumed", "unchecked", "not_established"],
+      "propertyNames": {"enum": ["checked", "assumed", "unchecked", "not_established"]}
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "input_schema", "sha256", "layers", "recorded_observations", "producer_runtime_provenance", "consumer_policy_evaluation", "recorded_consumer_policy_evaluation", "curated_guidance", "fail_closed_reasons"],
+      "properties": {
+        "status": {"enum": ["review_ready", "incomplete", "rejected", "not_selected"]},
+        "input_schema": {"type": ["string", "null"]},
+        "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "layers": {
+          "$ref": "#/$defs/layers",
+          "additionalProperties": {"type": "array", "items": {"type": "string"}}
+        },
+        "recorded_observations": {"type": "object"},
+        "producer_runtime_provenance": {"type": ["object", "null"]},
+        "consumer_policy_evaluation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sha256_pin"],
+          "properties": {"sha256_pin": {"enum": ["matched", "mismatch", "not_pinned", "not_checked"]}}
+        },
+        "recorded_consumer_policy_evaluation": {"type": ["object", "null"]},
+        "curated_guidance": {"type": "string"},
+        "fail_closed_reasons": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    }
+  }
+}

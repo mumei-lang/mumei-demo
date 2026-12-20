@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 DASHBOARD_DIR = REPO_ROOT / "dashboard"
 CLI_SCRIPTS = (
+    ("scripts/unified_reviewer_ux.py", "unified_reviewer_ux"),
     ("scripts/generate_report.py", "generate_report"),
     ("scripts/run_specimen_audits.py", "run_specimen_audits"),
     ("scripts/extract_adjudication_worksheet.py", "extract_adjudication_worksheet"),
