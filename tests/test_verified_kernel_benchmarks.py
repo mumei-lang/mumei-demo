@@ -173,6 +173,26 @@ def test_native_output_mismatch_cannot_be_published():
         runner._record("live", runner._source_bytes(), run=wrong_outputs)
 
 
+@pytest.mark.parametrize("name", ["gcc", "tools/gcc", "absolute"])
+def test_live_tool_preserves_multicall_symlink_name(tmp_path, monkeypatch, name):
+    tools_dir = tmp_path / "tools"
+    tools_dir.mkdir()
+    multicall = tools_dir / "multicall"
+    multicall.write_text(
+        "#!/bin/sh\n[ \"${0##*/}\" = gcc ] || exit 1\nprintf '%s\\n' \"$0\"\n", encoding="utf-8",
+    )
+    multicall.chmod(0o755)
+    compiler = tools_dir / "gcc"
+    compiler.symlink_to(multicall.name)
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", "tools")
+
+    tool = runner._tool(str(compiler) if name == "absolute" else name)
+    assert runner._run([tool], work).strip() == str(compiler)
+
+
 @pytest.mark.parametrize(
     "corrupt",
     [

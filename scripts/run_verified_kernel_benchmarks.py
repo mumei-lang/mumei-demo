@@ -141,7 +141,7 @@ def _tool(name):
     path = shutil.which(name)
     if path is None:
         raise ValueError("required live tool not found; see --help for prerequisites")
-    return Path(path).resolve()
+    return Path(path).absolute()
 
 
 def _run(argv, cwd, *, input_text=None):
