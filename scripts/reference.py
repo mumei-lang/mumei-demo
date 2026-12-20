@@ -141,6 +141,7 @@ CLI_SCRIPTS = (
     ("scripts/run_semantic_gap_controls.py", "run_semantic_gap_controls"),
     ("scripts/run_three_layer_spec_sqrt.py", "run_three_layer_spec_sqrt"),
     ("scripts/run_io_behavioral_refinement.py", "run_io_behavioral_refinement"),
+    ("scripts/run_runtime_scheduler_mutation.py", "run_runtime_scheduler_mutation"),
     ("scripts/run_verified_kernel_benchmarks.py", "run_verified_kernel_benchmarks"),
     ("dashboard/cli_report.py", "cli_report"),
 )
