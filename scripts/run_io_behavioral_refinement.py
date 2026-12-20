@@ -17,6 +17,7 @@ from evidence_containment import (
     atomic_replace_bytes,
     read_source_problem,
 )
+from evidence_edges import project_finite_execution_edge
 from io_behavioral_refinement_concrete import Event, Trace, read_all_lines
 
 SPEC_SCHEMA = "mumei-demo.io-behavioral-refinement-spec/v1"
@@ -229,6 +230,74 @@ def negative_controls(normal: Trace, aborted: Trace, fault_line: str) -> list[tu
     ]
 
 
+def _observation_ref(row: dict) -> dict:
+    raw = json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+    return {"kind": row["evidence_kind"], "sha256": hashlib.sha256(raw).hexdigest(), "entry": row["id"]}
+
+
+def _is_success_witness(row: dict) -> bool:
+    # A conforming failure can pass the protocol check without completing it.
+    return (
+        row["status"] == "PASS"
+        and row["capture_complete"] is True
+        and row["termination"] == "normal"
+        and row["pending_request_at_checked_prefix"] is None
+        and bool(row["observable_events"])
+        and row["observable_events"][-1]["kind"] == "eof"
+    )
+
+
+def project_failure_mapping(observations: list[dict], spec_sha256: str) -> tuple[dict, dict]:
+    by_id = {row["id"]: row for row in observations}
+    normal, immediate = by_id["normal"], by_id["abort_first"]
+    normal_accepted = _is_success_witness(normal)
+    immediate_accepted = _is_success_witness(immediate)
+    first_request = asdict(Event("request", 1))
+    control_rejected = (
+        not immediate_accepted
+        and immediate["status"] == "PASS"
+        and immediate["capture_complete"] is True
+        and immediate["termination"] == "modeled_read_failure"
+        and immediate["pending_request_at_checked_prefix"] == 1
+        and immediate["observable_events"] == [first_request]
+    )
+    occurrences = [
+        {"event": kind, "evidence": _observation_ref(row)}
+        for row, kind in ((normal, "eof"), (immediate, "request"))
+        if row["status"] == "PASS" and row["capture_complete"] is True
+        and any(event["kind"] == kind for event in row["observable_events"])
+    ]
+    classifications = {
+        "trap": ("model_unsupported", "The serial protocol has no machine instruction model."),
+        "kill": ("unmappable", "External kill cannot be identified as the modeled read failure."),
+        "exhaustion": ("model_unsupported", "The stream model does not account for runtime resources."),
+        "panic": ("check_unimplemented", "The checker does not classify runtime panics."),
+        "abort": ("abnormal_termination", "Only the injected read failure is mapped; it leaves a pending request."),
+        "no_response": ("incomplete_execution", "A pending read is not successful; external effects remain unknown."),
+    }
+    edge = project_finite_execution_edge(
+        source="concrete_line_reader_trace", target="abstract_serial_read_protocol",
+        target_sha256=spec_sha256, profile=PROFILE, input_domain="normal and abort_first serial line-read fixture cases",
+        report_schema=REPORT_SCHEMA, excluded_behavior=BOUNDARY["unsupported"],
+        assumptions=BOUNDARY["assumed"], control_rejected=control_rejected,
+        failure_mapping={
+            "outcomes": {
+                name: {"classification": classification, "reason": reason}
+                for name, (classification, reason) in classifications.items()
+            },
+            "environment_premise_ids": ["io.trace-capture-fidelity", "io.fixed-input-stream"],
+            "success_witness": _observation_ref(normal) if normal_accepted else None,
+            "event_occurrences": occurrences,
+        },
+    )
+    return edge, {
+        "id": "immediate_failure_is_not_success",
+        "evidence": _observation_ref(immediate),
+        "accepted_as_success": immediate_accepted,
+        "status": "REJECTED" if control_rejected else "FAIL",
+    }
+
+
 def run_scenario(raw: bytes, *, controls: bool) -> tuple[dict, int]:
     cases = load_spec(raw)
     traces = {case_id: read_all_lines(**case) for case_id, case in cases.items()}
@@ -241,7 +310,9 @@ def run_scenario(raw: bytes, *, controls: bool) -> tuple[dict, int]:
         }
         for case_id, case in sorted(cases.items())
     ]
-    passed = all(row["status"] == "PASS" for row in observations)
+    spec_sha256 = hashlib.sha256(raw).hexdigest()
+    edge, immediate_failure_control = project_failure_mapping(observations, spec_sha256)
+    passed = all(row["status"] == "PASS" for row in observations) and edge["status"] == "checked"
     rejected = []
     if controls and passed:
         fault_case_id = "abort_after_line"
@@ -270,10 +341,12 @@ def run_scenario(raw: bytes, *, controls: bool) -> tuple[dict, int]:
         "schema": REPORT_SCHEMA,
         "profile": PROFILE,
         "evidence_kind": "finite_execution_observation",
-        "spec_sha256": hashlib.sha256(raw).hexdigest(),
+        "spec_sha256": spec_sha256,
         "boundary": {**BOUNDARY, "checked": checked},
         "observations": observations,
         "controls": rejected,
+        "transformation_edge": edge,
+        "immediate_failure_control": immediate_failure_control,
         "summary": {
             "observation_passes": sum(row["status"] == "PASS" for row in observations),
             "controls_matched": matched_controls,

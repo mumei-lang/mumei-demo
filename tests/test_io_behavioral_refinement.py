@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -17,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_scenario_contracts as contracts  # noqa: E402
 import run_io_behavioral_refinement as runner  # noqa: E402
 from io_behavioral_refinement_concrete import Event, Trace, read_all_lines  # noqa: E402
+from scenario_evidence import resolve_environment_premises  # noqa: E402
 
 CLI = ROOT / "scripts" / "run_io_behavioral_refinement.py"
 SCENARIO = runner.SCENARIO_DIR / "scenario.json"
@@ -60,6 +62,78 @@ def test_finite_executions(case_id, termination, pending, observable_kinds):
         assert [event["value"] for event in row["observable_events"] if event["kind"] == "line"] == [
             "first", "", "終"
         ]
+
+
+def test_failure_mapping_separates_success_occurrences_and_immediate_failure():
+    report, code = runner.run_scenario(runner.SPEC_PATH.read_bytes(), controls=False)
+    assert code == 0
+    edge = report["transformation_edge"]
+    assert edge["status"] == "checked"
+    assert edge["relation_kind"] == "observation"
+    assert edge["to"]["sha256"] == report["spec_sha256"]
+    mapping = edge["failure_mapping"]
+    assert {name: row["classification"] for name, row in mapping["outcomes"].items()} == {
+        "trap": "model_unsupported",
+        "kill": "unmappable",
+        "exhaustion": "model_unsupported",
+        "panic": "check_unimplemented",
+        "abort": "abnormal_termination",
+        "no_response": "incomplete_execution",
+    }
+    premises = resolve_environment_premises(json.loads(SCENARIO.read_bytes()), SCENARIO.parent)
+    assert mapping["environment_premise_ids"] == [premise["id"] for premise in premises]
+    by_id = {row["id"]: row for row in report["observations"]}
+
+    def assert_ref(ref, entry):
+        row = by_id[entry]
+        raw = json.dumps(row, sort_keys=True, separators=(",", ":")).encode("ascii")
+        assert ref == {
+            "kind": "finite_execution_observation", "sha256": hashlib.sha256(raw).hexdigest(), "entry": entry,
+        }
+
+    witness = mapping["success_witness"]
+    assert_ref(witness, "normal")
+    occurrences = {row["event"]: row["evidence"] for row in mapping["event_occurrences"]}
+    assert set(occurrences) == {"request", "eof"}
+    assert_ref(occurrences["request"], "abort_first")
+    assert_ref(occurrences["eof"], "normal")
+    control = report["immediate_failure_control"]
+    assert control == {
+        "id": "immediate_failure_is_not_success",
+        "evidence": occurrences["request"],
+        "accepted_as_success": False,
+        "status": "REJECTED",
+    }
+    assert by_id["abort_first"]["status"] == "PASS"
+    assert by_id["abort_first"]["observable_events"] == [{"kind": "request", "request_id": 1, "value": None}]
+
+
+@pytest.mark.parametrize("broken_case", ["normal", "abort_first"])
+def test_failure_mapping_gate_does_not_accept_missing_witness_or_missing_control(monkeypatch, broken_case):
+    def read_with_fault(lines, fail_after):
+        if broken_case == "normal" and len(lines) >= 2 and fail_after is None:
+            fail_after = 0
+        if broken_case == "abort_first" and fail_after == 0:
+            fail_after = None
+        return read_all_lines(lines, fail_after)
+
+    monkeypatch.setattr(runner, "read_all_lines", read_with_fault)
+    report, code = runner.run_scenario(runner.SPEC_PATH.read_bytes(), controls=False)
+    assert code == 2
+    edge = report["transformation_edge"]
+    assert edge["status"] == "unchecked"
+    assert (edge["failure_mapping"]["success_witness"] is None) == (broken_case == "normal")
+    assert report["immediate_failure_control"]["status"] == ("REJECTED" if broken_case == "normal" else "FAIL")
+
+
+def test_failure_mapping_matches_upstream_schema():
+    checkout = os.environ.get("MUMEI_REPO")
+    repo = Path(checkout) if checkout else ROOT.parent / "mumei"
+    if not checkout and not repo.is_dir():
+        pytest.skip("upstream schema checkout is not available")
+    schema = json.loads((repo / "schema" / "transformation-edge.schema.json").read_bytes())
+    report, _ = runner.run_scenario(runner.SPEC_PATH.read_bytes(), controls=False)
+    Draft202012Validator(schema).validate(report["transformation_edge"])
 
 
 CONTROL_DIAGNOSTICS = {

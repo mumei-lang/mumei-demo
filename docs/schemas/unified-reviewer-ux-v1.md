@@ -21,7 +21,7 @@ visible.
 | `runtime_config` | Core runtime effective configuration v1, separately or in a certificate |
 | `scenario_result` | Unversioned demo runner envelope (its `version` is a scenario revision), with layers, density, harness, intent and Claim Book summary |
 | `evidence_matrix` | Evidence completeness matrix v0/v1; lane cells retain status, contemporaneity and independence |
-| `io_behavioral_refinement` | IO behavioral refinement report v1; bounded observations and optional negative controls |
+| `io_behavioral_refinement` | IO behavioral refinement report v1; bounded observations and optional negative controls. If present, the failure mapping, witness/event references, and immediate-failure control must match the recorded traces; the consumer does not rerun them. |
 | `verified_kernel_benchmarks` | Verified kernel benchmarks v1; fixture and live observations remain distinct |
 | `machine_tv` | Native Machine-TV recheck report v1; discharges, omissions and ABI assumptions |
 | `human_intake` | Human intake provenance v0 or unversioned JSON from `human_intake.py status`; no private text is projected |
