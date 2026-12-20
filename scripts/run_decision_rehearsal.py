@@ -213,14 +213,19 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
         spec_edit_needed = decision in ("narrow_domain", "reformulate") and spec_edit is not None
         if spec_files and (decision in ("accept", "defer", "reject") or spec_edit_needed):
+            # measurement isolation: verifier build artifacts stay in a throwaway
+            # copy even though rehearsal only emits selected artifacts
+            verify_root = Path(tmp) / "verify_copy_mumei"
+            shutil.copytree(work / "mumei", verify_root)
             selection_problems = []
             if spec_edit_needed and spec_edit is not None:
                 edited_names = sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")])
-                verify_specs = [work / "mumei" / n for n in edited_names]
+                verify_specs = [verify_root / n for n in edited_names]
             else:
                 try:
                     packet_doc = fs.strict_loads(packet_bytes.decode("utf-8"))
-                    verify_specs, selection_problems = fs.select_copied_lane_specs(packet_doc, root=ROOT, lane=lane, spec_files=spec_files)
+                    selected_specs, selection_problems = fs.select_copied_lane_specs(packet_doc, root=ROOT, lane=lane, spec_files=spec_files)
+                    verify_specs = [verify_root / spec.name for spec in selected_specs]
                 except (ValueError, UnicodeDecodeError) as exc:
                     verify_specs = []
                     selection_problems = [f"packet malformed while resolving the copied-lane validation set: {exc}"]
@@ -228,7 +233,7 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
             run_error = None
             for spec in verify_specs:
                 try:
-                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
+                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=verify_root, text=True, capture_output=True, timeout=60, check=False)
                     try:
                         verdict = json.loads(proc.stdout)
                         per_file.append({

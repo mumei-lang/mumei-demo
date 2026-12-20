@@ -56,8 +56,8 @@ disclosed validation-chain evidence needed for the narrow copied-lane
 
 ## Copied-lane mutation boundary
 
-Verification now runs in a throwaway measurement copy for application. The
-state copy is diffed against its input digest manifest; additions, removals,
+Verification now runs in a throwaway measurement copy for application and
+rehearsal. For application, the state copy is diffed against its input digest manifest; additions, removals,
 and modifications outside the intended requirements/spec-edit surface fail
 closed. This is a producer-local pipeline self-check, not independent consumer
 verification. Consumers can recompute artifact digests and rerun the pipeline

@@ -28,7 +28,9 @@ human-decision application: fake `linked_clauses` alone never produce a
 accept, malformed or contradictory support fails closed, multiple `.mm` files
 require exact digest-bound validation-evidence disambiguation, and accept or
 reject transitions are applied only after measured successful revalidation.
-The synthetic rehearsal label remains mandatory and never upgrades the result
+Verification runs in a throwaway measurement copy so verifier build artifacts
+never enter the copied state lane. The synthetic rehearsal label remains
+mandatory and never upgrades the result
 to human approval or adoption evidence. Its `formalization_gate` output uses
 `not_applicable` for non-accept decisions and otherwise uses
 the same bounded canonical digest reference as application output.
