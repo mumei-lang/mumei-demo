@@ -31,7 +31,11 @@ reject transitions are applied only after measured successful revalidation.
 The synthetic rehearsal label remains mandatory and never upgrades the result
 to human approval or adoption evidence. Its `formalization_gate` output uses
 `not_applicable` for non-accept decisions and otherwise uses
-the same bounded canonical digest reference as application output; it does not
+the same bounded canonical digest reference as application output.
+`formalization_gate` has exact keys `status`, `support`, `traceability_sha256`,
+`consumer_recheck`, and `boundary`.
+`formalization_gate.traceability_sha256` pins the exact traceability bytes
+whose target-row links were compared with valid support. The output does not
 echo unbounded producer clause/boundary text into a new surface. When valid
 support is present, `consumer_recheck` records the machine-readable
 `mumei_verify_cert` passed status, exact certificate-to-contract digest pairs,
@@ -39,14 +43,12 @@ support is present, `consumer_recheck` records the machine-readable
 honest absent support or non-accept decisions. Its exact keys are `method`,
 `status`, `read_only`, `producer_text_executed`, and `certificates`; each
 certificate entry has exactly `path`, `sha256`, `contract_path`, and
-`contract_sha256`. Like the
-application output, this is a compatible optional addition under the registry
+`contract_sha256`. Like the application output, this is a compatible optional addition under the registry
 additive-change rule; consumers written to the current spec must tolerate
 presence and absence. Historical rehearsal artifacts without it used the
 legacy shallow gate and must not be reinterpreted. Consumers pinned to the
 pre-addition exact-closed shape must reject the additive shape rather than
-silently ignore it, and
-hardened-gate consumers treat absence as not established.
+silently ignore it, and hardened-gate consumers treat absence as not established.
 
 ### Changelog
 

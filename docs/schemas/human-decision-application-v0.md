@@ -34,8 +34,12 @@ retrieval-recorded).
 - verification runs in a throwaway measurement copy. Hidden post-copy additions,
   removals, or modifications outside the intended requirements/spec-edit surface
   fail closed rather than being silently carried into application evidence
-- `formalization_gate` records the assessment status (`not_applicable` for
-  non-accept decisions), a bounded canonical
+- `formalization_gate.traceability_sha256` pins the exact traceability bytes
+  whose target-row `linked_clauses` were compared with valid support; absence
+  of the file is recorded as `null` and valid formalization fails closed
+- `formalization_gate` has exact keys `status`, `support`,
+  `traceability_sha256`, `consumer_recheck`, and `boundary`. It records the
+  assessment status (`not_applicable` for non-accept decisions), a bounded canonical
   digest reference to valid support (never an echo of unbounded producer
   clause/boundary text), and the non-authority boundary. The support reference
   has exact keys `schema`, `lane`, `requirement_id`,

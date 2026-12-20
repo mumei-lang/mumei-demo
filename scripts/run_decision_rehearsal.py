@@ -117,6 +117,8 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
         return {"schema": SCHEMA, "status": "not_established", "problems": problems}
 
     decision = record["decision"]
+    traceability_path = lane_dir / "agent_traceability.json"
+    traceability_sha256 = _sha256(traceability_path.read_bytes()) if traceability_path.is_file() else None
     formalization_assessment = {"status": "not_applicable", "problems": []}
     formalization_recheck = None
     if decision == "accept":
@@ -327,6 +329,7 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
             "formalization_gate": {
                 "status": formalization_assessment["status"],
                 "support": fs.support_evidence_reference(formalization_assessment.get("support")),
+                "traceability_sha256": traceability_sha256,
                 "consumer_recheck": formalization_recheck,
                 "boundary": "rehearsal validation-chain support is a synthetic copied-lane mechanical gate only — never approval, correctness, production acceptance, business adequacy, host equivalence, or semantic-equivalence evidence",
             },

@@ -745,6 +745,7 @@ class TestAcceptRejectVerifierGate:
         row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
         assert row["status"] == "formalized"
         assert self.GATE_ROW not in out["readiness_diff"]["after_open_rows"]
+        assert set(out["formalization_gate"]) == {"status", "support", "traceability_sha256", "consumer_recheck", "boundary"}
         assert out["formalization_gate"]["status"] == "valid"
         assert out["formalization_gate"]["support"]["schema"] == fs.SUPPORT_SCHEMA
         assert len(out["formalization_gate"]["support"]["sha256"]) == 64
@@ -761,6 +762,7 @@ class TestAcceptRejectVerifierGate:
         assert set(out["formalization_gate"]["support"]) == {"schema", "lane", "requirement_id", "traceability_requirement_id", "sha256", "canonicalization"}
         assert "clause_text" not in str(out["formalization_gate"]["support"])
         assert "never approval" in out["formalization_gate"]["boundary"]
+        assert out["formalization_gate"]["traceability_sha256"] == hashlib.sha256((lane / "agent_traceability.json").read_bytes()).hexdigest()
 
     def test_valid_support_verifier_failure_never_formalizes(self, tmp_path, monkeypatch):
         support = self._r10_support(tmp_path)

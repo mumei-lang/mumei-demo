@@ -470,6 +470,7 @@ class TestFormalizationAwareRehearsalGate:
         out = rd.run_rehearsal(self.YLANE, "R10", record_path, self._mumei(), tmp_path / "out")
         assert out["status"] == "rehearsed"
         assert out["formalization_gate"]["status"] == "valid"
+        assert out["formalization_gate"]["traceability_sha256"] == hashlib.sha256(trace_path.read_bytes()).hexdigest()
         assert out["formalization_gate"]["consumer_recheck"]["status"] == "passed"
         assert len(out["formalization_gate"]["consumer_recheck"]["certificates"]) == 2
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())

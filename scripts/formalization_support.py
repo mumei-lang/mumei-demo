@@ -593,9 +593,10 @@ def recheck_support_certificates(support: dict, *, root: Path, mumei_bin: str) -
                 except (OSError, subprocess.TimeoutExpired) as exc:
                     problems.append(f"{label} verify-cert could not run: {type(exc).__name__}")
                     continue
+                output = proc.stdout + "\n" + proc.stderr
                 if proc.returncode != 0:
                     problems.append(f"{label} verify-cert exited nonzero — consumer recheck failed")
-                elif re.search(r"(?m)^All verified: true$", proc.stdout + proc.stderr) is None:
+                elif re.search(r"(?m)^All verified: true$", output) is None:
                     problems.append(f"{label} verify-cert output does not report all verified")
     except (OSError, ValueError) as exc:
         problems.append(f"consumer recheck setup failed: {type(exc).__name__}")

@@ -118,7 +118,9 @@ When a copied lane contains exactly one live `.mm` file, that file is the
 unambiguous revalidation input. When it contains multiple `.mm` files, the
 packet must digest-bind exactly one present `validation_evidence` artifact,
 and that artifact's provenance must digest-bind exactly one lane `.mm` spec
-input matching `spec_source.path`. Missing references, multiple references,
+input matching `spec_source.path`. This is the exact declared singleton
+artifact set: the machinery never infers additional specs and never partially
+validates a multi-reference declaration. Missing references, multiple references,
 stale digests, malformed artifacts, absent spec inputs, or disagreement
 between `spec_source` and provenance are ambiguous and fail closed. Symlinked
 validation-evidence or spec paths are lane-scope escapes and also fail closed.

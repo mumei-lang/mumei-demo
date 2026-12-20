@@ -20,7 +20,10 @@ The hardened gate has five mechanical properties:
 4. copied lanes containing multiple `.mm` files never validate merely the
    first glob result — the packet must digest-bind validation evidence whose
    provenance declares exactly one live lane `.mm` input, otherwise
-   revalidation is `not_established` and no decided-status transition occurs;
+   revalidation is `not_established` and no decided-status transition occurs.
+   The narrow implementation therefore validates the exact declared singleton
+   artifact set; zero, duplicate, or multi-reference declarations are treated
+   as ambiguous rather than partially validated;
 5. accept/reject transitions are applied only after measured successful
    revalidation. Failed verification remains measured failure, while
    malformed, unavailable, stale, or ambiguous evidence remains
