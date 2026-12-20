@@ -15,6 +15,7 @@ artifacts carry honestly (test-fixture vs retrieval-recorded).
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import shutil
@@ -25,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import formalization_support as fs  # noqa: E402
 import ingest_human_decision as ihd  # noqa: E402
 import narrow_domain as nd  # noqa: E402
 import reformulate as rf  # noqa: E402
@@ -36,6 +38,14 @@ SCHEMA = "mumei-demo.human-decision-application/v0"
 
 def _sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def _state_copy_digests(lane_dir: Path) -> dict[str, str]:
+    out = {}
+    for f in sorted(lane_dir.rglob("*")):
+        if f.is_file():
+            out[str(f.relative_to(lane_dir))] = _sha256(f.read_bytes())
+    return out
 
 
 def _find_row_span(text: str, row: str):
@@ -165,21 +175,6 @@ def apply_decided_row_transition(text: str, row: str, decision: str, url: str, *
     return new_text, changes, doc_changes
 
 
-def _has_formalization(packet_bytes: bytes, trace_path: Path, row: str) -> bool:
-    packet = ihd.strict_loads(packet_bytes.decode("utf-8"))
-    state = packet["formalization"]["state"]
-    if state not in ("absent", "agent_proposed_unendorsed"):
-        raise ValueError(f"unexpected packet formalization state {state!r}")
-    trace = ihd.strict_loads(trace_path.read_text(encoding="utf-8"))
-    matches = [r for r in trace["requirements"] if r["requirement_id"] == f"REQ-{row}"]
-    if len(matches) != 1:
-        raise ValueError(f"traceability row {row} absent or ambiguous")
-    clauses = matches[0].get("linked_clauses")
-    if not isinstance(clauses, list) or not all(isinstance(c, dict) and isinstance(c.get("atom"), str) and c["atom"] for c in clauses):
-        raise ValueError(f"invalid linked clauses for traceability row {row}")
-    return state != "absent" and bool(clauses)
-
-
 def _classify_copy_mutations(before: dict, after: dict) -> dict:
     """Classify the byte-diff of the copied lane with zero name-based exceptions.
 
@@ -194,6 +189,33 @@ def _classify_copy_mutations(before: dict, after: dict) -> dict:
     files_changed = sorted(rel for rel in before if before.get(rel) != after.get(rel))
     copy_additions = sorted(rel for rel in after if rel not in before)
     return {"files_changed": files_changed, "copy_additions": copy_additions}
+
+
+def _requirements_non_target_mutations(before: dict, after: dict, row: str) -> list[str]:
+    problems = []
+    before_rows = before.get("requirements")
+    after_rows = after.get("requirements")
+    if not isinstance(before_rows, list) or not isinstance(after_rows, list):
+        return ["copied requirements structure malformed"]
+    if {k: v for k, v in before.items() if k != "requirements"} != {k: v for k, v in after.items() if k != "requirements"}:
+        problems.append("top-level requirements metadata outside the requirements array changed")
+    if len(before_rows) != len(after_rows):
+        problems.append("requirements row count changed")
+        return problems
+    for index, (before_row, after_row) in enumerate(zip(before_rows, after_rows, strict=True)):
+        if isinstance(before_row, dict) and before_row.get("id") == row:
+            continue
+        if before_row != after_row:
+            problems.append(f"non-target requirements row changed at index {index}")
+    return problems
+
+
+def _hidden_copy_mutations(before: dict, after: dict, allowed_changed: set[str]) -> list[str]:
+    hidden = []
+    hidden.extend(f"modified:{rel}" for rel in sorted(before) if rel in after and before[rel] != after[rel] and rel not in allowed_changed)
+    hidden.extend(f"added:{rel}" for rel in sorted(after) if rel not in before)
+    hidden.extend(f"removed:{rel}" for rel in sorted(before) if rel not in after)
+    return hidden
 
 
 def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output_dir: Path, *, policy_path: Path = ihd.POLICY_PATH) -> dict:
@@ -249,17 +271,57 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
     record = ingestion["decision_record"]
 
     decision = record["decision"]
-    try:
-        unformalized_accept = decision == "accept" and not _has_formalization(packet_bytes, lane_dir / "agent_traceability.json", row)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        return {"schema": SCHEMA, "status": "not_established", "problems": [f"formalization evidence unreadable: {exc}"]}
+    formalization_assessment = {"status": "not_applicable", "problems": []}
+    formalization_recheck = None
+    if decision == "accept":
+        try:
+            formalization_assessment = fs.assess_packet_formalization(
+                packet_bytes,
+                root=ROOT,
+                lane=lane,
+                row=row,
+                trace_path=lane_dir / "agent_traceability.json",
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return {"schema": SCHEMA, "status": "not_established", "problems": [f"formalization evidence unreadable: {exc}"]}
+        if formalization_assessment["status"] == "invalid":
+            return {
+                "schema": SCHEMA,
+                "status": "not_established",
+                "problems": [f"formalization support invalid: {problem}" for problem in formalization_assessment["problems"]],
+            }
+        if formalization_assessment["status"] == "valid":
+            recheck_problems = fs.recheck_support_certificates(formalization_assessment["support"], root=ROOT, mumei_bin=mumei_bin)
+            if recheck_problems:
+                return {
+                    "schema": SCHEMA,
+                    "status": "not_established",
+                    "problems": [f"formalization consumer recheck failed: {problem}" for problem in recheck_problems],
+                }
+            formalization_recheck = {
+                "method": "mumei_verify_cert",
+                "status": "passed",
+                "read_only": True,
+                "producer_text_executed": False,
+                "certificates": [
+                    {
+                        "path": certificate.get("path"),
+                        "sha256": certificate.get("sha256"),
+                        "contract_path": certificate.get("contract_path"),
+                        "contract_sha256": certificate.get("contract_sha256"),
+                    }
+                    for certificate in formalization_assessment["support"]["consumer_recheck"]["certificates"]
+                ],
+            }
+    unformalized_accept = decision == "accept" and formalization_assessment["status"] != "valid"
     with tempfile.TemporaryDirectory(prefix="human-decision-apply-") as tmp:
         work = Path(tmp) / "lane_copy"
         shutil.copytree(lane_dir, work, ignore=shutil.ignore_patterns(".mumei"))
 
-        copy_input_digests = rd.lane_digests(work)
+        copy_input_digests = _state_copy_digests(work)
         copy_reqs_path = work / "requirements.json"
         copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
+        input_copy_reqs = copy.deepcopy(copy_reqs)
         target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
         if target is None:
             return {"schema": SCHEMA, "status": "not_established", "problems": [f"row {row} absent from copied requirements — fail closed"]}
@@ -316,59 +378,68 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
         spec_edit_needed = decision in ("narrow_domain", "reformulate") and spec_edit is not None
         if spec_files and (decision in ("accept", "defer", "reject") or spec_edit_needed):
-            verify_root = work / "mumei"
-            if decision == "defer":
-                # measurement isolation: a defer never edits specs, so verification
-                # runs in a throwaway copy — verifier build artifacts land there and
-                # never contaminate the state copy the mutation proof diffs
-                verify_root = Path(tmp) / "verify_copy_mumei"
-                shutil.copytree(work / "mumei", verify_root)
+            # measurement isolation: verification always runs in a throwaway copy —
+            # verifier build artifacts land there and never contaminate the state copy
+            # the mutation proof diffs
+            verify_root = Path(tmp) / "verify_copy_mumei"
+            shutil.copytree(work / "mumei", verify_root)
+            selection_problems = []
             if spec_edit_needed and spec_edit is not None:
                 edited_names = sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")])
                 verify_specs = [verify_root / n for n in edited_names]
-            elif decision == "defer":
-                verify_specs = [verify_root / spec_files[0].name]
             else:
-                verify_specs = [spec_files[0]]
-            per_file = []
-            run_error = None
-            for spec in verify_specs:
                 try:
-                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=verify_root, text=True, capture_output=True, timeout=60, check=False)
-                    try:
-                        verdict = json.loads(proc.stdout)
-                        per_file.append({
-                            "spec_file": spec.name,
-                            "verifier_status": verdict.get("status"),
-                            "spec_sha256": _sha256(spec.read_bytes()),
-                        })
-                    except json.JSONDecodeError:
-                        per_file.append({"spec_file": spec.name, "verifier_status": "unparseable"})
-                except (subprocess.TimeoutExpired, OSError) as exc:
-                    run_error = type(exc).__name__
-                    break
-            if run_error is not None:
-                revalidation = {"status": "not_established", "reason": f"verifier failed to run: {run_error} — fail closed"}
-            elif any(f["verifier_status"] in (None, "unparseable") for f in per_file):
-                revalidation = {"status": "not_established", "reason": "verifier output unparseable — fail closed", "per_file": per_file}
-            elif per_file:
+                    packet_doc = ihd.strict_loads(packet_bytes.decode("utf-8"))
+                    selected_specs, selection_problems = fs.select_copied_lane_specs(packet_doc, root=ROOT, lane=lane, spec_files=spec_files)
+                except (ValueError, UnicodeDecodeError) as exc:
+                    selected_specs = []
+                    selection_problems = [f"packet malformed while resolving the copied-lane validation set: {exc}"]
+                verify_specs = [verify_root / spec.name for spec in selected_specs]
+            if selection_problems:
                 revalidation = {
-                    "status": "measured",
-                    "verifier_status": "success" if all(f["verifier_status"] == "success" for f in per_file) else "failed",
-                    "per_file": per_file,
-                    "note": "re-validation of the copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
+                    "status": "not_established",
+                    "reason": "multiple copied-lane .mm files without an exact digest-bound validation artifact set — ambiguity fails closed: " + "; ".join(selection_problems),
                 }
-                if len(per_file) == 1:
-                    # consumer-compatible top-level shape (mumei-audit-consumer-pilot#115
-                    # re-computes these exact fields as a digest-binding contract):
-                    # spec_sha256 is the sha of the verified copied spec bytes after any
-                    # edit; spec_unchanged is the byte comparison against the real lane
-                    single = per_file[0]
-                    revalidation["spec_sha256"] = single["spec_sha256"]
-                    revalidation["spec_unchanged"] = single["spec_sha256"] == _sha256((lane_dir / "mumei" / single["spec_file"]).read_bytes())
-                # multi-file: top-level single-file fields are intentionally absent —
-                # a single sha cannot represent multiple edited files honestly; consumers
-                # must read per_file. Never a fabricated aggregate.
+            else:
+                per_file = []
+                run_error = None
+                for spec in verify_specs:
+                    try:
+                        proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=verify_root, text=True, capture_output=True, timeout=60, check=False)
+                        try:
+                            verdict = json.loads(proc.stdout)
+                            per_file.append({
+                                "spec_file": spec.name,
+                                "verifier_status": verdict.get("status"),
+                                "spec_sha256": _sha256(spec.read_bytes()),
+                            })
+                        except json.JSONDecodeError:
+                            per_file.append({"spec_file": spec.name, "verifier_status": "unparseable"})
+                    except (subprocess.TimeoutExpired, OSError) as exc:
+                        run_error = type(exc).__name__
+                        break
+                if run_error is not None:
+                    revalidation = {"status": "not_established", "reason": f"verifier failed to run: {run_error} — fail closed"}
+                elif any(f["verifier_status"] in (None, "unparseable") for f in per_file):
+                    revalidation = {"status": "not_established", "reason": "verifier output unparseable — fail closed", "per_file": per_file}
+                elif per_file:
+                    revalidation = {
+                        "status": "measured",
+                        "verifier_status": "success" if all(f["verifier_status"] == "success" for f in per_file) else "failed",
+                        "per_file": per_file,
+                        "note": "re-validation of the exact declared copied-spec artifact set — finite verifier output, never correctness evidence; every declared file must verify for measured success",
+                    }
+                    if len(per_file) == 1:
+                        # consumer-compatible top-level shape (mumei-audit-consumer-pilot#115
+                        # re-computes these exact fields as a digest-binding contract):
+                        # spec_sha256 is the sha of the verified copied spec bytes after any
+                        # edit; spec_unchanged is the byte comparison against the real lane
+                        single = per_file[0]
+                        revalidation["spec_sha256"] = single["spec_sha256"]
+                        revalidation["spec_unchanged"] = single["spec_sha256"] == _sha256((lane_dir / "mumei" / single["spec_file"]).read_bytes())
+                    # multi-file: top-level single-file fields are intentionally absent —
+                    # a single sha cannot represent multiple edited files honestly; consumers
+                    # must read per_file. Never a fabricated aggregate.
         elif decision in ("narrow_domain", "reformulate"):
             revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit"}
 
@@ -376,6 +447,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         # is applied only when re-validation is measured AND the verifier succeeded.
         # failure, unparseable output, absent spec, or not-measured re-validation leaves the
         # row open — a decision never closes a row on failed or absent verification.
+        requirements_transition_applied = False
         transition_candidate = decision in ("accept", "reject") or (
             decision in ("narrow_domain", "reformulate") and spec_edit is not None
         )
@@ -388,6 +460,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                 before_status_edit = target.get("status")
                 if not _apply_transition():
                     return {"schema": SCHEMA, "status": "not_established", "problems": problems}
+                requirements_transition_applied = True
                 copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
                 target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
                 new_status = target["status"]
@@ -457,9 +530,24 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         # name matches a verifier build artifact — a lane that tracks such a file as
         # an input sees its modification honestly listed. additions are
         # provenance-neutral because bytes alone cannot establish what generated them.
+        after_digests = _state_copy_digests(work)
+        allowed_changed = {"requirements.json"} if requirements_transition_applied else set()
+        if spec_edit is not None:
+            allowed_changed.update(f"mumei/{name}" for name in sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")]))
+        hidden_mutations = _hidden_copy_mutations(copy_input_digests, after_digests, allowed_changed)
+        try:
+            after_copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
+            hidden_mutations.extend(_requirements_non_target_mutations(input_copy_reqs, after_copy_reqs, row))
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            hidden_mutations.append(f"requirements.json unreadable after copy mutation: {type(exc).__name__}")
+        if hidden_mutations:
+            return {
+                "schema": SCHEMA,
+                "status": "not_established",
+                "problems": ["hidden post-copy lane mutation — fail closed: " + ", ".join(hidden_mutations)],
+            }
         copy_mutation_proof = None
         if decision == "defer":
-            after_digests = rd.lane_digests(work)
             classification = _classify_copy_mutations(copy_input_digests, after_digests)
             copy_mutation_proof = {
                 **classification,
@@ -500,6 +588,12 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "row_field_changes": row_field_changes,
             "document_field_changes": document_field_changes,
             "cross_row_effects": affected,
+            "formalization_gate": {
+                "status": formalization_assessment["status"],
+                "support": fs.support_evidence_reference(formalization_assessment.get("support")),
+                "consumer_recheck": formalization_recheck,
+                "boundary": "validation-chain support is a narrow copied-lane mechanical gate only — never approval, correctness, production acceptance, business adequacy, host equivalence, or semantic-equivalence evidence",
+            },
             "defer": defer_evidence,
             "copy_mutation_proof": copy_mutation_proof,
             "narrowing": narrowing_status if decision == "narrow_domain" else None,
