@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -75,10 +74,16 @@ def test_changed_vendor_bytes_fail_closed(tmp_path, monkeypatch):
 
 
 def test_vendor_subset_matches_pinned_upstream_source():
-    repo = os.environ.get("MUMEI_OPTION_CONTRACT_REPO")
-    if not repo:
-        pytest.skip("set MUMEI_OPTION_CONTRACT_REPO to verify extraction from pinned mumei git blobs")
+    repo = ROOT.parent / "mumei"
+    if not (repo / ".git").exists():
+        pytest.skip("optional sibling mumei checkout is not present")
     upstream = lane.load_upstream()
+    revision = subprocess.run(
+        ["git", "-C", repo, "cat-file", "-e", f"{upstream['commit']}^{{commit}}"],
+        capture_output=True,
+    )
+    if revision.returncode != 0:
+        pytest.skip("optional sibling mumei checkout does not have the pinned commit")
     refs = [upstream["taxonomy_ref"], upstream["capability_contract_ref"]]
     artifacts = []
     for ref in refs:
