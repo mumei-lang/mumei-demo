@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -252,9 +253,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _reject_spec_overwrite(output: Path, spec: Path) -> None:
+    if output.absolute() == spec.absolute() or (
+        output.exists() and spec.exists() and os.path.samefile(output, spec)
+    ):
+        raise ValueError("output must not replace the abstract spec")
+
+
 def main() -> int:
     args = build_parser().parse_args()
     try:
+        _reject_spec_overwrite(args.output, args.spec)
+        _reject_spec_overwrite(args.output, SPEC_PATH)
         report, code = run_scenario(read_spec_bytes(args.spec), controls=args.negative_controls)
         atomic_replace_bytes(args.output, (json.dumps(report, indent=2, allow_nan=False) + "\n").encode())
     except (ValueError, OSError, RuntimeError, OverwriteConflict, SymlinkTargetRefused) as exc:

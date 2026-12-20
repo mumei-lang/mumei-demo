@@ -201,6 +201,32 @@ def test_cli_reserves_exit_one_for_matching_control_rejections(tmp_path):
     assert output.read_bytes() == original
 
 
+@pytest.mark.parametrize("alias", ["direct", "hardlink", "symlink", "symlink_parent", "input_symlink"])
+def test_cli_refuses_to_overwrite_its_input_spec(tmp_path, alias):
+    original = runner.SPEC_PATH.read_bytes()
+    spec = tmp_path / "spec.json"
+    spec.write_bytes(original)
+    source = output = spec
+    if alias == "hardlink":
+        output = tmp_path / "hardlink.json"
+        output.hardlink_to(spec)
+    elif alias == "symlink":
+        output = tmp_path / "linked.json"
+        output.symlink_to(spec)
+    elif alias == "symlink_parent":
+        parent = tmp_path / "linked-parent"
+        parent.symlink_to(tmp_path, target_is_directory=True)
+        output = parent / spec.name
+    elif alias == "input_symlink":
+        source = tmp_path / "linked-input.json"
+        source.symlink_to(spec)
+    result = subprocess.run([sys.executable, str(CLI), "--spec", source, "--output", output],
+                            capture_output=True, check=False, timeout=5)
+    assert result.returncode == 2
+    assert b"output must not replace the abstract spec" in result.stderr
+    assert spec.read_bytes() == output.read_bytes() == original
+
+
 def test_contract_checker_rejects_invalid_abstract_spec(monkeypatch, tmp_path, capsys):
     (tmp_path / "abstract_spec.json").write_text('{"schema": NaN}')
     monkeypatch.setattr(contracts, "REPO_ROOT", tmp_path.parent)
