@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from evidence_containment import read_source_problem
+
 SCHEMA = "mumei-demo.scenario-evidence/v1"
 GRADES = ("G0", "G1", "G2", "G3", "G4", "G5")
 SUCCESS = {"PASS", "REJECTED", "CERTIFIED"}
@@ -55,10 +57,17 @@ def _json_object(raw: str | bytes, *, strict_numbers: bool) -> dict:
     return value
 
 
-def _path(root: Path, name: str) -> Path:
-    if not isinstance(name, str) or not name or Path(name).is_absolute() or ".." in Path(name).parts:
+def _artifact_name(name: object) -> Path:
+    if not isinstance(name, str) or not name or "\x00" in name:
         raise EvidenceError("artifact path must be relative to the report directory")
-    path = root.resolve() / name
+    path = Path(name)
+    if path.is_absolute() or ".." in path.parts or not path.parts:
+        raise EvidenceError("artifact path must be relative to the report directory")
+    return path
+
+
+def _path(root: Path, name: str) -> Path:
+    path = root.resolve() / _artifact_name(name)
     try:
         if not path.resolve().is_relative_to(root.resolve()):
             raise EvidenceError("artifact path escapes the report directory")
@@ -128,19 +137,19 @@ def resolve_environment_premises(scenario: dict, scenario_dir: Path) -> list[dic
     return [premises[ref] for ref in refs]
 
 
-def external_check_paths(config: object, root: Path) -> tuple[Path, dict[str, Path]]:
+def external_check_paths(config: object) -> tuple[Path, dict[str, Path]]:
     if not isinstance(config, dict) or config.keys() != {"claim", "current_inputs"}:
         raise EvidenceError("external check requires a claim and independent current_inputs")
     inputs = config["current_inputs"]
     if not isinstance(inputs, dict) or inputs.keys() != set(EXTERNAL_CHECK_DIMENSIONS):
         raise EvidenceError("external check requires artifact, toolchain, options and profile inputs")
-    return _path(root, config["claim"]), {
-        dimension: _path(root, inputs[dimension]) for dimension in EXTERNAL_CHECK_DIMENSIONS
+    return _artifact_name(config["claim"]), {
+        dimension: _artifact_name(inputs[dimension]) for dimension in EXTERNAL_CHECK_DIMENSIONS
     }
 
 
 def _read_external_check_file(path: Path, limit: int) -> bytes:
-    if not path.is_file():
+    if read_source_problem(path) is not None:
         raise EvidenceError("missing or unreadable external check file")
     with path.open("rb") as stream:
         raw = stream.read(limit + 1)
@@ -158,7 +167,9 @@ def _external_digest_fields(fields: object, keys: set[str]) -> bool:
 def project_external_check(config: object, root: Path) -> dict:
     """Project a historical claim without rechecking or admitting evidence."""
     try:
-        claim_path, inputs = external_check_paths(config, root)
+        claim_path, inputs = external_check_paths(config)
+        root = root.resolve()
+        claim_path = root / claim_path
         claim = _json_object(
             _read_external_check_file(claim_path, EXTERNAL_CHECK_CLAIM_LIMIT), strict_numbers=True,
         )
@@ -174,7 +185,8 @@ def project_external_check(config: object, root: Path) -> dict:
         ):
             raise EvidenceError("invalid external check claim")
         changed = []
-        for dimension, path in inputs.items():
+        for dimension, relative_path in inputs.items():
+            path = root / relative_path
             raw = _read_external_check_file(path, EXTERNAL_CHECK_INPUT_LIMIT)
             if path.samefile(claim_path):
                 raise EvidenceError("external check input must be separate from the claim")

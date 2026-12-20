@@ -586,7 +586,9 @@ def test_external_changed_bytes_exclude_historical_outcome(external_claim, chang
 
 @pytest.mark.parametrize("update", [
     {"schema": "future"}, {"check": "FAKE_SECRET"}, {"reported_outcome": ["passed"]},
-    {"provenance": {}}, {"freshness_key": {"artifact_sha256": "A" * 64}},
+    {"provenance": {}}, {"provenance": {"report_sha256": "A" * 64}},
+    {"provenance": {"report_sha256": "a" * 64 + "\n"}},
+    {"freshness_key": {"artifact_sha256": "A" * 64}},
     {"current_inputs": {}},
 ])
 def test_invalid_external_claim_never_projects_outcome(external_claim, update):
@@ -599,8 +601,10 @@ def test_invalid_external_claim_never_projects_outcome(external_claim, update):
     assert "FAKE_SECRET" not in render_evidence(loaded)
 
 
-@pytest.mark.parametrize("invalid", ["missing_claim", "missing_input", "duplicate_key",
-                                     "oversized_claim", "escape", "null", "symlink_escape", "claim_as_input"])
+@pytest.mark.parametrize("invalid", [
+    "missing_claim", "missing_input", "duplicate_key", "oversized_claim", "escape",
+    "null", "symlink_escape", "symlink_inside", "claim_as_input", "missing_dimension",
+])
 def test_external_selection_fails_closed(external_claim, invalid):
     result, claim_path, _, data = external_claim
     config = data["external_check"]
@@ -617,10 +621,12 @@ def test_external_selection_fails_closed(external_claim, invalid):
         inputs["profile"] = "../outside"
     elif invalid == "null":
         data["external_check"] = None
-    elif invalid == "symlink_escape":
+    elif invalid in {"symlink_escape", "symlink_inside"}:
         link = result.parent / "symlink.json"
-        link.symlink_to(Path(__file__).resolve())
+        link.symlink_to(Path(__file__).resolve() if invalid == "symlink_escape" else result.parent / inputs["profile"])
         inputs["profile"] = link.name
+    elif invalid == "missing_dimension":
+        del inputs["profile"]
     else:
         inputs["profile"] = config["claim"]
     result.write_text(json.dumps(data))
@@ -628,6 +634,23 @@ def test_external_selection_fails_closed(external_claim, invalid):
     assert loaded["external_check_freshness"] == {"status": "unavailable"}
     assert loaded["overall_status"] == "PASS"
     assert "FAKE_SECRET" not in render_evidence(loaded)
+
+
+def test_external_claim_never_changes_required_evidence(evidence, external_claim):
+    data, _, snapshot, root = evidence
+    result, _, _, annotated = external_claim
+    assert result.parent == root
+    data["external_check"] = annotated["external_check"]
+    snapshot()
+    satisfied = load_result(result)
+    assert satisfied["external_check_freshness"]["status"] == "freshness_only"
+    assert satisfied["evidence_summary"]["status"] == "satisfied"
+    assert satisfied["evidence_summary"]["claims"][0]["effective_grade"] == "G4"
+    (root / "proof.json").unlink()
+    incomplete = load_result(result)
+    assert incomplete["external_check_freshness"] == satisfied["external_check_freshness"]
+    assert incomplete["evidence_summary"]["status"] == "incomplete"
+    assert incomplete["overall_status"] == "FAIL"
 
 
 def test_markdown_cli_summary_and_highlights_share_revalidation(evidence, tmp_path):

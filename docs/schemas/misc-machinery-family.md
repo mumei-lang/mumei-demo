@@ -41,7 +41,9 @@ adequacy; degraded states are explicit, never fabricated.
 ### External check display
 
 To opt in, add an `external_check` selector to `scenario.json`. The
-runner copies it to `result.json`. Paths are relative to the result directory:
+runner copies it to `result.json`. Paths refer to regular files relative to
+the result directory, not the scenario source directory. Symlinks inside
+the result directory are not followed:
 
 ```json
 {
@@ -60,7 +62,9 @@ runner copies it to `result.json`. Paths are relative to the result directory:
 Place a historical claim at the selected claim path. Select the current
 replay artifact and manifests independently of the historical bundle, using
 the exact bytes and manifest formats the checker uses. Do not compare a
-claim to its own archived inputs to infer current freshness.
+claim to its own archived inputs to infer current freshness. If files are
+added after the scenario finishes, reopen the dashboard or CLI report to
+recompute the comparison, or regenerate the static Markdown report.
 
 The reports recompute `external_check_freshness` from the upstream
 [`mumei.external-check-claim/v1`](../../schemas/external-check-claim.schema.json)

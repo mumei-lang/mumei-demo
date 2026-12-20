@@ -219,7 +219,7 @@ def _check_file(path: Path) -> list[str]:
         failures.append(f"{rel}: environment premise references: {exc}")
     if "external_check" in data:
         try:
-            external_check_paths(data["external_check"], path.parent)
+            external_check_paths(data["external_check"])
         except EvidenceError as exc:
             failures.append(f"{rel}: external check selector: {exc}")
 
