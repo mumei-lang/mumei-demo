@@ -44,6 +44,54 @@ ASSUMED_CORRESPONDENCE = "assumed_correspondence"
 UNSUPPORTED = "unsupported"
 NOT_ESTABLISHED = "not_established"
 
+TRANSFORMATION_EDGE_SCHEMA = "mumei.transformation-edge/v1"
+TRANSFORMATION_EDGE_BOUNDARY = (
+    "transformation-edge projection metadata only: it reclassifies producer-disclosed edges "
+    "without rerunning or upgrading verification, establishing semantic equivalence, validating "
+    "all machine code, authenticating producers, or promoting certificates, acceptance or grades."
+)
+
+
+def project_finite_execution_edge(
+    *, source: str, target: str, target_sha256: str, profile: str, input_domain: str,
+    report_schema: str, excluded_behavior: list[str], assumptions: list[str],
+    failure_mapping: dict, control_rejected: bool,
+) -> dict:
+    checked = failure_mapping["success_witness"] is not None and control_rejected
+    return {
+        "schema_version": TRANSFORMATION_EDGE_SCHEMA,
+        "edge_id": f"finite_execution:{source}->{target}:{profile}",
+        "from": {"node": source, "sha256": None, "identity": None},
+        "to": {"node": target, "sha256": target_sha256, "identity": None},
+        "relation_kind": "observation",
+        "status": "checked" if checked else "unchecked",
+        "bounded_profile": profile,
+        "input_domain": input_domain,
+        "evidence": None,
+        "excluded_behavior": excluded_behavior,
+        "failure_mapping": failure_mapping,
+        "assumptions": assumptions,
+        "backend": {
+            "toolchain": "python",
+            "compiler_version": None,
+            "llvm_version": None,
+            "z3_version": None,
+            "target_triple": None,
+        },
+        "consumer_recheck": {
+            "state": "unavailable",
+            "procedure": None,
+            "reason": "The report does not bind the runtime-loaded producer code.",
+        },
+        "projection": {
+            "surface": "finite_execution",
+            "surface_schema_version": report_schema,
+            "legacy": {"status": "PASS" if checked else "REJECTED"},
+        },
+        "boundary": TRANSFORMATION_EDGE_BOUNDARY,
+    }
+
+
 EDGE_CLASSES = (
     CONTENT_IDENTITY,
     SEMANTIC_EQUALITY,
