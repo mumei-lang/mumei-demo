@@ -37,7 +37,9 @@ scope and valid roll-up, exact proof-certificate artifacts, and an exact
 `mumei_verify_cert` consumer-recheck certificate set. The machinery executes
 that recheck in a throwaway flat artifact directory before applying a valid
 formalized transition; the declaration alone is not treated as recheck
-evidence.
+evidence. Certificates carrying trusted or otherwise unverified atoms are not
+valid formalization evidence, and symlinked artifact references are lane-scope
+escapes rather than in-lane pinned inputs.
 
 The support object never executes producer text. It never establishes human
 approval, implementation correctness, production acceptance, business

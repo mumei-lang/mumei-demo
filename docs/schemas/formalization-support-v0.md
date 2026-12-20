@@ -29,7 +29,8 @@ Exact top-level keys: `schema`, `lane`, `requirement_id`,
 - `application_state` — exactly `unapplied` for an open-row transition
 - `candidate_artifact` — exact `path`/`sha256` reference to the unapplied
   formalization candidate; every direct artifact reference in this support
-  contract must remain inside the declared lane tree. The candidate must use
+  contract must remain inside the declared lane tree without symlink-scope
+  escapes. The candidate must use
   a versioned `mumei-demo.*formalization-candidate/v*` schema, declare
   `state: candidate_unapplied`, and carry the same lane/row identity and the
   same proposed clauses
@@ -79,7 +80,9 @@ Exact top-level keys: `schema`, `lane`, `requirement_id`,
   validation-artifact provenance. Before a valid formalized transition, the
   copied-lane machinery reruns `mumei verify-cert` for every declared pair in
   a throwaway flat directory containing the exact declared contract and
-  certificate set; nonzero exit or missing all-verified output fails closed
+  certificate set; nonzero exit or missing exact all-verified output fails
+  closed. `read_only` means the lane and pinned input artifacts are never
+  written; any verifier-local writes are confined to the throwaway directory
 - `boundary` — explicit non-promotion language. It must state that the support
   is not approval, production acceptance, host equivalence, business adequacy,
   or semantic-equivalence evidence
@@ -117,8 +120,9 @@ packet must digest-bind exactly one present `validation_evidence` artifact,
 and that artifact's provenance must digest-bind exactly one lane `.mm` spec
 input matching `spec_source.path`. Missing references, multiple references,
 stale digests, malformed artifacts, absent spec inputs, or disagreement
-between `spec_source` and provenance are ambiguous and fail closed. The first
-glob result is never validation evidence.
+between `spec_source` and provenance are ambiguous and fail closed. Symlinked
+validation-evidence or spec paths are lane-scope escapes and also fail closed.
+The first glob result is never validation evidence.
 
 ## 5. Changelog
 

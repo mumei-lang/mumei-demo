@@ -97,6 +97,15 @@ def _reference_path_in_scope(value: object, lane: str) -> bool:
     return _lane_relative_path(value, lane)
 
 
+def _path_has_symlink_component(root: Path, relative_path: str) -> bool:
+    current = root
+    for part in PurePosixPath(relative_path).parts:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
 def _validate_ref_file(root: Path, lane: str, ref: object, label: str, problems: list[str], *, parse_json: bool = True) -> tuple[Path | None, dict | None]:
     if not _exact_keys(ref, REF_KEYS, label, problems):
         return None, None
@@ -107,6 +116,7 @@ def _validate_ref_file(root: Path, lane: str, ref: object, label: str, problems:
     if not isinstance(path_value, str) or not _hex(digest):
         return None, None
     path = root / path_value
+    _expect(not _path_has_symlink_component(root, path_value), problems, f"{label} path uses a symlink component — lane-scope escape fails closed")
     if not path.is_file():
         problems.append(f"{label} artifact missing")
         return path, None
@@ -303,13 +313,13 @@ def validate_support_contract(support: object, *, root: Path, lane: str, row: st
         formal = candidate.get("formal_artifacts")
         _expect(isinstance(formal, dict), problems, "candidate formal artifacts malformed")
         if isinstance(formal, dict):
-            candidate_refs = {
+            candidate_contract_refs = {
                 (value.get("path"), value.get("sha256"))
-                for value in formal.values()
-                if isinstance(value, dict)
+                for key, value in formal.items()
+                if isinstance(value, dict) and "contract" in key and "proof_certificate" not in key
             }
             for artifact, _path in contract_refs:
-                _expect((artifact.get("path"), artifact.get("sha256")) in candidate_refs, problems, f"contract artifact {artifact.get('path')} is not digest-bound in the candidate")
+                _expect((artifact.get("path"), artifact.get("sha256")) in candidate_contract_refs, problems, f"contract artifact {artifact.get('path')} is not digest-bound in the candidate")
 
     validation_ref = support.get("validation_artifact")
     validation_doc = None
@@ -585,7 +595,7 @@ def recheck_support_certificates(support: dict, *, root: Path, mumei_bin: str) -
                     continue
                 if proc.returncode != 0:
                     problems.append(f"{label} verify-cert exited nonzero — consumer recheck failed")
-                elif "All verified: true" not in proc.stdout + proc.stderr:
+                elif re.search(r"(?m)^All verified: true$", proc.stdout + proc.stderr) is None:
                     problems.append(f"{label} verify-cert output does not report all verified")
     except (OSError, ValueError) as exc:
         problems.append(f"consumer recheck setup failed: {type(exc).__name__}")
@@ -644,6 +654,8 @@ def declared_validation_spec(packet: dict, *, root: Path, lane: str) -> tuple[st
     if not _lane_relative_path(path_value, lane) or not _hex(ref.get("sha256")):
         return None, ["packet validation evidence reference escapes lane scope or has malformed digest"]
     artifact_path = root / str(path_value)
+    if _path_has_symlink_component(root, str(path_value)):
+        return None, ["packet validation evidence path uses a symlink component — lane-scope escape fails closed"]
     if not artifact_path.is_file():
         return None, ["packet validation evidence artifact missing — multiple-.mm validation is ambiguous"]
     if sha256_bytes(artifact_path.read_bytes()) != ref.get("sha256"):
@@ -665,6 +677,8 @@ def declared_validation_spec(packet: dict, *, root: Path, lane: str) -> tuple[st
     if not isinstance(spec_path, str) or not spec_path.startswith(prefix) or not spec_path.endswith(".mm") or ".." in PurePosixPath(spec_path).parts:
         return None, ["validation evidence spec input does not declare exactly one lane mumei .mm artifact"]
     spec_file = root / spec_path
+    if _path_has_symlink_component(root, spec_path):
+        return None, ["declared validation spec path uses a symlink component — lane-scope escape fails closed"]
     if not spec_file.is_file():
         return None, ["declared validation spec artifact missing"]
     if sha256_bytes(spec_file.read_bytes()) != spec.get("sha256"):

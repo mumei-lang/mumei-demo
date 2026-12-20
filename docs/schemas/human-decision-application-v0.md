@@ -44,7 +44,10 @@ retrieval-recorded).
   `ensure_ascii=false`, and UTF-8 encoding. When valid support is present,
   `consumer_recheck` records the machine-readable `mumei_verify_cert` passed
   status, exact certificate-to-contract digest pairs, `read_only: true`, and
-  `producer_text_executed: false`; it is `null` for honest absent support.
+  `producer_text_executed: false`; it is `null` for honest absent support or
+  non-accept decisions. Its exact keys are `method`, `status`,
+  `read_only`, `producer_text_executed`, and `certificates`; each certificate
+  entry has exactly `path`, `sha256`, `contract_path`, and `contract_sha256`.
   Invalid support
   produces `not_established` problems rather than this artifact. This key is
   a compatible optional addition under the schema-registry additive-change

@@ -680,6 +680,15 @@ class TestAcceptRejectVerifierGate:
         assert out["formalization_gate"]["support"] is None
         assert (tmp_path / "out" / "requirements.after.json").read_bytes() == self._real_requirements_bytes()
 
+    def test_reject_measured_success_applies_rejected_transition(self, tmp_path):
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path, decision="reject"), self._real_mumei(), tmp_path / "out")
+        assert out["status"] == "applied_to_copy"
+        assert out["revalidation"]["verifier_status"] == "success"
+        assert out["formalization_gate"]["status"] == "not_applicable"
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] == "rejected"
+
     @pytest.mark.parametrize(
         ("packet_state", "links", "expected"),
         [
@@ -745,11 +754,32 @@ class TestAcceptRejectVerifierGate:
         assert out["formalization_gate"]["support"] == expected_ref
         assert out["formalization_gate"]["consumer_recheck"]["method"] == "mumei_verify_cert"
         assert out["formalization_gate"]["consumer_recheck"]["status"] == "passed"
+        assert set(out["formalization_gate"]["consumer_recheck"]) == {"method", "status", "read_only", "producer_text_executed", "certificates"}
+        assert all(set(cert) == {"path", "sha256", "contract_path", "contract_sha256"} for cert in out["formalization_gate"]["consumer_recheck"]["certificates"])
         assert len(out["formalization_gate"]["consumer_recheck"]["certificates"]) == 2
         assert "role" not in str(out["formalization_gate"]["consumer_recheck"]["certificates"])
         assert set(out["formalization_gate"]["support"]) == {"schema", "lane", "requirement_id", "traceability_requirement_id", "sha256", "canonicalization"}
         assert "clause_text" not in str(out["formalization_gate"]["support"])
         assert "never approval" in out["formalization_gate"]["boundary"]
+
+    def test_valid_support_verifier_failure_never_formalizes(self, tmp_path, monkeypatch):
+        support = self._r10_support(tmp_path)
+        lane = ad.ROOT / "scenarios" / self.GATE_LANE
+        trace_path = lane / "agent_traceability.json"
+        trace = json.loads(trace_path.read_text())
+        target = next(r for r in trace["requirements"] if r["requirement_id"] == "REQ-R10")
+        target["linked_clauses"] = support["proposed_linked_clauses"]
+        trace_path.write_text(json.dumps(trace, ensure_ascii=False) + "\n")
+        self._write_support_packet(tmp_path, support)
+        monkeypatch.setattr(fs, "recheck_support_certificates", lambda *_args, **_kwargs: [])
+        fake = self._fake_verifier(tmp_path, '{"status": "failed"}')
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), fake, tmp_path / "out")
+        assert out["formalization_gate"]["status"] == "valid"
+        assert out["revalidation"]["verifier_status"] == "failed"
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] != "formalized"
+        assert self.GATE_ROW in out["readiness_diff"]["after_open_rows"]
 
     @pytest.mark.parametrize(
         ("field", "value", "message"),
@@ -930,6 +960,19 @@ class TestAcceptRejectVerifierGate:
         assert out["status"] == "not_established"
         assert any("path escapes the declared lane scope" in problem for problem in out["problems"])
 
+    def test_support_reference_symlink_lane_escape_fail_closed(self, tmp_path):
+        support = self._r10_support(tmp_path)
+        lane = ad.ROOT / "scenarios" / self.GATE_LANE
+        cert_path = lane / "r10_candidate" / "bool_boundary.proof.json"
+        outside = tmp_path / "outside-proof.json"
+        shutil.copyfile(cert_path, outside)
+        cert_path.unlink()
+        cert_path.symlink_to(outside)
+        self._write_support_packet(tmp_path, support)
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), self._real_mumei(), tmp_path / "out")
+        assert out["status"] == "not_established"
+        assert any("symlink component" in problem for problem in out["problems"])
+
     def test_certificate_clause_content_mismatch_fail_closed(self, tmp_path):
         support = self._r10_support(tmp_path)
         lane = ad.ROOT / "scenarios" / self.GATE_LANE
@@ -958,6 +1001,19 @@ class TestAcceptRejectVerifierGate:
         out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), self._real_mumei(), tmp_path / "out")
         assert out["status"] == "not_established"
         assert any("proof certificate atom 'bool_to_i64' ensures does not match" in problem for problem in out["problems"])
+
+    def test_unavailable_verify_cert_binary_fail_closed(self, tmp_path):
+        support = self._r10_support(tmp_path)
+        lane = ad.ROOT / "scenarios" / self.GATE_LANE
+        trace_path = lane / "agent_traceability.json"
+        trace = json.loads(trace_path.read_text())
+        target = next(r for r in trace["requirements"] if r["requirement_id"] == "REQ-R10")
+        target["linked_clauses"] = support["proposed_linked_clauses"]
+        trace_path.write_text(json.dumps(trace, ensure_ascii=False) + "\n")
+        self._write_support_packet(tmp_path, support)
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), str(tmp_path / "missing-mumei"), tmp_path / "out")
+        assert out["status"] == "not_established"
+        assert any("consumer recheck failed" in problem for problem in out["problems"])
 
     def test_tampered_certificate_verify_cert_recheck_fail_closed(self, tmp_path):
         support = self._r10_support(tmp_path)
@@ -1092,6 +1148,18 @@ class TestAcceptRejectVerifierGate:
         out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), self._real_mumei(), tmp_path / "out")
         assert out["revalidation"]["status"] == "not_established"
         assert "ambiguity fails closed" in out["revalidation"]["reason"]
+        assert self.GATE_ROW in out["readiness_diff"]["after_open_rows"]
+
+    def test_validation_evidence_symlink_multiple_mm_fail_closed(self, tmp_path):
+        lane = ad.ROOT / "scenarios" / self.GATE_LANE
+        artifact_path = lane / "spec_validation_after_epoch_refinement_reqlinked.json"
+        outside = tmp_path / "outside-validation.json"
+        shutil.copyfile(artifact_path, outside)
+        artifact_path.unlink()
+        artifact_path.symlink_to(outside)
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), self._real_mumei(), tmp_path / "out")
+        assert out["revalidation"]["status"] == "not_established"
+        assert "symlink component" in out["revalidation"]["reason"]
         assert self.GATE_ROW in out["readiness_diff"]["after_open_rows"]
 
     def test_stale_validation_evidence_digest_multiple_mm_fail_closed(self, tmp_path):

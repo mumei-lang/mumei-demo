@@ -36,7 +36,10 @@ echo unbounded producer clause/boundary text into a new surface. When valid
 support is present, `consumer_recheck` records the machine-readable
 `mumei_verify_cert` passed status, exact certificate-to-contract digest pairs,
 `read_only: true`, and `producer_text_executed: false`; it is `null` for
-honest absent support. Like the
+honest absent support or non-accept decisions. Its exact keys are `method`,
+`status`, `read_only`, `producer_text_executed`, and `certificates`; each
+certificate entry has exactly `path`, `sha256`, `contract_path`, and
+`contract_sha256`. Like the
 application output, this is a compatible optional addition under the registry
 additive-change rule; consumers written to the current spec must tolerate
 presence and absence. Historical rehearsal artifacts without it used the
