@@ -27,7 +27,8 @@ The hardened gate has five mechanical properties:
 5. accept/reject transitions are applied only after measured successful
    revalidation. Failed verification remains measured failure, while
    malformed, unavailable, stale, or ambiguous evidence remains
-   `not_established`; those categories are not collapsed.
+   `not_established`; those categories are not collapsed. A nonzero verifier
+   process exit is measured failure even if stdout claims `success`.
 
 ## Support contract boundary
 

@@ -36,7 +36,10 @@ the same bounded canonical digest reference as application output.
 `consumer_recheck`, and `boundary`.
 `formalization_gate.traceability_sha256` pins the exact traceability bytes
 whose target-row links were compared with valid support. The output does not
-echo unbounded producer clause/boundary text into a new surface. When valid
+echo unbounded producer clause/boundary text into a new surface. Measured
+revalidation `per_file` entries carry exact keys `spec_file`, `verifier_status`,
+`verifier_reported_status`, `exit_code`, and `spec_sha256`; a nonzero process
+exit is measured failure even if stdout reports `success`. When valid
 support is present, `consumer_recheck` records the machine-readable
 `mumei_verify_cert` passed status, exact certificate-to-contract digest pairs,
 `read_only: true`, and `producer_text_executed: false`; it is `null` for

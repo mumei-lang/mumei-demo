@@ -34,6 +34,10 @@ retrieval-recorded).
 - verification runs in a throwaway measurement copy. Hidden post-copy additions,
   removals, or modifications outside the intended requirements/spec-edit surface
   fail closed rather than being silently carried into application evidence
+- measured revalidation `per_file` entries carry exact keys `spec_file`,
+  `verifier_status`, `verifier_reported_status`, `exit_code`, and
+  `spec_sha256`; a nonzero process exit is measured failure even if stdout
+  reports `success`, while unparseable output remains `not_established`
 - `formalization_gate.traceability_sha256` pins the exact traceability bytes
   whose target-row `linked_clauses` were compared with valid support; absence
   of the file is recorded as `null` and valid formalization fails closed

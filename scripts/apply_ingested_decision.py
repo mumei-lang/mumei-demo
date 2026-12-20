@@ -412,11 +412,19 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                             verdict = json.loads(proc.stdout)
                             per_file.append({
                                 "spec_file": spec.name,
-                                "verifier_status": verdict.get("status"),
+                                "verifier_status": verdict.get("status") if proc.returncode == 0 else "failed",
+                                "verifier_reported_status": verdict.get("status"),
+                                "exit_code": proc.returncode,
                                 "spec_sha256": _sha256(spec.read_bytes()),
                             })
                         except json.JSONDecodeError:
-                            per_file.append({"spec_file": spec.name, "verifier_status": "unparseable"})
+                            per_file.append({
+                                "spec_file": spec.name,
+                                "verifier_status": "unparseable",
+                                "verifier_reported_status": None,
+                                "exit_code": proc.returncode,
+                                "spec_sha256": _sha256(spec.read_bytes()),
+                            })
                     except (subprocess.TimeoutExpired, OSError) as exc:
                         run_error = type(exc).__name__
                         break

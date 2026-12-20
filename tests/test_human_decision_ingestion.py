@@ -634,9 +634,9 @@ class TestAcceptRejectVerifierGate:
         ep.write_text(json.dumps(event))
         return ep
 
-    def _fake_verifier(self, tmp_path, stdout_text):
+    def _fake_verifier(self, tmp_path, stdout_text, *, exit_code=0):
         script = tmp_path / "fake-mumei.sh"
-        script.write_text("#!/bin/sh\ncat <<'FAKEEOF'\n" + stdout_text + "\nFAKEEOF\n")
+        script.write_text("#!/bin/sh\ncat <<'FAKEEOF'\n" + stdout_text + "\nFAKEEOF\nexit " + str(exit_code) + "\n")
         script.chmod(0o755)
         return str(script)
 
@@ -763,6 +763,17 @@ class TestAcceptRejectVerifierGate:
         assert "clause_text" not in str(out["formalization_gate"]["support"])
         assert "never approval" in out["formalization_gate"]["boundary"]
         assert out["formalization_gate"]["traceability_sha256"] == hashlib.sha256((lane / "agent_traceability.json").read_bytes()).hexdigest()
+
+    def test_reported_success_with_nonzero_exit_never_applies_transition(self, tmp_path):
+        fake = self._fake_verifier(tmp_path, '{"status": "success"}', exit_code=2)
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), fake, tmp_path / "out")
+        assert out["revalidation"]["verifier_status"] == "failed"
+        assert out["revalidation"]["per_file"][0]["verifier_reported_status"] == "success"
+        assert out["revalidation"]["per_file"][0]["exit_code"] == 2
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] == "unformalized"
+        assert self.GATE_ROW in out["readiness_diff"]["after_open_rows"]
 
     def test_valid_support_verifier_failure_never_formalizes(self, tmp_path, monkeypatch):
         support = self._r10_support(tmp_path)
