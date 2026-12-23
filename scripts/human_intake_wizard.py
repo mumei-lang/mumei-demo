@@ -667,9 +667,7 @@ def _answered(answers, question_id):
 
 
 def _release_deferral_blocks_go(packet, prerequisite_id):
-    if packet.get("release") == release.CURRENT_RELEASE:
-        return prerequisite_id not in {item[0] for item in release.REQUIRED_V076}
-    return True
+    return prerequisite_id not in release.nonblocking_prerequisite_ids(packet.get("release"))
 
 
 def _has_blocking_release_deferral(packet, answers):

@@ -12,7 +12,8 @@ from human_intake import strict_json_bytes
 
 PACKET_SCHEMA = "mumei-demo.release-decision-packet/v0"
 SHEET_SCHEMA = "mumei-demo.release-decision-sheet/v0"
-CURRENT_RELEASE = "v0.7.6"
+CURRENT_RELEASE = "v0.7.7"
+V076_RELEASE = "v0.7.6"
 LEGACY_RELEASE = "v0.7.5"
 BOUNDARY = "Records a self-declared maintainer decision only; no release execution, signing, or production authority."
 MAX_BYTES = 1 << 20
@@ -42,10 +43,18 @@ REQUIRED_V076 = (
     ("live-sigsum", "Live Sigsum witnessing", "open"),
     ("production-acceptance", "Production acceptance", "open"),
 )
+REQUIRED_V077 = REQUIRED_V076
 REQUIRED_BY_RELEASE = {
     LEGACY_RELEASE: REQUIRED_V075,
-    CURRENT_RELEASE: REQUIRED_V076,
+    V076_RELEASE: REQUIRED_V076,
+    CURRENT_RELEASE: REQUIRED_V077,
 }
+
+
+def nonblocking_prerequisite_ids(release):
+    if release in {V076_RELEASE, CURRENT_RELEASE}:
+        return {item[0] for item in REQUIRED_BY_RELEASE[release]}
+    return set()
 
 
 class Invalid(ValueError):
@@ -220,9 +229,7 @@ def validate_sheet(packet_raw, sheet_raw):
     _keys(overall, {"decision", "reason"}, "overall")
     _check_decision(overall, ("go", "defer"), "overall")
     if overall["decision"] == "go":
-        nonblocking = set()
-        if packet["release"] == CURRENT_RELEASE:
-            nonblocking = {item[0] for item in REQUIRED_V076}
+        nonblocking = nonblocking_prerequisite_ids(packet["release"])
         deferred_blockers = [
             row["id"] for row in rows
             if row["decision"] == "defer" and row["id"] not in nonblocking
@@ -273,7 +280,7 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", required=True)
     packet = sub.add_parser("generate-packet", help="pin release inputs and emit unanswered questions")
     packet.add_argument("--context", required=True, help="operator-supplied target and evidence pins")
-    packet.add_argument("--release", default=CURRENT_RELEASE, help="release profile (default: %(default)s; legacy: v0.7.5)")
+    packet.add_argument("--release", default=CURRENT_RELEASE, help="release profile (default: %(default)s; historical validation: v0.7.5, v0.7.6)")
     packet.add_argument("--out", required=True)
     draft = sub.add_parser("draft", help="emit a blank decision sheet bound to the exact packet bytes")
     draft.add_argument("--packet", required=True)

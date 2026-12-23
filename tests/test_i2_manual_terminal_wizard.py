@@ -826,8 +826,9 @@ def test_release_wizard_reasks_overall_after_a_prerequisite_is_changed_to_defer(
     assert rc == 0 and json.loads(out)["question_id"] == "overall.reason"
 
 
-def test_release_wizard_allows_go_after_a_v076_builtin_deferral(tmp_path, capsys):
-    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE)
+@pytest.mark.parametrize("profile", [release.CURRENT_RELEASE, release.V076_RELEASE], ids=["v077-current", "v076-historical"])
+def test_release_wizard_allows_go_after_a_nonblocking_builtin_deferral(tmp_path, capsys, profile):
+    fixture = setup_session(tmp_path, wiz.SCHEMA_RELEASE, release_profile=profile)
     assert start_session(fixture, capsys)[0] == 0
     answers = _release_answers(fixture, "go", "defer")
     for qid, literal in answers.items():
