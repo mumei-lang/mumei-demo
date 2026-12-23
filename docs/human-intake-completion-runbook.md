@@ -84,11 +84,11 @@ python3 scripts/human_intake_completion.py prepare "${inputs[@]}" --channel "$ch
 - For positive controls, `--evidence-root` selects the pinned evidence tree;
   the driver always invokes the corresponding positive-control validator.
 - For release decisions, the fixed validator is `release_decision_sheet.py`.
-  It binds the exact packet bytes. For v0.7.6 it permits an overall `go`
-  with a deferred built-in non-blocking prerequisite, while a deferred
-  operator-added prerequisite still blocks `go`; the legacy v0.7.5 profile
-  treats every deferral as blocking. It does not verify external evidence or
-  signing policy.
+  It binds the exact packet bytes. For v0.7.7 and historical v0.7.6 packets it
+  permits an overall `go` with a deferred built-in non-blocking prerequisite,
+  while a deferred operator-added prerequisite still blocks `go`; the legacy
+  v0.7.5 profile treats every deferral as blocking. It does not verify external
+  evidence or signing policy.
 - For Track A and T7 C2, a private coordinator runs this step off-channel with
   `--private-coordinator-dir` containing `manifest.json` and `answer-key.json`.
   This checks the exact reviewer packet digests. Track A stage 2 also takes

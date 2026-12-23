@@ -1,7 +1,7 @@
 # Release decision packet and sheet
 
 An offline handoff for a maintainer to record **go** or **defer** for a
-supported release profile. The current operational profile is **v0.7.6**.
+supported release profile. The current operational profile is **v0.7.7**.
 The validator checks structure and byte bindings, not the respondent's
 identity, role, judgment, the existence of a commit, or the truth or
 completeness of the completion evidence. It never tags, signs, deploys,
@@ -9,7 +9,7 @@ approves a specification change, or closes a prerequisite.
 
 ## Supported release profiles
 
-`generate-packet` defaults to v0.7.6. Its fixed inventory is the v0.7.6
+`generate-packet` defaults to v0.7.7. Its fixed inventory is the v0.7.7
 non-blocking deferral baseline:
 
 1. `track-a-stage-1`
@@ -18,13 +18,14 @@ non-blocking deferral baseline:
 4. `live-sigsum`
 5. `production-acceptance`
 
-The v0.7.5 inventory is a legacy validation profile, not the inventory for a
-new v0.7.6 decision. Existing v0.7.5 packets and sheets can still be validated
-on current `main`: the packet embeds its release, so `draft` and `validate`
-select the matching profile automatically and need no release flag. Use
-`generate-packet --release v0.7.5` only when reproducing a historical v0.7.5
-packet byte-for-byte or testing that legacy profile. Do not reuse a v0.7.5
-packet for v0.7.6; a release/profile mismatch fails closed.
+The v0.7.6 and v0.7.5 inventories are legacy validation profiles, not the
+inventory for a new v0.7.7 decision. Existing v0.7.6 and v0.7.5 packets and
+sheets can still be validated on current `main`: the packet embeds its
+release, so `draft` and `validate` select the matching profile automatically
+and need no release flag. Use `generate-packet --release v0.7.6` or
+`--release v0.7.5` only when reproducing a historical packet byte-for-byte or
+testing that legacy profile. Do not reuse a v0.7.6 or v0.7.5 packet for
+v0.7.7; a release/profile mismatch fails closed.
 
 ## Prepare the packet
 
@@ -60,11 +61,11 @@ that it remains unresolved for this decision) or **defer**, with a reason.
 This does not satisfy, waive, or change signing or release policy, and does
 not replace adjudication, live witnessing, production acceptance, or a
 migration decision. Record the overall **go** or **defer** with its own
-reason. For v0.7.6, **defer** on a built-in non-blocking item does not
-prevent overall **go**; the reason still must be recorded. **defer** on an
-operator-added prerequisite still prevents overall **go**, as does any
-**defer** in the legacy v0.7.5 profile. Overall **defer** is allowed even if
-every item was accepted.
+reason. For v0.7.7 and historical v0.7.6 packets, **defer** on a built-in
+non-blocking item does not prevent overall **go**; the reason still must be
+recorded. **defer** on an operator-added prerequisite still prevents overall
+**go**, as does any **defer** in the legacy v0.7.5 profile. Overall **defer**
+is allowed even if every item was accepted.
 
     python3 scripts/release_decision_sheet.py validate --packet packet.json --sheet completed-sheet.json
 
@@ -84,11 +85,11 @@ it does not change the decision sheet's authority boundary.
 
 `mumei-demo.release-decision-packet/v0` has exactly `schema`, `release`,
 `context`, `prerequisites`, `questions` and `boundary`. `release` is
-`v0.7.6` for newly generated packets unless the legacy v0.7.5 profile was
-explicitly selected. Repositories sort by name; evidence by task ID, repo,
-commit, then path; additional prerequisites by ID.
+`v0.7.7` for newly generated packets unless a legacy v0.7.6 or v0.7.5
+profile was explicitly selected. Repositories sort by name; evidence by task
+ID, repo, commit, then path; additional prerequisites by ID.
 
-Built-in v0.7.6 prerequisite IDs, in order:
+Built-in v0.7.7 prerequisite IDs, in order:
 
 1. `track-a-stage-1` — Track A stage 1 blinded human review
 2. `track-a-stage-2` — Track A stage 2 human adjudication
@@ -96,13 +97,14 @@ Built-in v0.7.6 prerequisite IDs, in order:
 4. `live-sigsum` — Live Sigsum witnessing
 5. `production-acceptance` — Production acceptance
 
-Each entry has `id`, `description`, `status`. The built-ins have fixed
-descriptions and status `open`, except T7 C2, which is `not-measurable`.
-Additional entries follow the built-ins, with status `open`. The first
-question has `id` and `prompt` for `maintainer`; each subsequent question
-has `id`, `prompt`, and `choices` in prerequisite order, followed by
-`overall`. Packet readers regenerate and check the packet from its context
-and embedded release.
+The historical v0.7.6 profile uses the same built-in inventory and
+non-blocking deferral semantics. Each entry has `id`, `description`,
+`status`. The built-ins have fixed descriptions and status `open`, except T7
+C2, which is `not-measurable`. Additional entries follow the built-ins, with
+status `open`. The first question has `id` and `prompt` for `maintainer`;
+each subsequent question has `id`, `prompt`, and `choices` in prerequisite
+order, followed by `overall`. Packet readers regenerate and check the packet
+from its context and embedded release.
 
 The legacy v0.7.5 built-in IDs, retained only for historical validation, are
 `maintainer-public-key`, `first-release-signature`, `starlette-adjudication`,
