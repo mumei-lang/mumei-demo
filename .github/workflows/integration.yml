@@ -241,7 +241,14 @@ jobs:
           MUMEI_AGENT_REPO: ${{ github.workspace }}/mumei-agent
           MUMEI_AGENT_PYTHON: ${{ github.workspace }}/.venv/bin/python
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
-        run: python -m pytest tests/test_external_verifier_composite.py -q
+        # The artifact recheck isolates the checker in a user namespace, which
+        # ubuntu-24.04 restricts through AppArmor by default.
+        run: |
+          restriction=kernel.apparmor_restrict_unprivileged_userns
+          previous=$(sysctl -n "$restriction")
+          trap 'sudo sysctl -qw "$restriction=$previous"' EXIT
+          sudo sysctl -qw "$restriction=0"
+          python -m pytest tests/test_external_verifier_composite.py -q
       - name: Validate verify-distribution reference fixture
         working-directory: mumei-demo
         env:

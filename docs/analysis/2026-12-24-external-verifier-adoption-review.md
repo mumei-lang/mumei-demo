@@ -83,6 +83,9 @@ python3 scripts/run_external_verifier_controls.py \
 - validator には明示的な時間・メモリ上限がなく、入力サイズ、token 数、深さの上限だけがある。
 - composite gate には Core と checker の timeout 以外の全体時間制限がない。
 - 対象は単一の比較式 profile だけで、他の構文や検証器には何も言えない。
+- artifact recheck は checker の隔離に非特権 user namespace を必要とする。使えない
+  host（AppArmor 制限が有効な ubuntu-24.04 など）では `checker_resource_failure` で
+  fail-closed になる。CI はこの step の間だけ制限を外す。
 
 ## 推奨する判断基準
 
