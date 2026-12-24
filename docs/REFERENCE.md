@@ -1692,11 +1692,11 @@ Run mumei-agent's composite consumer gate over a valid chain and broken ones.
 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | `../mumei-agent` | — |
-| `--mumei-agent-python` | `<MUMEI_AGENT_PYTHON>` | no | `../../.pyenv/versions/3.12.16/bin/python3` | — |
-| `--mumei-bin` | `<MUMEI_BIN>` | no | `../mumei/target/debug/mumei` | — |
-| `--ethos-bin` | `<ETHOS_BIN>` | no | — | — |
-| `--cpc-signature-root` | `<CPC_SIGNATURE_ROOT>` | no | — | — |
+| `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | Default: MUMEI_AGENT_REPO, then the sibling checkout. |
+| `--mumei-agent-python` | `<MUMEI_AGENT_PYTHON>` | no | — | Default: MUMEI_AGENT_PYTHON, then the agent .venv, then this Python. |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | Default: MUMEI_BIN, then the release or debug build under MUMEI_REPO. |
+| `--ethos-bin` | `<ETHOS_BIN>` | no | — | Real Ethos; omit for the stand-in checker. |
+| `--cpc-signature-root` | `<CPC_SIGNATURE_ROOT>` | no | — | Required with --ethos-bin. |
 | `--json` | — | no | `false` | Print full reports. |
 
 ### `dashboard/cli_report.py`

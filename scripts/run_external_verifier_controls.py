@@ -4,7 +4,9 @@
 The package is produced by mumei-agent's two-stage cvc5 pilot wrapper with a
 real Core binary. The solver is a replay of a recorded cvc5 1.5.0 proof. Unless
 --ethos-bin and --cpc-signature-root are given, the proof checker is a stand-in
-that accepts only the recorded proof bytes, so it checks no proof.
+that accepts only the recorded proof bytes, so it checks no proof. The consumer's
+validator and adapter pins come from the mumei-agent checkout, never from the
+produced package.
 
 Nothing here adopts an external verifier or grants proof authority.
 """
@@ -177,9 +179,33 @@ class Lab:
         )
         return path
 
+    def _consumer_pins(self) -> dict:
+        process = self._agent_python(
+            "-c",
+            "import json; from agent import semantic_correspondence_recheck as v; "
+            "from tests.fixtures import cvc5cpc_adapter as a; "
+            "print(json.dumps([v.VALIDATOR_ID, v.VALIDATOR_VERSION, v.__file__, "
+            "a.ADAPTER_ID, a.ADAPTER_VERSION]))",
+        )
+        if process.returncode != 0:
+            raise RuntimeError(f"consumer pins failed: {process.stderr.strip()}")
+        validator, version, source, adapter, adapter_version = json.loads(
+            process.stdout
+        )
+        return {
+            "validator": {
+                "id": validator,
+                "version": version,
+                "implementation_sha256": sha(Path(source).read_bytes()),
+            },
+            "adapter": {
+                "id": adapter,
+                "version": adapter_version,
+                "protocol_version": "1",
+            },
+        }
+
     def _composite_policy(self) -> Path:
-        report = load_json(self.package / "validation-report.json")
-        evidence = load_json(self.package / "capture" / "evidence.json")
         path = self.root / "composite-policy.json"
         write_json(
             path,
@@ -189,15 +215,11 @@ class Lab:
                 "validation_method": "independent-structural-reencoding/v1",
                 "validation_report_schema": REPORT_WITNESS,
                 "edge_correspondence": "validated_by_independent_structural_reencoding",
-                "validator": {
-                    key: report["validator"][key]
-                    for key in ("id", "version", "implementation_sha256")
-                },
+                **self._consumer_pins(),
                 "witness_types": {
                     "proof_artifact": PROOF_WITNESS,
                     "correspondence_report": REPORT_WITNESS,
                 },
-                "adapter": evidence["provenance"]["adapter"],
                 "tool": {"name": "cvc5", "version": REPLAY_VERSION},
             },
         )
@@ -263,9 +285,14 @@ def rewrite_evidence(package: Path, change) -> None:
 
 def set_witness(package: Path, witness_type: str, digest: str) -> None:
     def change(evidence):
-        for witness in evidence["external_witnesses"]:
-            if witness["witness_type"] == witness_type:
-                witness["statement_digest"] = digest
+        matches = [
+            witness
+            for witness in evidence["external_witnesses"]
+            if witness["witness_type"] == witness_type
+        ]
+        if len(matches) != 1:
+            raise RuntimeError("mutation target is absent")
+        matches[0]["statement_digest"] = digest
 
     rewrite_evidence(package, change)
 
@@ -402,6 +429,13 @@ MUTATIONS = {
 }
 
 
+def expected_reasons(case: dict, stand_in_checker: bool) -> list[str]:
+    reasons = case["failure_reasons"]
+    if not stand_in_checker:
+        reasons = reasons + case.get("real_checker_failure_reasons", [])
+    return sorted(reasons)
+
+
 def run_matrix(args: argparse.Namespace) -> dict:
     cases = load_json(MATRIX)["cases"]
     if [case["id"] for case in cases] != list(MUTATIONS):
@@ -419,12 +453,15 @@ def run_matrix(args: argparse.Namespace) -> dict:
                 overrides.get("policy", lab.policy),
                 overrides.get("requirement", lab.requirement),
             )
-            matched = report["outcome"] == case["outcome"] and set(
-                case["failure_reasons"]
-            ) <= set(report["failure_reasons"])
+            matched = report["outcome"] == case["outcome"] and sorted(
+                report["failure_reasons"]
+            ) == expected_reasons(case, lab.stand_in_checker)
             results.append({"id": case["id"], "matched": matched, "report": report})
         return {
-            "checker": "stand-in-replay" if lab.stand_in_checker else "ethos",
+            "checker": "stand-in-replay"
+            if lab.stand_in_checker
+            else "caller-supplied",
+            "checker_sha256": sha(lab.checker.read_bytes()),
             "solver": "recorded-replay",
             "matched": all(result["matched"] for result in results),
             "cases": results,
@@ -432,24 +469,28 @@ def run_matrix(args: argparse.Namespace) -> dict:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    root = Path(__file__).resolve().parents[1]
-    agent = Path(os.environ.get("MUMEI_AGENT_REPO", root.parent / "mumei-agent"))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--mumei-agent-repo", type=Path, default=agent)
+    parser.add_argument(
+        "--mumei-agent-repo",
+        type=Path,
+        help="Default: MUMEI_AGENT_REPO, then the sibling checkout.",
+    )
     parser.add_argument(
         "--mumei-agent-python",
         type=Path,
-        default=Path(os.environ.get("MUMEI_AGENT_PYTHON", sys.executable)),
+        help="Default: MUMEI_AGENT_PYTHON, then the agent .venv, then this Python.",
     )
     parser.add_argument(
         "--mumei-bin",
         type=Path,
-        default=Path(
-            os.environ.get("MUMEI_BIN", root.parent / "mumei/target/debug/mumei")
-        ),
+        help="Default: MUMEI_BIN, then the release or debug build under MUMEI_REPO.",
     )
-    parser.add_argument("--ethos-bin", type=Path)
-    parser.add_argument("--cpc-signature-root", type=Path)
+    parser.add_argument(
+        "--ethos-bin", type=Path, help="Real Ethos; omit for the stand-in checker."
+    )
+    parser.add_argument(
+        "--cpc-signature-root", type=Path, help="Required with --ethos-bin."
+    )
     parser.add_argument("--json", action="store_true", help="Print full reports.")
     return parser
 
@@ -459,6 +500,24 @@ def parse_args(argv=None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if (args.ethos_bin is None) != (args.cpc_signature_root is None):
         parser.error("--ethos-bin and --cpc-signature-root go together")
+    root = Path(__file__).resolve().parents[1]
+    if args.mumei_agent_repo is None:
+        args.mumei_agent_repo = Path(
+            os.environ.get("MUMEI_AGENT_REPO") or root.parent / "mumei-agent"
+        )
+    if args.mumei_bin is None:
+        mumei = Path(os.environ.get("MUMEI_REPO") or root.parent / "mumei")
+        target = mumei / "target"
+        build = target / "release" / "mumei"
+        if not build.is_file():
+            build = target / "debug" / "mumei"
+        args.mumei_bin = Path(os.environ.get("MUMEI_BIN") or build)
+    if args.mumei_agent_python is None:
+        venv = args.mumei_agent_repo / ".venv" / "bin" / "python"
+        fallback = venv if venv.is_file() else Path(sys.executable)
+        args.mumei_agent_python = Path(
+            os.environ.get("MUMEI_AGENT_PYTHON") or fallback
+        )
     for name in ("mumei_agent_repo", "mumei_bin", "ethos_bin", "cpc_signature_root"):
         value = getattr(args, name)
         if value is not None:
@@ -472,7 +531,13 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     try:
         summary = run_matrix(args)
-    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+    except (
+        KeyError,
+        OSError,
+        RuntimeError,
+        ValueError,
+        subprocess.TimeoutExpired,
+    ) as exc:
         print(f"external-verifier-controls: {exc}", file=sys.stderr)
         return 2
     if args.json:

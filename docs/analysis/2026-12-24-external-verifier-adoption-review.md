@@ -24,6 +24,10 @@
 
 pilot の前提となる feasibility lane は mumei-agent#1769。
 
+Core authority 設計の実装 slice のうち、完了しているのは slice 1（前提検査を揃える）
+の範囲だけである。slice 2（Core の非昇格候補）、slice 3（採用審査後の fresh 経路の
+個別 opt-in）、slice 4（reuse、grade、既定 routing の別決定）は未着手。
+
 ## Demo の負例 matrix
 
 ```bash
@@ -50,6 +54,9 @@ cvc5 も Ethos も実行しない。** validator、gate、Core の Evidence 受�
 実 Ethos での実行は手元で 1 回行い、結果を
 [`recorded-ethos-controls.json`](../../demos/external_verifier_composite/recorded-ethos-controls.json)
 に記録した（全 16 case が matrix と一致。solver はこの実行でも記録の再生）。
+runner は渡された checker を識別できないため、記録上の `checker` は `caller-supplied`
+であり、実体は `checker_sha256` と下の build 情報で示す。consumer の validator と
+adapter の pin は producer の package ではなく mumei-agent checkout から取る。
 
 ```bash
 python3 scripts/run_external_verifier_controls.py \
@@ -65,7 +72,7 @@ python3 scripts/run_external_verifier_controls.py \
 | 3 | 機械検査できる artifact と固定 checker | pilot では固定した Ethos で offline 再検査。CPC calculus と実装の健全性は未確立 |
 | 4 | identity、version、reuse / freshness の明示 | checker と signature は digest で固定。producer 署名、key registry、失効、有効期限は扱わない |
 | 5 | Core authority、certificate、Claim Book、grade との統合 | 未実装（mumei#2520 は設計のみ） |
-| 6 | 負例 | 自己申告のみ、subject 不一致、未検証の対応、artifact 欠落は拒否を確認。競合する出力の扱い、署名不正、鍵失効は未対象 |
+| 6 | 負例 | demo の matrix は自己申告のみ、subject 不一致、未検証の対応、artifact 欠落の拒否を確認。matrix が扱わないもの: 部分的・競合する出力、obligation pin 不一致、`unsupported` の対応、古い checker / tool、署名不正、鍵失効 |
 | 7 | 保守、license、CI 再現性、互換性、運用費の審査 | 未実施。CI は実 cvc5 / Ethos を実行しない |
 | 8 | default routing の別途 opt-in 判断 | 未実施 |
 
@@ -97,15 +104,21 @@ python3 scripts/run_external_verifier_controls.py \
 
 | artifact | sha256 |
 |---|---|
-| `demos/external_verifier_composite/recorded-ethos-controls.json` | `7f526accc86142ca27f8bc2e0973fa62acc66d522421cd576422dfeac09c8f8e` |
-| `demos/external_verifier_composite/matrix.json` | `ad0772a9a9b5ceb62cee708c6749cb85db95d38922d5a1032c90759f6c99e006` |
+| `demos/external_verifier_composite/recorded-ethos-controls.json` | `9c795ca03ebd425a13c40a1d86160368b524d2bf7da267979646f664b3cd7429` |
+| `demos/external_verifier_composite/matrix.json` | `7799cc6be14b33c20c9d8cb2a4ce9f0c46a4186cf591f4f8f3415fdca8a21b32` |
 | `demos/external_verifier_composite/recorded/correspondence-manifest.json` | `85893f0fa1588754e78b2ff843fc81634333abad8f9d40b7a4ca202bee73cdf8` |
 | `demos/external_verifier_composite/recorded/cvc5-1.5.0-proof.cpc` | `0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a` |
 | `demos/external_verifier_composite/recorded/semantic-contract.json` | `e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5` |
 | `demos/external_verifier_composite/recorded/solver-input.smt2` | `3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506` |
 | `demos/external_verifier_composite/recorded/source.mm` | `4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903` |
 
-記録時の tool（repo には含めない）: cvc5 1.5.0 binary
-`f8ddc08a292b0d21ff0ec68371c742c14abe09df3a118ba913ec7e47459b602c`、Ethos `74756fb0` の local build
-`e85f10de9a582b577080a2c54c2549f2d00542e56f74976f5d6ab1ba546a72f7`。
-repo の版: mumei `e29c94fa`、mumei-agent `44cd25fa`。
+記録時の tool（repo には含めない）:
+
+- cvc5 1.5.0 binary: `f8ddc08a292b0d21ff0ec68371c742c14abe09df3a118ba913ec7e47459b602c`
+- Ethos の local build: `e85f10de9a582b577080a2c54c2549f2d00542e56f74976f5d6ab1ba546a72f7`。
+  source は cvc5 1.5.0 の `contrib/get-ethos-checker` が指定する commit
+  `74756fb0c4a8be42e0867c4fb718c012172d5507`（binary と commit の対応は digest では
+  証明されない）
+- Core binary: `5e5a91d26b3fcb8ead4244ed67227c9eef34fb26066ac75f1a0517e907783a3b`
+  （mumei `60c71204` の local debug build）
+- mumei-agent: `44cd25fa`

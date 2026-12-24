@@ -11,6 +11,7 @@ import pytest
 from scripts import run_external_verifier_controls as controls
 
 ROOT = Path(__file__).resolve().parents[1]
+ETHOS_RESULT = controls.DEMO / "recorded-ethos-controls.json"
 REQUIRED = os.environ.get("MUMEI_DEMO_REQUIRE_EXTERNAL_VERIFIER") == "1"
 ADOPTION_REVIEW = (
     ROOT / "docs" / "analysis" / "2026-12-24-external-verifier-adoption-review.md"
@@ -31,8 +32,41 @@ def test_matrix_has_one_positive_case_and_a_mutation_for_every_entry():
 def test_adoption_review_pins_the_recorded_bytes():
     text = ADOPTION_REVIEW.read_text(encoding="utf-8")
 
-    for path in (controls.MATRIX, *sorted(controls.RECORDED.iterdir())):
-        assert controls.sha(path.read_bytes()) in text, path.name
+    for path in (
+        controls.MATRIX,
+        ETHOS_RESULT,
+        *sorted(controls.RECORDED.iterdir()),
+    ):
+        row = f"| `{path.relative_to(ROOT)}` | `{controls.sha(path.read_bytes())}` |"
+        assert row in text, path.name
+
+
+def test_recorded_ethos_run_agrees_with_the_matrix():
+    record = controls.load_json(ETHOS_RESULT)
+    cases = controls.load_json(controls.MATRIX)["cases"]
+
+    assert record["checker"] == "caller-supplied"
+    assert record["solver"] == "recorded-replay"
+    assert record["checker_sha256"] in ADOPTION_REVIEW.read_text(encoding="utf-8")
+    assert [item["id"] for item in record["cases"]] == [case["id"] for case in cases]
+    for case, item in zip(cases, record["cases"]):
+        report = item["report"]
+        assert report["outcome"] == case["outcome"], case["id"]
+        assert sorted(report["failure_reasons"]) == controls.expected_reasons(
+            case, False
+        ), case["id"]
+
+
+def test_runner_exits_2_when_it_cannot_run(capsys, tmp_path):
+    missing = str(tmp_path / "missing")
+
+    assert controls.main(["--mumei-agent-python", missing]) == 2
+    assert "external-verifier-controls:" in capsys.readouterr().err
+
+
+def test_runner_rejects_a_checker_without_signatures():
+    with pytest.raises(SystemExit):
+        controls.parse_args(["--ethos-bin", "ethos"])
 
 
 @pytest.fixture(scope="module")
