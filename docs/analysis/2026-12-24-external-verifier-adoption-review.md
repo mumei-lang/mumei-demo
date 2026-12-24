@@ -1,0 +1,111 @@
+# 外部検証器の採用審査と default route の判断材料（cvc5 CPC + Ethos）
+
+## 結論（推奨）
+
+- cvc5 CPC + Ethos は **feasibility pilot** であり、**自動採用されていない**。
+- 推奨は「現時点では採用しない。pilot のまま維持する」。default route は変えない。
+- Core の proof certificate、Claim Book、Seal Grade、Trust Inventory、reuse、routing は
+  この文書でも pilot でも変わらない。
+- これは判断材料であり、採用決定ではない。判断は
+  [External proof-backend adoption gate](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md#external-proof-backend-adoption-gate)
+  に従う。
+
+## 完了している内容
+
+| 段階 | 内容 | PR |
+|---|---|---|
+| 設計 | [semantic-correspondence validation integration](https://github.com/mumei-lang/mumei/blob/develop/docs/analysis/2026-12-24-semantic-correspondence-validation-integration.md) | mumei#2510 |
+| Slice 1 | Core の canonical correspondence exporter | mumei#2511 |
+| Slice 2 | 独立 validator `semantic-correspondence-recheck` | mumei-agent#1770 |
+| Slice 3 | two-stage cvc5 CPC pilot | mumei-agent#1771 |
+| Slice 4（agent） | composite consumer gate `external-evidence-composite-gate` | mumei-agent#1772 |
+| Slice 4（demo） | 有効な chain 1 件と負例 15 件の matrix | この文書と同じ変更 |
+| Core authority 設計 | [external proof acceptance authority](https://github.com/mumei-lang/mumei/blob/develop/docs/analysis/2026-12-24-core-external-proof-acceptance-authority.md)（実装なし） | mumei#2520 |
+
+pilot の前提となる feasibility lane は mumei-agent#1769。
+
+## Demo の負例 matrix
+
+```bash
+make demo-external-verifier-controls
+```
+
+定義は [`matrix.json`](../../demos/external_verifier_composite/matrix.json)。
+
+| 要求された負例 | case |
+|---|---|
+| 正例 | `valid-chain` |
+| source の変更 | `mutated-source` |
+| 弱めた solver input | `weakened-solver-input`, `weakened-input-used-consistently` |
+| proof artifact の改ざん | `tampered-proof-artifact` |
+| digest / witness の不一致 | `proof-witness-digest-mismatch`, `report-witness-digest-mismatch`, `report-witness-missing`, `forged-validation-report` |
+| correspondence status の格下げ | `downgraded-correspondence-status`, `requirement-also-allows-assumed` |
+| member の欠落・追加 | `self-report-without-validation-report`, `missing-proof-artifact`, `extra-package-member` |
+| consumer 側の拒否 | `core-rejects-other-subject`, `unpinned-validator` |
+| 非昇格の境界 | `valid-chain` の report が `proof_grade` などを未検査と示すことを test で確認 |
+
+CI の範囲には限りがある。CI は記録済みの cvc5 1.5.0 proof を再生し、checker には
+記録済み proof の bytes だけを受け付ける stand-in を使う。**CI は proof を検査せず、
+cvc5 も Ethos も実行しない。** validator、gate、Core の Evidence 受理は実物を使う。
+実 Ethos での実行は手元で 1 回行い、結果を
+[`recorded-ethos-controls.json`](../../demos/external_verifier_composite/recorded-ethos-controls.json)
+に記録した（全 16 case が matrix と一致。solver はこの実行でも記録の再生）。
+
+```bash
+python3 scripts/run_external_verifier_controls.py \
+  --ethos-bin <ethos> --cpc-signature-root <cvc5>/proofs/eo/cpc
+```
+
+## Adoption gate の充足状況
+
+| # | 条件 | 状況 |
+|---|---|---|
+| 1 | use case、profile、logic fragment、未対応範囲の明示 | profile は明示（`mumei.pure-i64-comparison-bitvector/v1`、QF_BV）。具体的な use case と需要は未定 |
+| 2 | 対応関係の検証 | この profile だけ独立再符号化で検証。validator は証明されておらず、host の TCB に残る |
+| 3 | 機械検査できる artifact と固定 checker | pilot では固定した Ethos で offline 再検査。CPC calculus と実装の健全性は未確立 |
+| 4 | identity、version、reuse / freshness の明示 | checker と signature は digest で固定。producer 署名、key registry、失効、有効期限は扱わない |
+| 5 | Core authority、certificate、Claim Book、grade との統合 | 未実装（mumei#2520 は設計のみ） |
+| 6 | 負例 | 自己申告のみ、subject 不一致、未検証の対応、artifact 欠落は拒否を確認。競合する出力の扱い、署名不正、鍵失効は未対象 |
+| 7 | 保守、license、CI 再現性、互換性、運用費の審査 | 未実施。CI は実 cvc5 / Ethos を実行しない |
+| 8 | default routing の別途 opt-in 判断 | 未実施 |
+
+## 残っている課題
+
+- `mumei evidence export-smt-correspondence` は、本体に対応しない括弧がある入力
+  （例: `body: (;`）で停止しないことがある。Core 側の修正が必要。
+- validator には明示的な時間・メモリ上限がなく、入力サイズ、token 数、深さの上限だけがある。
+- composite gate には Core と checker の timeout 以外の全体時間制限がない。
+- 対象は単一の比較式 profile だけで、他の構文や検証器には何も言えない。
+
+## 推奨する判断基準
+
+採用審査（Core の非昇格候補より先の段階）を始めるのは、次がすべて揃ったときとする。
+
+1. Z3 / Lean では満たせない具体的な use case と consumer がある。
+2. 上の Core exporter の停止が修正されている。
+3. 実 cvc5 と固定 Ethos を使う再現可能な CI lane がある。
+4. license、配布条件、保守担当、version 更新と失効の手順が審査されている。
+5. profile 内の生成入力で、validator と exporter の不一致（false acceptance）が 0 件で、
+   その測定が raw artifact の digest pin とともに記録されている。
+6. Core slice 2（非昇格候補）を入れても、verdict、certificate、trust 判定、cache、grade が
+   変わらないことを test で示せる。
+
+次の場合は pilot の終了を検討する: 需要がないまま、validator と exporter の追随コストが
+続く。default route は、採用後も別の opt-in 判断とする。
+
+## Raw artifact digest pins (sha256)
+
+| artifact | sha256 |
+|---|---|
+| `demos/external_verifier_composite/recorded-ethos-controls.json` | `7f526accc86142ca27f8bc2e0973fa62acc66d522421cd576422dfeac09c8f8e` |
+| `demos/external_verifier_composite/matrix.json` | `ad0772a9a9b5ceb62cee708c6749cb85db95d38922d5a1032c90759f6c99e006` |
+| `demos/external_verifier_composite/recorded/correspondence-manifest.json` | `85893f0fa1588754e78b2ff843fc81634333abad8f9d40b7a4ca202bee73cdf8` |
+| `demos/external_verifier_composite/recorded/cvc5-1.5.0-proof.cpc` | `0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a` |
+| `demos/external_verifier_composite/recorded/semantic-contract.json` | `e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5` |
+| `demos/external_verifier_composite/recorded/solver-input.smt2` | `3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506` |
+| `demos/external_verifier_composite/recorded/source.mm` | `4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903` |
+
+記録時の tool（repo には含めない）: cvc5 1.5.0 binary
+`f8ddc08a292b0d21ff0ec68371c742c14abe09df3a118ba913ec7e47459b602c`、Ethos `74756fb0` の local build
+`e85f10de9a582b577080a2c54c2549f2d00542e56f74976f5d6ab1ba546a72f7`。
+repo の版: mumei `e29c94fa`、mumei-agent `44cd25fa`。

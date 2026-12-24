@@ -472,6 +472,10 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/run_verified_kernel_benchmarks.py": [
             "--fixture", "--live", "--check", "--output", "--sha256", "--mumei-bin", "--llc-bin", "--cc-bin",
         ],
+        "scripts/run_external_verifier_controls.py": [
+            "--mumei-agent-repo", "--mumei-agent-python", "--mumei-bin",
+            "--ethos-bin", "--cpc-signature-root", "--json",
+        ],
     }
     for script_path, parser in capture_parsers():
         option_strings = [

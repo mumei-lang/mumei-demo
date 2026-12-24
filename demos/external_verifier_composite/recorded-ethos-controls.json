@@ -1,0 +1,1005 @@
+{
+  "cases": [
+    {
+      "id": "valid-chain",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [],
+        "outcome": "established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "validated_by_validation_method",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "mutated-source",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": false,
+          "core_accepted": true,
+          "correspondence_revalidated": false,
+          "evidence_binding_valid": false,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": true,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "246fac2492601c0f214f61d86390cd87814a5e88f70ccf4cf67ad3f137ca01be",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "correspondence_not_validated",
+          "validation_report_mismatch",
+          "byte_chain_mismatch",
+          "evidence_binding_mismatch",
+          "witness_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "weakened-solver-input",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": false,
+          "core_accepted": true,
+          "correspondence_revalidated": false,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": true,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "f0d4528b1ac6d707bce32235b56f792ab2b1deaf417b0c273dc126c650027f41",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "correspondence_not_validated",
+          "validation_report_mismatch",
+          "byte_chain_mismatch",
+          "witness_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "weakened-input-used-consistently",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [
+          "checker_nonzero_exit",
+          "checker_output_mismatch",
+          "checker_stderr_nonempty"
+        ],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": false,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": false,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": true,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "a3e3aceffe880513c3662ca963323d2ce4962974da4592558985b5d562cc868e",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "f0d4528b1ac6d707bce32235b56f792ab2b1deaf417b0c273dc126c650027f41",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "f4c669827c167f59976acb4e4b1a608e3aed596b198f11ff1f352523498c514f"
+        },
+        "failure_reasons": [
+          "correspondence_not_validated",
+          "validation_report_mismatch",
+          "artifact_not_rechecked",
+          "witness_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "tampered-proof-artifact",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [
+          "checker_nonzero_exit",
+          "checker_output_mismatch",
+          "checker_stderr_nonempty"
+        ],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": false,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "5c21879289709381b2cf68795fd998d40f82f69e8a9550829c64d1a00d3dfd5a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "63b91c700283433c756d989ec3fca8c08f07ffaa8b1965eb9f9293d4bcace712",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "artifact_not_rechecked"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "proof-witness-digest-mismatch",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [
+          "witness_digest_mismatch"
+        ],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": false,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "16e8fcbbbb4288ca0c5fd86d92a607b15d693ad5ab34791c9c55e34d581ff39e",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "artifact_not_rechecked",
+          "witness_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "report-witness-digest-mismatch",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "60ff63712c15615c548acca29fd9ab3a60af724002a6629e582c6c8f41bc4de8",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "witness_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "report-witness-missing",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [
+          "witness_shape_invalid"
+        ],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": false,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "cbc533920a9ce0b60114135d087d4a48834e8090394e4c85c852f514ab285cc1",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "artifact_not_rechecked",
+          "witness_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "forged-validation-report",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": true,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "e3e16b8f218dc842181d01ce2d66724ba793ed18bdb370e691e186286a6da232"
+        },
+        "failure_reasons": [
+          "validation_report_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "downgraded-correspondence-status",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": false,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": false,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "de4729a503f981148bedcd9839ca1be579c251a3b3f1ed76aad794e259c29511",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "evidence_correspondence_mismatch",
+          "core_not_accepted"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "self-report-without-validation-report",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": false,
+          "artifact_rechecked": false,
+          "byte_chain_valid": false,
+          "core_accepted": false,
+          "correspondence_revalidated": false,
+          "evidence_binding_valid": false,
+          "evidence_correspondence_valid": false,
+          "package_members_valid": false,
+          "provenance_pinned": false,
+          "requirement_opts_into_validated": false,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": false,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": null,
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": null,
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": null,
+          "solver_input": null,
+          "source": null,
+          "validation_report": null
+        },
+        "failure_reasons": [
+          "invalid_package_member"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "missing-proof-artifact",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": false,
+          "artifact_rechecked": false,
+          "byte_chain_valid": false,
+          "core_accepted": false,
+          "correspondence_revalidated": false,
+          "evidence_binding_valid": false,
+          "evidence_correspondence_valid": false,
+          "package_members_valid": false,
+          "provenance_pinned": false,
+          "requirement_opts_into_validated": false,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": false,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": null,
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": null,
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": null,
+          "solver_input": null,
+          "source": null,
+          "validation_report": null
+        },
+        "failure_reasons": [
+          "invalid_package_member"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "extra-package-member",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": false,
+          "artifact_rechecked": false,
+          "byte_chain_valid": false,
+          "core_accepted": false,
+          "correspondence_revalidated": false,
+          "evidence_binding_valid": false,
+          "evidence_correspondence_valid": false,
+          "package_members_valid": false,
+          "provenance_pinned": false,
+          "requirement_opts_into_validated": false,
+          "validation_report_reproduced": false,
+          "validator_identity_pinned": false,
+          "witnesses_valid": false
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": null,
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": null,
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": null,
+          "solver_input": null,
+          "source": null,
+          "validation_report": null
+        },
+        "failure_reasons": [
+          "invalid_package_member"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "requirement-also-allows-assumed",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": false,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "cd7fba30fe2b74794aa98611544bce7a228c07fc2fb5325930dfa089f7c5ebe2",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "requirement_not_opted_in"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "core-rejects-other-subject",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": false,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": true,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "e7deb63b60792a1cf47b2f5d1df03faf710a3943d888f9e6a157740a40760a4e",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "6bee906d8ad1d22ef10ea418e0b0a851c13cef5b7efe8566eab3222a3554ced8",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "core_not_accepted"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    },
+    {
+      "id": "unpinned-validator",
+      "matched": true,
+      "report": {
+        "artifact_recheck_failure_reasons": [],
+        "checks": {
+          "acceptance_record_consistent": true,
+          "artifact_rechecked": true,
+          "byte_chain_valid": true,
+          "core_accepted": true,
+          "correspondence_revalidated": true,
+          "evidence_binding_valid": true,
+          "evidence_correspondence_valid": true,
+          "package_members_valid": true,
+          "provenance_pinned": true,
+          "requirement_opts_into_validated": true,
+          "validation_report_reproduced": true,
+          "validator_identity_pinned": false,
+          "witnesses_valid": true
+        },
+        "checks_not_performed": [
+          "semantic_correspondence",
+          "claim_truth",
+          "producer_authenticity",
+          "freshness",
+          "proof_grade",
+          "core_foreign_proof_check",
+          "core_acceptance_authority",
+          "cpc_calculus_soundness",
+          "compiler_encoder_correctness_proof",
+          "validator_implementation_correctness",
+          "validator_runtime_library_pinning",
+          "organizational_validator_independence",
+          "organizational_checker_independence",
+          "checker_runtime_library_pinning",
+          "full_mumei_language_semantics",
+          "llvm_ir_object_machine_semantics"
+        ],
+        "core_role": "evidence_representation_acceptance_only",
+        "digests": {
+          "artifact": "0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a",
+          "artifact_policy": "c949b28abc9a2bb8fe0fab5147aeae3afe1f0a0eabe09f03d1c0b512d2710550",
+          "composite_policy": "44dc7fe4f9e625f1c345b32a20688cab5b25e8d6e68525c168138067817e8023",
+          "evidence": "4ca5f0f9056d6940a104e28df9eff373c32f2087105a1395438e134303d388f8",
+          "requirement": "5081034310b40aef6ec4821385669b82f8019e19f6efb976d44189e6695b6317",
+          "semantic_contract": "e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5",
+          "solver_input": "3a30bf8c382acd9b449ceaf47f8a6dc594400c175d2dc0d3bea529c7a4278506",
+          "source": "4b8c471ce8b63ca7454a26b8e5aed42a2effe0b71569bf8517422b60c61c6903",
+          "validation_report": "9356f8503073f4fc2297984f0bf16a85f77cf6bba768b3b0e5171a1fbadfd21a"
+        },
+        "failure_reasons": [
+          "validator_identity_mismatch"
+        ],
+        "outcome": "not_established",
+        "schema_version": "mumei.semantic-correspondence-composite-report/v1",
+        "semantic_correspondence": {
+          "status": "not_established",
+          "validation_method": "independent-structural-reencoding/v1"
+        }
+      }
+    }
+  ],
+  "checker": "ethos",
+  "matched": true,
+  "solver": "recorded-replay"
+}

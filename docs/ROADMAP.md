@@ -1,5 +1,13 @@
 # mumei-demo Roadmap
 
+## External verifier pilot (cvc5 CPC + Ethos)
+
+Feasibility pilot, not adopted. The
+[adoption review](analysis/2026-12-24-external-verifier-adoption-review.md)
+records the composite consumer gate controls
+(`make demo-external-verifier-controls`), the open adoption gates and the
+recommended decision criteria.
+
 ## Verification-Native assurance regression program
 
 Follow the [canonical implementation order](https://github.com/mumei-lang/mumei/blob/develop/docs/CROSS_PROJECT_ROADMAP.md#verification-native-program-ordered-implementation)
