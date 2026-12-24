@@ -69,6 +69,26 @@ def test_runner_rejects_a_checker_without_signatures():
         controls.parse_args(["--ethos-bin", "ethos"])
 
 
+def test_runner_reads_repos_env_before_the_environment(monkeypatch, tmp_path):
+    names = ("MUMEI_AGENT_REPO", "MUMEI_AGENT_PYTHON", "MUMEI_BIN")
+    for name in names:
+        monkeypatch.setenv(name, str(tmp_path / "environment" / name))
+    monkeypatch.setattr(controls, "ROOT", tmp_path)
+    configured = {name: tmp_path / "base" / name for name in names}
+    (tmp_path / "repos.env").write_text(
+        "".join(f"{name}={path}\n" for name, path in configured.items()),
+        encoding="utf-8",
+    )
+
+    args = controls.parse_args([])
+
+    assert args.mumei_agent_repo == configured["MUMEI_AGENT_REPO"]
+    assert args.mumei_agent_python == configured["MUMEI_AGENT_PYTHON"]
+    assert args.mumei_bin == configured["MUMEI_BIN"]
+    override = tmp_path / "flag"
+    assert controls.parse_args(["--mumei-bin", str(override)]).mumei_bin == override
+
+
 @pytest.fixture(scope="module")
 def summary():
     args = controls.parse_args([])

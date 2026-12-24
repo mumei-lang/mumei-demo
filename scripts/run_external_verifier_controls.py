@@ -23,7 +23,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-DEMO = Path(__file__).resolve().parents[1] / "demos" / "external_verifier_composite"
+ROOT = Path(__file__).resolve().parents[1]
+DEMO = ROOT / "demos" / "external_verifier_composite"
 RECORDED = DEMO / "recorded"
 PROOF = RECORDED / "cvc5-1.5.0-proof.cpc"
 MATRIX = DEMO / "matrix.json"
@@ -468,22 +469,35 @@ def run_matrix(args: argparse.Namespace) -> dict:
         }
 
 
+def load_repos_env(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if not path.exists():
+        return values
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--mumei-agent-repo",
         type=Path,
-        help="Default: MUMEI_AGENT_REPO, then the sibling checkout.",
+        help="Default: MUMEI_AGENT_REPO (repos.env, then environment), then the sibling checkout.",
     )
     parser.add_argument(
         "--mumei-agent-python",
         type=Path,
-        help="Default: MUMEI_AGENT_PYTHON, then the agent .venv, then this Python.",
+        help="Default: MUMEI_AGENT_PYTHON (repos.env, then environment), then the agent .venv, then this Python.",
     )
     parser.add_argument(
         "--mumei-bin",
         type=Path,
-        help="Default: MUMEI_BIN, then the release or debug build under MUMEI_REPO.",
+        help="Default: MUMEI_BIN (repos.env, then environment), then the release or debug build under MUMEI_REPO.",
     )
     parser.add_argument(
         "--ethos-bin", type=Path, help="Real Ethos; omit for the stand-in checker."
@@ -500,23 +514,33 @@ def parse_args(argv=None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if (args.ethos_bin is None) != (args.cpc_signature_root is None):
         parser.error("--ethos-bin and --cpc-signature-root go together")
-    root = Path(__file__).resolve().parents[1]
+    repos = load_repos_env(ROOT / "repos.env")
     if args.mumei_agent_repo is None:
         args.mumei_agent_repo = Path(
-            os.environ.get("MUMEI_AGENT_REPO") or root.parent / "mumei-agent"
+            repos.get("MUMEI_AGENT_REPO")
+            or os.environ.get("MUMEI_AGENT_REPO")
+            or ROOT.parent / "mumei-agent"
         )
     if args.mumei_bin is None:
-        mumei = Path(os.environ.get("MUMEI_REPO") or root.parent / "mumei")
+        mumei = Path(
+            repos.get("MUMEI_REPO")
+            or os.environ.get("MUMEI_REPO")
+            or ROOT.parent / "mumei"
+        )
         target = mumei / "target"
         build = target / "release" / "mumei"
         if not build.is_file():
             build = target / "debug" / "mumei"
-        args.mumei_bin = Path(os.environ.get("MUMEI_BIN") or build)
+        args.mumei_bin = Path(
+            repos.get("MUMEI_BIN") or os.environ.get("MUMEI_BIN") or build
+        )
     if args.mumei_agent_python is None:
         venv = args.mumei_agent_repo / ".venv" / "bin" / "python"
         fallback = venv if venv.is_file() else Path(sys.executable)
         args.mumei_agent_python = Path(
-            os.environ.get("MUMEI_AGENT_PYTHON") or fallback
+            repos.get("MUMEI_AGENT_PYTHON")
+            or os.environ.get("MUMEI_AGENT_PYTHON")
+            or fallback
         )
     for name in ("mumei_agent_repo", "mumei_bin", "ethos_bin", "cpc_signature_root"):
         value = getattr(args, name)
