@@ -11,6 +11,7 @@ Generated from the Makefile, argparse definitions, and environment registry.
 | `demo` | Run the default scenario set and regenerate summary reports. |
 | `help` | List Make targets and their descriptions. |
 | `demo-ownership` | Run ownership-transfer verification. |
+| `demo-external-verifier-controls` | Run external verifier composite gate controls (no authority promotion). |
 | `demo-settlement` | Run real-time settlement verification. |
 | `demo-regtech` | Run RegTech compliance verification. |
 | `demo-nl` | Natural-language spec -> verified code (fixture mode unless CI_FIXTURE_MODE=0). |
@@ -258,6 +259,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_io_behavioral_refinement.py` | 3 | Check a finite observable refinement of an in-memory serial line reader. |
 | `scripts/run_runtime_scheduler_mutation.py` | 2 | Run and display deterministic runtime scheduler & mutation test results (#2071). Compiles `runtime/mumei_runtime.c` with `-DMUMEI_RUNTIME_TEST_HOOKS` against `tests/fixtures/runtime_scheduler_harness.c` from the sibling `mumei` repo, executes representative baseline schedules and predefined fault fixtures in isolated subprocesses under a finite wall-clock protection budget, and writes a `mumei.runtime-scheduler-report/v1` JSON report. |
 | `scripts/run_verified_kernel_benchmarks.py` | 8 | Produce or independently recheck the bounded i64 kernel benchmark series. |
+| `scripts/run_external_verifier_controls.py` | 6 | Run mumei-agent's composite consumer gate over a valid chain and broken ones. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/unified_reviewer_ux.py`
@@ -1684,6 +1686,19 @@ Produce or independently recheck the bounded i64 kernel benchmark series.
 | `--llc-bin` | `<LLC_BIN>` | no | `llc-17` | LLVM code generator; live only (default: llc-17). |
 | `--cc-bin` | `<CC_BIN>` | no | `cc` | POSIX C compiler/linker; live only (default: cc). |
 
+### `scripts/run_external_verifier_controls.py`
+
+Run mumei-agent's composite consumer gate over a valid chain and broken ones.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | Default: MUMEI_AGENT_REPO (repos.env, then environment), then the sibling checkout. |
+| `--mumei-agent-python` | `<MUMEI_AGENT_PYTHON>` | no | — | Default: MUMEI_AGENT_PYTHON (repos.env, then environment), then the agent .venv, then this Python. |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | Default: MUMEI_BIN (repos.env, then environment), then the release or debug build under MUMEI_REPO. |
+| `--ethos-bin` | `<ETHOS_BIN>` | no | — | Real Ethos; omit for the stand-in checker. |
+| `--cpc-signature-root` | `<CPC_SIGNATURE_ROOT>` | no | — | Required with --ethos-bin. |
+| `--json` | — | no | `false` | Print full reports. |
+
 ### `dashboard/cli_report.py`
 
 Render a Mumei verification report.
@@ -1703,6 +1718,7 @@ Render a Mumei verification report.
 | `MUMEI_LEAN_REPO` | `../mumei-lean` sibling checkout | Read from repos.env, then the process environment; otherwise resolves the sibling checkout. |
 | `MUMEI_BIN` | release binary, otherwise debug binary under MUMEI_REPO | Read from repos.env, then the process environment; direct audit options can override it. |
 | `REQLINKED_REPRODUCE` | opt-in flag enabling the slow solver re-execution reproduction test | Set to 1 in the integration workflow so committed requirement-linked validation artifacts are re-derived byte-exactly in CI. |
+| `MUMEI_DEMO_REQUIRE_EXTERNAL_VERIFIER` | unset; the external verifier controls are skipped when their tools are missing | Set to 1 in the integration workflow so a missing Mumei binary or agent gate fails instead of skipping. |
 | `MUMEI_AGENT_PYTHON` | agent .venv/bin/python, otherwise python on PATH or the current interpreter | Read from repos.env, then the process environment, before choosing an available Python. |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint for `scripts/run_llm_only.py` and the LLM arms of `scripts/run_contract_bench.py` (same name as mumei-agent). |
 | `LLM_MODEL` | `gpt-4o` | Model reviewed by `scripts/run_llm_only.py`; names the `llm_only/<model>.json` records that `scripts/compare_arms.py` reads. |

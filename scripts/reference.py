@@ -144,6 +144,7 @@ CLI_SCRIPTS = (
     ("scripts/run_io_behavioral_refinement.py", "run_io_behavioral_refinement"),
     ("scripts/run_runtime_scheduler_mutation.py", "run_runtime_scheduler_mutation"),
     ("scripts/run_verified_kernel_benchmarks.py", "run_verified_kernel_benchmarks"),
+    ("scripts/run_external_verifier_controls.py", "run_external_verifier_controls"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (
@@ -176,6 +177,11 @@ ENVIRONMENT_VARIABLES = (
         "REQLINKED_REPRODUCE",
         "opt-in flag enabling the slow solver re-execution reproduction test",
         "Set to 1 in the integration workflow so committed requirement-linked validation artifacts are re-derived byte-exactly in CI.",
+    ),
+    (
+        "MUMEI_DEMO_REQUIRE_EXTERNAL_VERIFIER",
+        "unset; the external verifier controls are skipped when their tools are missing",
+        "Set to 1 in the integration workflow so a missing Mumei binary or agent gate fails instead of skipping.",
     ),
     (
         "MUMEI_AGENT_PYTHON",

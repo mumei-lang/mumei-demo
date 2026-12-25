@@ -13,7 +13,7 @@ NO_MM_AUDIT_LANGUAGES := python rust typescript go
 MUMEI_REPO ?= ../mumei
 MUMEI_AGENT_REPO ?= ../mumei-agent
 
-.PHONY: demo demo-ownership demo-settlement demo-regtech demo-nl demo-no-mm demo-no-mm-multilang demo-spec-code demo-mumei-develop-audit demo-smart-contract demo-blockchain demo-medical demo-aviation demo-merkle demo-defi demo-arklib demo-charter demo-negative-controls demo-test-observation demo-self-correction demo-human-review demo-all demo-ci report setup help \
+.PHONY: demo demo-ownership demo-external-verifier-controls demo-settlement demo-regtech demo-nl demo-no-mm demo-no-mm-multilang demo-spec-code demo-mumei-develop-audit demo-smart-contract demo-blockchain demo-medical demo-aviation demo-merkle demo-defi demo-arklib demo-charter demo-negative-controls demo-test-observation demo-self-correction demo-human-review demo-all demo-ci report setup help \
 	demo-scale demo-medical-scale demo-settlement-scale demo-regtech-scale demo-defi-scale demo-ownership-scale \
 	demo-go-summaries demo-ts-summaries demo-rust-summaries demo-sol-summaries demo-rust-bindings demo-sol-bindings demo-ts-bindings demo-audit-summaries \
 	demo-translation-validation demo-io-behavioral-refinement demo-runtime-scheduler-mutation
@@ -35,6 +35,9 @@ help: ## List Make targets and their descriptions.
 
 demo-ownership: ## Run ownership-transfer verification.
 	@./scripts/run_scenario.sh ownership_transfer
+
+demo-external-verifier-controls: ## Run external verifier composite gate controls (no authority promotion).
+	@python3 scripts/run_external_verifier_controls.py
 
 demo-settlement: ## Run real-time settlement verification.
 	@./scripts/run_scenario.sh rtgs_settlement
