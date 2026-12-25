@@ -16,6 +16,22 @@
     {"id": "extra-package-member", "outcome": "not_established", "failure_reasons": ["invalid_package_member"]},
     {"id": "requirement-also-allows-assumed", "outcome": "not_established", "failure_reasons": ["requirement_not_opted_in"]},
     {"id": "core-rejects-other-subject", "outcome": "not_established", "failure_reasons": ["core_not_accepted"]},
-    {"id": "unpinned-validator", "outcome": "not_established", "failure_reasons": ["validator_identity_mismatch"]}
+    {"id": "unpinned-validator", "outcome": "not_established", "failure_reasons": ["validator_identity_mismatch"]},
+    {"id": "incomplete-artifact-capture", "outcome": "not_established", "failure_reasons": ["artifact_not_rechecked"]},
+    {"id": "truncated-proof-artifact", "outcome": "not_established", "failure_reasons": ["artifact_not_rechecked"]},
+    {"id": "empty-proof-artifact", "outcome": "not_established", "failure_reasons": ["artifact_not_rechecked"]},
+    {"id": "conflicting-evidence-result", "outcome": "not_established", "failure_reasons": ["evidence_binding_mismatch", "core_not_accepted"]},
+    {"id": "conflicting-acceptance-record", "outcome": "not_established", "failure_reasons": ["acceptance_record_mismatch"]},
+    {"id": "conflicting-acceptance-evidence", "outcome": "not_established", "failure_reasons": ["acceptance_record_mismatch"]},
+    {"id": "requirement-obligation-mismatch", "outcome": "not_established", "failure_reasons": ["core_not_accepted"]},
+    {"id": "evidence-obligation-mismatch", "outcome": "not_established", "failure_reasons": ["evidence_binding_mismatch", "core_not_accepted"]},
+    {"id": "unsupported-correspondence-status", "outcome": "not_established", "failure_reasons": ["evidence_correspondence_mismatch", "core_not_accepted"]},
+    {"id": "unsupported-source-construct", "outcome": "not_established", "failure_reasons": ["correspondence_not_validated", "validation_report_mismatch", "witness_mismatch"]},
+    {"id": "requirement-allows-unsupported", "outcome": "not_established", "failure_reasons": ["requirement_not_opted_in", "core_not_accepted"]},
+    {"id": "stale-tool-version", "outcome": "not_established", "failure_reasons": ["provenance_mismatch"]},
+    {"id": "stale-adapter-version", "outcome": "not_established", "failure_reasons": ["provenance_mismatch"]},
+    {"id": "stale-checker-pin", "outcome": "not_established", "failure_reasons": ["artifact_not_rechecked"]},
+    {"id": "stale-signature-pin", "outcome": "not_established", "failure_reasons": ["artifact_not_rechecked"]},
+    {"id": "missing-producer-authenticity-exclusion", "outcome": "not_established", "failure_reasons": ["evidence_correspondence_mismatch"]}
   ]
 }
