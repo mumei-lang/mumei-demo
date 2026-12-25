@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -88,3 +89,17 @@ def test_command_gets_only_deterministic_child_environment(tmp_path, monkeypatch
     process = bench.run_command(["/nonexistent/lane-d-test"], tmp_path, env, tmp_path)
     assert process["process_status"] == "startup_failed"
     assert process["exit_code"] is None
+
+
+@pytest.mark.parametrize("launcher", [".venv/bin/mumei-agent", "target/debug/mumei"])
+def test_tool_revision_does_not_use_demo_git_commit(monkeypatch, launcher):
+    head = "a" * 40
+    path = (bench.ROOT / launcher).parent
+
+    def git_revision(command, **kwargs):
+        assert command == ["git", "-C", str(path), "rev-parse", "--show-toplevel", "HEAD"]
+        return subprocess.CompletedProcess(command, 0, f"{bench.ROOT}\n{head}\n")
+
+    monkeypatch.setattr(bench.subprocess, "run", git_revision)
+    assert bench.revision(path) == head
+    assert bench.revision(path, excluded_root=bench.ROOT) is None

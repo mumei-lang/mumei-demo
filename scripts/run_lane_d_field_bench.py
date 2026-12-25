@@ -41,10 +41,15 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def revision(path: Path) -> str | None:
-    proc = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"],
+def revision(path: Path, *, excluded_root: Path | None = None) -> str | None:
+    proc = subprocess.run(["git", "-C", str(path), "rev-parse", "--show-toplevel", "HEAD"],
                           capture_output=True, text=True, check=False)
-    return proc.stdout.strip() if proc.returncode == 0 else None
+    if proc.returncode != 0:
+        return None
+    top_level, head = proc.stdout.splitlines()
+    if excluded_root is not None and Path(top_level).resolve() == excluded_root.resolve():
+        return None
+    return head
 
 
 def child_environment(work: Path, mumei_bin: Path) -> dict[str, str]:
@@ -318,8 +323,8 @@ def main(argv: list[str] | None = None) -> int:
     manifest = corpus / "manifest.json"
     metadata = {
         "demo_head": revision(ROOT),
-        "mumei_head": revision(mumei_bin.parent),
-        "mumei_agent_head": revision(agent_bin.parent),
+        "mumei_head": revision(mumei_bin.parent, excluded_root=ROOT),
+        "mumei_agent_head": revision(agent_bin.parent, excluded_root=ROOT),
         "mumei_binary_sha256": digest(mumei_bin),
         "mumei_agent_entrypoint_sha256": digest(agent_bin),
         "runner_sha256": digest(Path(__file__)),
