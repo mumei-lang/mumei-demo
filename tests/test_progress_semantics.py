@@ -39,15 +39,10 @@ PROGRESS_SEMANTICS_MATRIX = {
         fixture="positive_progress",
         flags=("--verifier-resource-limit", "1"),
     ),
-    "immediate_abort": Control(0, "passed"),
+    "immediate_abort": Control(1, "vacuous", "unconditional_noreturn_ffi_call"),
 }
 
 NOT_DISTINGUISHED_CLASSIFICATIONS = {
-    "immediate_abort": {
-        "classification": "not_distinguished",
-        "assurance_field": "panic_abort",
-        "status": "outside_model",
-    },
     "runtime_resource_exhaustion": {
         "classification": "not_distinguished",
         "assurance_field": "resource_exhaustion",
@@ -138,9 +133,10 @@ def test_progress_semantics(case: str, mumei_bin: Path, tmp_path: Path) -> None:
 
     assert not is_useful_progress(report, assurance), assurance
     if case == "immediate_abort":
-        assert assurance["success_witness"]["status"] == "exists", assurance
+        assert assurance["panic_abort"]["status"] == "allowed", assurance
+        assert assurance["success_witness"]["status"] == "not_checked", assurance
         assert assurance["termination"]["status"] == "not_claimed", assurance
-        assert [cover["status"] for cover in assurance["covers"]] == ["reached"], assurance
+        assert [cover["status"] for cover in assurance["covers"]] == ["not_checked"], assurance
         return
 
     assert process.returncode != 0 and report["outcome_class"] != "passed", report
