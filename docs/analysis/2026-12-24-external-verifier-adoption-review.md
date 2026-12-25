@@ -55,11 +55,34 @@ make demo-external-verifier-controls
 CI の範囲には限りがある。CI は記録済みの cvc5 1.5.0 proof を再生し、checker には
 記録済み proof の bytes だけを受け付ける stand-in を使う。**CI は proof を検査せず、
 cvc5 も Ethos も実行しない。** validator、gate、Core の Evidence 受理は実物を使う。
-実 Ethos での実行は当初 16 case について手元で 1 回行い、結果を
+実 Ethos を指定して全 32 case（当初 16 case + mumei-demo#981 の追加 16 case）を
+再実行し、32/32 case が matrix と一致した。結果は
 [`recorded-ethos-controls.json`](../../demos/external_verifier_composite/recorded-ethos-controls.json)
-に記録した（当初 16 case すべてが matrix と一致。solver はこの実行でも記録の再生）。
-Gate #6 拡張で追加した 16 case は stand-in checker + 実 validator / gate / Core で
-CI 検証しており、実 Ethos での再記録は未実施。
+に記録した。runner 内の solver は `recorded-replay`。別途、実 cvc5 1.5.0 で
+`solver-input.smt2` を実行し、その出力が `recorded/cvc5-1.5.0-proof.cpc` と
+バイト単位で一致することを確認した（SHA-256:
+`0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a`）。
+checker の上限はメモリ 256 MiB、タイムアウト 30,000 ms。
+
+mumei-demo#981 の追加 16 case のうち、次の 11 case では Ethos が proof を受理し
+（`artifact_rechecked: true`）、composite gate は別の検査で拒否した。
+
+- `conflicting-evidence-result`, `conflicting-acceptance-record`, `conflicting-acceptance-evidence`
+- `requirement-obligation-mismatch`, `evidence-obligation-mismatch`
+- `unsupported-correspondence-status`, `unsupported-source-construct`, `requirement-allows-unsupported`
+- `stale-tool-version`, `stale-adapter-version`, `missing-producer-authenticity-exclusion`
+
+残り 5 case は Ethos の起動前に fail-closed で拒否されており
+（`artifact_rechecked: false`）、Ethos の実行結果ではない。
+
+| case | `artifact_recheck_failure_reasons` |
+|---|---|
+| `incomplete-artifact-capture` | `incomplete_artifact` |
+| `truncated-proof-artifact` | `proof_envelope_invalid` |
+| `empty-proof-artifact` | `empty_artifact`, `proof_envelope_invalid` |
+| `stale-checker-pin` | `checker_pin_mismatch` |
+| `stale-signature-pin` | `signature_pin_mismatch` |
+
 runner は渡された checker を識別できないため、記録上の `checker` は `caller-supplied`
 であり、実体は `checker_sha256` と下の build 情報で示す。consumer の validator と
 adapter の pin は producer の package ではなく mumei-agent checkout から取る。
@@ -78,7 +101,7 @@ python3 scripts/run_external_verifier_controls.py \
 | 3 | 機械検査できる artifact と固定 checker | pilot では固定した Ethos で offline 再検査。CPC calculus と実装の健全性は未確立 |
 | 4 | identity、version、reuse / freshness の明示 | checker と signature は digest で固定。producer 署名、key registry、失効、有効期限は扱わない |
 | 5 | Core authority、certificate、Claim Book、grade との統合 | 未実装（mumei#2520 は設計のみ） |
-| 6 | 負例 | demo の matrix（全 32 case）は自己申告のみ、subject / obligation pin 不一致、未検証・`unsupported` の対応と未対応構文、artifact 欠落・部分的/競合する出力、古い/未ピン留め validator・tool・adapter・checker・signature、および `no_producer_authenticity_or_freshness` 除外宣言欠落の拒否を確認。署名不正・鍵失効・失効リスト期限切れは pilot の `evidence.json` に対する Core `mumei evidence accept` 直接検査で確認済み。未対応: `external-evidence-composite-gate` 自体への producer 署名・鍵失効オプションの配線（Gate #4 と連動）および追加 16 case の実 Ethos 再記録 |
+| 6 | 負例 | demo の matrix（全 32 case）は自己申告のみ、subject / obligation pin 不一致、未検証・`unsupported` の対応と未対応構文、artifact 欠落・部分的/競合する出力、古い/未ピン留め validator・tool・adapter・checker・signature、および `no_producer_authenticity_or_freshness` 除外宣言欠落の拒否を確認。実 Ethos を指定した再実行で 32/32 case が matrix と一致（追加 16 case のうち 11 件で Ethos を実行し、5 件は起動前に拒否）。署名不正・鍵失効・失効リスト期限切れは pilot の `evidence.json` に対する Core `mumei evidence accept` 直接検査で確認済み。未対応: `external-evidence-composite-gate` 自体への producer 署名・鍵失効オプションの配線（Gate #4 と連動） |
 | 7 | 保守、license、CI 再現性、互換性、運用費の審査 | 未実施。CI は実 cvc5 / Ethos を実行しない |
 | 8 | default routing の別途 opt-in 判断 | 未実施 |
 
@@ -113,7 +136,7 @@ python3 scripts/run_external_verifier_controls.py \
 
 | artifact | sha256 |
 |---|---|
-| `demos/external_verifier_composite/recorded-ethos-controls.json` | `9c795ca03ebd425a13c40a1d86160368b524d2bf7da267979646f664b3cd7429` |
+| `demos/external_verifier_composite/recorded-ethos-controls.json` | `f5f48d6a760eb5794b18b5b45b7618cbb0ba88db5df7397ac0a515b88fc61031` |
 | `demos/external_verifier_composite/matrix.json` | `72f6a4c9bd92e48228a1f29879909f7e3836967daefd611ec0f0aaa3b9611abf` |
 | `demos/external_verifier_composite/recorded/correspondence-manifest.json` | `85893f0fa1588754e78b2ff843fc81634333abad8f9d40b7a4ca202bee73cdf8` |
 | `demos/external_verifier_composite/recorded/cvc5-1.5.0-proof.cpc` | `0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a` |
@@ -124,10 +147,13 @@ python3 scripts/run_external_verifier_controls.py \
 記録時の tool（repo には含めない）:
 
 - cvc5 1.5.0 binary: `f8ddc08a292b0d21ff0ec68371c742c14abe09df3a118ba913ec7e47459b602c`
-- Ethos の local build: `e85f10de9a582b577080a2c54c2549f2d00542e56f74976f5d6ab1ba546a72f7`。
+- CPC signature manifest（cvc5 1.5.0 の `proofs/eo/cpc`、55 files）:
+  `83fbac5fd47cd4ec6726e54d76457ece0327d42614a3294cdb3dae9b476faaf0`
+- Ethos の local Release build: `e41b9a6751137df5f424906fb9568ab9b9581c7c0045d80d47acda7fd27c0e83`。
   source は cvc5 1.5.0 の `contrib/get-ethos-checker` が指定する commit
-  `74756fb0c4a8be42e0867c4fb718c012172d5507`（binary と commit の対応は digest では
-  証明されない）
-- Core binary: `5e5a91d26b3fcb8ead4244ed67227c9eef34fb26066ac75f1a0517e907783a3b`
-  （mumei `60c71204` の local debug build）
-- mumei-agent: `44cd25fa`
+  `74756fb0c4a8be42e0867c4fb718c012172d5507`、source archive SHA-256:
+  `9ff5152284bee1a9900e1de1c896d1ea77ce191e2e2b525aa84fc3e8d665f1bd`
+  （binary と commit の対応は digest では証明されない）
+- Core binary: `ef253cd03765876bbe566edcca2d377e4c71bb87680730f754ba8220f4aaf63f`
+  （mumei checkout: `4079c2cb`、local debug binary）
+- mumei-agent: `c19c0527`
