@@ -46,6 +46,9 @@ on:
       - "scripts/gen_reference.py"
       - "docs/REFERENCE.md"
       - "tests/test_reference.py"
+      - "lane_d/**"
+      - "scripts/run_lane_d_field_bench.py"
+      - "tests/test_run_lane_d_field_bench.py"
       - "scripts/mumei_verify.py"
       - "tests/test_run_contract_bench.py"
       - "scripts/recheck_lean_dual_checks.py"
@@ -127,6 +130,8 @@ jobs:
         run: python3 scripts/run_contract_bench.py --check
       - name: Run CLI reference tests
         run: python3 -m pytest tests/test_reference.py -q
+      - name: Run practical-program benchmark tests
+        run: python3 -m pytest tests/test_run_lane_d_field_bench.py -q
       - name: Run native-replay tests
         run: python3 -m pytest tests/test_run_native_replay.py tests/test_exact_step_replay_projection.py -q
       - name: Check native-replay results (offline)

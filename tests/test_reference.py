@@ -149,6 +149,11 @@ def test_every_argparse_script_is_referenced() -> None:
     assert argparse_scripts() == {script_path for script_path, _ in CLI_SCRIPTS}
 
 
+def test_lane_d_cli_reference_lists_reproduction_arguments() -> None:
+    section = render_reference().split("### `scripts/run_lane_d_field_bench.py`", 1)[1].split("###", 1)[0]
+    assert all(flag in section for flag in ("--mumei-bin", "--mumei-agent-bin", "--output"))
+
+
 def test_environment_reads_are_documented_or_internal() -> None:
     registered = {name for name, _, _ in ENVIRONMENT_VARIABLES}
     _assert_environment_coverage(
@@ -281,6 +286,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/run_prompt_round3.py": ["--output-dir", "--mumei-bin", "--jobs", "--timeout"],
         "scripts/report_prompt_round3.py": ["--evidence-dir", "--output-dir", "--mumei-bin", "--skip-mutation"],
         "scripts/run_contract_bench.py": ["--arm", "--only", "--runs", "--contract-prompt-round", "--strict-temperature", "--jobs", "--timeout", "--mumei-bin", "--lean-bridge", "--check", "--render-only", "--fidelity-rescore", "--reverify"],
+        "scripts/run_lane_d_field_bench.py": ["--mumei-bin", "--mumei-agent-bin", "--output"],
         "scripts/contract_bench_preregistration.py": [],
         "scripts/recheck_lean_dual_checks.py": ["--timeout", "--results"],
         "scripts/run_machine_tv_bench.py": [

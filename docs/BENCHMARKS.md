@@ -1,4 +1,4 @@
-# Three benchmark lanes
+# Four benchmark lanes
 
 These lanes measure different capabilities. There is no combined score:
 proving a contract, accepting a native object, and finding a bug without a
@@ -355,6 +355,24 @@ The spec-health noise rows present in the earlier same-day measurement no
 longer appear in the recorded run. Detected count is unchanged; the
 precision and false-alarm figures supersede the wave-0/1 analysis row above
 for current reference.
+
+## Lane D — practical-program field measurement
+
+Unlike Lane C's planted defects, Lane D uses six public historical
+bug-fix pairs from date-fns, Go and CPython. The [corpus and scoring
+protocol](../lane_d/README.md) includes both in-profile numeric cases and
+four cases outside the declared profile. The first deterministic run
+(2026-12-25 UTC) reports four separate metrics:
+
+| Metric | Observed result |
+| --- | --- |
+| Real-bug detection | **0/6** pinned defects matched; **0/6** fixed variants had a false alarm about the pinned defect. One unrelated fixed audit finding remains unadjudicated. |
+| Automatic specification | Audit extracted on **12/12**, exposing 6 non-placeholder preconditions and no non-placeholder postconditions at the targets. Standalone `extract-spec` failed on **12/12** at LLM client startup; no automatic module was available for direct verification. |
+| Human editing | **2 preconditions, 2 postconditions, 0 invariants** authored across two scoped contracts; both buggy projections refuted and both fixed projections proven. Four out-of-profile cases had no edit count. |
+| Wall-clock time | **16.684019 s** audit; **8.604241 s** standalone extraction attempts; **0.390305 s** direct verification of human projections; **25.678565 s** total. |
+
+The LLM arm was not measured. See the [measurement report, raw artifact
+digest and reproduction command](analysis/2026-12-26-lane-d-practical-field.md).
 
 ## Roadmap snapshot
 
