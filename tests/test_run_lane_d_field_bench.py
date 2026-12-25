@@ -74,9 +74,14 @@ def test_direct_verification_requires_a_proven_atom(tmp_path, monkeypatch, repor
 
 
 def test_command_gets_only_deterministic_child_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/test/linux/lib")
+    monkeypatch.setenv("DYLD_LIBRARY_PATH", "/test/macos/lib")
+    monkeypatch.setenv("LLM_API_KEY", "test-placeholder")
     monkeypatch.setenv("OPENAI_API_KEY", "test-placeholder")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-placeholder")
     env = bench.child_environment(tmp_path, Path("/mumei"))
+    assert env["LD_LIBRARY_PATH"] == "/test/linux/lib"
+    assert env["DYLD_LIBRARY_PATH"] == "/test/macos/lib"
     assert env["OPENAI_API_KEY"] == env["LLM_API_KEY"] == ""
     assert "OPENROUTER_API_KEY" not in env
     assert env["PYTHON_DOTENV_DISABLED"] == "1"

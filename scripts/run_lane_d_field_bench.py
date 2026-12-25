@@ -48,7 +48,12 @@ def revision(path: Path) -> str | None:
 
 
 def child_environment(work: Path, mumei_bin: Path) -> dict[str, str]:
+    loader_paths = {
+        name: os.environ[name] for name in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
+        if name in os.environ
+    }
     return {
+        **loader_paths,
         "PATH": os.defpath,
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
