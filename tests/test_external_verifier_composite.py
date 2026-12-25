@@ -71,20 +71,51 @@ def test_matrix_covers_every_composite_gate_failure_reason():
 def test_recorded_ethos_run_agrees_with_the_matrix():
     record = controls.load_json(ETHOS_RESULT)
     cases = controls.load_json(controls.MATRIX)["cases"]
-    by_id = {case["id"]: case for case in cases}
 
     assert record["checker"] == "caller-supplied"
     assert record["solver"] == "recorded-replay"
     assert record["checker_sha256"] in ADOPTION_REVIEW.read_text(encoding="utf-8")
-    assert len(record["cases"]) == 16
-    for item in record["cases"]:
-        assert item["id"] in by_id, item["id"]
-        case = by_id[item["id"]]
+    assert record["matched"] is True
+    assert len(record["cases"]) == len(cases) == 32
+    for item, case in zip(record["cases"], cases, strict=True):
+        assert item["id"] == case["id"]
+        assert item["matched"] is True, case["id"]
         report = item["report"]
         assert report["outcome"] == case["outcome"], case["id"]
         assert sorted(report["failure_reasons"]) == controls.expected_reasons(
             case, False
         ), case["id"]
+
+
+@pytest.mark.parametrize(
+    ("case_id", "expected_subreasons"),
+    [
+        ("incomplete-artifact-capture", ["incomplete_artifact"]),
+        ("truncated-proof-artifact", ["proof_envelope_invalid"]),
+        ("empty-proof-artifact", ["empty_artifact", "proof_envelope_invalid"]),
+        ("conflicting-evidence-result", []),
+        ("conflicting-acceptance-record", []),
+        ("conflicting-acceptance-evidence", []),
+        ("requirement-obligation-mismatch", []),
+        ("evidence-obligation-mismatch", []),
+        ("unsupported-correspondence-status", []),
+        ("unsupported-source-construct", []),
+        ("requirement-allows-unsupported", []),
+        ("stale-tool-version", []),
+        ("stale-adapter-version", []),
+        ("stale-checker-pin", ["checker_pin_mismatch"]),
+        ("stale-signature-pin", ["signature_pin_mismatch"]),
+        ("missing-producer-authenticity-exclusion", []),
+    ],
+)
+def test_recorded_ethos_extension_distinguishes_pre_checker_rejections(
+    case_id, expected_subreasons
+):
+    record = controls.load_json(ETHOS_RESULT)
+    report = next(item["report"] for item in record["cases"] if item["id"] == case_id)
+
+    assert report["checks"]["artifact_rechecked"] is (not expected_subreasons)
+    assert report["artifact_recheck_failure_reasons"] == expected_subreasons
 
 
 def test_runner_exits_2_when_it_cannot_run(capsys, tmp_path):
