@@ -226,7 +226,13 @@ class Lab:
         )
         return path
 
-    def gate(self, package: Path, policy: Path, requirement: Path) -> dict:
+    def gate(
+        self,
+        package: Path,
+        policy: Path,
+        requirement: Path,
+        artifact_policy: Path | None = None,
+    ) -> dict:
         process = self._agent_python(
             "-m",
             "agent",
@@ -236,7 +242,7 @@ class Lab:
             "--policy",
             str(policy),
             "--artifact-policy",
-            str(self.artifact_policy),
+            str(artifact_policy or self.artifact_policy),
             "--requirement",
             str(requirement),
             "--core",
@@ -410,6 +416,148 @@ def unpinned_validator(package, lab):
     return {"policy": path}
 
 
+def incomplete_artifact_capture(package, lab):
+    path = package / "capture" / "capture-manifest.json"
+    manifest = load_json(path)
+    manifest["artifact"]["complete"] = False
+    write_json(path, manifest)
+
+
+def truncated_proof_artifact(package, lab):
+    artifact = (package / "capture" / "artifact.bin").read_bytes()
+    truncated = artifact[: artifact.rindex(b")")]
+    rewrite_capture(package, "artifact.bin", "artifact", truncated)
+    set_witness(package, PROOF_WITNESS, sha(truncated))
+
+
+def empty_proof_artifact(package, lab):
+    rewrite_capture(package, "artifact.bin", "artifact", b"")
+    set_witness(package, PROOF_WITNESS, sha(b""))
+
+
+def conflicting_evidence_result(package, lab):
+    rewrite_evidence(package, lambda e: e.update(result="unknown"))
+
+
+def conflicting_acceptance_record(package, lab):
+    path = package / "acceptance" / "acceptance.json"
+    record = load_json(path)
+    record["verdict"] = "rejected"
+    write_json(path, record)
+
+
+def conflicting_acceptance_evidence(package, lab):
+    evidence_path = package / "acceptance" / "evidence.json"
+    data = evidence_path.read_bytes() + b"\n"
+    evidence_path.write_bytes(data)
+    record_path = package / "acceptance" / "acceptance.json"
+    record = load_json(record_path)
+    record["evidence_fingerprint"] = sha(data)
+    write_json(record_path, record)
+
+
+def requirement_obligation_mismatch(package, lab):
+    requirement = load_json(lab.requirement)
+    requirement["obligation_id"] = f"clamp_nonnegative:postcondition:{'0' * 64}"
+    path = package.parent / "requirement.json"
+    write_json(path, requirement)
+    return {"requirement": path}
+
+
+def evidence_obligation_mismatch(package, lab):
+    rewrite_evidence(
+        package,
+        lambda e: e.update(obligation_id=f"clamp_nonnegative:postcondition:{'0' * 64}"),
+    )
+
+
+def unsupported_correspondence_status(package, lab):
+    rewrite_evidence(
+        package, lambda e: e["correspondence"].update(status="unsupported")
+    )
+
+
+def unsupported_source_construct(package, lab):
+    bundle = package / "correspondence"
+    source_path = bundle / "source.mm"
+    source = replace_once(source_path.read_bytes(), b"{ x }", b"{ x + 0 }")
+    source_path.write_bytes(source)
+    source_digest = sha(source)
+    contract_path = bundle / "semantic-contract.json"
+    contract = load_json(contract_path)
+    contract["source_sha256"] = source_digest
+    contract_bytes = write_json(contract_path, contract)
+    manifest_path = bundle / "correspondence-manifest.json"
+    manifest = load_json(manifest_path)
+    manifest["source"] = {"sha256": source_digest, "size_bytes": len(source)}
+    manifest["semantic_contract"] = {
+        "sha256": sha(contract_bytes),
+        "size_bytes": len(contract_bytes),
+    }
+    write_json(manifest_path, manifest)
+    rewrite_capture(package, "source.mm", "source", source)
+    rewrite_evidence(package, lambda e: e["subject"].update(sha256=source_digest))
+    requirement = load_json(lab.requirement)
+    requirement["subject_sha256"] = source_digest
+    req_path = package.parent / "requirement.json"
+    write_json(req_path, requirement)
+    return {"requirement": req_path}
+
+
+def requirement_allows_unsupported(package, lab):
+    requirement = load_json(lab.requirement)
+    requirement["correspondence_status"] = ["validated", "unsupported"]
+    path = package.parent / "requirement.json"
+    write_json(path, requirement)
+    return {"requirement": path}
+
+
+def stale_tool_version(package, lab):
+    policy = load_json(lab.policy)
+    policy["tool"]["version"] = "1.6.0-pinned"
+    path = package.parent / "policy.json"
+    write_json(path, policy)
+    return {"policy": path}
+
+
+def stale_adapter_version(package, lab):
+    policy = load_json(lab.policy)
+    policy["adapter"]["version"] = "999"
+    path = package.parent / "policy.json"
+    write_json(path, policy)
+    return {"policy": path}
+
+
+def stale_checker_pin(package, lab):
+    artifact_policy = load_json(lab.artifact_policy)
+    artifact_policy["checker"]["executable_sha256"] = "0" * 64
+    path = package.parent / "artifact-policy.json"
+    write_json(path, artifact_policy)
+    return {"artifact_policy": path}
+
+
+def stale_signature_pin(package, lab):
+    artifact_policy = load_json(lab.artifact_policy)
+    artifact_policy["checker"]["signature_manifest_sha256"] = "0" * 64
+    path = package.parent / "artifact-policy.json"
+    write_json(path, artifact_policy)
+    return {"artifact_policy": path}
+
+
+def missing_producer_authenticity_exclusion(package, lab):
+    def change(evidence):
+        exclusions = evidence["exclusions"]
+        if "no_producer_authenticity_or_freshness" not in exclusions:
+            raise RuntimeError("mutation target is absent")
+        evidence["exclusions"] = [
+            item
+            for item in exclusions
+            if item != "no_producer_authenticity_or_freshness"
+        ]
+
+    rewrite_evidence(package, change)
+
+
 MUTATIONS = {
     "valid-chain": lambda package, lab: None,
     "mutated-source": mutated_source,
@@ -427,6 +575,22 @@ MUTATIONS = {
     "requirement-also-allows-assumed": requirement_also_allows_assumed,
     "core-rejects-other-subject": core_rejects_other_subject,
     "unpinned-validator": unpinned_validator,
+    "incomplete-artifact-capture": incomplete_artifact_capture,
+    "truncated-proof-artifact": truncated_proof_artifact,
+    "empty-proof-artifact": empty_proof_artifact,
+    "conflicting-evidence-result": conflicting_evidence_result,
+    "conflicting-acceptance-record": conflicting_acceptance_record,
+    "conflicting-acceptance-evidence": conflicting_acceptance_evidence,
+    "requirement-obligation-mismatch": requirement_obligation_mismatch,
+    "evidence-obligation-mismatch": evidence_obligation_mismatch,
+    "unsupported-correspondence-status": unsupported_correspondence_status,
+    "unsupported-source-construct": unsupported_source_construct,
+    "requirement-allows-unsupported": requirement_allows_unsupported,
+    "stale-tool-version": stale_tool_version,
+    "stale-adapter-version": stale_adapter_version,
+    "stale-checker-pin": stale_checker_pin,
+    "stale-signature-pin": stale_signature_pin,
+    "missing-producer-authenticity-exclusion": missing_producer_authenticity_exclusion,
 }
 
 
@@ -453,6 +617,7 @@ def run_matrix(args: argparse.Namespace) -> dict:
                 package,
                 overrides.get("policy", lab.policy),
                 overrides.get("requirement", lab.requirement),
+                overrides.get("artifact_policy", lab.artifact_policy),
             )
             matched = report["outcome"] == case["outcome"] and sorted(
                 report["failure_reasons"]

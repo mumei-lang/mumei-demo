@@ -19,7 +19,7 @@
 | Slice 2 | 独立 validator `semantic-correspondence-recheck` | mumei-agent#1770 |
 | Slice 3 | two-stage cvc5 CPC pilot | mumei-agent#1771 |
 | Slice 4（agent） | composite consumer gate `external-evidence-composite-gate` | mumei-agent#1772 |
-| Slice 4（demo） | 有効な chain 1 件と負例 15 件の matrix | この文書と同じ変更 |
+| Slice 4（demo） | 有効な chain 1 件と負例 31 件（当初 15 件 + Gate #6 拡張 16 件）の matrix | mumei-demo#980 + Gate #6 拡張 |
 | Core authority 設計 | [external proof acceptance authority](https://github.com/mumei-lang/mumei/blob/develop/docs/analysis/2026-12-24-core-external-proof-acceptance-authority.md)（実装なし） | mumei#2520 |
 
 pilot の前提となる feasibility lane は mumei-agent#1769。
@@ -42,18 +42,24 @@ make demo-external-verifier-controls
 | source の変更 | `mutated-source` |
 | 弱めた solver input | `weakened-solver-input`, `weakened-input-used-consistently` |
 | proof artifact の改ざん | `tampered-proof-artifact` |
+| 部分的・競合する出力 | `incomplete-artifact-capture`, `truncated-proof-artifact`, `empty-proof-artifact`, `conflicting-evidence-result`, `conflicting-acceptance-record`, `conflicting-acceptance-evidence` |
 | digest / witness の不一致 | `proof-witness-digest-mismatch`, `report-witness-digest-mismatch`, `report-witness-missing`, `forged-validation-report` |
-| correspondence status の格下げ | `downgraded-correspondence-status`, `requirement-also-allows-assumed` |
+| correspondence status の格下げ・`unsupported` | `downgraded-correspondence-status`, `requirement-also-allows-assumed`, `unsupported-correspondence-status`, `unsupported-source-construct`, `requirement-allows-unsupported` |
 | member の欠落・追加 | `self-report-without-validation-report`, `missing-proof-artifact`, `extra-package-member` |
-| consumer 側の拒否 | `core-rejects-other-subject`, `unpinned-validator` |
+| obligation / subject 不一致 | `core-rejects-other-subject`, `requirement-obligation-mismatch`, `evidence-obligation-mismatch` |
+| 古い・未ピン留めの validator / tool / adapter / checker / signature | `unpinned-validator`, `stale-tool-version`, `stale-adapter-version`, `stale-checker-pin`, `stale-signature-pin` |
+| 署名・鮮度の除外宣言欠落 | `missing-producer-authenticity-exclusion` |
+| Core 層の署名不正・鍵失効（pilot `evidence.json` に対する直接検査） | `tests/test_external_verifier_composite.py`（改ざん署名・鍵不一致・失効鍵・期限切れ/古い revocation list） |
 | 非昇格の境界 | `valid-chain` の report が `proof_grade` などを未検査と示すことを test で確認 |
 
 CI の範囲には限りがある。CI は記録済みの cvc5 1.5.0 proof を再生し、checker には
 記録済み proof の bytes だけを受け付ける stand-in を使う。**CI は proof を検査せず、
 cvc5 も Ethos も実行しない。** validator、gate、Core の Evidence 受理は実物を使う。
-実 Ethos での実行は手元で 1 回行い、結果を
+実 Ethos での実行は当初 16 case について手元で 1 回行い、結果を
 [`recorded-ethos-controls.json`](../../demos/external_verifier_composite/recorded-ethos-controls.json)
-に記録した（全 16 case が matrix と一致。solver はこの実行でも記録の再生）。
+に記録した（当初 16 case すべてが matrix と一致。solver はこの実行でも記録の再生）。
+Gate #6 拡張で追加した 16 case は stand-in checker + 実 validator / gate / Core で
+CI 検証しており、実 Ethos での再記録は未実施。
 runner は渡された checker を識別できないため、記録上の `checker` は `caller-supplied`
 であり、実体は `checker_sha256` と下の build 情報で示す。consumer の validator と
 adapter の pin は producer の package ではなく mumei-agent checkout から取る。
@@ -72,7 +78,7 @@ python3 scripts/run_external_verifier_controls.py \
 | 3 | 機械検査できる artifact と固定 checker | pilot では固定した Ethos で offline 再検査。CPC calculus と実装の健全性は未確立 |
 | 4 | identity、version、reuse / freshness の明示 | checker と signature は digest で固定。producer 署名、key registry、失効、有効期限は扱わない |
 | 5 | Core authority、certificate、Claim Book、grade との統合 | 未実装（mumei#2520 は設計のみ） |
-| 6 | 負例 | demo の matrix は自己申告のみ、subject 不一致、未検証の対応、artifact 欠落の拒否を確認。matrix が扱わないもの: 部分的・競合する出力、obligation pin 不一致、`unsupported` の対応、古い checker / tool、署名不正、鍵失効 |
+| 6 | 負例 | demo の matrix（全 32 case）は自己申告のみ、subject / obligation pin 不一致、未検証・`unsupported` の対応と未対応構文、artifact 欠落・部分的/競合する出力、古い/未ピン留め validator・tool・adapter・checker・signature、および `no_producer_authenticity_or_freshness` 除外宣言欠落の拒否を確認。署名不正・鍵失効・失効リスト期限切れは pilot の `evidence.json` に対する Core `mumei evidence accept` 直接検査で確認済み。未対応: `external-evidence-composite-gate` 自体への producer 署名・鍵失効オプションの配線（Gate #4 と連動）および追加 16 case の実 Ethos 再記録 |
 | 7 | 保守、license、CI 再現性、互換性、運用費の審査 | 未実施。CI は実 cvc5 / Ethos を実行しない |
 | 8 | default routing の別途 opt-in 判断 | 未実施 |
 
@@ -108,7 +114,7 @@ python3 scripts/run_external_verifier_controls.py \
 | artifact | sha256 |
 |---|---|
 | `demos/external_verifier_composite/recorded-ethos-controls.json` | `9c795ca03ebd425a13c40a1d86160368b524d2bf7da267979646f664b3cd7429` |
-| `demos/external_verifier_composite/matrix.json` | `7799cc6be14b33c20c9d8cb2a4ce9f0c46a4186cf591f4f8f3415fdca8a21b32` |
+| `demos/external_verifier_composite/matrix.json` | `72f6a4c9bd92e48228a1f29879909f7e3836967daefd611ec0f0aaa3b9611abf` |
 | `demos/external_verifier_composite/recorded/correspondence-manifest.json` | `85893f0fa1588754e78b2ff843fc81634333abad8f9d40b7a4ca202bee73cdf8` |
 | `demos/external_verifier_composite/recorded/cvc5-1.5.0-proof.cpc` | `0b1558521746d357d4eea44c6da59c9f5f6823dd6e83d561060a239ba3d1666a` |
 | `demos/external_verifier_composite/recorded/semantic-contract.json` | `e41eb836f13ad61c360212531b1e6cfb0ca027ba459036f5d6a23554b8d7cbf5` |
