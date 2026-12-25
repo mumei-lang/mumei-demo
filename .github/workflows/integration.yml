@@ -172,6 +172,11 @@ jobs:
         run: |
           python3 -m pip install pytest cryptography PyYAML jsonschema
           python3 -m pytest tests/test_output_equivalence.py -q
+      - name: Check progress semantics negative controls
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: python3 -m pytest tests/test_progress_semantics.py -q
       - name: Cross-check native per-atom coverage
         working-directory: mumei-demo
         env:
