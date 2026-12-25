@@ -110,7 +110,14 @@ def test_progress_semantics(case: str, mumei_bin: Path, tmp_path: Path) -> None:
         timeout=30,
         check=False,
     )
-    report = json.loads(process.stdout)
+    try:
+        report = json.loads(process.stdout)
+    except json.JSONDecodeError as error:
+        pytest.fail(
+            f"mumei verify did not emit valid JSON (exit {process.returncode}): {error}\n"
+            f"stderr: {process.stderr.strip()}",
+            pytrace=False,
+        )
     assert process.returncode == report["exit_code"] == control.exit_code, report
     assert report["outcome_class"] == control.outcome_class, report
     if control.failure_type is not None:
