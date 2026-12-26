@@ -1,43 +1,50 @@
 # Mumei Demo
 
-> **Verification is exact but narrow. LLM review is broad but unreliable. The bottleneck in combining them is translating LLM output into formal specifications — and that is the frontier this project works on.**
+Mumei Demo runs reproducible scenarios and benchmark lanes across the Mumei verification ecosystem. It measures recorded outcomes and limitations; it does not make proof-acceptance decisions or strengthen evidence.
 
-This repository is the executable evidence pack for the Mumei verification ecosystem: reproducible scenarios and benchmarks that measure — and commit as evidence — what the tools **can and cannot** do. It is not a product demo; it is a measurement instrument, and it reports non-capability as honestly as capability. The implementation lives in [`mumei`](https://github.com/mumei-lang/mumei), [`mumei-agent`](https://github.com/mumei-lang/mumei-agent), and [`mumei-lean`](https://github.com/mumei-lang/mumei-lean).
+## Ecosystem
+
+Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the Lean kernel, and explicit acceptance rules decide; the demo measures results and never strengthens evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+
+| Repository | Role | Authority | Start here when |
+| --- | --- | --- | --- |
+| [`mumei`](https://github.com/mumei-lang/mumei) | Language, Z3 verifier, compiler, proof certificates and evidence checks | Decides: Core + Z3 and explicit acceptance rules | you write or verify `.mm` contracts |
+| [`mumei-agent`](https://github.com/mumei-lang/mumei-agent) | Audit, specification extraction, generation, repair and verifier orchestration (CLI and MCP) | Proposes: candidates and observations only | you start from existing code or a natural-language spec |
+| [`mumei-lean`](https://github.com/mumei-lang/mumei-lean) | Lean 4 backend for obligations Z3 leaves `unknown` | Decides selected obligations: Lean kernel, then Mumei acceptance | Z3 returns `unknown`, or you want a dual check |
+| **[`mumei-demo`](https://github.com/mumei-lang/mumei-demo)** | Reproducible scenarios, benchmark lanes and negative controls | Measures: never strengthens evidence | you want evidence of what works and what does not |
+
+## Trust boundary
+
+Scenario success, finite replay, benchmark scores, and LLM output are observations, not proof or approval. Only the relevant trusted checker and explicit consumer acceptance rules decide what evidence can establish.
 
 ## Quick start
 
 ```bash
-make setup && make demo
+make setup
+make demo
+CI_FIXTURE_MODE=1 make demo-ci
 ```
 
-Use `CI_FIXTURE_MODE=1 make demo-ci` for the deterministic validation path. Setup, every demo target, dashboards, optional experiments, and troubleshooting are in [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md); command and environment details are in [`docs/REFERENCE.md`](docs/REFERENCE.md). The GitHub Actions audit-evidence adoption path is in [`docs/CI_REFERENCE.md`](docs/CI_REFERENCE.md).
+## Capabilities
 
-The optional [IO behavioral refinement scenario](scenarios/io_behavioral_refinement/README.md) checks finite request/response traces and rejects observable protocol violations without claiming deductive refinement.
+### Measurement lanes
 
-The [verified kernel benchmark series](docs/analysis/2026-12-20-high-performance-verified-benchmarks.md) compares two bounded i64 Mumei kernels with naive native loops, with reproducible fixtures, pinned live timings, and consumer rechecks.
+- Lane A measures source-contract checks against buggy and fixed implementations.
+- Lane B measures source-to-machine translation validation within its declared profile.
+- Lane C measures audits of existing code, with no-LLM and opt-in LLM runs kept distinct.
+- Lane D measures whether real historical defects in public projects are found and how much specification effort they need; its corpus has six bug-fix pairs from date-fns, Go, and CPython.
+- The lanes report different claims; there is no combined score.
 
-## What the evidence says
+Latest Lane D run (2026-12-25/26 UTC): 0/6 pinned defects matched in both the deterministic and the opt-in LLM arm; two hand-written contracts separate both in-profile buggy/fixed pairs. Details: [docs/BENCHMARKS.md](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md).
 
-Three benchmark lanes measure three different claims. There is no combined score, because the claims are different — confusing them is the main way to misread this repository.
+### Scenario suite
 
-**The core tradeoff, measured on the same 171 planted defects:**
+- Runs reproducible examples for state transfer, settlement, compliance, natural-language-to-code workflows, existing-code audits, and other documented scenarios.
+- Fixture-mode CI checks scenario contracts without making benchmark or scenario outcomes into stronger proof.
 
-| Approach | Detection rate | False alarms on correct code | What a verdict is |
-|---|---:|---:|---|
-| LLM reviewing alone | 61% | 76 | an opinion — broad but unreliable |
-| mumei verifying alone | 22% | **0** | a mathematical proof — narrow but exact |
+## Committed benchmark snapshots
 
-**The central positive claim: verification itself works.** When a contract exists, the checker separates buggy from fixed code perfectly — 71/71 cases, with **zero false acceptance** (never certifying a bug as correct). A vacuity control (the same check with `ensures: false`, which must fail) passes 71/71, so the checker is not trivially passing everything.
-
-**The bottleneck is specification, not verification.** When the LLM writes the contract, false acceptance appears (4–5 cases): the contract itself is too weak to catch the defect — the verifier is sound, but garbage-in applies to specifications. When the LLM translates code into the verification language, a fidelity gate blocks 21–23 of 71 translations per run because they lose meaning. The bench exists to measure exactly this frontier.
-
-**The two approaches are complements, not competitors.** mumei and the LLM catch mostly *different* defects — their union covers 126/171. mumei's role is not to replace review but to make the claims it does cover into proof instead of opinion.
-
-The evidence numbers behind these claims, lane by lane, are below. All figures are committed evidence snapshots with their measurement date and tool commit; baselines are not replaced by exploratory reruns until their review state is complete, so committed numbers can lag current capability in either direction.
-
-## Lane 1 — Specimen benchmark: can the tools find planted bugs?
-
-An executable corpus of deliberately broken Python/TypeScript/Go/Rust/Solidity apps with ground-truth defects, scored with `mumei-agent audit`. It includes defect classes the tools don't detect yet, so the score is expected to rise over time.
+The generated blocks below preserve dated measurements and their recorded tool identities; they are historical evidence, not claims about every current tool head.
 
 <!-- scoreboard:start -->
 ### Specimen benchmark
@@ -56,9 +63,9 @@ Exploratory reruns are not folded into this baseline until finding adjudication 
 Details and history: [specimens/README.md#scoreboard](specimens/README.md#scoreboard).
 <!-- scoreboard:end -->
 
-## Lane 2 — Contract benchmark: given a contract, does verification separate buggy from fixed?
+### Lane A — Source-contract benchmark
 
-Each of 71 specimen defects gets one contract; the buggy and the fixed function are both checked against it. The right answer is "buggy refuted, fixed proven". The reference row uses hand-written ports, so it measures contract expressiveness and checker correctness — it is not a detection result. The LLM rows are the comparison.
+The generated snapshot below compares contract-checking outcomes for buggy and fixed implementations; consult its pinned inputs and caveats before interpreting the results.
 
 <!-- contract-bench:start -->
 
@@ -77,9 +84,9 @@ The reference row uses hand-written ports, so it is a contract-expression check 
 
 <!-- contract-bench:end -->
 
-## Lane 3 — Three-arm comparison: mumei only vs mumei + LLM vs LLM only
+### Comparative view
 
-The same 171 defects, the same scoring, three ways of looking for them. Read the precision range carefully: findings still under review widen it. Note also what the mumei + LLM false alarms actually are — 183 of 211 are diagnostics about the extracted specification's quality, not verifier violations.
+This generated snapshot compares recorded approaches and review states; it is not a combined score or an acceptance rule.
 
 <!-- comparison:start -->
 ### mumei only vs mumei + LLM vs LLM only
@@ -100,53 +107,18 @@ Of the 333 mumei + LLM findings on fixed code (240 false alarms, 93 reviewed as 
 Details, complementarity, findings by kind and per-language numbers: [specimens/COMPARISON.md](specimens/COMPARISON.md).
 <!-- comparison:end -->
 
-## Scenario demos: small illustrations of specific bug classes
+## Scenarios
 
-Beyond the benchmarks, runnable scenarios each demonstrate one class of bug an LLM can miss, and the evidence Mumei produces for it:
-
-| Scenario | Bug an LLM can miss | Mumei evidence |
-|---|---|---|
-| Ownership Transfer | `hostile_takeover` skips `accept` and tries `Idle → Transferred`. | Effect checking rejects `InvalidPreState`. |
-| RTGS Settlement | A transfer breaks balance conservation or settles before validation. | Z3 checks contracts; Lean certifies deeper invariants when available. |
-| RegTech Compliance | A `match` omits `CustomerType::PEP`. | Exhaustiveness checking reports the missing case. |
-| No-.mm Multi-language Audit | Existing code has no `.mm` specification yet. | The audit gate reports violations, counterexamples, and `next_steps`. |
-
-The full scenario list, including negative controls, charter gating, DeFi invariants, and test-observation checks, is in [`docs/SCENARIO_CATALOG.md`](docs/SCENARIO_CATALOG.md). The `mumei_develop_audit` dogfooding scenario passes all three layers with zero original findings; evidence, metrics, before/after output, and recordings are in [`docs/DEMO_SHOWCASE.md`](docs/DEMO_SHOWCASE.md).
-
-```mermaid
-flowchart LR
-    Code["LLM-generated or existing code"] --> Agent["mumei-agent<br/>audit / repair"]
-    MM[".mm source"] --> Core["mumei + Z3"]
-    Agent -->|candidate contracts and code| Core
-    Core -->|verified / refuted| Evidence["proof and audit evidence"]
-    Core -->|unknown, opt-in escalation| Lean["mumei-lean + Lean 4"]
-    Lean -->|kernel-audited certificates| Evidence
-    Evidence --> Eval["scenario and benchmark evaluation"]
-```
-
-The diagram shows the upstream verification and opt-in escalation flow. Some scenarios additionally pass an already emitted proof certificate to the mumei-lean bridge as certificate-integration evidence, even when Z3 verification succeeded. The demo evaluates recorded evidence; it does not turn finite replay, LLM output, or a successful scenario into additional proof.
-
-## Architecture
-
-| Layer | Repository | Role |
-|---|---|---|
-| L1 | [`mumei`](https://github.com/mumei-lang/mumei) + Z3 | Contract language, automatic verification, compilation evidence |
-| L2 | [`mumei-agent`](https://github.com/mumei-lang/mumei-agent) | AI-guided repair, extraction, and multi-language audit orchestration |
-| L3 | [`mumei-lean`](https://github.com/mumei-lang/mumei-lean) + Lean 4 | Independent proof backend for escalated obligations |
-
-The ownership and acceptance boundary across these repositories is defined in [mumei's verification-native architecture](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md). This repository measures capability and non-capability through reproducible scenarios; stronger assurance must come from the relevant trusted checker, not from demo success.
+The [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md) covers runnable examples, negative controls, and evidence checks. The [demo showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md) contains recorded walkthroughs; neither scenario success nor replay extends the trust boundary.
 
 ## Documentation
 
-| Document | Contents |
-|---|---|
-| [`docs/SCENARIO_CATALOG.md`](docs/SCENARIO_CATALOG.md) | Full scenario catalog and output examples |
-| [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) | Setup, all targets, optional demos, dashboards, troubleshooting |
-| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Benchmark lanes, measurement dates, tool commits, remeasurements |
-| [`docs/DEMO_SHOWCASE.md`](docs/DEMO_SHOWCASE.md) | Recordings and detailed dogfooding evidence |
-| [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md) | Scenario schema and how to add scenarios |
-| [Human intake operator guide](docs/human-intake-operator-guide.md) | Collect adjudications across channels; see which human decisions are still pending |
+- **Start:** [Demo guide](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_GUIDE.md), [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md).
+- **Use:** [Make and CLI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/REFERENCE.md), [CI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md), [showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md).
+- **Reference:** [Benchmark lanes](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md), [scenario specification](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_SPEC.md), and the complete [documentation hub](https://github.com/mumei-lang/mumei-demo/blob/main/docs/README.md).
+- **Trust and design:** [Harness contracts](https://github.com/mumei-lang/mumei-demo/blob/main/docs/HARNESS_CONTRACTS.md), [evidence-edge taxonomy](https://github.com/mumei-lang/mumei-demo/blob/main/docs/EVIDENCE_EDGE_TAXONOMY.md), and the [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+- **Project:** [Roadmap](https://github.com/mumei-lang/mumei-demo/blob/main/docs/ROADMAP.md).
 
 ## License
 
-Apache-2.0; see [`LICENSE`](LICENSE).
+Apache-2.0; see [`LICENSE`](https://github.com/mumei-lang/mumei-demo/blob/main/LICENSE).

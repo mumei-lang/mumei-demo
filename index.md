@@ -1,8 +1,8 @@
 ---
 layout: default
-title: "Mumei Demo"
-description: "Live demonstration scenarios for the Mumei formal verification toolchain."
-keywords: "mumei-demo, demo, scenarios, proof certificate, medical systems, aviation control, DeFi, RegTech"
+title: "Mumei Demo | Scenarios and Evaluation"
+description: "Reproducible Mumei scenarios, separate benchmark lanes, and evidence limits."
+keywords: "mumei-demo, mumei verification, scenarios, benchmark lanes, Lane D, evidence evaluation"
 mermaid: true
 ---
 
