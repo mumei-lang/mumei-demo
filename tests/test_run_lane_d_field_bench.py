@@ -50,6 +50,7 @@ def test_extraction_counts_all_atoms_and_missing_clauses():
     assert str_result["status"] == "extracted"
     assert str_result["counts"] == {"atoms": 2, "requires": 1, "ensures": 2}
     assert bench.score_extraction(process, '{"atoms":[{"requires":123}]}')["reason"] == "missing or invalid forge atoms"
+    assert bench.score_extraction(process, '{"atoms":[{"requires":[123]}]}')["reason"] == "missing or invalid forge atoms"
     assert bench.score_extraction(process, '{"atoms":[]}')["reason"] == "no forge atoms"
     assert bench.score_extraction(process, "broken")["reason"] == "missing or invalid forge atoms"
     assert bench.score_extraction({**process, "exit_code": 1, "stderr": "missing credentials\n"}, "") == {
@@ -433,5 +434,44 @@ def test_main_deterministic_arm_ignores_env_llm_key_and_preserves_schema(tmp_pat
     first_audit = data["cases"][0]["variants"]["buggy"]["audit"]
     assert "silent_fallback_detected" not in first_audit
     assert "llm_usage" not in first_audit
+
+
+def test_sanitize_base_url_preserves_ipv6_brackets():
+    assert bench.sanitize_base_url("http://user:pass@[::1]:8080/v1/?token=abc#frag") == "http://[::1]:8080/v1"
+
+
+@pytest.mark.parametrize("bad_model", ["openai/", "/gpt-6-luna", " / "])
+def test_openrouter_rejects_empty_provider_or_model_slug(bad_model):
+    parser = bench.build_parser()
+    args = parser.parse_args([
+        "--mumei-bin", "m", "--mumei-agent-bin", "a", "--output", "o",
+        "--enable-llm-arm", "--llm-model", bad_model,
+    ])
+    with pytest.raises(SystemExit):
+        bench.resolve_llm_config(args, parser)
+
+
+def test_run_preflight_redacts_api_key_in_error_message(tmp_path, monkeypatch):
+    sentinel = "sk-or-v1-preflight-secret-sentinel"
+    monkeypatch.setattr(
+        bench,
+        "capture_preflight",
+        lambda *a, **kw: (1, {"status": 500, "ok": False, "error": f"bad header {sentinel}"}),
+    )
+    ok, summary = bench.run_preflight(
+        {
+            "api_key": sentinel,
+            "base_url": "https://openrouter.ai/api/v1",
+            "model": "openai/gpt-6-luna",
+            "temperature": 0.0,
+            "timeout": 30,
+        },
+        tmp_path / "pf",
+    )
+    assert ok is False
+    assert sentinel not in (summary["error"] or "")
+    assert sentinel not in (summary["failure_reason"] or "")
+    assert "<redacted>" in summary["error"]
+
 
 

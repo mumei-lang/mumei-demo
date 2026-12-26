@@ -61,7 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
 def sanitize_base_url(url: str) -> str:
     parsed = urllib.parse.urlsplit(url)
     host = parsed.hostname or ""
-    netloc = f"{host}:{parsed.port}" if parsed.port is not None else host
+    host_part = f"[{host}]" if ":" in host else host
+    netloc = f"{host_part}:{parsed.port}" if parsed.port is not None else host_part
     return urllib.parse.urlunsplit((parsed.scheme, netloc, parsed.path.rstrip("/"), "", ""))
 
 
@@ -82,8 +83,14 @@ def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser
     model = (args.llm_model or os.environ.get("LLM_MODEL") or DEFAULT_LLM_MODEL).strip()
     if not model:
         parser.error("--llm-model must be non-empty")
-    if parsed_url.hostname.endswith("openrouter.ai") and "/" not in model:
-        parser.error("OpenRouter --llm-model must include a provider prefix (e.g. openai/gpt-6-luna)")
+    is_openrouter = (
+        parsed_url.hostname == "openrouter.ai"
+        or parsed_url.hostname.endswith(".openrouter.ai")
+    )
+    if is_openrouter:
+        provider, sep, slug = model.partition("/")
+        if not sep or not provider.strip() or not slug.strip():
+            parser.error("OpenRouter --llm-model must include a provider prefix (e.g. openai/gpt-6-luna)")
     temperature = DEFAULT_LLM_TEMPERATURE if args.llm_temperature is None else args.llm_temperature
     if not math.isfinite(temperature) or temperature < 0:
         parser.error("--llm-temperature must be a finite number >= 0")
@@ -115,9 +122,12 @@ def run_preflight(llm_config: dict, preflight_dir: Path) -> tuple[bool, dict]:
         environ=env,
     )
     dropped = meta.get("compatibility_dropped") if isinstance(meta.get("compatibility_dropped"), list) else []
+    api_key = llm_config["api_key"]
+    raw_error = meta.get("error")
+    safe_error = raw_error.replace(api_key, "<redacted>") if isinstance(raw_error, str) and api_key else raw_error
     failure_reason = None
     if code != 0 or meta.get("ok") is not True or meta.get("status") != 200:
-        failure_reason = meta.get("error") or f"preflight HTTP {meta.get('status')}"
+        failure_reason = safe_error or f"preflight HTTP {meta.get('status')}"
     elif llm_config["temperature"] == 0 and "temperature" in dropped:
         failure_reason = "provider dropped pinned temperature 0 during preflight"
     summary = {
@@ -132,7 +142,7 @@ def run_preflight(llm_config: dict, preflight_dir: Path) -> tuple[bool, dict]:
         "response_body_sha256": meta.get("response_body_sha256"),
         "response_body_bytes": meta.get("response_body_bytes"),
         "compatibility_dropped": dropped,
-        "error": meta.get("error"),
+        "error": safe_error,
         "failure_reason": failure_reason,
     }
     return failure_reason is None, summary
@@ -309,7 +319,7 @@ def _clause_count(value: object) -> int | None:
         return 0
     if isinstance(value, str):
         return 1 if value.strip() else 0
-    if isinstance(value, list):
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
         return len(value)
     return None
 
