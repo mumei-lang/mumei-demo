@@ -495,5 +495,23 @@ def test_resolve_llm_config_does_not_forward_openai_key(monkeypatch):
     assert cfg["openai_api_key_set"] is True
 
 
+def test_resolve_llm_config_rejects_remote_http_and_allows_loopback_http():
+    parser = bench.build_parser()
+    remote_args = parser.parse_args([
+        "--mumei-bin", "m", "--mumei-agent-bin", "a", "--output", "o",
+        "--enable-llm-arm", "--llm-base-url", "http://example.com/v1", "--llm-model", "gpt-test",
+    ])
+    with pytest.raises(SystemExit):
+        bench.resolve_llm_config(remote_args, parser)
+
+    local_args = parser.parse_args([
+        "--mumei-bin", "m", "--mumei-agent-bin", "a", "--output", "o",
+        "--enable-llm-arm", "--llm-base-url", "http://127.0.0.1:8080/v1", "--llm-model", "gpt-test",
+    ])
+    cfg = bench.resolve_llm_config(local_args, parser)
+    assert cfg["base_url_sanitized"] == "http://127.0.0.1:8080/v1"
+
+
+
 
 

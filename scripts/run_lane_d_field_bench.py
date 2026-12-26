@@ -80,6 +80,8 @@ def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser
     parsed_url = urllib.parse.urlsplit(base_url)
     if parsed_url.scheme not in ("http", "https") or not parsed_url.hostname:
         parser.error("invalid --llm-base-url: expected an http(s) URL with a hostname")
+    if parsed_url.scheme == "http" and parsed_url.hostname not in ("localhost", "127.0.0.1", "::1"):
+        parser.error("--llm-base-url must use https for non-loopback hosts")
     model = (args.llm_model or os.environ.get("LLM_MODEL") or DEFAULT_LLM_MODEL).strip()
     if not model:
         parser.error("--llm-model must be non-empty")
