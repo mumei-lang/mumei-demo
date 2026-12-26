@@ -116,7 +116,9 @@ No transplanted source files were produced.
 ## Reproduce
 
 Use the sibling revisions above, an installed mumei-agent entrypoint and a
-built Mumei binary (`LLVM_SYS_170_PREFIX=/usr/lib/llvm-17`). Bind the
+built Mumei binary (`LLVM_SYS_170_PREFIX=/usr/lib/llvm-17`). For the exact
+measured runner, use [`5cd3e591`](https://github.com/mumei-lang/mumei-demo/blob/5cd3e59118dfec9d0588363192f4899d789fe4b0/scripts/run_lane_d_field_bench.py);
+its bytes match `toolchain.runner_sha256` in the raw results. Bind the
 OpenRouter credential to `OPENROUTER_API_KEY` in the environment, then
 run from the demo repository root. Use a fresh output directory for each run:
 

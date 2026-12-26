@@ -51,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mumei-repo", type=Path, default=None,
                         help="Mumei checkout passed to extract-spec; requires --llm-generate")
     parser.add_argument("--auto-mm-dir", type=Path, default=None,
-                        help="Save generated and transplanted .mm evidence here; requires --llm-generate")
+                        help="Empty directory for generated and transplanted .mm evidence; requires --llm-generate")
     parser.add_argument("--llm-model", default=None,
                         help="Provider-prefixed model name for --enable-llm-arm (default: LLM_MODEL or openai/gpt-6-luna)")
     parser.add_argument("--llm-base-url", default=None,
@@ -438,8 +438,9 @@ def projection_atoms(source: str) -> list[dict]:
         if header is None:
             raise ValueError("expected a plain atom header")
         params = []
-        if header[1].strip():
-            for chunk in header[1].split(","):
+        parameters = header[1].strip().removesuffix(",").strip()
+        if parameters or header[1].strip():
+            for chunk in parameters.split(","):
                 parameter = PARAMETER.fullmatch(chunk)
                 if parameter is None:
                     raise ValueError("unsupported atom parameter syntax")
@@ -466,12 +467,19 @@ def projection_atoms(source: str) -> list[dict]:
                     raise ValueError(f"unbalanced delimiters in {name} clause")
                 elif char.endswith(":") and not closers:
                     raise ValueError(f"unterminated {name} clause")
+                if name == "body" and char == "}" and not closers and masked[clause.end()] == "{":
+                    suffix = masked[token.end():]
+                    terminator = re.match(r"\s*;", suffix)
+                    if terminator or not suffix.strip() or ATOM_HEADER.match(suffix):
+                        cursor = token.end() + (terminator.end() if terminator else 0)
+                        break
             else:
                 raise ValueError(f"unterminated {name} clause")
-            if not masked[clause.end():token.start()].strip():
-                raise ValueError(f"empty {name} clause")
+            if token[0] == ";":
+                if not masked[clause.end():token.start()].strip():
+                    raise ValueError(f"empty {name} clause")
+                cursor = token.end()
             start = clause.start(1)
-            cursor = token.end()
             clauses[name] = (start, cursor)
             if name == "body":
                 break
@@ -525,7 +533,8 @@ def transplant_contracts(generated_source: str, target_mm_source: str) -> dict:
 
 def write_source(path: Path, source: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(source, encoding="utf-8")
+    with path.open("x", encoding="utf-8", newline="") as stream:
+        stream.write(source)
 
 
 def run_variant(case: dict, variant: str, corpus: Path, workspace: Path,
@@ -786,10 +795,13 @@ def measure_discrimination(rows: list[dict], corpus: Path, workspace: Path, mume
         targets = {variant: (corpus / contracts[variant]).read_text(encoding="utf-8") for variant in VARIANTS}
         measurements[case_id] = {}
         for origin in VARIANTS:
-            source = row["variants"][origin]["auto_mm"]["source"]
-            if source is None:
+            auto_mm = row["variants"][origin]["auto_mm"]
+            source = auto_mm["source"]
+            if source is None or auto_mm["verify_outcome"] == "parse_error":
                 measurements[case_id][origin] = {
-                    "status": "not_transplantable", "reason": "no generated .mm", "discriminates": None,
+                    "status": "not_transplantable",
+                    "reason": "no generated .mm" if source is None else "generated .mm has a parse error",
+                    "discriminates": None,
                 }
                 continue
             paired = {variant: transplant_contracts(source, target) for variant, target in targets.items()}
@@ -862,6 +874,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     llm_config = resolve_llm_config(args, parser)
+    if args.auto_mm_dir is not None:
+        directory = args.auto_mm_dir
+        if directory.is_symlink() or (
+            directory.exists() and (not directory.is_dir() or any(directory.iterdir()))
+        ):
+            parser.error("--auto-mm-dir must be a new or empty directory (not a symlink)")
     mumei_bin, agent_bin = args.mumei_bin.absolute(), args.mumei_agent_bin.absolute()
     for binary in (mumei_bin, agent_bin):
         if not binary.is_file() or not os.access(binary, os.X_OK):

@@ -422,8 +422,9 @@ def test_main_llm_arm_detects_403_silent_fallback(tmp_path, monkeypatch):
         (0, {"status": 200, "ok": True, "compatibility_dropped": ["temperature"], "error": None}, "temperature 0"),
     ],
 )
+@pytest.mark.parametrize("generate", [False, True])
 def test_main_llm_arm_fails_closed_on_preflight_failure(
-    tmp_path, monkeypatch, preflight_code, preflight_meta, expected_reason
+    tmp_path, monkeypatch, preflight_code, preflight_meta, expected_reason, generate
 ):
     monkeypatch.setenv("LLM_API_KEY", "sk-or-v1-fake-pf-fail")
     mumei_bin = _fake_mumei_script(tmp_path)
@@ -435,12 +436,16 @@ def test_main_llm_arm_fails_closed_on_preflight_failure(
         "--mumei-agent-bin", str(agent_bin),
         "--output", str(out_path),
         "--enable-llm-arm",
+        *(["--llm-generate"] if generate else []),
     ])
     assert rc == 2
     data = json.loads(out_path.read_text(encoding="utf-8"))
     assert data["llm_arm"]["status"] == "preflight_failed"
     assert expected_reason in data["llm_arm"]["preflight"]["failure_reason"]
     assert data["cases"] == []
+    assert ("auto_mm" in data["llm_arm"]) is generate
+    if generate:
+        assert data["llm_arm"]["auto_mm"] == bench.summarize_auto_mm([], {})
 
 
 def test_main_deterministic_arm_ignores_env_llm_key_and_preserves_schema(tmp_path, monkeypatch):
@@ -508,6 +513,45 @@ def test_transplant_copies_only_clauses_from_unique_matching_atom():
             "ensures: result == 0;", "ensures: (result >= 0\n    || days < 0);"
         ),
     }
+
+
+def test_transplant_accepts_trailing_comma_and_unterminated_block_body():
+    source = (
+        "atom helper() -> i64 body: { 0 } // not a clause;\n"
+        "atom f( x: i64, ) -> i64\n"
+        "  ensures: result == x;\n"
+        "  body: { let y = x; y }\n"
+    )
+    result = bench.transplant_contracts(source, "atom projection(x: i64) -> i64 body: { x };")
+    assert result["status"] == "transplanted"
+    assert result["transplanted_source"] == "atom projection(x: i64) -> i64 ensures: result == x; body: { x };"
+
+
+@pytest.mark.parametrize("kind", ["populated", "file", "symlink"])
+def test_auto_mm_dir_rejects_existing_artifacts_and_symlinks(tmp_path, capsys, kind):
+    destination = tmp_path / "evidence"
+    if kind == "populated":
+        destination.mkdir()
+        (destination / "previous.mm").touch()
+    elif kind == "file":
+        destination.touch()
+    else:
+        destination.symlink_to(tmp_path / "missing", target_is_directory=True)
+    with pytest.raises(SystemExit) as error:
+        bench.main([
+            "--mumei-bin", "/m", "--mumei-agent-bin", "/a", "--output", "/o.json",
+            "--enable-llm-arm", "--llm-generate", "--auto-mm-dir", str(destination),
+        ])
+    assert error.value.code == 2
+    assert "--auto-mm-dir must be a new or empty directory" in capsys.readouterr().err
+
+
+def test_raw_artifacts_refuse_overwrite(tmp_path):
+    artifact = tmp_path / "evidence/generated/test.mm"
+    bench.write_source(artifact, "original")
+    with pytest.raises(FileExistsError):
+        bench.write_source(artifact, "replacement")
+    assert artifact.read_bytes() == b"original"
 
 
 def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monkeypatch):
@@ -624,6 +668,22 @@ def test_auto_mm_summary_without_attempts():
     assert summary["verify_seconds"] is None
     assert summary["extract_generate_seconds"] is None
     assert summary["discriminative_power"] == {}
+
+
+def test_discrimination_does_not_transplant_a_parse_error(tmp_path):
+    corpus = bench.ROOT / "lane_d"
+    case = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))["cases"][0]
+    source = (corpus / case["human_contracts"]["buggy"]).read_text(encoding="utf-8")
+    result = bench.measure_discrimination([{
+        **case,
+        "variants": {variant: {"auto_mm": {"source": source, "verify_outcome": "parse_error"}}
+                     for variant in bench.VARIANTS},
+    }], corpus, tmp_path, Path("/must-not-run"), None)
+    assert result[case["case_id"]] == {
+        variant: {"status": "not_transplantable", "reason": "generated .mm has a parse error", "discriminates": None}
+        for variant in bench.VARIANTS
+    }
+    assert not list(tmp_path.iterdir())
 
 
 def test_sanitize_base_url_preserves_ipv6_brackets():

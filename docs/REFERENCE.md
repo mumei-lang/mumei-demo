@@ -461,7 +461,7 @@ Measure Lane D's frozen historical bug-fix pairs (deterministic or opt-in LLM ar
 | `--enable-llm-arm` | — | no | `false` | Enable the opt-in LLM arm (runs a 1-completion preflight and checks llm_usage.calls > 0) |
 | `--llm-generate` | — | no | — | Generate and verify new .mm implementations; requires --enable-llm-arm |
 | `--mumei-repo` | `<MUMEI_REPO>` | no | — | Mumei checkout passed to extract-spec; requires --llm-generate |
-| `--auto-mm-dir` | `<AUTO_MM_DIR>` | no | — | Save generated and transplanted .mm evidence here; requires --llm-generate |
+| `--auto-mm-dir` | `<AUTO_MM_DIR>` | no | — | Empty directory for generated and transplanted .mm evidence; requires --llm-generate |
 | `--llm-model` | `<LLM_MODEL>` | no | — | Provider-prefixed model name for --enable-llm-arm (default: LLM_MODEL or openai/gpt-6-luna) |
 | `--llm-base-url` | `<LLM_BASE_URL>` | no | — | OpenAI-compatible base URL for --enable-llm-arm (default: LLM_BASE_URL or https://openrouter.ai/api/v1) |
 | `--llm-temperature` | `<LLM_TEMPERATURE>` | no | — | Sampling temperature for --enable-llm-arm (default: 0.0) |
