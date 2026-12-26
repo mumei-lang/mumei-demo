@@ -1,6 +1,7 @@
 """Tests for the report-only evidence completeness matrix (mumei-demo#510)."""
 from __future__ import annotations
 
+import html
 import json
 import shutil
 import sys
@@ -11,9 +12,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import dual_checker_release as release_mod
 import evidence_completeness_matrix as matrix_mod
 
 DOC = ROOT / "docs" / "analysis" / "2026-12-03-evidence-completeness-matrix.md"
+FIXTURES = Path(__file__).parent / "fixtures"
+RELEASE_SCHEMA = "mumei-demo.evidence-completeness-matrix/v2"
+
+
+def _claimbook(verdict="accepted") -> Path:
+    return FIXTURES / f"dual_checker_claimbook_{verdict}.json"
 
 
 def test_real_matrix_shape_and_schema() -> None:
@@ -150,6 +158,122 @@ def test_cli_json_output_roundtrip(tmp_path) -> None:
     assert proc.returncode == 0, proc.stderr
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["schema"] == "mumei-demo.evidence-completeness-matrix/v0"
+    assert "dual_checker_release" not in doc
+
+
+@pytest.mark.parametrize("verdict", ["accepted", "rejected"])
+def test_release_report_matches_published_core_fields_in_both_formats(tmp_path, verdict):
+    import subprocess
+
+    claimbook = _claimbook(verdict)
+    expected = json.loads(claimbook.read_text(encoding="utf-8"))["dual_checker_release"]
+    json_path, md_path = tmp_path / "matrix.json", tmp_path / "matrix.md"
+    proc = subprocess.run(
+        [
+            sys.executable, str(ROOT / "scripts" / "evidence_completeness_matrix.py"),
+            "--dual-checker-report", str(claimbook),
+            "--json-out", str(json_path), "--markdown-out", str(md_path),
+        ],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    matrix = json.loads(json_path.read_text(encoding="utf-8"))
+    assert matrix["schema"] == RELEASE_SCHEMA
+    assert matrix["dual_checker_release"] == expected
+    markdown = html.unescape(md_path.read_text(encoding="utf-8"))
+    section = markdown.split("## Dual-checker release\n", 1)[1]
+    assert "Stage guarantees apply only on acceptance." in section
+    assert f"**profile:** {expected['profile']}" in section
+    for key in ("accepted", "agreement", "comparable", "incomparable"):
+        assert f"**{key}:** {json.dumps(expected[key])}" in section
+    assert f"**blockers:** {', '.join(expected['blockers']) or '[]'}" in section
+    for atom in expected["atoms"]:
+        assert "| " + " | ".join(atom[key] for key in ("atom", "comparison", "reason")) + " |" in section
+    for stage in expected["stages"]:
+        keys = ("stage", "relationship", "guarantee", "added_trust", "recheck")
+        assert "| " + " | ".join(stage[key] for key in keys) + " |" in section
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [None, b"\xff", b"{", b"[]", b"NaN", b'{"schema":"mumei.claimbook/v1"}',
+     b'{"schema":"wrong","schema":"mumei.claimbook/v1"}'],
+    ids=["missing", "non-utf8", "bad-json", "array", "non-finite", "missing-section", "duplicate-key"],
+)
+def test_release_unavailable_in_both_formats(tmp_path, raw):
+    path = tmp_path / "claimbook.json"
+    if raw is not None:
+        path.write_bytes(raw)
+    matrix = matrix_mod.build_matrix(dual_checker_report=path)
+    assert matrix["schema"] == RELEASE_SCHEMA
+    assert matrix["dual_checker_release"] == "unavailable"
+    assert matrix_mod.render_markdown(matrix).endswith("## Dual-checker release\n\nunavailable\n")
+
+
+@pytest.mark.parametrize(
+    ("section", "override"),
+    [
+        (None, {"schema": "mumei.claimbook/v2"}),
+        ("dual_checker_release", {"profile": "closed-integer-contracts/v2"}),
+        ("dual_checker_release", {"unknown_field": 1}),
+        ("dual_checker_release", {"accepted": 0}),
+        ("dual_checker_release", {"agreement": True}),
+        ("dual_checker_release", {"incomparable": -1}),
+        ("dual_checker_release", {"blockers": [1]}),
+        ("dual_checker_release", {"atoms": [{"atom": "increment", "reason": "both_discharged"}]}),
+        ("dual_checker_release", {"stages": [{"stage": "checker", "unknown_field": 1}]}),
+        ("dual_checker_release", {"blockers": ["\ud800"]}),
+    ],
+    ids=["schema", "profile", "extra-field", "accepted-type", "count-type", "negative-count",
+         "blocker-type", "atom-shape", "stage-shape", "lone-surrogate"],
+)
+def test_release_invalid_shape_is_unavailable(tmp_path, section, override):
+    book = json.loads(_claimbook().read_text(encoding="utf-8"))
+    (book if section is None else book[section]).update(override)
+    path = tmp_path / "claimbook.json"
+    path.write_text(json.dumps(book), encoding="utf-8")
+    assert release_mod.read_dual_checker_release(path) == "unavailable"
+
+
+def test_release_bounded_read(monkeypatch):
+    path = _claimbook()
+    monkeypatch.setattr(release_mod, "MAX_CLAIMBOOK_BYTES", path.stat().st_size - 1)
+    assert release_mod.read_dual_checker_release(path) == "unavailable"
+
+
+def test_release_only_adds_section_without_changing_native_or_lane_cells(tmp_path):
+    native = {
+        "sha256": "digest",
+        "matrix": {
+            "native_bundle_build_id": "bundle",
+            "atoms": {"increment": {stage: {"status": "unchecked"} for stage in matrix_mod.STAGES}},
+        },
+    }
+    baseline = matrix_mod.build_matrix(native)
+    assert baseline["schema"] == "mumei-demo.evidence-completeness-matrix/v1"
+    baseline_markdown = matrix_mod.render_markdown(baseline)
+    for path in (_claimbook("rejected"), tmp_path / "absent.json"):
+        projected = matrix_mod.build_matrix(native, dual_checker_report=path)
+        assert matrix_mod.render_markdown(projected).startswith(baseline_markdown)
+        assert {key: projected[key] for key in baseline if key != "schema"} == {
+            key: value for key, value in baseline.items() if key != "schema"
+        }
+        assert set(projected) - set(baseline) == {"dual_checker_release"}
+
+
+def test_release_disagreement_is_not_recomputed_and_markdown_escapes_text(tmp_path):
+    book = json.loads(_claimbook().read_text(encoding="utf-8"))
+    report = book["dual_checker_release"]
+    report["atoms"][0].update(
+        atom="a|b\n<script>", comparison="disagreement", reason="opposite_decisions",
+    )
+    path = tmp_path / "claimbook.json"
+    path.write_text(json.dumps(book), encoding="utf-8")
+    matrix = matrix_mod.build_matrix(dual_checker_report=path)
+    assert matrix["dual_checker_release"] == report
+    markdown = matrix_mod.render_markdown(matrix)
+    assert "| a&#124;b&#10;&#60;script&#62; | disagreement | opposite&#95;decisions |" in markdown
+    assert "<script>" not in markdown
 
 
 def test_spec_validation_current_discovered_for_single_artifact_lanes():
