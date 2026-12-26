@@ -48,6 +48,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Enable the opt-in LLM arm (runs a 1-completion preflight and checks llm_usage.calls > 0)")
     parser.add_argument("--llm-generate", action="store_true", default=None,
                         help="Generate and verify new .mm implementations; requires --enable-llm-arm")
+    parser.add_argument("--anchor-signature", action="store_true",
+                        help="Require in-profile projection signatures; requires --llm-generate")
     parser.add_argument("--mumei-repo", type=Path, default=None,
                         help="Mumei checkout passed to extract-spec; requires --llm-generate")
     parser.add_argument("--auto-mm-dir", type=Path, default=None,
@@ -85,6 +87,8 @@ def _is_loopback_host(host: str) -> bool:
 def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict | None:
     if args.llm_generate and not args.enable_llm_arm:
         parser.error("--llm-generate requires --enable-llm-arm")
+    if args.anchor_signature and not args.llm_generate:
+        parser.error("--anchor-signature requires --llm-generate")
     if not args.llm_generate and (args.mumei_repo is not None or args.auto_mm_dir is not None):
         parser.error("--mumei-repo and --auto-mm-dir require --llm-generate")
     llm_only = (args.llm_model, args.llm_base_url, args.llm_temperature,
@@ -417,7 +421,7 @@ def verify_modules(modules: list[Path], cwd: Path, env: dict,
     }
 
 
-ATOM_HEADER = re.compile(r"\s*atom\s+[A-Za-z_]\w*\s*\(([^()]*)\)\s*->\s*([A-Za-z_]\w*)")
+ATOM_HEADER = re.compile(r"\s*atom\s+(?P<name>[A-Za-z_]\w*)\s*\((?P<params>[^()]*)\)\s*->\s*(?P<return_type>[A-Za-z_]\w*)")
 PARAMETER = re.compile(r"\s*([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\s*")
 ATOM_CLAUSE = re.compile(r"\s*(requires|ensures|effects|body)\s*:\s*")
 SOURCE_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*')
@@ -438,8 +442,8 @@ def projection_atoms(source: str) -> list[dict]:
         if header is None:
             raise ValueError("expected a plain atom header")
         params = []
-        parameters = header[1].strip().removesuffix(",").strip()
-        if parameters or header[1].strip():
+        parameters = header["params"].strip().removesuffix(",").strip()
+        if parameters or header["params"].strip():
             for chunk in parameters.split(","):
                 parameter = PARAMETER.fullmatch(chunk)
                 if parameter is None:
@@ -483,8 +487,28 @@ def projection_atoms(source: str) -> list[dict]:
             clauses[name] = (start, cursor)
             if name == "body":
                 break
-        atoms.append({"params": params, "return_type": header[2], "clauses": clauses})
+        atoms.append({
+            "name": header["name"], "params": params, "return_type": header["return_type"], "clauses": clauses,
+        })
     return atoms
+
+
+def atom_signature(atom: dict) -> str:
+    parameters = ", ".join(f"{name}: {kind}" for name, kind in atom["params"])
+    return f"{atom['name']}({parameters}) -> {atom['return_type']}"
+
+
+def shared_projection_signature(case: dict, corpus: Path) -> str:
+    signatures = []
+    for variant in VARIANTS:
+        path = corpus / case["human_contracts"][variant]
+        atoms = projection_atoms(path.read_text(encoding="utf-8"))
+        if len(atoms) != 1:
+            raise ValueError(f"{variant} projection must contain exactly one atom")
+        signatures.append(atom_signature(atoms[0]))
+    if signatures[0] != signatures[1]:
+        raise ValueError("buggy and fixed projection signatures differ")
+    return signatures[0]
 
 
 def transplant_contracts(generated_source: str, target_mm_source: str) -> dict:
@@ -540,7 +564,8 @@ def write_source(path: Path, source: str) -> None:
 def run_variant(case: dict, variant: str, corpus: Path, workspace: Path,
                 agent_bin: Path, mumei_bin: Path, *,
                 llm_config: dict | None = None, llm_generate: bool = False,
-                mumei_repo: Path | None = None, auto_mm_dir: Path | None = None) -> dict:
+                mumei_repo: Path | None = None, auto_mm_dir: Path | None = None,
+                target_signature: str | None = None) -> dict:
     work = workspace / f"{case['case_id']}-{variant}"
     work.mkdir()
     det_env = child_environment(work, mumei_bin)
@@ -560,6 +585,8 @@ def run_variant(case: dict, variant: str, corpus: Path, workspace: Path,
         extract_command.extend(("--generate", "--generate-output", auto_path.as_posix()))
         if mumei_repo is not None:
             extract_command.extend(("--mumei-repo", str(mumei_repo.absolute())))
+        if target_signature is not None:
+            extract_command.extend(("--target-signature", target_signature))
     extract = run_command(extract_command, work, agent_env, workspace,
                           timeout=timeout, redactions=redactions)
     spec_path = work / "spec.json"
@@ -870,6 +897,71 @@ def summarize_auto_mm(rows: list[dict], discrimination: dict) -> dict:
     }
 
 
+def classify_discrimination(buggy: str | None, fixed: str | None) -> str:
+    if fixed == "refuted":
+        return "overstrict"
+    if fixed == "proven":
+        if buggy == "refuted":
+            return "discriminates"
+        if buggy == "proven":
+            return "vacuous_or_weak"
+    return "inconclusive"
+
+
+def generated_signature_match(variant: dict, signature: str) -> bool | None:
+    auto = variant["auto_mm"]
+    if auto["source"] is not None:
+        if auto["verify_outcome"] == "parse_error":
+            return None
+        try:
+            atoms = projection_atoms(auto["source"])
+        except ValueError:
+            return None
+        name = signature.split("(", 1)[0]
+        return [atom_signature(atom) for atom in atoms if atom["name"] == name] == [signature]
+    if auto["extract_exit_code"] == 1 and any(
+        (json_object(line) or {}).get("error") == "signature_mismatch"
+        for line in variant["extract_spec"]["stderr"].splitlines()
+    ):
+        return False
+    return None
+
+
+def summarize_signature_anchored(rows: list[dict], discrimination: dict, signatures: dict[str, str]) -> dict:
+    cases = {}
+    for row in rows:
+        case_id = row["case_id"]
+        if case_id not in signatures:
+            continue
+        signature = signatures[case_id]
+        variants = row["variants"]
+        origins = {}
+        for origin in VARIANTS:
+            variant = variants[origin]
+            measurement = discrimination[case_id][origin]
+            targets = measurement.get("targets", {})
+            outcomes = {
+                target: targets[target]["result"]["outcome"] if target in targets else None
+                for target in VARIANTS
+            }
+            origins[origin] = {
+                "generated": variant["auto_mm"]["generated"],
+                "signature_match": generated_signature_match(variant, signature),
+                "transplantable": measurement["status"] == "transplanted",
+                "verify_outcomes": outcomes,
+                "classification": classify_discrimination(**outcomes),
+            }
+        cases[case_id] = {
+            "target_signature": signature,
+            "human_contract_verify_outcomes": {
+                variant: variants[variant]["mumei_verify_manual"]["modules"][0]["result"]["outcome"]
+                for variant in VARIANTS
+            },
+            "origins": origins,
+        }
+    return {"in_profile_cases": len(signatures), "cases": cases}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -886,6 +978,15 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"not an executable file: {binary}")
     corpus = ROOT / "lane_d"
     manifest = corpus / "manifest.json"
+    cases = json.loads(manifest.read_text(encoding="utf-8"))["cases"]
+    signatures = {}
+    if args.anchor_signature:
+        for case in cases:
+            if case["profile_expectation"] == "in_profile":
+                try:
+                    signatures[case["case_id"]] = shared_projection_signature(case, corpus)
+                except (KeyError, OSError, ValueError) as error:
+                    parser.error(f"{case['case_id']}: cannot anchor projection signature: {error}")
     metadata = {
         "demo_head": revision(ROOT),
         "mumei_head": revision(mumei_bin.parent, excluded_root=ROOT),
@@ -928,6 +1029,10 @@ def main(argv: list[str] | None = None) -> int:
                 }
                 if args.llm_generate:
                     result["llm_arm"]["auto_mm"] = summarize_auto_mm([], {})
+                    if args.anchor_signature:
+                        result["llm_arm"]["auto_mm"]["signature_anchored"] = summarize_signature_anchored(
+                            [], {}, signatures,
+                        )
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
                 print(
@@ -939,14 +1044,17 @@ def main(argv: list[str] | None = None) -> int:
             {**case, "variants": {
                 variant: run_variant(case, variant, corpus, workspace, agent_bin, mumei_bin,
                                      llm_config=llm_config, llm_generate=bool(args.llm_generate),
-                                     mumei_repo=args.mumei_repo, auto_mm_dir=args.auto_mm_dir)
+                                     mumei_repo=args.mumei_repo, auto_mm_dir=args.auto_mm_dir,
+                                     target_signature=signatures.get(case["case_id"]))
                 for variant in VARIANTS
             }}
-            for case in json.loads(manifest.read_text(encoding="utf-8"))["cases"]
+            for case in cases
         ]
         if args.llm_generate:
             discrimination = measure_discrimination(rows, corpus, workspace, mumei_bin, args.auto_mm_dir)
             auto_mm_summary = summarize_auto_mm(rows, discrimination)
+            if args.anchor_signature:
+                auto_mm_summary["signature_anchored"] = summarize_signature_anchored(rows, discrimination, signatures)
     if llm_config is not None:
         llm_arm = summarize_llm_arm(rows, llm_config, preflight_meta)
         if auto_mm_summary is not None:

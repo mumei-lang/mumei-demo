@@ -145,6 +145,7 @@ def test_sanitize_base_url_strips_userinfo_query_and_fragment():
         ["--llm-timeout", "120"],
         ["--preflight-dir", "/tmp/pf"],
         ["--llm-generate"],
+        ["--anchor-signature"],
     ],
 )
 def test_llm_options_require_enable_flag(extra_args):
@@ -167,6 +168,7 @@ def test_llm_options_require_enable_flag(extra_args):
         ["--enable-llm-arm", "--llm-timeout", "0"],
         ["--enable-llm-arm", "--mumei-repo", "/mumei"],
         ["--enable-llm-arm", "--auto-mm-dir", "/artifacts"],
+        ["--enable-llm-arm", "--anchor-signature"],
     ],
 )
 def test_llm_config_validation_rejects_invalid_values(extra_args):
@@ -634,9 +636,10 @@ def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monk
     assert summary["failure_reasons"] == {"no_mm_produced": 8, "internal verification failed": 1}
     assert summary["extract_generate_seconds"] == 3.0
     assert summary["verify_seconds"] == 1.0
-    assert summary["out_of_profile_cases"] == 4
+    assert summary["out_of_profile_cases"] == 2
+    assert "signature_anchored" not in summary
     discrimination = summary["discriminative_power"]
-    assert set(discrimination) == {"date-fns-days-to-weeks", "go-div32"}
+    assert set(discrimination) == {"date-fns-days-to-weeks", "go-div32", "go-binomial", "cpython-calendar"}
     assert discrimination["date-fns-days-to-weeks"]["buggy"]["discriminates"] is True
     assert discrimination["date-fns-days-to-weeks"]["fixed"]["discriminates"] is False
     assert discrimination["go-div32"]["fixed"]["reason"] == "no generated .mm"
@@ -659,6 +662,137 @@ def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monk
     assert "ensures: result == days;" in verify_result["source"]
     assert len(list(sources_path.rglob("*.mm"))) == 8
     assert all(sentinel not in path.read_text(encoding="utf-8") for path in sources_path.rglob("*.mm"))
+
+
+def test_projection_manifest_signatures_and_contracts():
+    corpus = bench.ROOT / "lane_d"
+    manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["schema"] == "mumei-demo.lane-d-corpus/v1"
+    expected = {
+        "date-fns-days-to-weeks", "go-div32", "go-binomial", "cpython-calendar",
+    }
+    assert {case["case_id"] for case in manifest["cases"] if case["profile_expectation"] == "in_profile"} == expected
+    for case in manifest["cases"]:
+        if case["case_id"] not in expected:
+            assert "human_contracts" not in case
+            continue
+        assert set(case["human_contracts"]) == set(bench.VARIANTS)
+        assert bench.shared_projection_signature(case, corpus)
+        contracts = []
+        bodies = []
+        for variant in bench.VARIANTS:
+            assert case["human_contracts"][variant] == f"cases/{case['case_id']}/{variant}.mm"
+            source = (corpus / case["human_contracts"][variant]).read_text(encoding="utf-8")
+            [atom] = bench.projection_atoms(source)
+            clauses = atom["clauses"]
+            contracts.append([source[slice(*clauses[key])] for key in ("requires", "ensures", "effects")])
+            bodies.append(source[slice(*clauses["body"])])
+        assert contracts[0] == contracts[1]
+        assert bodies[0] != bodies[1]
+
+
+@pytest.mark.parametrize(("buggy", "fixed", "expected"), [
+    ("refuted", "proven", "discriminates"),
+    ("proven", "proven", "vacuous_or_weak"),
+    ("refuted", "refuted", "overstrict"),
+    ("proven", "refuted", "overstrict"),
+    ("inconclusive", "refuted", "overstrict"),
+    ("refuted", "parse_error", "inconclusive"),
+    ("inconclusive", "proven", "inconclusive"),
+    (None, None, "inconclusive"),
+])
+def test_classify_discrimination(buggy, fixed, expected):
+    assert bench.classify_discrimination(buggy, fixed) == expected
+
+
+def test_main_signature_anchored_generation(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "sk-or-v1-FAKE-ANCHOR-TEST-KEY")
+    mumei_bin = _fake_mumei_script(tmp_path)
+    agent_bin = _fake_agent_script(tmp_path, mode="llm_ok")
+    monkeypatch.setattr(bench, "run_preflight", lambda *_: (True, {"ok": True}))
+    expected_signatures = {
+        "date-fns-days-to-weeks": "days_to_weeks(days: i64) -> i64",
+        "go-div32": "div32_overflow(hi: i64, y: i64) -> i64",
+        "go-binomial": "binomial_guard(n: i64, k: i64) -> i64",
+        "cpython-calendar": "weekday_name_table(width: i64, mon: i64, tue: i64, wed: i64, thu: i64, "
+                            "fri: i64, sat: i64, sun: i64) -> i64",
+    }
+    extract_calls = set()
+
+    def fake_command(command, cwd, env, workspace, **kwargs):
+        def process(exit_code=0, report=None, stderr=""):
+            return {"exit_code": exit_code, "process_status": "exited", "seconds": 0.25,
+                    "stdout": json.dumps(report) if report else "", "stderr": stderr}
+
+        if command[1] == "audit":
+            return process(report={"spec_extracted": True, "findings": [],
+                                   "llm_usage": dict(calls=1, prompt_tokens=10, completion_tokens=5, total_tokens=15)})
+        if command[1] == "extract-spec":
+            case, origin = cwd.name.rsplit("-", 1)
+            extract_calls.add((case, origin))
+            assert "--generate" in command
+            (cwd / "spec.json").write_text('{"atoms": [{"name": "g"}]}', encoding="utf-8")
+            if case not in expected_signatures:
+                assert "--target-signature" not in command
+                return process()
+            signature = command[command.index("--target-signature") + 1]
+            assert signature == expected_signatures[case]
+            if (case, origin) == ("go-binomial", "buggy"):
+                return process(1, stderr='diagnostic\n{"error": "signature_mismatch", "diffs": {}}\n')
+            if (case, origin) == ("go-binomial", "fixed"):
+                return process(1, stderr="unrelated generation error")
+            clauses = "ensures: true;" if origin == "buggy" else ""
+            (cwd / f"auto/{origin}.mm").write_text(
+                f"atom {signature}\n  {clauses}\n  body: 1;\n", encoding="utf-8",
+            )
+            return process()
+        assert command == [str(mumei_bin), "verify", "module.mm", "--json"]
+        if cwd.parent.name == "from_buggy_onto_buggy" or (
+            cwd.parent.name == "manual" and cwd.parent.parent.name.endswith("-buggy")
+        ):
+            return process(1, {"status": "failed", "diagnostics": [
+                {"code": "failed", "message": "Verification Error: Postcondition failed"}
+            ]})
+        return process(0, {"status": "success", "verified": 1})
+
+    monkeypatch.setattr(bench, "run_command", fake_command)
+    report_path = tmp_path / "report.json"
+    argv = [
+        "--mumei-bin", str(mumei_bin), "--mumei-agent-bin", str(agent_bin), "--output", str(report_path),
+        "--enable-llm-arm", "--llm-generate", "--anchor-signature",
+    ]
+    assert bench.main(argv) == 0
+    assert extract_calls == {
+        (case, origin) for case in {*expected_signatures, "go-slices-clone", "cpython-dedent"}
+        for origin in bench.VARIANTS
+    }
+    result = json.loads(report_path.read_text(encoding="utf-8"))
+    assert result["schema"] == "mumei-demo.lane-d-results/v1"
+    anchored = result["llm_arm"]["auto_mm"]["signature_anchored"]
+    assert anchored["in_profile_cases"] == 4
+    assert set(anchored["cases"]) == set(expected_signatures)
+    calendar = anchored["cases"]["cpython-calendar"]
+    assert calendar["target_signature"] == expected_signatures["cpython-calendar"]
+    assert calendar["human_contract_verify_outcomes"] == {"buggy": "refuted", "fixed": "proven"}
+    assert calendar["origins"]["buggy"] == {
+        "generated": True, "signature_match": True, "transplantable": True,
+        "verify_outcomes": {"buggy": "refuted", "fixed": "proven"}, "classification": "discriminates",
+    }
+    no_transplant = {
+        "transplantable": False, "classification": "inconclusive",
+        "verify_outcomes": {"buggy": None, "fixed": None},
+    }
+    assert calendar["origins"]["fixed"] == {"generated": True, "signature_match": True, **no_transplant}
+    binomial = anchored["cases"]["go-binomial"]["origins"]
+    assert binomial["buggy"] == {"generated": False, "signature_match": False, **no_transplant}
+    assert binomial["fixed"] == {"generated": False, "signature_match": None, **no_transplant}
+
+    monkeypatch.setattr(bench, "run_preflight", lambda *_: (False, {"failure_reason": "test_failure"}))
+    extract_calls.clear()
+    assert bench.main(argv) == 2
+    result = json.loads(report_path.read_text(encoding="utf-8"))
+    assert result["llm_arm"]["auto_mm"]["signature_anchored"] == {"in_profile_cases": 4, "cases": {}}
+    assert not extract_calls
 
 
 def test_auto_mm_summary_without_attempts():
