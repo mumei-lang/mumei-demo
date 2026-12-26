@@ -1,0 +1,70 @@
+{
+  "name": "World-Parameterized Effect Traces from Live Line Reads",
+  "version": "1.0.0",
+  "description": "Capture real file reads, a kernel read error, and a SIGKILL prefix and recheck their finite effect traces under explicit worlds.",
+  "environment_premise_ids": [
+    "io.trace-capture-fidelity"
+  ],
+  "layers": [
+    "l1_z3"
+  ],
+  "narrative": {
+    "intro": [
+      "Run three instrumented executions and test five cross-world and incomplete-capture controls."
+    ],
+    "before": "Fixed traces exercise the checker but do not establish where real events were captured.",
+    "after": "The checker distinguishes completed reads, service errors, and interrupted executions in the captured observations.",
+    "audit_status": "FINITE EFFECT TRACE DIAGNOSTICS",
+    "moment": "The killed worker recorded request r2 but did not return a response."
+  },
+  "result_message": "All eight world-profile diagnostics matched, without claiming proof or capture authenticity.",
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": [
+      "l1_z3"
+    ],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Capture finite effect traces and verify checker diagnostics, not deductive results.",
+    "artifact_contracts": [
+      "Publish four trace JSON files (one is a derived control), the raw kill log, and the checker report.",
+      "The l1_z3 bucket is harness routing, not SMT evidence."
+    ]
+  },
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1,
+    "source_intent": "Supply live observations for the ideal, error, and kill worlds.",
+    "success_criteria": [
+      "The request and response IDs match actual line reads and the observed SIGKILL boundary.",
+      "All eight profile pairings produce the expected diagnostic."
+    ],
+    "drift_risk": "Capture fidelity remains assumed; the checker does not observe the process or authenticate the producer."
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "world_effect_traces",
+        "name": "Capture and check finite line-read traces",
+        "command": "python3 scripts/run_world_effect_traces.py --mumei-bin {mumei_bin} --output-dir {output_dir}",
+        "expected_exit": 0,
+        "expected_patterns": [
+          "\"checks_matched\": 8"
+        ],
+        "artifacts": [
+          "world_ideal_trace.json",
+          "world_error_trace.json",
+          "world_kill_trace.json",
+          "world_incomplete_capture_trace.json",
+          "kill-events.jsonl",
+          "world_effect_trace_checks.json"
+        ],
+        "harness_stage": "S1_world_effect_traces",
+        "artifact_contract": [
+          "The traces retain deterministic request IDs and the kill log retains the flushed prefix."
+        ],
+        "verifier_gate": "The runner requires the expected Mumei exit code and diagnostic for each of eight trace/profile pairs."
+      }
+    ]
+  }
+}
