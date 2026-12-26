@@ -301,8 +301,9 @@ def test_main_llm_arm_happy_path_and_secret_redaction(tmp_path, monkeypatch, cap
     out_path = tmp_path / "out.json"
     preflight_dir = tmp_path / "preflight"
 
-    def fake_preflight(output_dir, *, base_url, model, timeout, environ):
+    def fake_preflight(output_dir, *, base_url, model, timeout, temperature=0, environ):
         assert environ == {"LLM_API_KEY": sentinel}
+        assert temperature == 0.0
         output_dir.mkdir(parents=True, exist_ok=True)
         meta = {
             "status": 200,
@@ -540,6 +541,30 @@ def test_main_llm_arm_fails_when_audits_are_unscorable(tmp_path, monkeypatch):
     assert data["llm_arm"]["status"] == "measured_with_unscorable_audits"
     assert data["llm_arm"]["failures_and_out_of_profile"]["audit_unscorable_variants"] == 12
     assert data["llm_arm"]["llm_usage_summary"]["audit_variants_with_llm_calls"] == 0
+
+
+def test_run_preflight_forwards_temperature_and_fails_if_dropped(tmp_path, monkeypatch):
+    seen: dict[str, object] = {}
+
+    def fake_capture(*args, **kwargs):
+        seen["temperature"] = kwargs.get("temperature")
+        return 0, {"status": 200, "ok": True, "compatibility_dropped": ["temperature"]}
+
+    monkeypatch.setattr(bench, "capture_preflight", fake_capture)
+    ok, summary = bench.run_preflight(
+        {
+            "api_key": "sk-or-v1-temp-test",
+            "base_url": "https://openrouter.ai/api/v1",
+            "model": "openai/gpt-6-luna",
+            "temperature": 0.7,
+            "timeout": 30,
+        },
+        tmp_path / "pf",
+    )
+    assert seen["temperature"] == 0.7
+    assert ok is False
+    assert "0.7" in summary["failure_reason"]
+
 
 
 

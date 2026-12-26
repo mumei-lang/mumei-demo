@@ -121,6 +121,7 @@ def run_preflight(llm_config: dict, preflight_dir: Path) -> tuple[bool, dict]:
         base_url=llm_config["base_url"],
         model=llm_config["model"],
         timeout=min(llm_config["timeout"], DEFAULT_COMMAND_TIMEOUT),
+        temperature=llm_config["temperature"],
         environ=env,
     )
     dropped = meta.get("compatibility_dropped") if isinstance(meta.get("compatibility_dropped"), list) else []
@@ -133,8 +134,8 @@ def run_preflight(llm_config: dict, preflight_dir: Path) -> tuple[bool, dict]:
     failure_reason = None
     if code != 0 or meta.get("ok") is not True or meta.get("status") != 200:
         failure_reason = safe_error or f"preflight HTTP {meta.get('status')}"
-    elif llm_config["temperature"] == 0 and "temperature" in dropped:
-        failure_reason = "provider dropped pinned temperature 0 during preflight"
+    elif "temperature" in dropped:
+        failure_reason = f"provider dropped pinned temperature {llm_config['temperature']} during preflight"
     summary = {
         "exit_code": code,
         "status": meta.get("status"),
