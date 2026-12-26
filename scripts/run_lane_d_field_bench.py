@@ -123,8 +123,11 @@ def run_preflight(llm_config: dict, preflight_dir: Path) -> tuple[bool, dict]:
     )
     dropped = meta.get("compatibility_dropped") if isinstance(meta.get("compatibility_dropped"), list) else []
     api_key = llm_config["api_key"]
-    raw_error = meta.get("error")
-    safe_error = raw_error.replace(api_key, "<redacted>") if isinstance(raw_error, str) and api_key else raw_error
+
+    def _clean(value: object) -> object:
+        return value.replace(api_key, "<redacted>") if isinstance(value, str) and api_key else value
+
+    safe_error = _clean(meta.get("error"))
     failure_reason = None
     if code != 0 or meta.get("ok") is not True or meta.get("status") != 200:
         failure_reason = safe_error or f"preflight HTTP {meta.get('status')}"
@@ -134,16 +137,16 @@ def run_preflight(llm_config: dict, preflight_dir: Path) -> tuple[bool, dict]:
         "exit_code": code,
         "status": meta.get("status"),
         "ok": failure_reason is None,
-        "captured_at": meta.get("captured_at"),
-        "base_url_host": meta.get("base_url_host"),
-        "model": meta.get("model"),
-        "llm_response_id": meta.get("llm_response_id"),
-        "llm_request_id": meta.get("llm_request_id"),
-        "response_body_sha256": meta.get("response_body_sha256"),
+        "captured_at": _clean(meta.get("captured_at")),
+        "base_url_host": _clean(meta.get("base_url_host")),
+        "model": _clean(meta.get("model")),
+        "llm_response_id": _clean(meta.get("llm_response_id")),
+        "llm_request_id": _clean(meta.get("llm_request_id")),
+        "response_body_sha256": _clean(meta.get("response_body_sha256")),
         "response_body_bytes": meta.get("response_body_bytes"),
-        "compatibility_dropped": dropped,
+        "compatibility_dropped": [_clean(item) for item in dropped],
         "error": safe_error,
-        "failure_reason": failure_reason,
+        "failure_reason": _clean(failure_reason),
     }
     return failure_reason is None, summary
 

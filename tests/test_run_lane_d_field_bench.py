@@ -456,7 +456,13 @@ def test_run_preflight_redacts_api_key_in_error_message(tmp_path, monkeypatch):
     monkeypatch.setattr(
         bench,
         "capture_preflight",
-        lambda *a, **kw: (1, {"status": 500, "ok": False, "error": f"bad header {sentinel}"}),
+        lambda *a, **kw: (1, {
+            "status": 500,
+            "ok": False,
+            "error": f"bad header {sentinel}",
+            "llm_request_id": f"req-{sentinel}",
+            "llm_response_id": f"resp-{sentinel}",
+        }),
     )
     ok, summary = bench.run_preflight(
         {
@@ -469,9 +475,10 @@ def test_run_preflight_redacts_api_key_in_error_message(tmp_path, monkeypatch):
         tmp_path / "pf",
     )
     assert ok is False
-    assert sentinel not in (summary["error"] or "")
-    assert sentinel not in (summary["failure_reason"] or "")
+    assert sentinel not in json.dumps(summary)
     assert "<redacted>" in summary["error"]
+    assert "<redacted>" in summary["llm_request_id"]
+    assert "<redacted>" in summary["llm_response_id"]
 
 
 def test_resolve_llm_config_does_not_forward_openai_key(monkeypatch):
