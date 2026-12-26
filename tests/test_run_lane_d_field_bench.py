@@ -509,12 +509,13 @@ def test_resolve_llm_config_rejects_remote_http_and_allows_loopback_http():
     with pytest.raises(SystemExit):
         bench.resolve_llm_config(remote_args, parser)
 
-    local_args = parser.parse_args([
-        "--mumei-bin", "m", "--mumei-agent-bin", "a", "--output", "o",
-        "--enable-llm-arm", "--llm-base-url", "http://127.0.0.1:8080/v1", "--llm-model", "gpt-test",
-    ])
-    cfg = bench.resolve_llm_config(local_args, parser)
-    assert cfg["base_url_sanitized"] == "http://127.0.0.1:8080/v1"
+    for local_url in ("http://127.0.0.1:8080/v1", "http://127.0.0.2:8080/v1", "http://[::1]:8080/v1"):
+        local_args = parser.parse_args([
+            "--mumei-bin", "m", "--mumei-agent-bin", "a", "--output", "o",
+            "--enable-llm-arm", "--llm-base-url", local_url, "--llm-model", "gpt-test",
+        ])
+        cfg = bench.resolve_llm_config(local_args, parser)
+        assert cfg["base_url_sanitized"] == local_url
 
 
 def test_main_llm_arm_fails_when_audits_are_unscorable(tmp_path, monkeypatch):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import math
 import os
@@ -66,6 +67,15 @@ def sanitize_base_url(url: str) -> str:
     return urllib.parse.urlunsplit((parsed.scheme, netloc, parsed.path.rstrip("/"), "", ""))
 
 
+def _is_loopback_host(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict | None:
     llm_only = (args.llm_model, args.llm_base_url, args.llm_temperature,
                 args.llm_timeout, args.preflight_dir)
@@ -80,7 +90,7 @@ def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser
     parsed_url = urllib.parse.urlsplit(base_url)
     if parsed_url.scheme not in ("http", "https") or not parsed_url.hostname:
         parser.error("invalid --llm-base-url: expected an http(s) URL with a hostname")
-    if parsed_url.scheme == "http" and parsed_url.hostname not in ("localhost", "127.0.0.1", "::1"):
+    if parsed_url.scheme == "http" and not _is_loopback_host(parsed_url.hostname):
         parser.error("--llm-base-url must use https for non-loopback hosts")
     model = (args.llm_model or os.environ.get("LLM_MODEL") or DEFAULT_LLM_MODEL).strip()
     if not model:
