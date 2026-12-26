@@ -16,6 +16,8 @@ correspondence.
 
 For the local walkthrough using the standard scenario harness:
 `./scripts/run_scenario.sh reference_flow --mumei-bin ../mumei/target/debug/mumei`.
+If Agent is installed in another environment, add
+`--mumei-agent-python /path/to/venv/bin/python`.
 
 The weak and overstrict controls use the same distinction as the
 [Field-effectiveness gate (Agent #1790)](https://github.com/mumei-lang/mumei-agent/issues/1790)

@@ -146,11 +146,12 @@ def certificate_id(raw: bytes) -> dict:
     }
 
 
-def produce(core: Path, agent: Path, output: Path) -> dict:
+def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False) -> dict:
     output.mkdir()
     for name in ("debit.go", "intent.md"):
         shutil.copyfile(SCENARIO / name, output / name)
-    extraction = run(agent, output, core, "extract-spec", "--code-file", "debit.go",
+    prefix = ("-m", "agent") if agent_module else ()
+    extraction = run(agent, output, core, *prefix, "extract-spec", "--code-file", "debit.go",
                      "--code-language", "go", "--output", "spec.json")
     if extraction["exit_code"] != 0 or not (output / "spec.json").is_file():
         raise FlowError("deterministic extraction failed")
@@ -274,7 +275,9 @@ def build_parser() -> argparse.ArgumentParser:
     for mode in (producer, consumer):
         mode.add_argument("--mumei-bin", type=Path, required=True)
         mode.add_argument("--output", type=Path, required=True)
-    producer.add_argument("--agent-bin", type=Path, required=True)
+    agent = producer.add_mutually_exclusive_group(required=True)
+    agent.add_argument("--agent-python", type=Path, help="Interpreter with mumei-agent installed")
+    agent.add_argument("--agent-bin", type=Path, help="mumei-agent executable")
     consumer.add_argument("--bundle", type=Path, required=True)
     consumer.add_argument("--manifest-sha256", required=True)
     return parser
@@ -284,7 +287,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.mode == "produce":
-            produce(args.mumei_bin.resolve(), args.agent_bin.resolve(), args.output.resolve())
+            # Keep the interpreter's venv symlink so Python can find pyvenv.cfg.
+            agent = args.agent_python.expanduser().absolute() if args.agent_python else args.agent_bin.resolve()
+            produce(args.mumei_bin.resolve(), agent, args.output.resolve(), agent_module=args.agent_python is not None)
             print("Reference producer: reviewed proof and distinct controls recorded.")
         else:
             consume(args.mumei_bin.resolve(), args.bundle.resolve(), args.manifest_sha256, args.output.resolve())

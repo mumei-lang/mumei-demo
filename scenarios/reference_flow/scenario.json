@@ -26,7 +26,7 @@
       {
         "id": "produce",
         "name": "Extract, refine, verify and certify the projected function",
-        "command": "python3 {root_dir}/scripts/run_reference_flow.py produce --mumei-bin {mumei_bin} --agent-bin {mumei_agent_repo}/.venv/bin/mumei-agent --output {output_dir}/producer",
+        "command": "python3 {root_dir}/scripts/run_reference_flow.py produce --mumei-bin {mumei_bin} --agent-python {mumei_agent_python} --output {output_dir}/producer",
         "expected_exit": 0,
         "expected_patterns": ["reviewed proof and distinct controls recorded"],
         "harness_stage": "S1_reference_produce",

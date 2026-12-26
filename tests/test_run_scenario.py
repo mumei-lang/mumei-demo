@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -20,6 +21,20 @@ def _load_runner() -> dict:
     namespace: dict = {"__name__": "test_run_scenario"}
     exec(compile(text[start:end], str(SCRIPT), "exec"), namespace)
     return namespace
+
+
+def test_reference_flow_producer_uses_harness_agent_python(tmp_path):
+    runner = _load_runner()
+    root = SCRIPT.parents[1]
+    python = tmp_path / "custom venv" / "bin" / "python"
+    args = [str(root), "reference_flow", "--mumei-agent-python", str(python)]
+    placeholders = runner["parse_args"](args) | {
+        "root_dir": str(root), "output_dir": str(tmp_path),
+    }
+    scenario = json.loads((root / "scenarios/reference_flow/scenario.json").read_text())
+    command = scenario["l1_z3"]["steps"][0]["command"]
+    argv = shlex.split(runner["substitute"](command, runner["shell_placeholders"](placeholders)))
+    assert argv[argv.index("--agent-python") + 1] == str(python)
 
 
 @pytest.mark.parametrize("proof_failure", [None, 0, 4], ids=["proven", "missing-cert", "proof-error"])

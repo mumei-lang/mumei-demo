@@ -73,6 +73,23 @@ def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monke
     assert (output / "SHA256SUMS").read_bytes() == (bundle / "SHA256SUMS").read_bytes()
 
 
+def test_producer_uses_selected_agent_python_without_resolving_venv_symlink(tmp_path, monkeypatch):
+    python = tmp_path / "custom venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.symlink_to("/usr/bin/python3")
+    output = tmp_path / "producer"
+
+    def run(binary, work, core, *args):
+        assert binary == python
+        assert work == output
+        assert args[:3] == ("-m", "agent", "extract-spec")
+        return {"exit_code": 1}
+
+    monkeypatch.setattr(flow, "run", run)
+    assert flow.main(["produce", "--mumei-bin", str(CORE), "--agent-python", str(python),
+                      "--output", str(output)]) == 1
+
+
 def test_consumer_rechecks_in_its_own_workspace(tmp_path, monkeypatch):
     expected = saved(RECORDED / "consumer.json")
     bundle = RECORDED / "producer"

@@ -31,7 +31,7 @@ export LD_LIBRARY_PATH="/opt/z3-4.14.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 work=$(mktemp -d)
 python3 scripts/run_reference_flow.py produce \
   --mumei-bin ../mumei/target/debug/mumei \
-  --agent-bin ../mumei-agent/.venv/bin/mumei-agent \
+  --agent-python ../mumei-agent/.venv/bin/python \
   --output "$work/producer"
 (cd "$work/producer" && sha256sum -c SHA256SUMS)
 
