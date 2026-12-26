@@ -31,6 +31,8 @@ from run_decision_rehearsal import is_open_row, open_row_ids
 ROOT = Path(__file__).resolve().parents[1]
 
 SCHEMA = "mumei-demo.evidence-completeness-matrix/v0"
+NATIVE_SCHEMA = "mumei-demo.evidence-completeness-matrix/v1"
+RELEASE_SCHEMA = "mumei-demo.evidence-completeness-matrix/v2"
 
 CELL_STATUSES = (
     "established_independent",
@@ -382,10 +384,10 @@ def build_matrix(
         "lanes": lanes,
     }
     if native_coverage is not None:
-        matrix["schema"] = "mumei-demo.evidence-completeness-matrix/v1"
+        matrix["schema"] = NATIVE_SCHEMA
         matrix["native_chain_coverage"] = native_coverage
     if dual_checker_report is not None:
-        matrix["schema"] = "mumei-demo.evidence-completeness-matrix/v2"
+        matrix["schema"] = RELEASE_SCHEMA
         matrix["dual_checker_release"] = read_dual_checker_release(dual_checker_report)
     return matrix
 
