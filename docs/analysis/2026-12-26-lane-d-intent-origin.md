@@ -69,7 +69,7 @@ buggy/fixed projection に移植して検証した。コード由来の生成元
 - 「逆転」は `overstrict` のうち buggy proven / fixed refuted の組で、契約がバグの挙動を
   指定したことを表す。既存の分類は変えず、表の補足として付けた。**2/4** が該当する。
 - `go-div32` の反証が `y == 0` だけで起きることは、移植後のモジュールの契約と本体から
-  導いた推論で、反例の記録ではない。
+  導いた推論である。下の補助の判定で、projection の範囲に制限すると fixed が proven になることを確認した。
 - `cpython-calendar` の 9 は入力にない値で、モデルが CPython の実装を事前に知っていた
   可能性がある（推測であり確認していない）。
 
@@ -113,6 +113,42 @@ buggy/fixed projection に移植して検証した。コード由来の生成元
   入力にするかどうかとは別で、自動抽出だけでは越えられない。
 - 意図が書かれていた `go-binomial`（数学的な定義）では、ドキュメント由来の契約が識別した。
   buggy ソース由来の契約は同じケースで両方 proven だった。
+
+## 補助の判定: projection の定義域に制限（主の判定とは別）
+
+移植では、手書き projection の `requires` を生成された `requires` で置き換える。生成された定義域が
+projection の忠実な範囲より広いと、範囲外の入力だけで反証されることがある。そこで補助の判定として、
+`requires: (<生成>) && (<projection>)` に置き換えたモジュールを、同じ Mumei バイナリで検証し直した。
+LLM は再実行していない。主の判定は上の表のとおりで、変えていない。
+
+再検証は `scripts/recheck_lane_d_domain_restricted.py` で行った。次のどれかが崩れると、失敗として止まる。
+- 凍結した `SHA256SUMS` の照合
+- Mumei バイナリと manifest の SHA-256 がピンと一致すること
+- 生成モジュールから移植をやり直したとき、凍結した移植後モジュールとバイト単位で一致すること
+- 凍結した移植後モジュールを再検証したとき、記録した判定が再現すること
+
+すべて通過した。
+
+| ケース | 生成元 | 主: buggy / fixed | 主の分類 | 補助: buggy / fixed | 補助の分類 |
+| --- | --- | --- | --- | --- | --- |
+| `date-fns-days-to-weeks` | buggy | proven / refuted | `overstrict` | proven / refuted | `overstrict` |
+| `date-fns-days-to-weeks` | fixed | refuted / proven | `discriminates` | refuted / proven | `discriminates` |
+| `date-fns-days-to-weeks` | intent | proven / refuted | `overstrict` | proven / refuted | `overstrict` |
+| `go-div32` | buggy | proven / proven | `vacuous_or_weak` | proven / proven | `vacuous_or_weak` |
+| `go-div32` | fixed | proven / proven | `vacuous_or_weak` | proven / proven | `vacuous_or_weak` |
+| `go-div32` | intent | refuted / refuted | `overstrict` | refuted / proven | `discriminates` |
+| `go-binomial` | buggy | proven / proven | `vacuous_or_weak` | proven / proven | `vacuous_or_weak` |
+| `go-binomial` | fixed | refuted / proven | `discriminates` | refuted / proven | `discriminates` |
+| `go-binomial` | intent | refuted / proven | `discriminates` | refuted / proven | `discriminates` |
+| `cpython-calendar` | buggy | proven / proven | `vacuous_or_weak` | proven / proven | `vacuous_or_weak` |
+| `cpython-calendar` | fixed | proven / proven | `vacuous_or_weak` | proven / proven | `vacuous_or_weak` |
+| `cpython-calendar` | intent | proven / refuted | `overstrict` | proven / refuted | `overstrict` |
+
+- 変わったのは `go-div32` の intent 由来だけで、`overstrict` から `discriminates` になった。
+  これで、上で推論として書いた「fixed 版は `y == 0` でのみ反証される」ことを検証で確認した。
+- 補助の判定での識別数: intent 由来 **2/4**（`go-div32`、`go-binomial`）、buggy ソース由来 **0/4**、fixed ソース由来 **2/4**。
+- 補助の判定は「projection が忠実に写す範囲では」という条件付きの値で、主の判定の代わりにはならない。
+  生成された契約が範囲外で何を言っているかは、主の判定に残る。
 
 ## 別指標（全6件、12バリアント）
 
@@ -171,3 +207,35 @@ raw artifact には含めない。
 | [`docs/evidence/2026-12-26-lane-d-intent-origin/lane-d-intent-origin.json`](../evidence/2026-12-26-lane-d-intent-origin/lane-d-intent-origin.json) | `0e84d1bbe25eff66882262ee07cd11e8e21b3f9a4c3ec187b51567ad6c28d6c9` |
 | [`docs/evidence/2026-12-26-lane-d-intent-origin/preflight/metadata.json`](../evidence/2026-12-26-lane-d-intent-origin/preflight/metadata.json) | `25279a1aaab8381309417c1803c150fab5b2b666e085652c9f1b0ec9993e354b` |
 | [`docs/evidence/2026-12-26-lane-d-intent-origin/preflight/response-body.bin`](../evidence/2026-12-26-lane-d-intent-origin/preflight/response-body.bin) | `7b899fe5b3814dc003fd774f70beaf934825f96569d0e49211f6deea5cfd60c9` |
+
+### 補助の判定の raw artifact（25ファイル）
+
+[`SHA256SUMS`](../evidence/2026-12-26-lane-d-domain-restricted/SHA256SUMS) は同じファイル集合を対象とする検証用索引で、raw artifact には含めない。
+
+| Raw artifact (relative to repository root) | SHA-256 |
+| --- | --- |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/domain-restricted.json`](../evidence/2026-12-26-lane-d-domain-restricted/domain-restricted.json) | `800f6392409eea57383a821b1e2e5dd75f2e0f84a3d6f24363e33bb598a02239` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_buggy.mm) | `f9b60a232ee920d894b2ebd0e06a4b9a761a62071fbc0f38d7b8dca1a20f8723` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_fixed.mm) | `33ddb72154500142af0bf8e5e9eb7d32fed7b6cf56b948ae9b99f6c274fbbbe9` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_fixed_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_fixed_onto_buggy.mm) | `f9b60a232ee920d894b2ebd0e06a4b9a761a62071fbc0f38d7b8dca1a20f8723` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_fixed_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_fixed_onto_fixed.mm) | `33ddb72154500142af0bf8e5e9eb7d32fed7b6cf56b948ae9b99f6c274fbbbe9` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_intent_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_intent_onto_buggy.mm) | `a3e844bfacb642c3a664513a1c96122bdad2d3723787cd588402315e8840d2f6` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_intent_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_intent_onto_fixed.mm) | `a0a3ea785e021f84497be2b9ab09c253ee926182210100550be55ab0a9c50db2` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_buggy_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_buggy_onto_buggy.mm) | `d2cc41b47b665609644d9f153c85dd6a02cce5bcc1f6c66424f38a4a49faf552` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_buggy_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_buggy_onto_fixed.mm) | `357f59ac7aa44b61e5230680d6593ec88e7c7cfe1a88082b4ad026a2cbe7c499` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_fixed_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_fixed_onto_buggy.mm) | `892df7797979c95fba962f7c815eeb4bacd1c1df69f7c88aba89e543675892f3` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_fixed_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_fixed_onto_fixed.mm) | `eaa74ab3d97cd48e4827657da1c73cf8ccec2b4db85d66074208c7b3bca03fc6` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_intent_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_intent_onto_buggy.mm) | `98f02cc4944bd2403d9a03671f433f32f9034b1e6c6595c170c20471302f22e6` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_intent_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/date-fns-days-to-weeks/from_intent_onto_fixed.mm) | `02dd6e6fe2d8ab478f62cdf4abbb863665055ae58ea69132c4bdd7ce4add342c` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_buggy_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_buggy_onto_buggy.mm) | `fb42e8c1e7adc2ddad9143ea8cb2c078cb5d5d5d9fb23507c0abfb7967cac474` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_buggy_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_buggy_onto_fixed.mm) | `9d831d32d07312477b6b15e484fabd1a5cd3f455a3dc0302b21a5382cdd6a251` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_fixed_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_fixed_onto_buggy.mm) | `479bd94e31c0ef0e2cf71abf7cd757300af1389f079fe6c3c2afa8ed58f93640` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_fixed_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_fixed_onto_fixed.mm) | `5c3354fb84058b82aa1a650c0d1ab0f47d0bcb51351930f6b25c2b8131169dbe` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_intent_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_intent_onto_buggy.mm) | `61f799fef5af86bddaffd9e72a7002ccb5cd03dec860ce080eb47d1ee571f0d7` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_intent_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-binomial/from_intent_onto_fixed.mm) | `937c2fadd3439368ac0db812c43fa8c28be8e8f3d42375b6c8817714b20d32a5` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_buggy_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_buggy_onto_buggy.mm) | `c4131c6452ed1fe04041ffa55611972c3060ecab8d76da93e457b90a6cead4e2` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_buggy_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_buggy_onto_fixed.mm) | `ff05247683a20f43234e21f3e8e516615cfa8eec86fdcce47640d7e2a9b05f73` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_fixed_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_fixed_onto_buggy.mm) | `c4131c6452ed1fe04041ffa55611972c3060ecab8d76da93e457b90a6cead4e2` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_fixed_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_fixed_onto_fixed.mm) | `ff05247683a20f43234e21f3e8e516615cfa8eec86fdcce47640d7e2a9b05f73` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_intent_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_intent_onto_buggy.mm) | `2bcc521929df359584dc78c52feaaf5cc89b67feb23b5723492c7d1926140aa2` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_intent_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/go-div32/from_intent_onto_fixed.mm) | `b781a0ac86c3625e02afb0c939947611c03e9ec1f490df8c06b80c9afd47f397` |

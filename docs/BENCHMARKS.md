@@ -436,7 +436,11 @@ contracts discriminated in **1/4** cases (`go-binomial`), with **3**
 `overstrict` (**2** of them buggy proven / fixed refuted) and **0**
 `vacuous_or_weak`. In the same run, buggy-source origins discriminated
 **0/4** and fixed-source origins **2/4**. For three of the four cases the
-pre-fix documentation did not specify the fixed behaviour. See the
+pre-fix documentation did not specify the fixed behaviour. A secondary,
+projection-domain-restricted recheck (generated `requires` conjoined with the
+projection's, frozen modules re-verified offline) moves only `go-div32`'s
+intent origin from `overstrict` to `discriminates` (**2/4**); code-origin
+counts are unchanged. See the
 [intent-origin report and raw artifact digests](analysis/2026-12-26-lane-d-intent-origin.md).
 
 ## Roadmap snapshot
