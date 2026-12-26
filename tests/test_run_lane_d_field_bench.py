@@ -626,6 +626,7 @@ def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monk
     assert sentinel not in raw
     result = json.loads(raw)
     assert result["schema"] == "mumei-demo.lane-d-results/v1"
+    assert "intent_origin" not in result
     assert result["llm_arm"]["llm_usage_summary"]["total_calls"] == 12
     assert result["metrics"]["real_bug_detection"]["detected"] == 0
     assert result["metrics"]["automatic_spec_generation"]["extract_spec_extracted_variants"] == 12
@@ -675,7 +676,13 @@ def test_projection_manifest_signatures_and_contracts():
     for case in manifest["cases"]:
         if case["case_id"] not in expected:
             assert "human_contracts" not in case
+            assert "intent" not in case
             continue
+        intent = case["intent"]
+        assert intent["file"] == f"cases/{case['case_id']}/intent.md"
+        assert intent["revision"] == case["buggy_revision"]
+        assert intent["sources"]
+        assert (corpus / intent["file"]).is_file()
         assert set(case["human_contracts"]) == set(bench.VARIANTS)
         assert bench.shared_projection_signature(case, corpus)
         contracts = []
@@ -705,8 +712,27 @@ def test_classify_discrimination(buggy, fixed, expected):
     assert bench.classify_discrimination(buggy, fixed) == expected
 
 
+@pytest.mark.parametrize(("flags", "expected_error"), [
+    (["--intent-origin"], "--intent-origin requires --enable-llm-arm"),
+    (["--enable-llm-arm", "--intent-origin"], "--intent-origin requires --llm-generate"),
+    (["--enable-llm-arm", "--llm-generate", "--intent-origin"],
+     "--intent-origin requires --anchor-signature"),
+])
+def test_intent_origin_requires_llm_generation_and_signature(flags, expected_error, capsys):
+    parser = bench.build_parser()
+    args = parser.parse_args([
+        "--mumei-bin", "/mumei", "--mumei-agent-bin", "/mumei-agent", "--output", "/result.json",
+        *flags,
+    ])
+    with pytest.raises(SystemExit) as error:
+        bench.resolve_llm_config(args, parser)
+    assert error.value.code == 2
+    assert expected_error in capsys.readouterr().err
+
+
 def test_main_signature_anchored_generation(tmp_path, monkeypatch):
-    monkeypatch.setenv("LLM_API_KEY", "sk-or-v1-FAKE-ANCHOR-TEST-KEY")
+    sentinel = "sk-or-v1-FAKE-ANCHOR-TEST-KEY"
+    monkeypatch.setenv("LLM_API_KEY", sentinel)
     mumei_bin = _fake_mumei_script(tmp_path)
     agent_bin = _fake_agent_script(tmp_path, mode="llm_ok")
     monkeypatch.setattr(bench, "run_preflight", lambda *_: (True, {"ok": True}))
@@ -718,6 +744,14 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
                             "fri: i64, sat: i64, sun: i64) -> i64",
     }
     extract_calls = set()
+    shared_classifications = []
+    classify_discrimination = bench.classify_discrimination
+
+    def record_classification(buggy, fixed):
+        shared_classifications.append((buggy, fixed))
+        return classify_discrimination(buggy, fixed)
+
+    monkeypatch.setattr(bench, "classify_discrimination", record_classification)
 
     def fake_command(command, cwd, env, workspace, **kwargs):
         def process(exit_code=0, report=None, stderr=""):
@@ -731,6 +765,21 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
             case, origin = cwd.name.rsplit("-", 1)
             extract_calls.add((case, origin))
             assert "--generate" in command
+            if origin == "intent":
+                assert {path.name for path in cwd.iterdir()} == {"intent.md"}
+                assert (cwd / "intent.md").read_bytes() == (
+                    bench.ROOT / "lane_d" / "cases" / case / "intent.md"
+                ).read_bytes()
+                assert command[command.index("--text-file") + 1] == "intent.md"
+                assert "--code-file" not in command
+                assert command[command.index("--generate-output") + 1] == "auto/intent.mm"
+                assert command[command.index("--mumei-repo") + 1] == str(tmp_path)
+                assert env["LLM_API_KEY"] == sentinel
+                assert env["MUMEI_SPEC_CACHE_DIR"] == ""
+                assert kwargs["timeout"] == 180
+                assert kwargs["redactions"] == (sentinel,)
+                assert callable(kwargs["preexec_fn"])
+                kwargs["preexec_fn"]()
             (cwd / "spec.json").write_text('{"atoms": [{"name": "g"}]}', encoding="utf-8")
             if case not in expected_signatures:
                 assert "--target-signature" not in command
@@ -741,13 +790,15 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
                 return process(1, stderr='diagnostic\n{"error": "signature_mismatch", "diffs": {}}\n')
             if (case, origin) == ("go-binomial", "fixed"):
                 return process(1, stderr="unrelated generation error")
-            clauses = "ensures: true;" if origin == "buggy" else ""
-            (cwd / f"auto/{origin}.mm").write_text(
+            clauses = "ensures: true;" if origin in ("buggy", "intent") else ""
+            output = cwd / f"auto/{'intent' if origin == 'intent' else origin}.mm"
+            output.parent.mkdir(exist_ok=True)
+            output.write_text(
                 f"atom {signature}\n  {clauses}\n  body: 1;\n", encoding="utf-8",
             )
             return process()
         assert command == [str(mumei_bin), "verify", "module.mm", "--json"]
-        if cwd.parent.name == "from_buggy_onto_buggy" or (
+        if cwd.parent.name in ("from_buggy_onto_buggy", "from_intent_onto_buggy") or (
             cwd.parent.name == "manual" and cwd.parent.parent.name.endswith("-buggy")
         ):
             return process(1, {"status": "failed", "diagnostics": [
@@ -757,17 +808,46 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
 
     monkeypatch.setattr(bench, "run_command", fake_command)
     report_path = tmp_path / "report.json"
+    auto_mm_dir = tmp_path / "auto-mm"
     argv = [
         "--mumei-bin", str(mumei_bin), "--mumei-agent-bin", str(agent_bin), "--output", str(report_path),
-        "--enable-llm-arm", "--llm-generate", "--anchor-signature",
+        "--enable-llm-arm", "--llm-generate", "--anchor-signature", "--intent-origin",
+        "--mumei-repo", str(tmp_path), "--auto-mm-dir", str(auto_mm_dir),
     ]
     assert bench.main(argv) == 0
     assert extract_calls == {
         (case, origin) for case in {*expected_signatures, "go-slices-clone", "cpython-dedent"}
         for origin in bench.VARIANTS
-    }
+    } | {(case, "intent") for case in expected_signatures}
     result = json.loads(report_path.read_text(encoding="utf-8"))
     assert result["schema"] == "mumei-demo.lane-d-results/v1"
+    assert set(result["intent_origin"]) == {"rows", "summary"}
+    assert "intent_origin" not in result["llm_arm"]
+    assert result["llm_arm"]["auto_mm"]["generated_variants"] == 6
+    intent_rows = result["intent_origin"]["rows"]
+    assert [row["case_id"] for row in intent_rows] == list(expected_signatures)
+    assert all(row["intent_file"].endswith("/intent.md") for row in intent_rows)
+    assert all(row["intent_sha256"] == bench.digest(bench.ROOT / "lane_d" / row["intent_file"])
+               for row in intent_rows)
+    assert all(row["extract_exit_code"] == 0 and row["extract_failure_reason"] is None
+               and row["seconds"] == 0.25 for row in intent_rows)
+    assert all(row["generated"] and row["signature_match"] and row["transplantable"] for row in intent_rows)
+    assert all((row["buggy_status"], row["fixed_status"], row["classification"])
+               == ("refuted", "proven", "discriminates") for row in intent_rows)
+    assert any(outcomes == ("refuted", "proven") for outcomes in shared_classifications)
+    assert result["intent_origin"]["summary"] == {
+        "generated_count": 4,
+        "signature_match_count": 4,
+        "transplantable_count": 4,
+        "classification_counts": {
+            "discriminates": 4, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+        },
+        "discriminating_case_ids": list(expected_signatures),
+    }
+    for case in expected_signatures:
+        assert (auto_mm_dir / "generated" / case / "intent.mm").is_file()
+        assert (auto_mm_dir / "transplanted" / case / "from_intent_onto_buggy.mm").is_file()
+        assert (auto_mm_dir / "transplanted" / case / "from_intent_onto_fixed.mm").is_file()
     anchored = result["llm_arm"]["auto_mm"]["signature_anchored"]
     assert anchored["in_profile_cases"] == 4
     assert set(anchored["cases"]) == set(expected_signatures)
@@ -789,10 +869,25 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
 
     monkeypatch.setattr(bench, "run_preflight", lambda *_: (False, {"failure_reason": "test_failure"}))
     extract_calls.clear()
-    assert bench.main(argv) == 2
+    preflight_argv = argv.copy()
+    preflight_argv[preflight_argv.index("--auto-mm-dir") + 1] = str(tmp_path / "auto-mm-preflight")
+    assert bench.main(preflight_argv) == 2
     result = json.loads(report_path.read_text(encoding="utf-8"))
     assert result["llm_arm"]["auto_mm"]["signature_anchored"] == {"in_profile_cases": 4, "cases": {}}
+    assert result["intent_origin"] == {
+        "rows": [],
+        "summary": {
+            "generated_count": 0,
+            "signature_match_count": 0,
+            "transplantable_count": 0,
+            "classification_counts": {
+                "discriminates": 0, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+            },
+            "discriminating_case_ids": [],
+        },
+    }
     assert not extract_calls
+    assert not (tmp_path / "auto-mm-preflight").exists()
 
 
 def test_auto_mm_summary_without_attempts():

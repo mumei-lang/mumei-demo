@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -50,6 +51,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Generate and verify new .mm implementations; requires --enable-llm-arm")
     parser.add_argument("--anchor-signature", action="store_true",
                         help="Require in-profile projection signatures; requires --llm-generate")
+    parser.add_argument("--intent-origin", action="store_true",
+                        help="Generate contracts from pre-fix documentation and transplant them onto both projections")
     parser.add_argument("--mumei-repo", type=Path, default=None,
                         help="Mumei checkout passed to extract-spec; requires --llm-generate")
     parser.add_argument("--auto-mm-dir", type=Path, default=None,
@@ -85,6 +88,12 @@ def _is_loopback_host(host: str) -> bool:
 
 
 def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict | None:
+    if args.intent_origin and not args.enable_llm_arm:
+        parser.error("--intent-origin requires --enable-llm-arm")
+    if args.intent_origin and not args.llm_generate:
+        parser.error("--intent-origin requires --llm-generate")
+    if args.intent_origin and not args.anchor_signature:
+        parser.error("--intent-origin requires --anchor-signature")
     if args.llm_generate and not args.enable_llm_arm:
         parser.error("--llm-generate requires --enable-llm-arm")
     if args.anchor_signature and not args.llm_generate:
@@ -235,14 +244,15 @@ def _redact_text(text: str, workspace: Path, redactions: tuple[str, ...]) -> str
 
 def run_command(command: list[str], cwd: Path, env: dict, workspace: Path, *,
                 timeout: int = DEFAULT_COMMAND_TIMEOUT,
-                redactions: tuple[str, ...] = ()) -> dict:
+                redactions: tuple[str, ...] = (),
+                preexec_fn: Callable[[], None] | None = None) -> dict:
     started = time.monotonic()
     stdout = stderr = ""
     status, exit_code = "exited", None
     try:
         proc = subprocess.run(command, cwd=cwd, env=env, capture_output=True,
                               text=True, encoding="utf-8", errors="replace",
-                              timeout=timeout, check=False)
+                              timeout=timeout, check=False, preexec_fn=preexec_fn)
         stdout, stderr, exit_code = proc.stdout, proc.stderr, proc.returncode
     except subprocess.TimeoutExpired as error:
         status = "timeout"
@@ -962,6 +972,123 @@ def summarize_signature_anchored(rows: list[dict], discrimination: dict, signatu
     return {"in_profile_cases": len(signatures), "cases": cases}
 
 
+def run_intent_origin(case: dict, corpus: Path, workspace: Path, agent_bin: Path,
+                      mumei_bin: Path, *, llm_config: dict, mumei_repo: Path | None,
+                      auto_mm_dir: Path | None, target_signature: str) -> dict:
+    intent = case["intent"]
+    intent_path = corpus / intent["file"]
+    work = workspace / f"{case['case_id']}-intent"
+    work.mkdir()
+    shutil.copyfile(intent_path, work / "intent.md")
+    command = [
+        str(agent_bin), "extract-spec", "--text-file", "intent.md", "--output", "spec.json",
+        "--generate", "--generate-output", "auto/intent.mm",
+    ]
+    if mumei_repo is not None:
+        command.extend(("--mumei-repo", str(mumei_repo.absolute())))
+    command.extend(("--target-signature", target_signature))
+    redactions = (llm_config["api_key"],) if llm_config["api_key"] else ()
+
+    def prepare_output_directory() -> None:
+        os.mkdir(work / "auto")
+
+    extract = run_command(
+        command,
+        work,
+        child_environment(work, mumei_bin, llm_config=llm_config),
+        workspace,
+        timeout=llm_config["timeout"],
+        redactions=redactions,
+        preexec_fn=prepare_output_directory,
+    )
+    generated_path = work / "auto/intent.mm"
+    source = None
+    if generated_path.is_file() and generated_path.stat().st_size > 0:
+        source = generated_path.read_text(encoding="utf-8", errors="replace")
+        if redactions:
+            source = _redact_text(source, workspace, redactions)
+        if auto_mm_dir is not None:
+            write_source(auto_mm_dir / "generated" / case["case_id"] / "intent.mm", source)
+    generated = source is not None
+    failure_reason = None
+    if extract["process_status"] != "exited":
+        failure_reason = extract["process_status"]
+    elif extract["exit_code"] != 0:
+        lines = extract["stderr"].strip().splitlines()
+        failure_reason = (lines or [f"extract-spec exited {extract['exit_code']}"])[-1][:300]
+    elif not generated:
+        failure_reason = "no_mm_produced"
+
+    signature_match = generated_signature_match({
+        "auto_mm": {
+            "source": source,
+            "verify_outcome": None,
+            "extract_exit_code": extract["exit_code"],
+        },
+        "extract_spec": {"stderr": extract["stderr"]},
+    }, target_signature)
+    targets = {
+        variant: (corpus / case["human_contracts"][variant]).read_text(encoding="utf-8")
+        for variant in VARIANTS
+    }
+    paired = {
+        variant: transplant_contracts(source, target) if source is not None else {
+            "status": "not_transplantable", "reason": failure_reason or "no generated .mm",
+            "transplanted_source": None,
+        }
+        for variant, target in targets.items()
+    }
+    transplantable = all(result["status"] == "transplanted" for result in paired.values())
+    outcomes = {variant: None for variant in VARIANTS}
+    if transplantable:
+        for variant, result in paired.items():
+            filename = f"from_intent_onto_{variant}.mm"
+            work_dir = workspace / "transplanted" / case["case_id"] / Path(filename).stem
+            module_path = work_dir / filename
+            transplanted_source = result["transplanted_source"]
+            write_source(module_path, transplanted_source)
+            if auto_mm_dir is not None:
+                write_source(auto_mm_dir / "transplanted" / case["case_id"] / filename, transplanted_source)
+            verification = verify_modules(
+                [module_path], work_dir, child_environment(work_dir, mumei_bin),
+                workspace, mumei_bin, "not_produced", report_parse_errors=True,
+            )["modules"][0]
+            outcomes[variant] = verification["result"]["outcome"]
+    return {
+        "case_id": case["case_id"],
+        "intent_file": intent["file"],
+        "intent_sha256": digest(intent_path),
+        "extract_exit_code": extract["exit_code"],
+        "extract_failure_reason": failure_reason,
+        "seconds": extract["seconds"],
+        "generated": generated,
+        "signature_match": signature_match,
+        "transplantable": transplantable,
+        "buggy_status": outcomes["buggy"],
+        "fixed_status": outcomes["fixed"],
+        "classification": classify_discrimination(outcomes["buggy"], outcomes["fixed"]),
+    }
+
+
+def summarize_intent_origin(rows: list[dict]) -> dict:
+    classifications = ("discriminates", "vacuous_or_weak", "overstrict", "inconclusive")
+    counts = {classification: 0 for classification in classifications}
+    for row in rows:
+        counts[row["classification"]] += 1
+    return {
+        "rows": rows,
+        "summary": {
+            "generated_count": sum(row["generated"] is True for row in rows),
+            "signature_match_count": sum(row["signature_match"] is True for row in rows),
+            "transplantable_count": sum(row["transplantable"] is True for row in rows),
+            "classification_counts": counts,
+            "discriminating_case_ids": [
+                row["case_id"] for row in rows if row["classification"] == "discriminates"
+            ],
+        },
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -980,6 +1107,26 @@ def main(argv: list[str] | None = None) -> int:
     manifest = corpus / "manifest.json"
     cases = json.loads(manifest.read_text(encoding="utf-8"))["cases"]
     signatures = {}
+    if args.intent_origin:
+        for case in cases:
+            intent = case.get("intent")
+            if case["profile_expectation"] != "in_profile":
+                if "intent" in case:
+                    parser.error(f"{case['case_id']}: out-of-profile cases must not have intent input")
+                continue
+            if not isinstance(intent, dict):
+                parser.error(f"{case['case_id']}: in-profile case is missing intent metadata")
+            if not isinstance(intent.get("file"), str) or not isinstance(intent.get("sources"), list):
+                parser.error(f"{case['case_id']}: intent metadata must include file and sources")
+            if intent.get("revision") != case.get("buggy_revision"):
+                parser.error(f"{case['case_id']}: intent revision must match the pre-fix buggy revision")
+            intent_path = (corpus / intent["file"]).resolve()
+            try:
+                intent_path.relative_to(corpus.resolve())
+            except ValueError:
+                parser.error(f"{case['case_id']}: intent file must be within the Lane D corpus")
+            if not intent_path.is_file():
+                parser.error(f"{case['case_id']}: intent file does not exist: {intent['file']}")
     if args.anchor_signature:
         for case in cases:
             if case["profile_expectation"] == "in_profile":
@@ -1000,6 +1147,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     exit_code = 0
     auto_mm_summary = None
+    intent_origin_result = None
     with tempfile.TemporaryDirectory(prefix="lane-d-") as temporary:
         workspace = Path(temporary)
         if llm_config is not None:
@@ -1033,6 +1181,8 @@ def main(argv: list[str] | None = None) -> int:
                         result["llm_arm"]["auto_mm"]["signature_anchored"] = summarize_signature_anchored(
                             [], {}, signatures,
                         )
+                if args.intent_origin:
+                    result["intent_origin"] = summarize_intent_origin([])
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
                 print(
@@ -1055,6 +1205,18 @@ def main(argv: list[str] | None = None) -> int:
             auto_mm_summary = summarize_auto_mm(rows, discrimination)
             if args.anchor_signature:
                 auto_mm_summary["signature_anchored"] = summarize_signature_anchored(rows, discrimination, signatures)
+        if args.intent_origin:
+            intent_rows = [
+                run_intent_origin(
+                    case, corpus, workspace, agent_bin, mumei_bin,
+                    llm_config=llm_config,
+                    mumei_repo=args.mumei_repo,
+                    auto_mm_dir=args.auto_mm_dir,
+                    target_signature=signatures[case["case_id"]],
+                )
+                for case in cases if case["profile_expectation"] == "in_profile"
+            ]
+            intent_origin_result = summarize_intent_origin(intent_rows)
     if llm_config is not None:
         llm_arm = summarize_llm_arm(rows, llm_config, preflight_meta)
         if auto_mm_summary is not None:
@@ -1073,6 +1235,8 @@ def main(argv: list[str] | None = None) -> int:
         "metrics": summarize(rows),
         "cases": rows,
     }
+    if intent_origin_result is not None:
+        result["intent_origin"] = intent_origin_result
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote Lane D results: {args.output}")
