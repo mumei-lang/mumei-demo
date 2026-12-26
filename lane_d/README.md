@@ -125,3 +125,23 @@ A signature match is unknown when no inspectable header or CLI mismatch report
 is available. Each origin's classification is `discriminates` for buggy
 refuted / fixed proven, `vacuous_or_weak` when both prove, `overstrict` when
 fixed is refuted, and `inconclusive` otherwise. There is no combined score.
+
+### Intent-origin generation
+
+`--intent-origin` adds one signature-anchored generation per in-profile case
+from its `intent.md`, whose pre-fix upstream documentation revision is pinned
+by the manifest. The fresh extraction directory starts with only the intent
+document, not the buggy or fixed source or corpus manifest. The hand-written
+“Function to specify” glossary in each `intent.md` names only parameters and
+result encoding. Generated contracts are transplanted onto both handwritten
+projections and classified independently in the top-level `intent_origin`
+result; these counts are separate from code-origin results and have no
+combined score.
+
+### Domain-restricted classification
+
+The runner also records a secondary classification after intersecting each
+transplanted contract's `requires` with the handwritten projection's `requires`.
+This limits the additional proof to the projection's faithful input domain;
+the existing unrestricted classification remains unchanged and its counts are
+kept separate.

@@ -1,0 +1,5 @@
+atom days_to_weeks(days: i64) -> i64
+  requires: true;
+  ensures: result == days / 7 && (days < 0 => result <= 0);
+  effects: [];
+  body: if days < 0 { 0 - ((0 - days + 6) / 7) } else { days / 7 };

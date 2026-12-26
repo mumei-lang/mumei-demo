@@ -17,7 +17,14 @@
       "human_contracts": {"buggy":"cases/date-fns-days-to-weeks/buggy.mm","fixed":"cases/date-fns-days-to-weeks/fixed.mm"},
       "expected_human_contract_notes": "Bound integral days and specify the toward-zero quotient, including negative nonmultiples.",
       "fixed_file": "cases/date-fns-days-to-weeks/fixed.ts",
-      "buggy_file": "cases/date-fns-days-to-weeks/buggy.ts"
+      "buggy_file": "cases/date-fns-days-to-weeks/buggy.ts",
+      "intent": {
+        "file": "cases/date-fns-days-to-weeks/intent.md",
+        "revision": "19ed9102da86c9c9537e769f6b3b0e0d01aa6045",
+        "sources": [
+          {"path": "src/daysToWeeks/index.ts", "sha256": "91dd98f2f35a06cbb35a1dced69f0990a636fff6dc2c28a670f60a5fae972355", "excerpt": "JSDoc of daysToWeeks"}
+        ]
+      }
     },
     {
       "case_id": "go-div32",
@@ -35,7 +42,14 @@
       "human_contracts": {"buggy":"cases/go-div32/buggy.mm","fixed":"cases/go-div32/fixed.mm"},
       "expected_human_contract_notes": "Bound upper word and divisor to uint32; require a distinct overflow outcome when a nonzero divisor does not exceed the upper word.",
       "fixed_file": "cases/go-div32/fixed.go",
-      "buggy_file": "cases/go-div32/buggy.go"
+      "buggy_file": "cases/go-div32/buggy.go",
+      "intent": {
+        "file": "cases/go-div32/intent.md",
+        "revision": "eb6c433eb38d9a0e9ecfcc1604f9ff8e035768f6",
+        "sources": [
+          {"path": "src/math/bits/bits.go", "sha256": "b6fe3c205b79f7e7443ea1778c1fe48a35a8eda8663aa6dc5e3f0f53f561aa9e", "excerpt": "doc comment of Div32"}
+        ]
+      }
     },
     {
       "case_id": "go-binomial",
@@ -53,7 +67,14 @@
       "human_contracts": {"buggy":"cases/go-binomial/buggy.mm","fixed":"cases/go-binomial/fixed.mm"},
       "expected_human_contract_notes": "On bounded inputs that skip the recurrence, specify zero for negative or out-of-range k and one for k == 0; project the final receiver value.",
       "fixed_file": "cases/go-binomial/fixed.go",
-      "buggy_file": "cases/go-binomial/buggy.go"
+      "buggy_file": "cases/go-binomial/buggy.go",
+      "intent": {
+        "file": "cases/go-binomial/intent.md",
+        "revision": "6f662188c2e2640712af74a01f589ee31ba0282f",
+        "sources": [
+          {"path": "src/math/big/int.go", "sha256": "7689a5447c12d8c4cb350697cd7cdb4c827b3bdd3f0fb875441588cde3b18676", "excerpt": "doc comment of Binomial"}
+        ]
+      }
     },
     {
       "case_id": "go-slices-clone",
@@ -105,7 +126,15 @@
       "human_contracts": {"buggy":"cases/cpython-calendar/buggy.mm","fixed":"cases/cpython-calendar/fixed.mm"},
       "expected_human_contract_notes": "Use the seven locale-specific full-name lengths to specify whether the width selects full or abbreviated names.",
       "buggy_file": "cases/cpython-calendar/buggy.py",
-      "fixed_file": "cases/cpython-calendar/fixed.py"
+      "fixed_file": "cases/cpython-calendar/fixed.py",
+      "intent": {
+        "file": "cases/cpython-calendar/intent.md",
+        "revision": "7fda8b66debb24e0520b94c3769b648c7305f84e",
+        "sources": [
+          {"path": "Lib/calendar.py", "sha256": "9102864f5d96895836d2270f1b8f4796fe0c81401db8f7be54450d4ca30ac346", "excerpt": "docstring of TextCalendar.formatweekday"},
+          {"path": "Doc/library/calendar.rst", "sha256": "3f839a5ed63ba1e444c2473aa287a127c462541026fe7e3decb59379cbcf4936", "excerpt": "TextCalendar.formatweekday entry"}
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,322 @@
+{
+  "schema": "lane-d-domain-restricted/v1",
+  "inputs": {
+    "evidence_json_sha256": "0e84d1bbe25eff66882262ee07cd11e8e21b3f9a4c3ec187b51567ad6c28d6c9",
+    "evidence_sha256sums_sha256": "e55ef99007f076482a7b6c119487cc89c2a400ddad736346eabc9e67219e53f8",
+    "mumei_binary_sha256": "209d81e8b21feb9669249dd86e3157be7c14607eda94982300064329afb639a4",
+    "corpus_manifest_sha256": "b08d0b7436af6180b6efbb8fccf1d0f5ca75278a24bd4e152f0e683785de8d3a",
+    "recheck_script_sha256": "64cfb2f94d6d3118c332fcf81b86075381f26e59d4e5d0a751ce98c0777e580a",
+    "runner_sha256": "ae1e1482322de425fca5daf620e2b7462f1ce808b63774554a3215305d4e98d1"
+  },
+  "rows": [
+    {
+      "case_id": "date-fns-days-to-weeks",
+      "origin": "buggy",
+      "projection_sha256": {
+        "buggy": "5355ad21054f0b79b563b8b1c3bba9fd0b49483dfaf48a255e39b4965e24dad3",
+        "fixed": "2ff6c97dd148c93f72352fd1d5b6e97a9eee5499027899f68dcb36fad4991bb7"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "restricted_requires": "requires: (true) && (days >= -1000000 && days <= 1000000);"
+    },
+    {
+      "case_id": "date-fns-days-to-weeks",
+      "origin": "fixed",
+      "projection_sha256": {
+        "buggy": "5355ad21054f0b79b563b8b1c3bba9fd0b49483dfaf48a255e39b4965e24dad3",
+        "fixed": "2ff6c97dd148c93f72352fd1d5b6e97a9eee5499027899f68dcb36fad4991bb7"
+      },
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (true) && (days >= -1000000 && days <= 1000000);"
+    },
+    {
+      "case_id": "date-fns-days-to-weeks",
+      "origin": "intent",
+      "projection_sha256": {
+        "buggy": "5355ad21054f0b79b563b8b1c3bba9fd0b49483dfaf48a255e39b4965e24dad3",
+        "fixed": "2ff6c97dd148c93f72352fd1d5b6e97a9eee5499027899f68dcb36fad4991bb7"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "restricted_requires": "requires: (true) && (days >= -1000000 && days <= 1000000);"
+    },
+    {
+      "case_id": "go-div32",
+      "origin": "buggy",
+      "projection_sha256": {
+        "buggy": "667036716c2bafb3e5860db0b742e644cd10e52b734708e029f24cbc506abde1",
+        "fixed": "94c31f9c9e1d4e66d964173bc22104e11c7e2c2a1d984f2ce614c566cf9ffd99"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    },
+    {
+      "case_id": "go-div32",
+      "origin": "fixed",
+      "projection_sha256": {
+        "buggy": "667036716c2bafb3e5860db0b742e644cd10e52b734708e029f24cbc506abde1",
+        "fixed": "94c31f9c9e1d4e66d964173bc22104e11c7e2c2a1d984f2ce614c566cf9ffd99"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    },
+    {
+      "case_id": "go-div32",
+      "origin": "intent",
+      "projection_sha256": {
+        "buggy": "667036716c2bafb3e5860db0b742e644cd10e52b734708e029f24cbc506abde1",
+        "fixed": "94c31f9c9e1d4e66d964173bc22104e11c7e2c2a1d984f2ce614c566cf9ffd99"
+      },
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (hi >= 0 && hi <= 4294967295 && y >= 0 && y <= 4294967295) && (hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    },
+    {
+      "case_id": "go-binomial",
+      "origin": "buggy",
+      "projection_sha256": {
+        "buggy": "beb2ad8f1a916187cd99ac5a0c87092655bf98edf4771dfe5ffba64aa3282fc2",
+        "fixed": "1fad20ec01e85e48ae285e4e8b70871c581a468351be7657af3f3b1ea163b6b5"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (n >= 0 && k >= 0) && (n >= 0 && n <= 1000000 && k >= -1000000 && k <= 1000000 && (k <= 0 || k > n));"
+    },
+    {
+      "case_id": "go-binomial",
+      "origin": "fixed",
+      "projection_sha256": {
+        "buggy": "beb2ad8f1a916187cd99ac5a0c87092655bf98edf4771dfe5ffba64aa3282fc2",
+        "fixed": "1fad20ec01e85e48ae285e4e8b70871c581a468351be7657af3f3b1ea163b6b5"
+      },
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (true) && (n >= 0 && n <= 1000000 && k >= -1000000 && k <= 1000000 && (k <= 0 || k > n));"
+    },
+    {
+      "case_id": "go-binomial",
+      "origin": "intent",
+      "projection_sha256": {
+        "buggy": "beb2ad8f1a916187cd99ac5a0c87092655bf98edf4771dfe5ffba64aa3282fc2",
+        "fixed": "1fad20ec01e85e48ae285e4e8b70871c581a468351be7657af3f3b1ea163b6b5"
+      },
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (k <= 0 || k > n) && (n >= 0 && n <= 1000000 && k >= -1000000 && k <= 1000000 && (k <= 0 || k > n));"
+    },
+    {
+      "case_id": "cpython-calendar",
+      "origin": "buggy",
+      "projection_sha256": {
+        "buggy": "bc898e3bb098d2150a2be9b79257def0b8c524362ddc59aa9a650424111d457f",
+        "fixed": "ea3f875e75dc10fa763e01c9d9b37ca253e72463ce2d17cc8cf79a22f9d6cd69"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0);"
+    },
+    {
+      "case_id": "cpython-calendar",
+      "origin": "fixed",
+      "projection_sha256": {
+        "buggy": "bc898e3bb098d2150a2be9b79257def0b8c524362ddc59aa9a650424111d457f",
+        "fixed": "ea3f875e75dc10fa763e01c9d9b37ca253e72463ce2d17cc8cf79a22f9d6cd69"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0);"
+    },
+    {
+      "case_id": "cpython-calendar",
+      "origin": "intent",
+      "projection_sha256": {
+        "buggy": "bc898e3bb098d2150a2be9b79257def0b8c524362ddc59aa9a650424111d457f",
+        "fixed": "ea3f875e75dc10fa763e01c9d9b37ca253e72463ce2d17cc8cf79a22f9d6cd69"
+      },
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "restricted_requires": "requires: (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0) && (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0);"
+    }
+  ],
+  "summary": {
+    "code_origin": {
+      "buggy": {
+        "unrestricted": {
+          "classification_counts": {
+            "discriminates": 0,
+            "vacuous_or_weak": 3,
+            "overstrict": 1,
+            "inconclusive": 0
+          },
+          "discriminating_count": 0,
+          "discriminating_case_ids": []
+        },
+        "domain_restricted": {
+          "classification_counts": {
+            "discriminates": 0,
+            "vacuous_or_weak": 3,
+            "overstrict": 1,
+            "inconclusive": 0
+          },
+          "discriminating_count": 0,
+          "discriminating_case_ids": []
+        }
+      },
+      "fixed": {
+        "unrestricted": {
+          "classification_counts": {
+            "discriminates": 2,
+            "vacuous_or_weak": 2,
+            "overstrict": 0,
+            "inconclusive": 0
+          },
+          "discriminating_count": 2,
+          "discriminating_case_ids": [
+            "date-fns-days-to-weeks",
+            "go-binomial"
+          ]
+        },
+        "domain_restricted": {
+          "classification_counts": {
+            "discriminates": 2,
+            "vacuous_or_weak": 2,
+            "overstrict": 0,
+            "inconclusive": 0
+          },
+          "discriminating_count": 2,
+          "discriminating_case_ids": [
+            "date-fns-days-to-weeks",
+            "go-binomial"
+          ]
+        }
+      }
+    },
+    "intent_origin": {
+      "unrestricted": {
+        "classification_counts": {
+          "discriminates": 1,
+          "vacuous_or_weak": 0,
+          "overstrict": 3,
+          "inconclusive": 0
+        },
+        "discriminating_count": 1,
+        "discriminating_case_ids": [
+          "go-binomial"
+        ]
+      },
+      "domain_restricted": {
+        "classification_counts": {
+          "discriminates": 2,
+          "vacuous_or_weak": 0,
+          "overstrict": 2,
+          "inconclusive": 0
+        },
+        "discriminating_count": 2,
+        "discriminating_case_ids": [
+          "go-div32",
+          "go-binomial"
+        ]
+      }
+    }
+  }
+}

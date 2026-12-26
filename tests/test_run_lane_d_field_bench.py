@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts import recheck_lane_d_domain_restricted as recheck
 from scripts import run_lane_d_field_bench as bench
 
 
@@ -378,6 +379,8 @@ def test_main_llm_arm_happy_path_and_secret_redaction(tmp_path, monkeypatch, cap
     assert "combined_score" not in data["metrics"]
     assert "auto_mm" not in data["llm_arm"]
     assert all("auto_mm" not in variant for case in data["cases"] for variant in case["variants"].values())
+    assert "intent_origin" not in data
+    assert "auto_mm" not in data["llm_arm"]
 
 
 def test_main_llm_arm_detects_403_silent_fallback(tmp_path, monkeypatch):
@@ -467,6 +470,7 @@ def test_main_deterministic_arm_ignores_env_llm_key_and_preserves_schema(tmp_pat
         "status": "not_measured",
         "reason": "No LLM credentials configured for deterministic Lane D run",
     }
+    assert "domain_restricted" not in json.dumps(data)
     first_audit = data["cases"][0]["variants"]["buggy"]["audit"]
     assert "silent_fallback_detected" not in first_audit
     assert "llm_usage" not in first_audit
@@ -515,6 +519,81 @@ def test_transplant_copies_only_clauses_from_unique_matching_atom():
             "ensures: result == 0;", "ensures: (result >= 0\n    || days < 0);"
         ),
     }
+
+
+def test_domain_restriction_intersects_go_div32_requires_without_changing_other_clauses():
+    target = (bench.ROOT / "lane_d/cases/go-div32/fixed.mm").read_text(encoding="utf-8")
+    projection_requires = (
+        "requires: hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295;"
+    )
+    generated_requires = (
+        "requires: hi >= 0 && hi <= 4294967295 && y >= 0 && y <= 4294967295;"
+    )
+    assert projection_requires in target
+    transplanted = target.replace(projection_requires, generated_requires, 1)
+
+    result = bench.restrict_to_projection_domain(transplanted, target)
+    expected_requires = (
+        "requires: (hi >= 0 && hi <= 4294967295 && y >= 0 && y <= 4294967295) && "
+        "(hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    )
+    assert result["status"] == "transplanted"
+    assert result["reason"] is None
+    restricted = result["transplanted_source"]
+    assert expected_requires in restricted
+    assert restricted.count(expected_requires) == 1
+    before = bench.projection_atoms(transplanted)[0]["clauses"]
+    after = bench.projection_atoms(restricted)[0]["clauses"]
+    for clause in ("ensures", "effects", "body"):
+        before_start, before_end = before[clause]
+        after_start, after_end = after[clause]
+        assert transplanted[before_start:before_end] == restricted[after_start:after_end]
+
+
+def test_domain_restriction_inserts_projection_requires_and_preserves_no_domain_targets():
+    transplanted = (
+        "atom f(x: i64) -> i64\n"
+        "  effects: [];\n"
+        "  body: x;\n"
+    )
+    target = (
+        "atom f(x: i64) -> i64\n"
+        "  requires: x > 0;\n"
+        "  effects: [];\n"
+        "  body: x;\n"
+    )
+    inserted = bench.restrict_to_projection_domain(transplanted, target)
+    assert inserted == {
+        "status": "transplanted", "reason": None,
+        "transplanted_source": (
+            "atom f(x: i64) -> i64\n"
+            "  requires: x > 0;\n"
+            "  effects: [];\n"
+            "  body: x;\n"
+        ),
+    }
+    no_domain_target = target.replace("  requires: x > 0;\n", "")
+    unchanged = bench.restrict_to_projection_domain(transplanted, no_domain_target)
+    assert unchanged == {
+        "status": "transplanted", "reason": None, "transplanted_source": transplanted,
+    }
+
+
+@pytest.mark.parametrize(("transplanted", "target"), [
+    (
+        "atom f(x: i64) -> i64 requires: x >= 0 body: x;",
+        "atom f(x: i64) -> i64 requires: x > 0; body: x;",
+    ),
+    (
+        "atom f(y: i64) -> i64 requires: y >= 0; body: y;",
+        "atom f(x: i64) -> i64 requires: x > 0; body: x;",
+    ),
+])
+def test_domain_restriction_fails_closed_on_parse_or_signature_errors(transplanted, target):
+    result = bench.restrict_to_projection_domain(transplanted, target)
+    assert result["status"] == "not_transplantable"
+    assert result["transplanted_source"] is None
+    assert result["reason"]
 
 
 def test_transplant_accepts_trailing_comma_and_unterminated_block_body():
@@ -626,6 +705,7 @@ def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monk
     assert sentinel not in raw
     result = json.loads(raw)
     assert result["schema"] == "mumei-demo.lane-d-results/v1"
+    assert "intent_origin" not in result
     assert result["llm_arm"]["llm_usage_summary"]["total_calls"] == 12
     assert result["metrics"]["real_bug_detection"]["detected"] == 0
     assert result["metrics"]["automatic_spec_generation"]["extract_spec_extracted_variants"] == 12
@@ -642,6 +722,10 @@ def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monk
     assert set(discrimination) == {"date-fns-days-to-weeks", "go-div32", "go-binomial", "cpython-calendar"}
     assert discrimination["date-fns-days-to-weeks"]["buggy"]["discriminates"] is True
     assert discrimination["date-fns-days-to-weeks"]["fixed"]["discriminates"] is False
+    restricted = discrimination["date-fns-days-to-weeks"]["buggy"]["domain_restricted"]
+    assert set(restricted) == {"status", "reason", "discriminates", "classification", "targets"}
+    assert restricted["status"] == "transplanted"
+    assert restricted["classification"] == "discriminates"
     assert discrimination["go-div32"]["fixed"]["reason"] == "no generated .mm"
     mismatch = discrimination["go-div32"]["buggy"]
     assert mismatch["status"] == "not_transplantable"
@@ -660,7 +744,7 @@ def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monk
     verify_result = discrimination["date-fns-days-to-weeks"]["buggy"]["targets"]["fixed"]
     assert transplanted_path.read_text(encoding="utf-8") == verify_result["source"]
     assert "ensures: result == days;" in verify_result["source"]
-    assert len(list(sources_path.rglob("*.mm"))) == 8
+    assert len(list(sources_path.rglob("*.mm"))) == 12
     assert all(sentinel not in path.read_text(encoding="utf-8") for path in sources_path.rglob("*.mm"))
 
 
@@ -675,7 +759,13 @@ def test_projection_manifest_signatures_and_contracts():
     for case in manifest["cases"]:
         if case["case_id"] not in expected:
             assert "human_contracts" not in case
+            assert "intent" not in case
             continue
+        intent = case["intent"]
+        assert intent["file"] == f"cases/{case['case_id']}/intent.md"
+        assert intent["revision"] == case["buggy_revision"]
+        assert intent["sources"]
+        assert (corpus / intent["file"]).is_file()
         assert set(case["human_contracts"]) == set(bench.VARIANTS)
         assert bench.shared_projection_signature(case, corpus)
         contracts = []
@@ -705,8 +795,27 @@ def test_classify_discrimination(buggy, fixed, expected):
     assert bench.classify_discrimination(buggy, fixed) == expected
 
 
+@pytest.mark.parametrize(("flags", "expected_error"), [
+    (["--intent-origin"], "--intent-origin requires --enable-llm-arm"),
+    (["--enable-llm-arm", "--intent-origin"], "--intent-origin requires --llm-generate"),
+    (["--enable-llm-arm", "--llm-generate", "--intent-origin"],
+     "--intent-origin requires --anchor-signature"),
+])
+def test_intent_origin_requires_llm_generation_and_signature(flags, expected_error, capsys):
+    parser = bench.build_parser()
+    args = parser.parse_args([
+        "--mumei-bin", "/mumei", "--mumei-agent-bin", "/mumei-agent", "--output", "/result.json",
+        *flags,
+    ])
+    with pytest.raises(SystemExit) as error:
+        bench.resolve_llm_config(args, parser)
+    assert error.value.code == 2
+    assert expected_error in capsys.readouterr().err
+
+
 def test_main_signature_anchored_generation(tmp_path, monkeypatch):
-    monkeypatch.setenv("LLM_API_KEY", "sk-or-v1-FAKE-ANCHOR-TEST-KEY")
+    sentinel = "sk-or-v1-FAKE-ANCHOR-TEST-KEY"
+    monkeypatch.setenv("LLM_API_KEY", sentinel)
     mumei_bin = _fake_mumei_script(tmp_path)
     agent_bin = _fake_agent_script(tmp_path, mode="llm_ok")
     monkeypatch.setattr(bench, "run_preflight", lambda *_: (True, {"ok": True}))
@@ -718,6 +827,14 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
                             "fri: i64, sat: i64, sun: i64) -> i64",
     }
     extract_calls = set()
+    shared_classifications = []
+    classify_discrimination = bench.classify_discrimination
+
+    def record_classification(buggy, fixed):
+        shared_classifications.append((buggy, fixed))
+        return classify_discrimination(buggy, fixed)
+
+    monkeypatch.setattr(bench, "classify_discrimination", record_classification)
 
     def fake_command(command, cwd, env, workspace, **kwargs):
         def process(exit_code=0, report=None, stderr=""):
@@ -731,6 +848,21 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
             case, origin = cwd.name.rsplit("-", 1)
             extract_calls.add((case, origin))
             assert "--generate" in command
+            if origin == "intent":
+                assert {path.name for path in cwd.iterdir()} == {"intent.md"}
+                assert (cwd / "intent.md").read_bytes() == (
+                    bench.ROOT / "lane_d" / "cases" / case / "intent.md"
+                ).read_bytes()
+                assert command[command.index("--text-file") + 1] == "intent.md"
+                assert "--code-file" not in command
+                assert command[command.index("--generate-output") + 1] == "auto/intent.mm"
+                assert command[command.index("--mumei-repo") + 1] == str(tmp_path)
+                assert env["LLM_API_KEY"] == sentinel
+                assert env["MUMEI_SPEC_CACHE_DIR"] == ""
+                assert kwargs["timeout"] == 180
+                assert kwargs["redactions"] == (sentinel,)
+                assert callable(kwargs["preexec_fn"])
+                kwargs["preexec_fn"]()
             (cwd / "spec.json").write_text('{"atoms": [{"name": "g"}]}', encoding="utf-8")
             if case not in expected_signatures:
                 assert "--target-signature" not in command
@@ -741,13 +873,15 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
                 return process(1, stderr='diagnostic\n{"error": "signature_mismatch", "diffs": {}}\n')
             if (case, origin) == ("go-binomial", "fixed"):
                 return process(1, stderr="unrelated generation error")
-            clauses = "ensures: true;" if origin == "buggy" else ""
-            (cwd / f"auto/{origin}.mm").write_text(
+            clauses = "ensures: true;" if origin in ("buggy", "intent") else ""
+            output = cwd / f"auto/{'intent' if origin == 'intent' else origin}.mm"
+            output.parent.mkdir(exist_ok=True)
+            output.write_text(
                 f"atom {signature}\n  {clauses}\n  body: 1;\n", encoding="utf-8",
             )
             return process()
         assert command == [str(mumei_bin), "verify", "module.mm", "--json"]
-        if cwd.parent.name == "from_buggy_onto_buggy" or (
+        if cwd.parent.name in ("from_buggy_onto_buggy", "from_intent_onto_buggy") or (
             cwd.parent.name == "manual" and cwd.parent.parent.name.endswith("-buggy")
         ):
             return process(1, {"status": "failed", "diagnostics": [
@@ -757,17 +891,62 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
 
     monkeypatch.setattr(bench, "run_command", fake_command)
     report_path = tmp_path / "report.json"
+    auto_mm_dir = tmp_path / "auto-mm"
     argv = [
         "--mumei-bin", str(mumei_bin), "--mumei-agent-bin", str(agent_bin), "--output", str(report_path),
-        "--enable-llm-arm", "--llm-generate", "--anchor-signature",
+        "--enable-llm-arm", "--llm-generate", "--anchor-signature", "--intent-origin",
+        "--mumei-repo", str(tmp_path), "--auto-mm-dir", str(auto_mm_dir),
     ]
     assert bench.main(argv) == 0
     assert extract_calls == {
         (case, origin) for case in {*expected_signatures, "go-slices-clone", "cpython-dedent"}
         for origin in bench.VARIANTS
-    }
+    } | {(case, "intent") for case in expected_signatures}
     result = json.loads(report_path.read_text(encoding="utf-8"))
     assert result["schema"] == "mumei-demo.lane-d-results/v1"
+    assert set(result["intent_origin"]) == {"rows", "summary"}
+    assert "intent_origin" not in result["llm_arm"]
+    assert result["llm_arm"]["auto_mm"]["generated_variants"] == 6
+    intent_rows = result["intent_origin"]["rows"]
+    assert [row["case_id"] for row in intent_rows] == list(expected_signatures)
+    assert all(row["intent_file"].endswith("/intent.md") for row in intent_rows)
+    assert all(row["intent_sha256"] == bench.digest(bench.ROOT / "lane_d" / row["intent_file"])
+               for row in intent_rows)
+    assert all(row["extract_exit_code"] == 0 and row["extract_failure_reason"] is None
+               and row["seconds"] == 0.25 for row in intent_rows)
+    assert all(row["generated"] and row["signature_match"] and row["transplantable"] for row in intent_rows)
+    assert all((row["buggy_status"], row["fixed_status"], row["classification"])
+               == ("refuted", "proven", "discriminates") for row in intent_rows)
+    assert all((row["buggy_status_domain_restricted"], row["fixed_status_domain_restricted"],
+                row["classification_domain_restricted"]) == ("refuted", "proven", "discriminates")
+               for row in intent_rows)
+    assert any(outcomes == ("refuted", "proven") for outcomes in shared_classifications)
+    assert result["intent_origin"]["summary"] == {
+        "generated_count": 4,
+        "signature_match_count": 4,
+        "transplantable_count": 4,
+        "classification_counts": {
+            "discriminates": 4, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+        },
+        "discriminating_case_ids": list(expected_signatures),
+        "classification_counts_domain_restricted": {
+            "discriminates": 4, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+        },
+        "discriminating_count_domain_restricted": 4,
+        "discriminating_case_ids_domain_restricted": list(expected_signatures),
+    }
+    assert result["llm_arm"]["auto_mm"]["classification_counts_domain_restricted"][
+        "discriminates"
+    ] == 3
+    assert result["llm_arm"]["auto_mm"]["discriminating_count_domain_restricted"] == 3
+    for case in expected_signatures:
+        assert (auto_mm_dir / "generated" / case / "intent.mm").is_file()
+        assert (auto_mm_dir / "transplanted" / case / "from_intent_onto_buggy.mm").is_file()
+        assert (auto_mm_dir / "transplanted" / case / "from_intent_onto_fixed.mm").is_file()
+        assert (auto_mm_dir / "transplanted_domain_restricted" / case /
+                "from_intent_onto_buggy.mm").is_file()
+        assert (auto_mm_dir / "transplanted_domain_restricted" / case /
+                "from_intent_onto_fixed.mm").is_file()
     anchored = result["llm_arm"]["auto_mm"]["signature_anchored"]
     assert anchored["in_profile_cases"] == 4
     assert set(anchored["cases"]) == set(expected_signatures)
@@ -777,10 +956,14 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
     assert calendar["origins"]["buggy"] == {
         "generated": True, "signature_match": True, "transplantable": True,
         "verify_outcomes": {"buggy": "refuted", "fixed": "proven"}, "classification": "discriminates",
+        "verify_outcomes_domain_restricted": {"buggy": "refuted", "fixed": "proven"},
+        "classification_domain_restricted": "discriminates",
     }
     no_transplant = {
         "transplantable": False, "classification": "inconclusive",
         "verify_outcomes": {"buggy": None, "fixed": None},
+        "verify_outcomes_domain_restricted": {"buggy": None, "fixed": None},
+        "classification_domain_restricted": "inconclusive",
     }
     assert calendar["origins"]["fixed"] == {"generated": True, "signature_match": True, **no_transplant}
     binomial = anchored["cases"]["go-binomial"]["origins"]
@@ -789,10 +972,30 @@ def test_main_signature_anchored_generation(tmp_path, monkeypatch):
 
     monkeypatch.setattr(bench, "run_preflight", lambda *_: (False, {"failure_reason": "test_failure"}))
     extract_calls.clear()
-    assert bench.main(argv) == 2
+    preflight_argv = argv.copy()
+    preflight_argv[preflight_argv.index("--auto-mm-dir") + 1] = str(tmp_path / "auto-mm-preflight")
+    assert bench.main(preflight_argv) == 2
     result = json.loads(report_path.read_text(encoding="utf-8"))
     assert result["llm_arm"]["auto_mm"]["signature_anchored"] == {"in_profile_cases": 4, "cases": {}}
+    assert result["intent_origin"] == {
+        "rows": [],
+        "summary": {
+            "generated_count": 0,
+            "signature_match_count": 0,
+            "transplantable_count": 0,
+            "classification_counts": {
+                "discriminates": 0, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+            },
+            "discriminating_case_ids": [],
+            "classification_counts_domain_restricted": {
+                "discriminates": 0, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+            },
+            "discriminating_count_domain_restricted": 0,
+            "discriminating_case_ids_domain_restricted": [],
+        },
+    }
     assert not extract_calls
+    assert not (tmp_path / "auto-mm-preflight").exists()
 
 
 def test_auto_mm_summary_without_attempts():
@@ -814,7 +1017,18 @@ def test_discrimination_does_not_transplant_a_parse_error(tmp_path):
                      for variant in bench.VARIANTS},
     }], corpus, tmp_path, Path("/must-not-run"), None)
     assert result[case["case_id"]] == {
-        variant: {"status": "not_transplantable", "reason": "generated .mm has a parse error", "discriminates": None}
+        variant: {
+            "status": "not_transplantable",
+            "reason": "generated .mm has a parse error",
+            "discriminates": None,
+            "domain_restricted": {
+                "status": "not_transplantable",
+                "reason": "generated .mm has a parse error",
+                "discriminates": None,
+                "classification": "inconclusive",
+                "targets": {},
+            },
+        }
         for variant in bench.VARIANTS
     }
     assert not list(tmp_path.iterdir())
@@ -944,3 +1158,263 @@ def test_run_preflight_forwards_temperature_and_fails_if_dropped(tmp_path, monke
     assert seen["temperature"] == 0.7
     assert ok is False
     assert "0.7" in summary["failure_reason"]
+
+
+def _write_recheck_fixture(
+    evidence: Path,
+    corpus: Path,
+    binary: Path,
+    *,
+    bad_transplant: bool = False,
+    nontransplantable_origin: bool = False,
+    nontransplantable_recomputes_transplantable: bool = False,
+) -> None:
+    case_id = "fixture-case"
+    buggy = (
+        "atom f(x: i64) -> i64\n"
+        "  requires: x > 0;\n"
+        "  ensures: result >= 0;\n"
+        "  effects: [];\n"
+        "  body: x;\n"
+    )
+    fixed = buggy.replace("body: x;", "body: x + 1;")
+    generated = (
+        "atom f(x: i64) -> i64\n"
+        "  requires: x >= 0;\n"
+        "  ensures: result >= 0;\n"
+        "  effects: [];\n"
+        "  body: x;\n"
+    )
+    for variant, source in (("buggy", buggy), ("fixed", fixed)):
+        path = corpus / f"cases/{case_id}/{variant}.mm"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+    manifest = {
+        "cases": [{
+            "case_id": case_id,
+            "profile_expectation": "in_profile",
+            "human_contracts": {
+                "buggy": f"cases/{case_id}/buggy.mm",
+                "fixed": f"cases/{case_id}/fixed.mm",
+            },
+        }],
+    }
+    manifest_path = corpus / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    generated_path = evidence / f"auto-mm/generated/{case_id}/buggy.mm"
+    generated_path.parent.mkdir(parents=True, exist_ok=True)
+    generated_path.write_text(generated, encoding="utf-8")
+    if nontransplantable_origin:
+        nontransplantable_generated = (
+            generated if nontransplantable_recomputes_transplantable
+            else generated.replace("atom f(x: i64)", "atom f(y: i64)")
+        )
+        (generated_path.parent / "fixed.mm").write_text(nontransplantable_generated, encoding="utf-8")
+    for variant in ("buggy", "fixed"):
+        target = (corpus / manifest["cases"][0]["human_contracts"][variant]).read_text(encoding="utf-8")
+        result = bench.transplant_contracts(generated, target)
+        assert result["status"] == "transplanted"
+        frozen = evidence / f"auto-mm/transplanted/{case_id}/from_buggy_onto_{variant}.mm"
+        frozen.parent.mkdir(parents=True, exist_ok=True)
+        frozen.write_text("non-reproducible bytes" if bad_transplant else result["transplanted_source"],
+                          encoding="utf-8")
+    binary.write_bytes(b"fixture binary")
+    origin_entries = {
+        "buggy": {
+            "status": "transplanted",
+            "targets": {
+                variant: {"result": {"outcome": "proven"}}
+                for variant in ("buggy", "fixed")
+            },
+        },
+    }
+    if nontransplantable_origin:
+        origin_entries["fixed"] = {
+            "status": "not_transplantable",
+            "reason": "frozen parameter signature mismatch",
+        }
+    results = {
+        "toolchain": {
+            "mumei_binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+            "corpus_manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        },
+        "llm_arm": {"auto_mm": {"discriminative_power": {case_id: origin_entries}}},
+        "intent_origin": {"rows": []},
+    }
+    (evidence / "lane-d-intent-origin.json").write_text(json.dumps(results), encoding="utf-8")
+    checksum_lines = []
+    for path in sorted(path for path in evidence.rglob("*") if path.is_file()):
+        relative = path.relative_to(evidence).as_posix()
+        checksum_lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {relative}")
+    (evidence / "SHA256SUMS").write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
+
+
+def test_domain_recheck_fails_closed_on_evidence_checksum_mismatch(tmp_path, capsys):
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    (evidence / "lane-d-intent-origin.json").write_text("{}", encoding="utf-8")
+    (evidence / "SHA256SUMS").write_text(f"{'0' * 64}  lane-d-intent-origin.json\n", encoding="utf-8")
+    output = tmp_path / "output"
+    rc = recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(tmp_path / "unused"),
+        "--output-dir", str(output),
+    ])
+    assert rc == 1
+    assert "evidence SHA256SUMS mismatch" in capsys.readouterr().err
+    assert not output.exists()
+
+
+def test_domain_recheck_fails_closed_on_mumei_binary_pin_mismatch(tmp_path, monkeypatch, capsys):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    binary.write_bytes(b"fixture binary")
+    results = {"toolchain": {"mumei_binary_sha256": "0" * 64, "corpus_manifest_sha256": "0" * 64}}
+    (evidence / "lane-d-intent-origin.json").write_text(json.dumps(results), encoding="utf-8")
+    (evidence / "SHA256SUMS").write_text(
+        f"{hashlib.sha256((evidence / 'lane-d-intent-origin.json').read_bytes()).hexdigest()}  "
+        "lane-d-intent-origin.json\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+    rc = recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary),
+        "--output-dir", str(tmp_path / "output"),
+    ])
+    assert rc == 1
+    assert "Mumei binary SHA256 does not match" in capsys.readouterr().err
+
+
+def test_domain_recheck_fails_closed_on_nonreproducible_frozen_transplant(tmp_path, monkeypatch, capsys):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    _write_recheck_fixture(evidence, corpus, binary, bad_transplant=True)
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+    monkeypatch.setattr(recheck.bench, "verify_modules", lambda *args, **kwargs: pytest.fail("unexpected verify"))
+    output = tmp_path / "output"
+    rc = recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary), "--output-dir", str(output),
+    ])
+    assert rc == 1
+    assert "frozen transplant bytes differ from recomputed source" in capsys.readouterr().err
+    assert not output.exists()
+
+
+def test_domain_recheck_writes_separate_unrestricted_and_restricted_results(tmp_path, monkeypatch):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    _write_recheck_fixture(evidence, corpus, binary)
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+
+    def fake_verify(modules, cwd, env, workspace, mumei_bin, unavailable, *, report_parse_errors):
+        assert report_parse_errors is True
+        path = modules[0]
+        if "modules" not in path.parts:
+            outcome = "proven"
+        elif path.name.endswith("_onto_buggy.mm"):
+            outcome = "refuted"
+        else:
+            outcome = "proven"
+        return {"modules": [{"result": {"outcome": outcome}}]}
+
+    monkeypatch.setattr(recheck.bench, "verify_modules", fake_verify)
+    output_dir = tmp_path / "output"
+    assert recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary), "--output-dir", str(output_dir),
+    ]) == 0
+    output = json.loads((output_dir / "domain-restricted.json").read_text(encoding="utf-8"))
+    assert output["schema"] == "lane-d-domain-restricted/v1"
+    assert output["rows"] == [{
+        "case_id": "fixture-case",
+        "origin": "buggy",
+        "projection_sha256": {
+            "buggy": hashlib.sha256((corpus / "cases/fixture-case/buggy.mm").read_bytes()).hexdigest(),
+            "fixed": hashlib.sha256((corpus / "cases/fixture-case/fixed.mm").read_bytes()).hexdigest(),
+        },
+        "unrestricted": {
+            "buggy": "proven", "fixed": "proven", "classification": "vacuous_or_weak",
+        },
+        "domain_restricted": {
+            "buggy": "refuted", "fixed": "proven", "classification": "discriminates",
+        },
+        "restricted_requires": "requires: (x >= 0) && (x > 0);",
+    }]
+    assert output["summary"]["code_origin"]["buggy"]["domain_restricted"]["discriminating_count"] == 1
+    assert output["summary"]["code_origin"]["buggy"]["unrestricted"]["discriminating_count"] == 0
+    assert output["summary"]["intent_origin"]["domain_restricted"]["classification_counts"] == {
+        "discriminates": 0, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
+    }
+    recheck.verify_evidence_sums(output_dir)
+
+
+def test_domain_recheck_records_nontransplantable_origins_without_verifying(tmp_path, monkeypatch):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    _write_recheck_fixture(evidence, corpus, binary, nontransplantable_origin=True)
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+    verified_paths = []
+
+    def fake_verify(modules, cwd, env, workspace, mumei_bin, unavailable, *, report_parse_errors):
+        assert report_parse_errors is True
+        path = modules[0]
+        verified_paths.append(path)
+        if "modules" not in path.parts:
+            outcome = "proven"
+        elif path.name.endswith("_onto_buggy.mm"):
+            outcome = "refuted"
+        else:
+            outcome = "proven"
+        return {"modules": [{"result": {"outcome": outcome}}]}
+
+    monkeypatch.setattr(recheck.bench, "verify_modules", fake_verify)
+    output_dir = tmp_path / "output"
+    assert recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary), "--output-dir", str(output_dir),
+    ]) == 0
+    output = json.loads((output_dir / "domain-restricted.json").read_text(encoding="utf-8"))
+    rows = {row["origin"]: row for row in output["rows"]}
+    assert rows["buggy"]["domain_restricted"]["classification"] == "discriminates"
+    assert rows["fixed"]["unrestricted"] == {
+        "buggy": None, "fixed": None, "classification": "inconclusive",
+    }
+    assert rows["fixed"]["domain_restricted"] == {
+        "status": "not_transplantable",
+        "reason": "frozen parameter signature mismatch",
+        "classification": "inconclusive",
+    }
+    assert rows["fixed"]["restricted_requires"] is None
+    assert not any(path.name.startswith("from_fixed_onto_") for path in verified_paths)
+    fixed_summary = output["summary"]["code_origin"]["fixed"]["domain_restricted"]
+    assert fixed_summary["classification_counts"]["inconclusive"] == 1
+    assert fixed_summary["discriminating_count"] == 0
+
+
+def test_domain_recheck_fails_when_frozen_and_recomputed_transplant_status_disagree(
+    tmp_path, monkeypatch, capsys,
+):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    _write_recheck_fixture(
+        evidence,
+        corpus,
+        binary,
+        nontransplantable_origin=True,
+        nontransplantable_recomputes_transplantable=True,
+    )
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+    monkeypatch.setattr(recheck.bench, "verify_modules", lambda *args, **kwargs: pytest.fail("unexpected verify"))
+    output_dir = tmp_path / "output"
+    assert recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary), "--output-dir", str(output_dir),
+    ]) == 1
+    assert "frozen and recomputed transplant status disagree" in capsys.readouterr().err
+    assert not output_dir.exists()
