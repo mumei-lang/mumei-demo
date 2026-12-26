@@ -1,18 +1,17 @@
 # Mumei Demo
 
-Mumei Demo runs reproducible scenarios and benchmark lanes across the Mumei verification ecosystem. It measures recorded outcomes and limitations; it does not make proof-acceptance decisions or strengthen evidence.
+Mumei Demo runs repeatable scenarios and benchmark lanes; it measures outcomes but never decides acceptance or strengthens evidence.
 
 ## Why use it
 
-- Compare successes with known misses and negative controls across benchmark lanes.
+- Compare successes, misses, and negative controls; recheck artifacts without treating green runs as proof.
 - Keep deterministic fixture outcomes separate from opt-in LLM measurements.
-- Recheck committed artifacts without turning a green scenario into a proof claim.
 
 ## Ecosystem
 
 ![Mumei ecosystem: mumei-agent proposes, mumei and mumei-lean decide, mumei-demo measures](docs/assets/ecosystem.svg)
 
-Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the Lean kernel, and explicit acceptance rules decide; the demo measures results and never strengthens evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+Agents propose; Core + Z3, Lean, and explicit acceptance rules decide; the demo measures without strengthening evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
 
 | Repository | Role | Authority | Start here when |
 | --- | --- | --- | --- |
@@ -23,10 +22,9 @@ Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the L
 
 ## Trust boundary
 
-Scenario success, finite replay, benchmark scores, and LLM output are observations, not proof or approval. Only the relevant trusted checker and explicit consumer acceptance rules decide what evidence can establish.
+Scenario success, finite replay, benchmark scores, and LLM output are observations; trusted checkers and consumer rules decide acceptance.
 
 ## Quick start
-
 ```bash
 make setup
 make demo
@@ -34,12 +32,18 @@ CI_FIXTURE_MODE=1 make demo-ci
 ```
 
 ## Try it
+Run the deterministic fixture demo:
 
-Run `CI_FIXTURE_MODE=1 make demo-no-mm`.
+```bash
+CI_FIXTURE_MODE=1 make demo-no-mm
+```
 
-Output: `l1_audit/detect_bug: PASS`; `l2_migrate/generate_skeleton: PASS`.
+```text
+l1_audit/detect_bug: PASS
+l2_migrate/generate_skeleton: PASS
+```
 
-It shows expected audit and migration outcomes in fixture mode without a live LLM run.
+It shows the audit and migration outcomes in fixture mode without a live LLM run.
 
 ## Capabilities
 
@@ -53,14 +57,7 @@ It shows expected audit and migration outcomes in fixture mode without a live LL
 
 Latest Lane D run (2026-12-25/26 UTC): 0/6 pinned defects matched in both the deterministic and the opt-in LLM arm; two hand-written contracts separate both in-profile buggy/fixed pairs. Details: [docs/BENCHMARKS.md](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md).
 
-### Scenario suite
-
-- Runs reproducible examples for state transfer, settlement, compliance, natural-language-to-code workflows, existing-code audits, and other documented scenarios.
-- Fixture-mode CI checks scenario contracts without making benchmark or scenario outcomes into stronger proof.
-
 ## Committed benchmark snapshots
-
-The generated blocks below preserve dated measurements and their recorded tool identities; they are historical evidence, not claims about every current tool head.
 
 <!-- scoreboard:start -->
 ### Specimen benchmark
@@ -81,8 +78,6 @@ Details and history: [specimens/README.md#scoreboard](https://github.com/mumei-l
 
 ### Lane A — Source-contract benchmark
 
-The generated snapshot below compares contract-checking outcomes for buggy and fixed implementations; consult its pinned inputs and caveats before interpreting the results.
-
 <!-- contract-bench:start -->
 
 Evidence snapshot: recorded 2026-11-30 and 2026-12-06; verifier for mumei-checked rows `mumei 0.7.3` (`fb5b465`).
@@ -99,10 +94,6 @@ Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 21 (21–23) 
 The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](https://github.com/mumei-lang/mumei-demo/blob/main/proofs/RESULTS.md).
 
 <!-- contract-bench:end -->
-
-### Comparative view
-
-This generated snapshot compares recorded approaches and review states; it is not a combined score or an acceptance rule.
 
 <!-- comparison:start -->
 ### mumei only vs mumei + LLM vs LLM only
@@ -123,17 +114,9 @@ Of the 333 mumei + LLM findings on fixed code (240 false alarms, 93 reviewed as 
 Details, complementarity, findings by kind and per-language numbers: [specimens/COMPARISON.md](https://github.com/mumei-lang/mumei-demo/blob/main/specimens/COMPARISON.md).
 <!-- comparison:end -->
 
-## Scenarios
-
-The [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md) covers runnable examples, negative controls, and evidence checks. The [demo showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md) contains recorded walkthroughs; neither scenario success nor replay extends the trust boundary.
-
 ## Documentation
-
-- **Start:** [Demo guide](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_GUIDE.md), [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md).
-- **Use:** [Make and CLI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/REFERENCE.md), [CI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md), [showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md).
-- **Reference:** [Benchmark lanes](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md), [scenario specification](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_SPEC.md), and the complete [documentation hub](https://github.com/mumei-lang/mumei-demo/blob/main/docs/README.md).
-- **Trust and design:** [Harness contracts](https://github.com/mumei-lang/mumei-demo/blob/main/docs/HARNESS_CONTRACTS.md), [evidence-edge taxonomy](https://github.com/mumei-lang/mumei-demo/blob/main/docs/EVIDENCE_EDGE_TAXONOMY.md), and the [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
-- **Project:** [Roadmap](https://github.com/mumei-lang/mumei-demo/blob/main/docs/ROADMAP.md).
+- **Start/use:** [Demo guide](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_GUIDE.md), [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md) (state transfer, settlement, compliance, extraction, audits, negative controls), [showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md), [Make/CLI](https://github.com/mumei-lang/mumei-demo/blob/main/docs/REFERENCE.md), [CI](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md).
+- **Reference/trust/project:** [Benchmarks](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md), [scenario spec](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_SPEC.md), [harness contracts](https://github.com/mumei-lang/mumei-demo/blob/main/docs/HARNESS_CONTRACTS.md), [evidence-edge taxonomy](https://github.com/mumei-lang/mumei-demo/blob/main/docs/EVIDENCE_EDGE_TAXONOMY.md), [documentation hub](https://github.com/mumei-lang/mumei-demo/blob/main/docs/README.md), [canonical boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md), [Roadmap](https://github.com/mumei-lang/mumei-demo/blob/main/docs/ROADMAP.md).
 
 ## License
 
