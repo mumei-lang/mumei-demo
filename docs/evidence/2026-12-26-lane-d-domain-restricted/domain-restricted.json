@@ -1,0 +1,274 @@
+{
+  "schema": "lane-d-domain-restricted/v1",
+  "inputs": {
+    "evidence_json_sha256": "0e84d1bbe25eff66882262ee07cd11e8e21b3f9a4c3ec187b51567ad6c28d6c9",
+    "evidence_sha256sums_sha256": "e55ef99007f076482a7b6c119487cc89c2a400ddad736346eabc9e67219e53f8",
+    "mumei_binary_sha256": "209d81e8b21feb9669249dd86e3157be7c14607eda94982300064329afb639a4",
+    "corpus_manifest_sha256": "b08d0b7436af6180b6efbb8fccf1d0f5ca75278a24bd4e152f0e683785de8d3a",
+    "recheck_script_sha256": "0bdc6dface85578e57e2d81885c2e70a42f95a331f06fedf45e249b68eae4159",
+    "runner_sha256": "ae1e1482322de425fca5daf620e2b7462f1ce808b63774554a3215305d4e98d1"
+  },
+  "rows": [
+    {
+      "case_id": "date-fns-days-to-weeks",
+      "origin": "buggy",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "restricted_requires": "requires: (true) && (days >= -1000000 && days <= 1000000);"
+    },
+    {
+      "case_id": "date-fns-days-to-weeks",
+      "origin": "fixed",
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (true) && (days >= -1000000 && days <= 1000000);"
+    },
+    {
+      "case_id": "date-fns-days-to-weeks",
+      "origin": "intent",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "restricted_requires": "requires: (true) && (days >= -1000000 && days <= 1000000);"
+    },
+    {
+      "case_id": "go-div32",
+      "origin": "buggy",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    },
+    {
+      "case_id": "go-div32",
+      "origin": "fixed",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    },
+    {
+      "case_id": "go-div32",
+      "origin": "intent",
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (hi >= 0 && hi <= 4294967295 && y >= 0 && y <= 4294967295) && (hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295);"
+    },
+    {
+      "case_id": "go-binomial",
+      "origin": "buggy",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (n >= 0 && k >= 0) && (n >= 0 && n <= 1000000 && k >= -1000000 && k <= 1000000 && (k <= 0 || k > n));"
+    },
+    {
+      "case_id": "go-binomial",
+      "origin": "fixed",
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (true) && (n >= 0 && n <= 1000000 && k >= -1000000 && k <= 1000000 && (k <= 0 || k > n));"
+    },
+    {
+      "case_id": "go-binomial",
+      "origin": "intent",
+      "unrestricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "domain_restricted": {
+        "buggy": "refuted",
+        "fixed": "proven",
+        "classification": "discriminates"
+      },
+      "restricted_requires": "requires: (k <= 0 || k > n) && (n >= 0 && n <= 1000000 && k >= -1000000 && k <= 1000000 && (k <= 0 || k > n));"
+    },
+    {
+      "case_id": "cpython-calendar",
+      "origin": "buggy",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0);"
+    },
+    {
+      "case_id": "cpython-calendar",
+      "origin": "fixed",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "proven",
+        "classification": "vacuous_or_weak"
+      },
+      "restricted_requires": "requires: (true) && (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0);"
+    },
+    {
+      "case_id": "cpython-calendar",
+      "origin": "intent",
+      "unrestricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "domain_restricted": {
+        "buggy": "proven",
+        "fixed": "refuted",
+        "classification": "overstrict"
+      },
+      "restricted_requires": "requires: (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0) && (mon >= 0 && tue >= 0 && wed >= 0 && thu >= 0 && fri >= 0 && sat >= 0 && sun >= 0);"
+    }
+  ],
+  "summary": {
+    "code_origin": {
+      "buggy": {
+        "unrestricted": {
+          "classification_counts": {
+            "discriminates": 0,
+            "vacuous_or_weak": 3,
+            "overstrict": 1,
+            "inconclusive": 0
+          },
+          "discriminating_count": 0,
+          "discriminating_case_ids": []
+        },
+        "domain_restricted": {
+          "classification_counts": {
+            "discriminates": 0,
+            "vacuous_or_weak": 3,
+            "overstrict": 1,
+            "inconclusive": 0
+          },
+          "discriminating_count": 0,
+          "discriminating_case_ids": []
+        }
+      },
+      "fixed": {
+        "unrestricted": {
+          "classification_counts": {
+            "discriminates": 2,
+            "vacuous_or_weak": 2,
+            "overstrict": 0,
+            "inconclusive": 0
+          },
+          "discriminating_count": 2,
+          "discriminating_case_ids": [
+            "date-fns-days-to-weeks",
+            "go-binomial"
+          ]
+        },
+        "domain_restricted": {
+          "classification_counts": {
+            "discriminates": 2,
+            "vacuous_or_weak": 2,
+            "overstrict": 0,
+            "inconclusive": 0
+          },
+          "discriminating_count": 2,
+          "discriminating_case_ids": [
+            "date-fns-days-to-weeks",
+            "go-binomial"
+          ]
+        }
+      }
+    },
+    "intent_origin": {
+      "unrestricted": {
+        "classification_counts": {
+          "discriminates": 1,
+          "vacuous_or_weak": 0,
+          "overstrict": 3,
+          "inconclusive": 0
+        },
+        "discriminating_count": 1,
+        "discriminating_case_ids": [
+          "go-binomial"
+        ]
+      },
+      "domain_restricted": {
+        "classification_counts": {
+          "discriminates": 2,
+          "vacuous_or_weak": 0,
+          "overstrict": 2,
+          "inconclusive": 0
+        },
+        "discriminating_count": 2,
+        "discriminating_case_ids": [
+          "go-div32",
+          "go-binomial"
+        ]
+      }
+    }
+  }
+}

@@ -142,6 +142,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/report_prompt_round3.py` | 4 | Analyze and render the pre-registered prompt-round-3 measurement. The report recomputes statistics from vendored artifact bytes after checking their sha256/byte pins. It never trusts the convenience metrics copied into the measurement manifest. Offline antecedent-vacuity mutation reports are generated only after confirming that the current tracked checkout exactly matches the measurement commit and that the verifier/Z3 bytes match the measurement pins; those reports are mechanistic evidence only. |
 | `scripts/run_contract_bench.py` | 13 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/run_lane_d_field_bench.py` | 14 | Measure Lane D's frozen historical bug-fix pairs (deterministic or opt-in LLM arm). |
+| `scripts/recheck_lane_d_domain_restricted.py` | 3 | Recheck Lane D domain-restricted classifications from frozen evidence. |
 | `scripts/contract_bench_preregistration.py` | 0 | Contract-benchmark additional-measurement pre-registration machinery. Template/freeze machinery only — this module never executes a measurement, never calls an LLM, and never selects positive-control targets. It provides: - cohort content-hash pinning: every corpus entry is pinned by relpath, byte length and sha256; the corpus digest is the sha256 of the canonical entry list, so any corpus mutation (content, membership, ordering) invalidates the pre-registration and is machine-detectable. - strict arm pinning: exactly one control arm, unique arm ids, intervention artifacts pinned by sha256 when frozen. - strict fail-closed validation of the pre-registration document, including the operational-failure / measurement-outcome vocabulary separation, the whole-round retry ceiling, and the correctness/adequacy non-promotion boundary statements (exact membership, machine-checkable). A document in state ``template`` carries the pinned cohort but null harness pins; transition to ``frozen`` happens exactly once, before any measurement execution, by filling the harness pins and a UTC timestamp. No field may be edited after freezing except through a transparent pre-execution amendment recorded outside the frozen document (the frozen bytes never change). |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
@@ -470,6 +471,16 @@ Measure Lane D's frozen historical bug-fix pairs (deterministic or opt-in LLM ar
 | `--llm-temperature` | `<LLM_TEMPERATURE>` | no | — | Sampling temperature for --enable-llm-arm (default: 0.0) |
 | `--llm-timeout` | `<LLM_TIMEOUT>` | no | — | Per-command timeout in seconds for --enable-llm-arm (default: 180) |
 | `--preflight-dir` | `<PREFLIGHT_DIR>` | no | — | Optional empty directory to save LLM preflight metadata.json and response-body.bin |
+
+### `scripts/recheck_lane_d_domain_restricted.py`
+
+Recheck Lane D domain-restricted classifications from frozen evidence.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--evidence-dir` | `<EVIDENCE_DIR>` | yes | — | — |
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
+| `--output-dir` | `<OUTPUT_DIR>` | yes | — | — |
 
 ### `scripts/contract_bench_preregistration.py`
 

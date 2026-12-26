@@ -27,6 +27,7 @@ CLI_SCRIPTS = (
     ("scripts/report_prompt_round3.py", "report_prompt_round3"),
     ("scripts/run_contract_bench.py", "run_contract_bench"),
     ("scripts/run_lane_d_field_bench.py", "run_lane_d_field_bench"),
+    ("scripts/recheck_lane_d_domain_restricted.py", "recheck_lane_d_domain_restricted"),
     ("scripts/contract_bench_preregistration.py", "contract_bench_preregistration"),
     ("scripts/recheck_lean_dual_checks.py", "recheck_lean_dual_checks"),
     ("scripts/run_machine_tv_bench.py", "run_machine_tv_bench"),

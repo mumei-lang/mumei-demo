@@ -565,6 +565,63 @@ def transplant_contracts(generated_source: str, target_mm_source: str) -> dict:
     return {"status": "transplanted", "reason": None, "transplanted_source": target_mm_source}
 
 
+def restrict_to_projection_domain(transplanted_source: str, target_mm_source: str) -> dict:
+    def unavailable(reason: str) -> dict:
+        return {"status": "not_transplantable", "reason": reason, "transplanted_source": None}
+
+    try:
+        transplanted_atoms = projection_atoms(transplanted_source)
+        target_atoms = projection_atoms(target_mm_source)
+    except ValueError as error:
+        return unavailable(str(error))
+    if len(transplanted_atoms) != 1:
+        return unavailable("expected exactly one transplanted atom")
+    if len(target_atoms) != 1:
+        return unavailable("expected exactly one target atom")
+    transplanted, target = transplanted_atoms[0], target_atoms[0]
+    if (
+        transplanted["params"] != target["params"]
+        or transplanted["return_type"] != target["return_type"]
+    ):
+        return unavailable("projection signatures differ")
+
+    transplanted_requires = transplanted["clauses"].get("requires")
+    target_requires = target["clauses"].get("requires")
+    if target_requires is None:
+        return {"status": "transplanted", "reason": None, "transplanted_source": transplanted_source}
+    if transplanted_requires is None:
+        target_clause = target_mm_source[slice(*target_requires)]
+        anchor = min(start for start, _ in transplanted["clauses"].values())
+        line_start = transplanted_source.rfind("\n", 0, anchor) + 1
+        indent = transplanted_source[line_start:anchor]
+        separator = "\n" + indent if not indent.strip() else " "
+        source = transplanted_source[:anchor] + target_clause + separator + transplanted_source[anchor:]
+        return {"status": "transplanted", "reason": None, "transplanted_source": source}
+
+    def expression_clause(source: str, clause: tuple[int, int]) -> tuple[str, int, int] | None:
+        start, end = clause
+        match = re.fullmatch(r"requires\s*:\s*(?P<expression>.*?)\s*;\s*", source[start:end], re.DOTALL)
+        if match is None:
+            return None
+        expression = match.group("expression").strip()
+        if not expression:
+            return None
+        return expression, start + match.start("expression"), start + match.end("expression")
+
+    generated_clause = expression_clause(transplanted_source, transplanted_requires)
+    projection_clause = expression_clause(target_mm_source, target_requires)
+    if generated_clause is None or projection_clause is None:
+        return unavailable("could not parse requires clause")
+    generated_expression, replace_start, replace_end = generated_clause
+    projection_expression = projection_clause[0]
+    source = (
+        transplanted_source[:replace_start]
+        + f"({generated_expression}) && ({projection_expression})"
+        + transplanted_source[replace_end:]
+    )
+    return {"status": "transplanted", "reason": None, "transplanted_source": source}
+
+
 def write_source(path: Path, source: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="") as stream:
@@ -835,10 +892,12 @@ def measure_discrimination(rows: list[dict], corpus: Path, workspace: Path, mume
             auto_mm = row["variants"][origin]["auto_mm"]
             source = auto_mm["source"]
             if source is None or auto_mm["verify_outcome"] == "parse_error":
+                reason = "no generated .mm" if source is None else "generated .mm has a parse error"
                 measurements[case_id][origin] = {
                     "status": "not_transplantable",
-                    "reason": "no generated .mm" if source is None else "generated .mm has a parse error",
+                    "reason": reason,
                     "discriminates": None,
+                    "domain_restricted": _domain_restricted_failure(reason),
                 }
                 continue
             paired = {variant: transplant_contracts(source, target) for variant, target in targets.items()}
@@ -847,8 +906,10 @@ def measure_discrimination(rows: list[dict], corpus: Path, workspace: Path, mume
                 for variant, result in paired.items() if result["status"] == "not_transplantable"
             ]
             if mismatches:
+                reason = "; ".join(mismatches)
                 measurements[case_id][origin] = {
-                    "status": "not_transplantable", "reason": "; ".join(mismatches), "discriminates": None,
+                    "status": "not_transplantable", "reason": reason, "discriminates": None,
+                    "domain_restricted": _domain_restricted_failure(reason),
                 }
                 continue
             verified = {}
@@ -872,8 +933,31 @@ def measure_discrimination(rows: list[dict], corpus: Path, workspace: Path, mume
                     and verified["fixed"]["result"]["outcome"] == "proven"
                 ),
                 "targets": verified,
+                "domain_restricted": _verify_domain_restricted_pair(
+                    paired, targets, case_id, origin, workspace, mumei_bin, auto_mm_dir,
+                ),
             }
     return measurements
+
+
+def summarize_domain_restricted_origins(discrimination: dict) -> dict:
+    classifications = ("discriminates", "vacuous_or_weak", "overstrict", "inconclusive")
+    counts = {classification: 0 for classification in classifications}
+    discriminating_origins = []
+    for case_id, origins in discrimination.items():
+        for origin in VARIANTS:
+            restricted = origins.get(origin, {}).get("domain_restricted")
+            if restricted is None:
+                continue
+            classification = restricted["classification"]
+            counts[classification] += 1
+            if classification == "discriminates":
+                discriminating_origins.append({"case_id": case_id, "origin": origin})
+    return {
+        "classification_counts_domain_restricted": counts,
+        "discriminating_count_domain_restricted": len(discriminating_origins),
+        "discriminating_case_origin_ids_domain_restricted": discriminating_origins,
+    }
 
 
 def summarize_auto_mm(rows: list[dict], discrimination: dict) -> dict:
@@ -904,6 +988,7 @@ def summarize_auto_mm(rows: list[dict], discrimination: dict) -> dict:
         "failure_reasons": failures,
         "out_of_profile_cases": sum(row["profile_expectation"] == "out_of_profile" for row in rows),
         "discriminative_power": discrimination,
+        **summarize_domain_restricted_origins(discrimination),
     }
 
 
@@ -916,6 +1001,63 @@ def classify_discrimination(buggy: str | None, fixed: str | None) -> str:
         if buggy == "proven":
             return "vacuous_or_weak"
     return "inconclusive"
+
+
+def _domain_restricted_failure(reason: str) -> dict:
+    return {
+        "status": "not_transplantable",
+        "reason": reason,
+        "discriminates": None,
+        "classification": classify_discrimination(None, None),
+        "targets": {},
+    }
+
+
+def _verify_domain_restricted_pair(paired: dict, targets: dict[str, str], case_id: str, origin: str,
+                                   workspace: Path, mumei_bin: Path,
+                                   auto_mm_dir: Path | None) -> dict:
+    mismatches = [
+        f"{variant}: {result['reason']}"
+        for variant, result in paired.items() if result["status"] != "transplanted"
+    ]
+    if mismatches:
+        return _domain_restricted_failure("; ".join(mismatches))
+
+    restricted = {
+        variant: restrict_to_projection_domain(result["transplanted_source"], targets[variant])
+        for variant, result in paired.items()
+    }
+    mismatches = [
+        f"{variant}: {result['reason']}"
+        for variant, result in restricted.items() if result["status"] != "transplanted"
+    ]
+    if mismatches:
+        return _domain_restricted_failure("; ".join(mismatches))
+
+    verified = {}
+    for variant, result in restricted.items():
+        filename = f"from_{origin}_onto_{variant}.mm"
+        relative = Path("transplanted_domain_restricted") / case_id / filename
+        module_path = workspace / relative
+        source = result["transplanted_source"]
+        write_source(module_path, source)
+        if auto_mm_dir is not None:
+            write_source(auto_mm_dir / relative, source)
+        verification_work = workspace / "verify_domain_restricted" / case_id / Path(filename).stem
+        verification_work.mkdir(parents=True)
+        verified[variant] = verify_modules(
+            [module_path], verification_work, child_environment(verification_work, mumei_bin),
+            workspace, mumei_bin, "not_produced", report_parse_errors=True,
+        )["modules"][0]
+    outcomes = {variant: verified[variant]["result"]["outcome"] for variant in VARIANTS}
+    classification = classify_discrimination(outcomes["buggy"], outcomes["fixed"])
+    return {
+        "status": "transplanted",
+        "reason": None,
+        "discriminates": classification == "discriminates",
+        "classification": classification,
+        "targets": verified,
+    }
 
 
 def generated_signature_match(variant: dict, signature: str) -> bool | None:
@@ -954,12 +1096,21 @@ def summarize_signature_anchored(rows: list[dict], discrimination: dict, signatu
                 target: targets[target]["result"]["outcome"] if target in targets else None
                 for target in VARIANTS
             }
+            restricted_targets = measurement.get("domain_restricted", {}).get("targets", {})
+            restricted_outcomes = {
+                target: restricted_targets[target]["result"]["outcome"] if target in restricted_targets else None
+                for target in VARIANTS
+            }
             origins[origin] = {
                 "generated": variant["auto_mm"]["generated"],
                 "signature_match": generated_signature_match(variant, signature),
                 "transplantable": measurement["status"] == "transplanted",
                 "verify_outcomes": outcomes,
                 "classification": classify_discrimination(**outcomes),
+                "verify_outcomes_domain_restricted": restricted_outcomes,
+                "classification_domain_restricted": measurement.get("domain_restricted", {}).get(
+                    "classification", classify_discrimination(**restricted_outcomes),
+                ),
             }
         cases[case_id] = {
             "target_signature": signature,
@@ -1054,6 +1205,10 @@ def run_intent_origin(case: dict, corpus: Path, workspace: Path, agent_bin: Path
                 workspace, mumei_bin, "not_produced", report_parse_errors=True,
             )["modules"][0]
             outcomes[variant] = verification["result"]["outcome"]
+    domain_restricted = _verify_domain_restricted_pair(
+        paired, targets, case["case_id"], "intent", workspace, mumei_bin, auto_mm_dir,
+    )
+    domain_restricted_targets = domain_restricted["targets"]
     return {
         "case_id": case["case_id"],
         "intent_file": intent["file"],
@@ -1067,14 +1222,29 @@ def run_intent_origin(case: dict, corpus: Path, workspace: Path, agent_bin: Path
         "buggy_status": outcomes["buggy"],
         "fixed_status": outcomes["fixed"],
         "classification": classify_discrimination(outcomes["buggy"], outcomes["fixed"]),
+        "buggy_status_domain_restricted": (
+            domain_restricted_targets["buggy"]["result"]["outcome"]
+            if "buggy" in domain_restricted_targets else None
+        ),
+        "fixed_status_domain_restricted": (
+            domain_restricted_targets["fixed"]["result"]["outcome"]
+            if "fixed" in domain_restricted_targets else None
+        ),
+        "classification_domain_restricted": domain_restricted["classification"],
     }
 
 
 def summarize_intent_origin(rows: list[dict]) -> dict:
     classifications = ("discriminates", "vacuous_or_weak", "overstrict", "inconclusive")
     counts = {classification: 0 for classification in classifications}
+    restricted_counts = {classification: 0 for classification in classifications}
     for row in rows:
         counts[row["classification"]] += 1
+        restricted_counts[row.get("classification_domain_restricted", "inconclusive")] += 1
+    restricted_case_ids = [
+        row["case_id"] for row in rows
+        if row.get("classification_domain_restricted") == "discriminates"
+    ]
     return {
         "rows": rows,
         "summary": {
@@ -1085,6 +1255,9 @@ def summarize_intent_origin(rows: list[dict]) -> dict:
             "discriminating_case_ids": [
                 row["case_id"] for row in rows if row["classification"] == "discriminates"
             ],
+            "classification_counts_domain_restricted": restricted_counts,
+            "discriminating_count_domain_restricted": len(restricted_case_ids),
+            "discriminating_case_ids_domain_restricted": restricted_case_ids,
         },
     }
 

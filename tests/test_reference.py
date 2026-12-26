@@ -320,6 +320,11 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--llm-timeout",
             "--preflight-dir",
         ],
+        "scripts/recheck_lane_d_domain_restricted.py": [
+            "--evidence-dir",
+            "--mumei-bin",
+            "--output-dir",
+        ],
         "scripts/contract_bench_preregistration.py": [],
         "scripts/recheck_lean_dual_checks.py": ["--timeout", "--results"],
         "scripts/run_machine_tv_bench.py": [

@@ -137,3 +137,11 @@ result encoding. Generated contracts are transplanted onto both handwritten
 projections and classified independently in the top-level `intent_origin`
 result; these counts are separate from code-origin results and have no
 combined score.
+
+### Domain-restricted classification
+
+The runner also records a secondary classification after intersecting each
+transplanted contract's `requires` with the handwritten projection's `requires`.
+This limits the additional proof to the projection's faithful input domain;
+the existing unrestricted classification remains unchanged and its counts are
+kept separate.
