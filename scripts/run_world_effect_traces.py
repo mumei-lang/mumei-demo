@@ -334,7 +334,8 @@ def run(binary: Path, output: Path) -> dict:
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise ValueError("Mumei binary is missing or not executable; set --mumei-bin or MUMEI_BIN")
     with tempfile.TemporaryDirectory(prefix="mumei-world-effect-traces-") as directory:
-        work = Path(directory)
+        # Canonicalize only our private workspace, not caller-supplied paths.
+        work = Path(directory).resolve(strict=True)
         traces, log, returncode = capture_traces(work)
         trace_files = {trace_name(world): json_bytes(captured) for world, captured in traces.items()}
         for name, data in trace_files.items():

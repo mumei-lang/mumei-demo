@@ -27,15 +27,15 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def invoke(*args):
+def invoke(*args, env=None):
     return subprocess.run(
         [sys.executable, str(runner.SCRIPT), *map(str, args)],
-        cwd=ROOT, capture_output=True, text=True, timeout=60, check=False,
+        cwd=ROOT, env=env, capture_output=True, text=True, timeout=60, check=False,
     )
 
 
 @pytest.fixture(scope="module")
-def output(tmp_path_factory):
+def mumei_args():
     configured = os.environ.get("MUMEI_BIN")
     if configured is None:
         for binary in (runner.DEFAULT_BIN, runner.DEFAULT_BIN.parent.parent / "release" / "mumei"):
@@ -43,14 +43,42 @@ def output(tmp_path_factory):
                 break
         else:
             pytest.skip("mumei binary is not available")
-        args = ["--mumei-bin", binary]
-    else:
-        args = []
+        return ["--mumei-bin", binary]
+    return []
+
+
+@pytest.fixture(scope="module")
+def output(tmp_path_factory, mumei_args):
     path = tmp_path_factory.mktemp("live-worlds")
-    result = invoke("--output-dir", path, *args)
+    result = invoke("--output-dir", path, *mumei_args)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == {"checks_matched": 8}
     return path
+
+
+def test_symlinked_tmpdir_preserves_kill_capture(tmp_path, mumei_args):
+    real_tmp = tmp_path / "scratch"
+    real_tmp.mkdir()
+    linked_tmp = tmp_path / "linked-scratch"
+    linked_tmp.symlink_to(real_tmp, target_is_directory=True)
+    output = tmp_path / "output"
+    result = invoke("--output-dir", output, *mumei_args, env={**os.environ, "TMPDIR": str(linked_tmp)})
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {"checks_matched": 8}
+    assert load(output / REPORT)["kill_worker_returncode"] == -signal.SIGKILL
+    assert list(real_tmp.iterdir()) == []
+
+
+def test_explicit_worker_input_symlink_is_refused(tmp_path):
+    source = tmp_path / "input.txt"
+    source.write_bytes(b"first\n")
+    link = tmp_path / "linked-input"
+    link.symlink_to(source)
+    log = tmp_path / "kill-events.jsonl"
+    result = invoke("--kill-worker", link, log)
+    assert result.returncode == 2
+    assert "read source is a symlink" in result.stderr
+    assert not log.exists()
 
 
 @pytest.mark.parametrize(
