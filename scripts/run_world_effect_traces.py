@@ -8,11 +8,12 @@ import errno
 import itertools
 import json
 import os
-import select
+import selectors
 import signal
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,7 @@ from evidence_containment import (
     atomic_replace_bytes,
     output_root_problem,
     path_has_symlink_component,
+    read_source_problem,
     write_target_problems,
 )
 
@@ -41,6 +43,7 @@ BOUNDARY = (
     "unless separately evidenced"
 )
 TIMEOUT = 15
+MAX_JSON_BYTES = 65_536
 TRACE_NAMES = ("ideal", "error", "kill", "incomplete_capture")
 LOG_NAME = "kill-events.jsonl"
 REPORT_NAME = "world_effect_trace_checks.json"
@@ -52,6 +55,16 @@ def trace_name(world: str) -> str:
 
 def json_bytes(value: dict) -> bytes:
     return (json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8")
+
+
+def read_bounded_bytes(path: Path) -> bytes:
+    if problem := read_source_problem(path):
+        raise ValueError(problem)
+    with path.open("rb") as source:
+        data = source.read(MAX_JSON_BYTES + 1)
+    if len(data) > MAX_JSON_BYTES:
+        raise ValueError(f"{path.name} exceeds the JSON byte limit")
+    return data
 
 
 def read_lines(
@@ -93,7 +106,9 @@ def read_lines(
                         event(RESPONSE, request_id, result={"status": "error", "error": "EBADF"})
                         return "abnormal"
                 raise RuntimeError("the write-only descriptor unexpectedly allowed a read")
-            line = source.readline()
+            line = source.readline(MAX_JSON_BYTES + 1)
+            if len(line) > MAX_JSON_BYTES:
+                raise ValueError("input line exceeds the trace byte limit")
             if not line:
                 event(RESPONSE, request_id, result={"status": "eof"})
                 return "normal"
@@ -102,6 +117,10 @@ def read_lines(
 
 
 def kill_worker(path: Path, log_path: Path) -> None:
+    if ".." in path.parts:
+        raise ValueError("parent traversal is not supported in worker input paths")
+    if problem := read_source_problem(path):
+        raise ValueError(problem)
     if ".." in log_path.parts or path_has_symlink_component(log_path.absolute()):
         raise ValueError("kill worker log path has traversal or symlink components")
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_APPEND, 0o600)
@@ -123,13 +142,17 @@ def kill_worker(path: Path, log_path: Path) -> None:
 
 
 def capture_kill(path: Path, log_path: Path) -> tuple[bytes, int]:
+    # The process context closes both pipes and reaps the worker after cleanup.
     with subprocess.Popen(
         [sys.executable, str(SCRIPT), "--kill-worker", str(path), str(log_path)],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
     ) as worker:
         try:
-            if not select.select([worker.stdout], [], [], TIMEOUT)[0] or worker.stdout.read(1) != b"R":
+            with selectors.PollSelector() as readiness:
+                readiness.register(worker.stdout, selectors.EVENT_READ)
+                ready = readiness.select(TIMEOUT)
+            if not ready or worker.stdout.read(1) != b"R":
                 raise RuntimeError("kill worker did not signal the flushed r2 boundary")
             os.kill(worker.pid, signal.SIGKILL)
             returncode = worker.wait(timeout=TIMEOUT)
@@ -138,7 +161,7 @@ def capture_kill(path: Path, log_path: Path) -> tuple[bytes, int]:
                 worker.kill()
         if returncode != -signal.SIGKILL:
             raise RuntimeError(f"kill worker exited with {returncode}, not SIGKILL")
-    return log_path.read_bytes(), returncode
+    return read_bounded_bytes(log_path), returncode
 
 
 def trace(world: str, events: list[dict], termination: str, detail: str | None = None) -> dict:
@@ -214,18 +237,42 @@ OBSERVED = {
 }
 
 
+def run_checker(command: list[str]) -> tuple[int, bytes]:
+    deadline = time.monotonic() + TIMEOUT
+    chunks = bytearray()
+    with subprocess.Popen(
+        command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    ) as checker:
+        try:
+            with selectors.PollSelector() as output:
+                output.register(checker.stdout, selectors.EVENT_READ)
+                while True:
+                    remaining_time = deadline - time.monotonic()
+                    if remaining_time <= 0 or not output.select(remaining_time):
+                        raise TimeoutError("Mumei checker timed out")
+                    chunk = os.read(checker.stdout.fileno(), MAX_JSON_BYTES + 1 - len(chunks))
+                    if not chunk:
+                        break
+                    chunks.extend(chunk)
+                    if len(chunks) > MAX_JSON_BYTES:
+                        raise ValueError("Mumei checker stdout exceeds the JSON byte limit")
+            return checker.wait(timeout=max(0, deadline - time.monotonic())), bytes(chunks)
+        finally:
+            if checker.poll() is None:
+                checker.kill()
+
+
 def check_trace(binary: Path, work: Path, check: Check, captured: dict) -> dict:
     profile_path = SCENARIO_DIR / "profiles" / f"world_{check.profile}_profile.json"
-    profile = json.loads(profile_path.read_bytes())
-    result = subprocess.run(
+    profile = json.loads(read_bounded_bytes(profile_path))
+    exit_code, stdout = run_checker(
         [str(binary), "evidence", "check-effect-trace", str(work / trace_name(check.trace)),
          "--profile", str(profile_path), "--json"],
-        capture_output=True, timeout=TIMEOUT, check=False,
     )
     try:
-        report = json.loads(result.stdout)
+        report = json.loads(stdout)
     except ValueError:
-        raise ValueError(f"Mumei did not emit a JSON check report (exit {result.returncode})") from None
+        raise ValueError(f"Mumei did not emit a JSON check report (exit {exit_code})") from None
     expected_exit = {"checked": 0, "inconsistent": 1, "unchecked": 3}[check.status]
     expected_world = {
         "parameters": profile["world"],
@@ -240,20 +287,36 @@ def check_trace(binary: Path, work: Path, check: Check, captured: dict) -> dict:
         ),
         "terminal_postconditions_evaluated": check.terminal,
     }
-    if not (
-        isinstance(report, dict)
-        and report.get("schema_version") == "mumei.effect-trace-check/v1"
-        and report.get("trace_id") == captured["trace_id"]
-        and report.get("profile_id") == profile["profile_id"]
-        and result.returncode == expected_exit
-        and report.get("status") == check.status
-        and isinstance(report.get("failures"), list)
-        and all(isinstance(item, dict) and isinstance(item.get("kind"), str) for item in report["failures"])
-        and sorted(item["kind"] for item in report["failures"]) == sorted(check.failures)
-        and report.get("world") == expected_world
+    events = captured["events"]
+    observable_count = sum(event["visibility"] == "observable" for event in events)
+    expected = {
+        "schema_version": "mumei.effect-trace-check/v1",
+        "trace_id": captured["trace_id"],
+        "profile_id": profile["profile_id"],
+        "status": check.status,
+        "runtime_observation_present": True,
+        "proof_relationship": "finite_runtime_observation_not_deductive_proof",
+        "total_event_count": len(events),
+        "observable_event_count": observable_count,
+        "internal_event_count": len(events) - observable_count,
+        "boundary": BOUNDARY,
+        "world": expected_world,
+    }
+    failures = report.pop("failures", None) if isinstance(report, dict) else None
+    if (
+        exit_code != expected_exit
+        or json.dumps(report, sort_keys=True) != json.dumps(expected, sort_keys=True)
+        or not isinstance(failures, list)
+        or not all(
+            isinstance(item, dict) and item.keys() == {"kind", "detail"}
+            and isinstance(item["kind"], str) and isinstance(item["detail"], str)
+            for item in failures
+        )
+        or sorted(item["kind"] for item in failures) != sorted(check.failures)
     ):
         raise ValueError(f"unexpected Mumei diagnostic for trace {check.trace} with profile {check.profile}")
-    return {"trace": check.trace, "profile": check.profile, "exit_code": result.returncode, "report": report}
+    report["failures"] = failures
+    return {"trace": check.trace, "profile": check.profile, "exit_code": exit_code, "report": report}
 
 
 def run(binary: Path, output: Path) -> dict:
@@ -292,7 +355,7 @@ def run(binary: Path, output: Path) -> dict:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mumei-bin", type=Path, help="Mumei executable (defaults to MUMEI_BIN or the sibling debug binary)")
-    parser.add_argument("--output-dir", type=Path, help="Required directory for traces, the kill log, and the check report")
+    parser.add_argument("--output-dir", type=Path, help="Directory for traces, kill log, and check report (required for scenario runs)")
     parser.add_argument("--kill-worker", nargs=2, type=Path, help=argparse.SUPPRESS)
     return parser
 

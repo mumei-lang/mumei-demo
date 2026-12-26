@@ -182,7 +182,9 @@ jobs:
         env:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
           MUMEI_REPO: ${{ github.workspace }}/mumei
-        run: python3 -m pytest tests/test_world_effect_traces.py -q
+        run: |
+          python3 -m pytest tests/test_world_effect_traces.py -q
+          ./scripts/run_scenario.sh world_effect_traces --mumei-bin "$MUMEI_BIN"
       - name: Cross-check native per-atom coverage
         working-directory: mumei-demo
         env:

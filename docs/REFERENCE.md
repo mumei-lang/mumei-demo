@@ -1701,7 +1701,7 @@ Capture actual line-read executions and check them against Mumei world profiles.
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | Mumei executable (defaults to MUMEI_BIN or the sibling debug binary) |
-| `--output-dir` | `<OUTPUT_DIR>` | no | — | Required directory for traces, the kill log, and the check report |
+| `--output-dir` | `<OUTPUT_DIR>` | no | — | Directory for traces, kill log, and check report (required for scenario runs) |
 
 ### `scripts/run_verified_kernel_benchmarks.py`
 

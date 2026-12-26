@@ -174,6 +174,56 @@ def test_missing_binary(tmp_path):
     assert not output.exists()
 
 
+def test_malformed_executable_does_not_publish(tmp_path):
+    binary = tmp_path / "mumei"
+    binary.write_text("not an executable format", encoding="utf-8")
+    binary.chmod(0o700)
+    output = tmp_path / "output"
+    result = invoke("--mumei-bin", binary, "--output-dir", output)
+    assert result.returncode == 2
+    assert "Exec format error" in result.stderr
+    assert not output.exists()
+
+
+def test_worker_exits_before_boundary(tmp_path):
+    path = tmp_path / "input.txt"
+    path.touch()
+    log = tmp_path / "log.jsonl"
+    with pytest.raises(RuntimeError, match="did not signal the flushed r2 boundary"):
+        runner.capture_kill(path, log)
+    assert [json.loads(line)["request_id"] for line in log.read_bytes().splitlines()] == ["r1", "r1"]
+
+
+def test_worker_timeout_reaps_and_closes_pipes(monkeypatch, tmp_path):
+    popen = subprocess.Popen
+    workers = []
+
+    def silent_worker(_command, **kwargs):
+        worker = popen([sys.executable, "-c", "import sys; sys.stdin.buffer.read(1)"], **kwargs)
+        workers.append(worker)
+        return worker
+
+    monkeypatch.setattr(runner.subprocess, "Popen", silent_worker)
+    monkeypatch.setattr(runner, "TIMEOUT", 0.05)
+    with pytest.raises(RuntimeError, match="did not signal the flushed r2 boundary"):
+        runner.capture_kill(tmp_path / "input.txt", tmp_path / "log.jsonl")
+    worker, = workers
+    assert worker.returncode == -signal.SIGKILL
+    assert worker.stdin.closed and worker.stdout.closed
+    with pytest.raises(ChildProcessError):
+        os.waitpid(worker.pid, os.WNOHANG)
+
+
+def test_oversize_worker_line_is_not_logged(tmp_path, monkeypatch):
+    path = tmp_path / "input.txt"
+    path.write_bytes(b"x" * 5 + b"\n")
+    monkeypatch.setattr(runner, "MAX_JSON_BYTES", 4)
+    events = []
+    with pytest.raises(ValueError, match="input line exceeds"):
+        runner.read_lines(path, events.append)
+    assert [event["kind"] for event in events] == ["file_line_read_request"]
+
+
 @pytest.mark.parametrize(
     ("case", "message"),
     [
@@ -215,14 +265,42 @@ def test_invalid_output_path(tmp_path, case, message):
         assert list(output.iterdir()) == [output / REPORT]
 
 
-@pytest.mark.parametrize("stderr", [b"", b'{"status": "checked"}'])
-def test_checker_requires_json_on_stdout(tmp_path, monkeypatch, stderr):
-    def no_stdout(*args, **kwargs):
-        return subprocess.CompletedProcess(args, 2, stdout=b"", stderr=stderr)
-
-    monkeypatch.setattr(runner.subprocess, "run", no_stdout)
+def test_checker_requires_json_on_stdout(tmp_path):
+    binary = tmp_path / "mumei"
+    binary.write_text("#!/bin/sh\nprintf '%s\\n' '{\"status\":\"checked\"}' >&2\nexit 2\n", encoding="utf-8")
+    binary.chmod(0o700)
     with pytest.raises(ValueError, match="did not emit a JSON check report"):
-        runner.check_trace(tmp_path / "mumei", tmp_path, runner.CHECKS[0], {})
+        runner.check_trace(binary, tmp_path, runner.CHECKS[0], {})
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "exit_code"),
+    [
+        ("proof_relationship", "deductive_proof", 0),
+        ("total_event_count", 0, 0),
+        ("runtime_observation_present", 1, 0),
+        ("unexpected_field", "not in the report schema", 0),
+        ("status", "checked", 3),
+    ],
+)
+def test_checker_rejects_boundary_or_exit_mismatch(output, monkeypatch, field, value, exit_code):
+    report = load(output / REPORT)["checks"][0]["report"]
+    report[field] = value
+    monkeypatch.setattr(runner, "run_checker", lambda _: (exit_code, json.dumps(report).encode()))
+    with pytest.raises(ValueError, match="unexpected Mumei diagnostic"):
+        runner.check_trace(Path("unused"), output, runner.CHECKS[0], load(output / "world_ideal_trace.json"))
+
+
+def test_checker_rejects_oversized_stdout(monkeypatch):
+    monkeypatch.setattr(runner, "MAX_JSON_BYTES", 32)
+    with pytest.raises(ValueError, match="checker stdout exceeds"):
+        runner.run_checker([sys.executable, "-c", "print('a' * 32)"])
+
+
+def test_checker_times_out(monkeypatch):
+    monkeypatch.setattr(runner, "TIMEOUT", 0.05)
+    with pytest.raises(TimeoutError, match="checker timed out"):
+        runner.run_checker([sys.executable, "-c", "import time; time.sleep(30)"])
 
 
 def test_scenario_contract_and_assumed_premise():

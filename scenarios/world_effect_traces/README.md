@@ -35,6 +35,9 @@ The incomplete-capture control reuses the ideal events but explicitly changes
 the capture metadata. It is not a fourth execution. The output publishes the
 four traces, the raw kill JSONL log, and `world_effect_trace_checks.json`, which
 includes all eight Mumei reports, their exit codes, and the worker's exit status.
+The runner bounds checker time and stdout size and does not consume checker
+stderr. A format, exit-code, or diagnostic mismatch fails the run without
+publishing new artifacts.
 Recheck a published trace with
 `mumei evidence check-effect-trace <trace> --profile <profile> --json`.
 
