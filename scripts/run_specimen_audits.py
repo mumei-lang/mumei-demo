@@ -50,6 +50,13 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SPECIMENS_ROOT = REPO_ROOT / "specimens"
+GITHUB_BLOB_BASE = "https://github.com/mumei-lang/mumei-demo/blob/main"
+
+
+def github_blob_url(path: str, anchor: str | None = None) -> str:
+    url = f"{GITHUB_BLOB_BASE}/{path.lstrip('/')}"
+    return f"{url}#{anchor}" if anchor else url
+
 
 # Categories the executable contract benchmark ports today. This stays narrower
 # than the audit target set: direct static findings such as hardcoded secrets do
@@ -2297,7 +2304,8 @@ def readme_block_top(history: dict) -> str:
                 label += f" (`{run['llm_model']}`)"
             lines.append(f"- {label} — {date}, mumei-agent `{agent}`, mumei `{core}`: {_frag(run)}")
         lines += ["", "Exploratory reruns are not folded into this baseline until finding adjudication is current.", ""]
-    lines += ["Details and history: [specimens/README.md#scoreboard](specimens/README.md#scoreboard)."]
+    lines += [f"Details and history: [specimens/README.md#scoreboard]"
+              f"({github_blob_url('specimens/README.md', 'scoreboard')})."]
     return "\n".join(lines)
 
 

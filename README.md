@@ -60,7 +60,7 @@ Latest committed baseline:
 
 Exploratory reruns are not folded into this baseline until finding adjudication is current.
 
-Details and history: [specimens/README.md#scoreboard](specimens/README.md#scoreboard).
+Details and history: [specimens/README.md#scoreboard](https://github.com/mumei-lang/mumei-demo/blob/main/specimens/README.md#scoreboard).
 <!-- scoreboard:end -->
 
 ### Lane A — Source-contract benchmark
@@ -78,9 +78,9 @@ Evidence snapshot: recorded 2026-11-30 and 2026-12-06; verifier for mumei-checke
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 46 (46–48) / 71 | 0 | 2 (1–3) | $0.15 |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 49 / 71 | 2 | 14 | $0.03 |
 
-Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 21 (21–23) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
+Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 21 (21–23) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](https://github.com/mumei-lang/mumei-demo/blob/main/proofs/RESULTS.md).
 
-The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).
+The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](https://github.com/mumei-lang/mumei-demo/blob/main/proofs/RESULTS.md).
 
 <!-- contract-bench:end -->
 
@@ -104,7 +104,7 @@ Evidence snapshot: measured 2026-11-03–2026-12-06; mumei-agent commits: mumei 
 Same 171 planted defects and the same scoring for every row; LLM rows use `openai/gpt-6-luna`.
 Precision is a range while findings are unreviewed (median unreviewed per run: mumei + LLM 224, LLM only 64).
 Of the 333 mumei + LLM findings on fixed code (240 false alarms, 93 reviewed as real), 320 are spec diagnostics (cross-check gaps and spec health issues) rather than verifier violations.
-Details, complementarity, findings by kind and per-language numbers: [specimens/COMPARISON.md](specimens/COMPARISON.md).
+Details, complementarity, findings by kind and per-language numbers: [specimens/COMPARISON.md](https://github.com/mumei-lang/mumei-demo/blob/main/specimens/COMPARISON.md).
 <!-- comparison:end -->
 
 ## Scenarios
