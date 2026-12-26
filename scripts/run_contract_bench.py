@@ -65,7 +65,10 @@ import port_fidelity as fidelity  # noqa: E402
 from port_fidelity import assemble, header_ensures, split_port  # noqa: E402
 from mumei_verify import REFUTATION, classify, verify_text  # noqa: E402
 import run_llm_only as llm_only  # noqa: E402
-from run_specimen_audits import CONTRACT_BENCH_TARGET_CATEGORIES  # noqa: E402
+from run_specimen_audits import (  # noqa: E402
+    CONTRACT_BENCH_TARGET_CATEGORIES,
+    github_blob_url,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PROOFS_ROOT = REPO_ROOT / "proofs"
@@ -1376,9 +1379,11 @@ def render_readme_block(rows: list[dict], pending_manifest: dict | None = None) 
         lines += ["Fidelity gate note: " + "; ".join(
             f"{ARM_LABEL.get(r['arm'], r['arm'])} excludes {fmt(r, 'fidelity_blocked')} raw verifier proof(s) per run "
             "from acceptance" for r in gated) + ". False acceptance and fixed-proven are post-gate projections; "
-            "raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).", ""]
+            "raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in "
+            f"[proofs/RESULTS.md]({github_blob_url('proofs/RESULTS.md')}).", ""]
     lines += ["The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. "
-              "Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).", "", README_END]
+              "Full outcome taxonomy, per-language results and caveats: "
+              f"[proofs/RESULTS.md]({github_blob_url('proofs/RESULTS.md')}).", "", README_END]
     return "\n".join(lines)
 
 

@@ -666,6 +666,13 @@ def test_readme_blocks_no_llm_run_shows_llm_placeholder():
     assert "With LLM: not run yet" in top
 
 
+def test_top_readme_doc_link_is_absolute_but_chart_stays_relative():
+    top = rsa.readme_block_top({"runs": []})
+    assert ("[specimens/README.md#scoreboard]"
+            "(https://github.com/mumei-lang/mumei-demo/blob/main/specimens/README.md#scoreboard)") in top
+    assert "![Detection by language](specimens/scoreboard/by_language.svg)" in top
+
+
 def test_readme_blocks_llm_run_fills_columns():
     block = rsa.readme_block_specimens(
         {"runs": [_run(llm=False), _run(llm=True, date="2025-01-03", detected=5)]})

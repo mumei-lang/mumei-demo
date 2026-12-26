@@ -471,7 +471,7 @@ def readme_block(summary: dict) -> str:
     if note:
         lines.append(note)
     lines.append("Details, complementarity, findings by kind and per-language numbers: "
-                 "[specimens/COMPARISON.md](specimens/COMPARISON.md).")
+                 f"[specimens/COMPARISON.md]({rsa.github_blob_url('specimens/COMPARISON.md')}).")
     return "\n".join(lines)
 
 

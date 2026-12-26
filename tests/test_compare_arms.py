@@ -328,7 +328,8 @@ def test_readme_block_mentions_model_and_chart(tree):
     assert "measured 2025-01-02" in block
     assert "mumei-agent `aaaaaaa`" in block
     assert "mumei `bbbbbbb`" in block
-    assert "specimens/COMPARISON.md" in block
+    assert ("[specimens/COMPARISON.md]"
+            "(https://github.com/mumei-lang/mumei-demo/blob/main/specimens/COMPARISON.md)") in block
 
 
 def test_svg_has_whiskers_only_for_spread(tree):
