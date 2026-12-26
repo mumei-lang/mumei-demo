@@ -393,6 +393,23 @@ Its metrics are kept separate from the deterministic arm with no combined score:
 
 See the [LLM arm measurement report, raw artifact digests, and reproduction command](analysis/2026-12-26-lane-d-llm-arm.md).
 
+### Lane D opt-in automatic .mm generation (2026-12-26 UTC)
+
+The separate `--enable-llm-arm --llm-generate` run used the same six pairs,
+model, endpoint, and temperature, with Mumei `c9b45499`, mumei-agent
+`c0d0e197`, and Z3 `4.14.1.0`.
+
+| Metric | Observed result (opt-in LLM generation arm) |
+| --- | --- |
+| Automatic .mm generation and direct verification | **10/12 (83.3%)** emitted; **9 proven**, **1 inconclusive**, **0 refuted**, **0 parse errors**. Two variants timed out after reporting intent drift. |
+| Discrimination and profile | **0/4** in-profile source variants transplantable; **0/2** cases demonstrated discrimination (no paired transplant runs). **4/6** cases were out of profile. |
+| Real-bug detection (audit) | **0/6** pinned defects matched, **0/6** scoped false alarms; **12/12** audit variants had LLM calls, **0** silent fallbacks. |
+| Time | **219.190950 s** audit; **719.020051 s** extract + generate; **0.439249 s** direct automatic verification; **0.265830 s** direct handwritten verification. |
+
+A proof about a new LLM-authored implementation is **not** evidence that
+the original code is correct or that its bug was detected. See the
+[measurement report and raw artifact digests](analysis/2026-12-26-lane-d-auto-mm.md).
+
 ## Roadmap snapshot
 
 This is the before/after measurement for

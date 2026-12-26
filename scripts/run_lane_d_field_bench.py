@@ -46,6 +46,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Path for the raw JSON measurement")
     parser.add_argument("--enable-llm-arm", action="store_true",
                         help="Enable the opt-in LLM arm (runs a 1-completion preflight and checks llm_usage.calls > 0)")
+    parser.add_argument("--llm-generate", action="store_true", default=None,
+                        help="Generate and verify new .mm implementations; requires --enable-llm-arm")
+    parser.add_argument("--mumei-repo", type=Path, default=None,
+                        help="Mumei checkout passed to extract-spec; requires --llm-generate")
+    parser.add_argument("--auto-mm-dir", type=Path, default=None,
+                        help="Save generated and transplanted .mm evidence here; requires --llm-generate")
     parser.add_argument("--llm-model", default=None,
                         help="Provider-prefixed model name for --enable-llm-arm (default: LLM_MODEL or openai/gpt-6-luna)")
     parser.add_argument("--llm-base-url", default=None,
@@ -77,6 +83,10 @@ def _is_loopback_host(host: str) -> bool:
 
 
 def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict | None:
+    if args.llm_generate and not args.enable_llm_arm:
+        parser.error("--llm-generate requires --enable-llm-arm")
+    if not args.llm_generate and (args.mumei_repo is not None or args.auto_mm_dir is not None):
+        parser.error("--mumei-repo and --auto-mm-dir require --llm-generate")
     llm_only = (args.llm_model, args.llm_base_url, args.llm_temperature,
                 args.llm_timeout, args.preflight_dir)
     if not args.enable_llm_arm:
@@ -372,21 +382,33 @@ def score_extraction(process: dict, text: str) -> dict:
 
 
 def verify_modules(modules: list[Path], cwd: Path, env: dict,
-                   workspace: Path, mumei_bin: Path, unavailable: str) -> dict:
+                   workspace: Path, mumei_bin: Path, unavailable: str, *,
+                   report_parse_errors: bool = False, redactions: tuple[str, ...] = ()) -> dict:
     checked = []
     for index, path in enumerate(modules):
         run_dir = cwd / f"verify-{index}"
         run_dir.mkdir()
         source = path.read_text(encoding="utf-8")
         (run_dir / "module.mm").write_text(source, encoding="utf-8")
+        command_options = {"redactions": redactions} if redactions else {}
         proc = run_command([str(mumei_bin), "verify", "module.mm", "--json"],
-                           run_dir, env, workspace)
+                           run_dir, env, workspace, **command_options)
         report = json_object(proc["stdout"])
         result = classify(report, proc["exit_code"])
         if result["outcome"] == "proven" and not (
             report.get("verified") or (report.get("atom") and report.get("outcome_class") == "passed")
         ):
             result = {"outcome": "inconclusive", "status": "no_items_verified"}
+        if report_parse_errors and report is not None and (
+            report.get("status") == "parse_error" or any(
+                diag["message"].startswith("Syntax error(s) in ")
+                or "__mumei_unexpected_token" in diag["message"]
+                for diag in result.get("diagnostics", ())
+            )
+        ):
+            result["outcome"] = "parse_error"
+        if report_parse_errors:
+            source = _redact_text(source, workspace, redactions)
         checked.append({"name": path.name, "source": source, "result": result, **proc})
     return {
         "status": "attempted" if checked else unavailable,
@@ -395,9 +417,121 @@ def verify_modules(modules: list[Path], cwd: Path, env: dict,
     }
 
 
+ATOM_HEADER = re.compile(r"\s*atom\s+[A-Za-z_]\w*\s*\(([^()]*)\)\s*->\s*([A-Za-z_]\w*)")
+PARAMETER = re.compile(r"\s*([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\s*")
+ATOM_CLAUSE = re.compile(r"\s*(requires|ensures|effects|body)\s*:\s*")
+SOURCE_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*')
+CLAUSE_TOKENS = re.compile(r"[()\[\]{};]|\b(?:requires|ensures|effects|body)\s*:")
+DELIMITERS = {"(": ")", "[": "]", "{": "}"}
+
+
+def projection_atoms(source: str) -> list[dict]:
+    # Only accept plain atom modules in the projection grammar, not arbitrary Mumei items.
+    masked = SOURCE_LITERAL.sub(
+        lambda match: re.sub(r"[^\r\n]", " " if match[0].startswith("//") else "_", match[0]),
+        source,
+    )
+    atoms = []
+    cursor = 0
+    while masked[cursor:].strip():
+        header = ATOM_HEADER.match(masked, cursor)
+        if header is None:
+            raise ValueError("expected a plain atom header")
+        params = []
+        if header[1].strip():
+            for chunk in header[1].split(","):
+                parameter = PARAMETER.fullmatch(chunk)
+                if parameter is None:
+                    raise ValueError("unsupported atom parameter syntax")
+                params.append(parameter.groups())
+        if len({name for name, _ in params}) != len(params):
+            raise ValueError("duplicate parameter name")
+        cursor = header.end()
+        clauses = {}
+        while True:
+            clause = ATOM_CLAUSE.match(masked, cursor)
+            if clause is None:
+                raise ValueError("expected a supported atom clause or body")
+            name = clause[1]
+            if name in clauses:
+                raise ValueError(f"duplicate {name} clause")
+            closers = []
+            for token in CLAUSE_TOKENS.finditer(masked, clause.end()):
+                char = token[0]
+                if char == ";" and not closers:
+                    break
+                if char in DELIMITERS:
+                    closers.append(DELIMITERS[char])
+                elif char in (")", "]", "}") and (not closers or char != closers.pop()):
+                    raise ValueError(f"unbalanced delimiters in {name} clause")
+                elif char.endswith(":") and not closers:
+                    raise ValueError(f"unterminated {name} clause")
+            else:
+                raise ValueError(f"unterminated {name} clause")
+            if not masked[clause.end():token.start()].strip():
+                raise ValueError(f"empty {name} clause")
+            start = clause.start(1)
+            cursor = token.end()
+            clauses[name] = (start, cursor)
+            if name == "body":
+                break
+        atoms.append({"params": params, "return_type": header[2], "clauses": clauses})
+    return atoms
+
+
+def transplant_contracts(generated_source: str, target_mm_source: str) -> dict:
+    def unavailable(reason: str) -> dict:
+        return {"status": "not_transplantable", "reason": reason, "transplanted_source": None}
+
+    try:
+        generated = projection_atoms(generated_source)
+        targets = projection_atoms(target_mm_source)
+    except ValueError as error:
+        return unavailable(str(error))
+    if len(targets) != 1:
+        return unavailable("expected exactly one target atom")
+    if not generated:
+        return unavailable("no generated atom")
+    target = targets[0]
+    for field, reason in (
+        (lambda atom: len(atom["params"]), "parameter count mismatch"),
+        (lambda atom: [name for name, _ in atom["params"]], "parameter name mismatch"),
+        (lambda atom: [kind for _, kind in atom["params"]], "parameter type mismatch"),
+        (lambda atom: atom["return_type"], "return type mismatch"),
+    ):
+        generated = [atom for atom in generated if field(atom) == field(target)]
+        if not generated:
+            return unavailable(reason)
+    if len(generated) != 1:
+        return unavailable("multiple generated atoms match the target signature")
+    keys = ("requires", "ensures")
+    clauses = generated[0]["clauses"]
+    replacements = {key: generated_source[slice(*clauses[key])] for key in keys if key in clauses}
+    if not replacements:
+        return unavailable("generated atom has no requires or ensures")
+
+    target_clauses = target["clauses"]
+    edits = [(*target_clauses[key], replacements.pop(key, "")) for key in keys if key in target_clauses]
+    if replacements:
+        anchor = min(start for start, _ in target_clauses.values())
+        line_start = target_mm_source.rfind("\n", 0, anchor) + 1
+        indent = target_mm_source[line_start:anchor]
+        separator = "\n" + indent if not indent.strip() else " "
+        edits.append((anchor, anchor, separator.join(replacements.values()) + separator))
+    for start, end, text in sorted(edits, reverse=True):
+        target_mm_source = target_mm_source[:start] + text + target_mm_source[end:]
+    return {"status": "transplanted", "reason": None, "transplanted_source": target_mm_source}
+
+
+def write_source(path: Path, source: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(source, encoding="utf-8")
+
+
 def run_variant(case: dict, variant: str, corpus: Path, workspace: Path,
                 agent_bin: Path, mumei_bin: Path, *,
-                llm_config: dict | None = None) -> dict:
+                llm_config: dict | None = None, llm_generate: bool = False,
+                mumei_repo: Path | None = None, auto_mm_dir: Path | None = None) -> dict:
     work = workspace / f"{case['case_id']}-{variant}"
     work.mkdir()
     det_env = child_environment(work, mumei_bin)
@@ -409,19 +543,36 @@ def run_variant(case: dict, variant: str, corpus: Path, workspace: Path,
     audit = run_command([str(agent_bin), "audit", "--code-file", src.name, "--language",
                          case["language"], "--json"], work, agent_env, workspace,
                         timeout=timeout, redactions=redactions)
-    extract = run_command([str(agent_bin), "extract-spec", "--code-file", src.name,
-                            "--code-language", case["language"], "--output", "spec.json"],
-                           work, agent_env, workspace,
-                           timeout=timeout, redactions=redactions)
+    extract_command = [str(agent_bin), "extract-spec", "--code-file", src.name,
+                       "--code-language", case["language"], "--output", "spec.json"]
+    auto_path = Path("auto") / f"{variant}.mm"
+    if llm_generate:
+        (work / auto_path.parent).mkdir()
+        extract_command.extend(("--generate", "--generate-output", auto_path.as_posix()))
+        if mumei_repo is not None:
+            extract_command.extend(("--mumei-repo", str(mumei_repo.absolute())))
+    extract = run_command(extract_command, work, agent_env, workspace,
+                          timeout=timeout, redactions=redactions)
     spec_path = work / "spec.json"
     spec_text = spec_path.read_text(encoding="utf-8", errors="replace") if spec_path.is_file() else ""
     if redactions:
         spec_text = _redact_text(spec_text, workspace, redactions)
-    extract.update(score_extraction(extract, spec_text))
+    extract_score = score_extraction(extract, spec_text)
+    if llm_generate and spec_text:
+        # In generate mode the CLI writes the spec before reporting generation failure.
+        written_spec_score = score_extraction({"process_status": "exited", "exit_code": 0}, spec_text)
+        if written_spec_score["status"] == "extracted":
+            extract_score = written_spec_score
+    extract.update(extract_score)
     audit.update(score_audit(case, audit, src.name, require_llm_calls=llm_config is not None))
+    generated_paths = sorted(
+        path for path in (work / auto_path.parent).glob("*.mm")
+        if path.is_file() and path.stat().st_size > 0
+    ) if llm_generate else []
     automatic = verify_modules(
-        sorted(work.glob("*.mm")), work, det_env, workspace, mumei_bin,
+        generated_paths + sorted(work.glob("*.mm")), work, det_env, workspace, mumei_bin,
         "extraction_failed" if extract["status"] == "extraction_failed" else "not_produced",
+        report_parse_errors=llm_generate, redactions=redactions if llm_generate else (),
     )
     manual_path = case.get("human_contracts", {}).get(variant)
     # Use a distinct verification directory even if an automatic module was emitted.
@@ -429,13 +580,40 @@ def run_variant(case: dict, variant: str, corpus: Path, workspace: Path,
     manual_dir.mkdir()
     manual = verify_modules([corpus / manual_path] if manual_path else [], manual_dir,
                             det_env, workspace, mumei_bin, "out_of_profile")
-    return {
+    result = {
         "input_sha256": digest(src),
         "audit": audit,
         "extract_spec": extract,
         "mumei_verify_automatic": automatic,
         "mumei_verify_manual": manual,
     }
+    if llm_generate:
+        generated = next(
+            (module for path, module in zip(generated_paths, automatic["modules"]) if path == work / auto_path),
+            None,
+        )
+        source = generated["source"] if generated else None
+        if source is not None and auto_mm_dir is not None:
+            write_source(auto_mm_dir / "generated" / case["case_id"] / auto_path.name, source)
+        failure_reason = None
+        if extract["process_status"] != "exited" or extract["exit_code"] != 0:
+            fallback = (
+                "no_mm_produced" if generated is None else f"extract-spec exited {extract['exit_code']}"
+            ) if extract["process_status"] == "exited" else extract["process_status"]
+            failure_reason = (extract["stderr"].strip().splitlines() or [fallback])[-1][:300]
+        elif generated is None:
+            failure_reason = "no_mm_produced"
+        result["auto_mm"] = {
+            "generated": generated is not None,
+            "output_path": auto_path.as_posix(),
+            "source": source,
+            "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest() if source is not None else None,
+            "extract_exit_code": extract["exit_code"],
+            "failure_reason": failure_reason,
+            "verify_outcome": generated["result"]["outcome"] if generated else None,
+            "verify_seconds": generated["seconds"] if generated else None,
+        }
+    return result
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -597,6 +775,89 @@ def summarize_llm_arm(rows: list[dict], llm_config: dict, preflight_meta: dict) 
     }
 
 
+def measure_discrimination(rows: list[dict], corpus: Path, workspace: Path, mumei_bin: Path,
+                           auto_mm_dir: Path | None) -> dict:
+    measurements = {}
+    for row in rows:
+        contracts = row.get("human_contracts", {})
+        if row["profile_expectation"] != "in_profile" or not all(contracts.get(v) for v in VARIANTS):
+            continue
+        case_id = row["case_id"]
+        targets = {variant: (corpus / contracts[variant]).read_text(encoding="utf-8") for variant in VARIANTS}
+        measurements[case_id] = {}
+        for origin in VARIANTS:
+            source = row["variants"][origin]["auto_mm"]["source"]
+            if source is None:
+                measurements[case_id][origin] = {
+                    "status": "not_transplantable", "reason": "no generated .mm", "discriminates": None,
+                }
+                continue
+            paired = {variant: transplant_contracts(source, target) for variant, target in targets.items()}
+            mismatches = [
+                f"{variant}: {result['reason']}"
+                for variant, result in paired.items() if result["status"] == "not_transplantable"
+            ]
+            if mismatches:
+                measurements[case_id][origin] = {
+                    "status": "not_transplantable", "reason": "; ".join(mismatches), "discriminates": None,
+                }
+                continue
+            verified = {}
+            for variant, result in paired.items():
+                filename = f"from_{origin}_onto_{variant}.mm"
+                work = workspace / "transplanted" / case_id / Path(filename).stem
+                module_path = work / filename
+                transplanted_source = result["transplanted_source"]
+                write_source(module_path, transplanted_source)
+                if auto_mm_dir is not None:
+                    write_source(auto_mm_dir / "transplanted" / case_id / filename, transplanted_source)
+                verified[variant] = verify_modules(
+                    [module_path], work, child_environment(work, mumei_bin),
+                    workspace, mumei_bin, "not_produced", report_parse_errors=True,
+                )["modules"][0]
+            measurements[case_id][origin] = {
+                "status": "transplanted",
+                "reason": None,
+                "discriminates": (
+                    verified["buggy"]["result"]["outcome"] == "refuted"
+                    and verified["fixed"]["result"]["outcome"] == "proven"
+                ),
+                "targets": verified,
+            }
+    return measurements
+
+
+def summarize_auto_mm(rows: list[dict], discrimination: dict) -> dict:
+    results = [result for row in rows for result in row["variants"].values()]
+    generated = 0
+    outcomes = dict.fromkeys(("proven", "refuted", "inconclusive", "parse_error", "other"), 0)
+    failures: dict[str, int] = {}
+    verify_seconds = []
+    for result in results:
+        auto = result["auto_mm"]
+        if auto["generated"]:
+            generated += 1
+            outcome = auto["verify_outcome"]
+            outcomes[outcome if outcome in outcomes else "other"] += 1
+            verify_seconds.append(auto["verify_seconds"])
+        reason = auto["failure_reason"]
+        if reason is not None:
+            failures[reason] = failures.get(reason, 0) + 1
+    return {
+        "enabled": True,
+        "generated_variants": generated,
+        "total_variants": len(results),
+        "generation_rate": generated / len(results) if results else None,
+        "verify_outcomes": outcomes,
+        "verify_seconds": round(sum(verify_seconds), 6) if verify_seconds else None,
+        "extract_generate_seconds": round(sum(result["extract_spec"]["seconds"] for result in results), 6)
+        if results else None,
+        "failure_reasons": failures,
+        "out_of_profile_cases": sum(row["profile_expectation"] == "out_of_profile" for row in rows),
+        "discriminative_power": discrimination,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -619,6 +880,7 @@ def main(argv: list[str] | None = None) -> int:
         "started_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     exit_code = 0
+    auto_mm_summary = None
     with tempfile.TemporaryDirectory(prefix="lane-d-") as temporary:
         workspace = Path(temporary)
         if llm_config is not None:
@@ -646,6 +908,8 @@ def main(argv: list[str] | None = None) -> int:
                     "metrics": summarize([]),
                     "cases": [],
                 }
+                if args.llm_generate:
+                    result["llm_arm"]["auto_mm"] = summarize_auto_mm([], {})
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
                 print(
@@ -656,13 +920,19 @@ def main(argv: list[str] | None = None) -> int:
         rows = [
             {**case, "variants": {
                 variant: run_variant(case, variant, corpus, workspace, agent_bin, mumei_bin,
-                                     llm_config=llm_config)
+                                     llm_config=llm_config, llm_generate=bool(args.llm_generate),
+                                     mumei_repo=args.mumei_repo, auto_mm_dir=args.auto_mm_dir)
                 for variant in VARIANTS
             }}
             for case in json.loads(manifest.read_text(encoding="utf-8"))["cases"]
         ]
+        if args.llm_generate:
+            discrimination = measure_discrimination(rows, corpus, workspace, mumei_bin, args.auto_mm_dir)
+            auto_mm_summary = summarize_auto_mm(rows, discrimination)
     if llm_config is not None:
         llm_arm = summarize_llm_arm(rows, llm_config, preflight_meta)
+        if auto_mm_summary is not None:
+            llm_arm["auto_mm"] = auto_mm_summary
         if llm_arm["status"] != "measured":
             exit_code = 1
     else:
