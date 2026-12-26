@@ -47,10 +47,11 @@
       "buggy_revision": "6f662188c2e2640712af74a01f589ee31ba0282f",
       "fixed_revision": "e3b3216242691ab0e02164458bda98346ce36adf",
       "bug_category": "missing_negative_guard",
-      "profile_expectation": "out_of_profile",
+      "profile_expectation": "in_profile",
       "target_function": "Binomial",
       "defect_message_pattern": "(?:negative|k\\s*<\\s*0).*(?:zero|return|guard)|(?:zero|return|guard).*(?:negative|k\\s*<\\s*0)",
-      "expected_human_contract_notes": "Specify zero for negative k, receiver mutation, and an arbitrary-precision recurrence and loop invariant.",
+      "human_contracts": {"buggy":"cases/go-binomial/buggy.mm","fixed":"cases/go-binomial/fixed.mm"},
+      "expected_human_contract_notes": "On bounded inputs that skip the recurrence, specify zero for negative or out-of-range k and one for k == 0; project the final receiver value.",
       "fixed_file": "cases/go-binomial/fixed.go",
       "buggy_file": "cases/go-binomial/buggy.go"
     },
@@ -98,10 +99,11 @@
       "buggy_revision": "7fda8b66debb24e0520b94c3769b648c7305f84e",
       "fixed_revision": "3143ceeb1deea9d5722f14ad4b62cf6ea26d983c",
       "bug_category": "locale_width",
-      "profile_expectation": "out_of_profile",
+      "profile_expectation": "in_profile",
       "target_function": "formatweekday",
       "defect_message_pattern": "(?:locale|weekday).*(?:abbrev|width|truncat)|(?:abbrev|width|truncat).*(?:locale|weekday)",
-      "expected_human_contract_notes": "Model the locale-dependent table, longest-name threshold, truncation and centering.",
+      "human_contracts": {"buggy":"cases/cpython-calendar/buggy.mm","fixed":"cases/cpython-calendar/fixed.mm"},
+      "expected_human_contract_notes": "Use the seven locale-specific full-name lengths to specify whether the width selects full or abbreviated names.",
       "buggy_file": "cases/cpython-calendar/buggy.py",
       "fixed_file": "cases/cpython-calendar/fixed.py"
     }

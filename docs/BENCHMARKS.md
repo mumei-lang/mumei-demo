@@ -360,9 +360,9 @@ for current reference.
 
 Unlike Lane C's planted defects, Lane D uses six public historical
 bug-fix pairs from date-fns, Go and CPython. The [corpus and scoring
-protocol](../lane_d/README.md) includes both in-profile numeric cases and
-four cases outside the declared profile. The first deterministic run
-(2026-12-25 UTC) reports four separate metrics:
+protocol](../lane_d/README.md) covers both in-profile and boundary cases.
+The first deterministic run (2026-12-25 UTC) used two in-profile and four
+out-of-profile cases and reported four separate metrics:
 
 | Metric | Observed result |
 | --- | --- |
@@ -409,6 +409,25 @@ model, endpoint, and temperature, with Mumei `c9b45499`, mumei-agent
 A proof about a new LLM-authored implementation is **not** evidence that
 the original code is correct or that its bug was detected. See the
 [measurement report and raw artifact digests](analysis/2026-12-26-lane-d-auto-mm.md).
+
+### Lane D signature-anchored .mm generation (2026-12-26 UTC)
+
+The separate `--enable-llm-arm --llm-generate --anchor-signature` run used
+the same six pairs and expanded the in-profile denominator to **4** cases.
+Across the eight in-profile source variants, **8/8** generated .mm, matched
+the required signature, and transplanted onto both handwritten projections.
+Generated contracts discriminated in **2/4** cases (**2/8** source variants,
+both fixed-source origins: `date-fns-days-to-weeks` and `go-binomial`).
+The other origins were **4** `vacuous_or_weak`, **2** `overstrict`, and **0**
+`inconclusive`. Handwritten contracts discriminated in **4/4** cases.
+
+Across all 12 source variants, **11/12** generated .mm and those 11 modules
+all proved against their own generated contracts. This is separate from
+transplantation and from the original-source audit (**0/6** pinned defects
+matched; **0/6** scoped false alarms; **24** LLM calls across **12/12** audits).
+These are observations on a small pilot of handwritten abstractions, not a
+statistical claim or proofs about the original source. See the
+[per-case measurement report and raw artifact digests](analysis/2026-12-26-lane-d-signature-anchored.md).
 
 ## Roadmap snapshot
 
