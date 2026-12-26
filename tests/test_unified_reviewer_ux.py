@@ -44,6 +44,28 @@ def review_one(kind, value):
     return review, review["artifacts"][kind]
 
 
+@pytest.mark.parametrize("with_native", [False, True])
+@pytest.mark.parametrize("case", ["rejected", "missing"])
+def test_review_matrix_v2_keeps_release_display_only(with_native, case):
+    native = None
+    if with_native:
+        native = {
+            "sha256": HEX,
+            "matrix": {
+                "schema_version": ux.CHAIN_SCHEMA,
+                "native_bundle_build_id": HEX,
+                "atoms": {"increment": {stage: {"status": "unchecked"} for stage in ux.STAGES}},
+            },
+        }
+    book = ROOT / "tests" / "fixtures" / f"dual_checker_claimbook_{case}.json"
+    _, baseline = review_one("evidence_matrix", matrix.build_matrix(native))
+    _, row = review_one("evidence_matrix", matrix.build_matrix(native, dual_checker_report=book))
+    assert row["input_schema"] == "mumei-demo.evidence-completeness-matrix/v2"
+    assert row["status"] == baseline["status"] == "review_ready"
+    for field in ("layers", "recorded_observations", "fail_closed_reasons"):
+        assert row[field] == baseline[field]
+
+
 def sample_scenario():
     return {
         "scenario": "test",

@@ -16,6 +16,8 @@ import run_verified_kernel_benchmarks as benchmark
 from build_intent_traceability import CANONICAL_STATUSES
 from build_intent_traceability import SCHEMA as HONESTY_SCHEMA
 from evidence_completeness_matrix import CELL_STATUSES, DIMENSIONS, LANES
+from evidence_completeness_matrix import NATIVE_SCHEMA as MATRIX_NATIVE_SCHEMA
+from evidence_completeness_matrix import RELEASE_SCHEMA as MATRIX_RELEASE_SCHEMA
 from evidence_completeness_matrix import SCHEMA as MATRIX_SCHEMA
 from evidence_containment import OverwriteConflict, SymlinkTargetRefused, atomic_write_bytes, read_source_problem
 from human_intake import PROVENANCE_SCHEMA, TERMINAL_STATES, validate_provenance
@@ -29,7 +31,7 @@ SCHEMA = "mumei-demo.unified-reviewer-ux/v1"
 RUNTIME_SCHEMA = "mumei.runtime-effective-configuration/v1"
 RECHECK_SCHEMA = "mumei.native-machine-tv-recheck-report/v1"
 CLAIMBOOK_SCHEMA = "mumei.claimbook/v1"
-MATRIX_VERSIONS = (MATRIX_SCHEMA, MATRIX_SCHEMA.replace("/v0", "/v1"))
+MATRIX_VERSIONS = (MATRIX_SCHEMA, MATRIX_NATIVE_SCHEMA, MATRIX_RELEASE_SCHEMA)
 MAX_BYTES = 32 * 1024 * 1024
 HEX = re.compile(r"[0-9a-f]{64}")
 LAYERS = ("checked", "assumed", "unchecked", "not_established")
@@ -443,7 +445,10 @@ def claim_book(doc, row):
 
 
 def matrix(doc, row):
-    row["input_schema"] = schema_for(doc, "schema", MATRIX_VERSIONS)
+    version = row["input_schema"] = schema_for(doc, "schema", MATRIX_VERSIONS)
+    if version == MATRIX_RELEASE_SCHEMA:
+        release = doc.get("dual_checker_release")
+        require(release == "unavailable" or isinstance(release, dict))
     require(doc.get("report_only") is True and doc.get("dimensions") == DIMENSIONS)
     lanes = mapping(doc.get("lanes"))
     require(set(lanes) == set(LANES))
@@ -460,7 +465,9 @@ def matrix(doc, row):
                 "independence": enum(cell.get("independence"), ("independent", "not_applicable", "producer_declared")),
             }
     row["recorded_observations"] = {"cells": result, "report_only": True}
-    if row["input_schema"] == MATRIX_VERSIONS[1]:
+    if version == MATRIX_NATIVE_SCHEMA or (
+        version == MATRIX_RELEASE_SCHEMA and "native_chain_coverage" in doc
+    ):
         native = mapping(doc.get("native_chain_coverage"))
         chain = mapping(native.get("matrix"))
         schema_for(chain, "schema_version", (CHAIN_SCHEMA,))

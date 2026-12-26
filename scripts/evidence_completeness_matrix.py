@@ -22,14 +22,18 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from os.path import samestat
 from pathlib import Path
 
+from dual_checker_release import read_dual_checker_release
 from native_chain_coverage import STAGES, verify_coverage
 from run_decision_rehearsal import is_open_row, open_row_ids
 
 ROOT = Path(__file__).resolve().parents[1]
 
 SCHEMA = "mumei-demo.evidence-completeness-matrix/v0"
+NATIVE_SCHEMA = "mumei-demo.evidence-completeness-matrix/v1"
+RELEASE_SCHEMA = "mumei-demo.evidence-completeness-matrix/v2"
 
 CELL_STATUSES = (
     "established_independent",
@@ -363,7 +367,9 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     return cells
 
 
-def build_matrix(native_coverage: dict | None = None) -> dict:
+def build_matrix(
+    native_coverage: dict | None = None, *, dual_checker_report: Path | None = None,
+) -> dict:
     lanes = {}
     for lane, lane_dir in LANES.items():
         lanes[lane] = lane_cells(lane_dir)
@@ -379,9 +385,47 @@ def build_matrix(native_coverage: dict | None = None) -> dict:
         "lanes": lanes,
     }
     if native_coverage is not None:
-        matrix["schema"] = "mumei-demo.evidence-completeness-matrix/v1"
+        matrix["schema"] = NATIVE_SCHEMA
         matrix["native_chain_coverage"] = native_coverage
+    if dual_checker_report is not None:
+        matrix["schema"] = RELEASE_SCHEMA
+        matrix["dual_checker_release"] = read_dual_checker_release(dual_checker_report)
     return matrix
+
+
+_MARKDOWN_ENTITIES = str.maketrans({
+    **{char: f"&#{ord(char)};" for char in "&<>|\\`*_[]~\r\n"},
+    **{chr(code): f"&#92;u{code:04x}" for code in (*range(32), *range(127, 160)) if code not in (10, 13)},
+})
+
+
+def _release_markdown(report: dict | str) -> list[str]:
+    lines = ["", "## Dual-checker release", ""]
+    if report == "unavailable":
+        return [*lines, "unavailable"]
+
+    def cell_text(value: str) -> str:
+        return value.translate(_MARKDOWN_ENTITIES)
+
+    lines.append("Declared Core report; not rerun or bound to a lane. Stage guarantees apply only on acceptance.")
+    lines.append("")
+    for key in ("profile", "accepted", "agreement", "comparable", "incomparable"):
+        value = report[key]
+        lines.append(f"- **{key}:** {cell_text(value) if isinstance(value, str) else json.dumps(value)}")
+    blockers = ", ".join(cell_text(value) for value in report["blockers"]) or "[]"
+    lines.append(f"- **blockers:** {blockers}")
+    lines += ["", "| Atom | Comparison | Reason |", "|---|---|---|"]
+    for atom in report["atoms"]:
+        lines.append("| " + " | ".join(cell_text(atom[key]) for key in ("atom", "comparison", "reason")) + " |")
+    lines += [
+        "",
+        "| Stage | Relationship | Guarantee on acceptance | Added trust | Recheck |",
+        "|---|---|---|---|---|",
+    ]
+    for stage in report["stages"]:
+        keys = ("stage", "relationship", "guarantee", "added_trust", "recheck")
+        lines.append("| " + " | ".join(cell_text(stage[key]) for key in keys) + " |")
+    return lines
 
 
 def render_markdown(matrix: dict) -> str:
@@ -423,6 +467,8 @@ def render_markdown(matrix: dict) -> str:
         for atom, row in native["matrix"]["atoms"].items():
             label = atom.replace("|", r"\|").replace("\n", " ").replace("\r", " ")
             lines.append("| " + " | ".join([label, *(row[stage]["status"] for stage in STAGES)]) + " |")
+    if "dual_checker_release" in matrix:
+        lines.extend(_release_markdown(matrix["dual_checker_release"]))
     return "\n".join(lines) + "\n"
 
 
@@ -430,6 +476,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", type=Path, help="write the matrix JSON here")
     parser.add_argument("--markdown-out", type=Path, help="write the markdown rendering here")
+    parser.add_argument("--dual-checker-report", type=Path, metavar="PATH", help="display the dual-checker release section of a Core Claim Book JSON")
     parser.add_argument("--chain-coverage", nargs=2, metavar=("PATH", "SHA256"), help="consume a pinned Mumei per-atom matrix")
     parser.add_argument("--native-bundle", type=Path, help="native bundle supplying the component snapshots")
     parser.add_argument("--source", type=Path, help="root source file, with pinned dependencies staged beside it")
@@ -439,9 +486,38 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _output_aliases_report(report: Path, output: Path) -> bool:
+    if report == output:
+        return True
+
+    try:
+        report_stat = report.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        report_stat = None
+    try:
+        output_stat = output.stat()
+    except FileNotFoundError:
+        output_stat = None
+    if report_stat is not None and output_stat is not None:
+        return samestat(report_stat, output_stat)
+    if report_stat is None and output_stat is None:
+        return report.resolve() == output.resolve()
+    return False
+
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+    if args.dual_checker_report is not None:
+        for output in (args.json_out, args.markdown_out):
+            if output is None:
+                continue
+            try:
+                same_file = _output_aliases_report(args.dual_checker_report, output)
+            except (OSError, RuntimeError):
+                parser.error("cannot establish that matrix output is separate from the dual-checker report")
+            if same_file:
+                parser.error("matrix output may not overwrite the dual-checker report")
     dependencies = (args.native_bundle, args.source, args.expected_build_id)
     reports = (args.llvm_evidence, args.machine_evidence, args.acceptance_evidence)
     coverage = None
@@ -463,7 +539,7 @@ def main() -> int:
         coverage = {"sha256": digest, "matrix": checked}
     elif any((*dependencies, *reports)):
         parser.error("native bundle, source and evidence options require --chain-coverage")
-    matrix = build_matrix(coverage)
+    matrix = build_matrix(coverage, dual_checker_report=args.dual_checker_report)
     text = json.dumps(matrix, indent=2) + "\n"
     if args.json_out:
         args.json_out.write_text(text, encoding="utf-8")
