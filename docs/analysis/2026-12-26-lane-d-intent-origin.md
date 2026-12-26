@@ -120,6 +120,7 @@ buggy/fixed projection に移植して検証した。コード由来の生成元
 projection の忠実な範囲より広いと、範囲外の入力だけで反証されることがある。そこで補助の判定として、
 `requires: (<生成>) && (<projection>)` に置き換えたモジュールを、同じ Mumei バイナリで検証し直した。
 LLM は再実行していない。主の判定は上の表のとおりで、変えていない。
+各行には、`requires` の定義域制限に使った buggy/fixed projection ファイルそれぞれの SHA-256 も記録した。
 
 再検証は `scripts/recheck_lane_d_domain_restricted.py` で行った。次のどれかが崩れると、失敗として止まる。
 - 凍結した `SHA256SUMS` の照合
@@ -214,7 +215,7 @@ raw artifact には含めない。
 
 | Raw artifact (relative to repository root) | SHA-256 |
 | --- | --- |
-| [`docs/evidence/2026-12-26-lane-d-domain-restricted/domain-restricted.json`](../evidence/2026-12-26-lane-d-domain-restricted/domain-restricted.json) | `800f6392409eea57383a821b1e2e5dd75f2e0f84a3d6f24363e33bb598a02239` |
+| [`docs/evidence/2026-12-26-lane-d-domain-restricted/domain-restricted.json`](../evidence/2026-12-26-lane-d-domain-restricted/domain-restricted.json) | `eea67465d4fecf0365b90bca8e2bcebbba344468d858ce9bc733c692ea45170f` |
 | [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_buggy.mm) | `f9b60a232ee920d894b2ebd0e06a4b9a761a62071fbc0f38d7b8dca1a20f8723` |
 | [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_fixed.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_buggy_onto_fixed.mm) | `33ddb72154500142af0bf8e5e9eb7d32fed7b6cf56b948ae9b99f6c274fbbbe9` |
 | [`docs/evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_fixed_onto_buggy.mm`](../evidence/2026-12-26-lane-d-domain-restricted/modules/cpython-calendar/from_fixed_onto_buggy.mm) | `f9b60a232ee920d894b2ebd0e06a4b9a761a62071fbc0f38d7b8dca1a20f8723` |
