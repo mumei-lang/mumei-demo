@@ -2,7 +2,15 @@
 
 Mumei Demo runs reproducible scenarios and benchmark lanes across the Mumei verification ecosystem. It measures recorded outcomes and limitations; it does not make proof-acceptance decisions or strengthen evidence.
 
+## Why use it
+
+- Compare successes with known misses and negative controls across benchmark lanes.
+- Keep deterministic fixture outcomes separate from opt-in LLM measurements.
+- Recheck committed artifacts without turning a green scenario into a proof claim.
+
 ## Ecosystem
+
+![Mumei ecosystem: mumei-agent proposes, mumei and mumei-lean decide, mumei-demo measures](docs/assets/ecosystem.svg)
 
 Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the Lean kernel, and explicit acceptance rules decide; the demo measures results and never strengthens evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
 
@@ -25,15 +33,23 @@ make demo
 CI_FIXTURE_MODE=1 make demo-ci
 ```
 
+## Try it
+
+Run `CI_FIXTURE_MODE=1 make demo-no-mm`.
+
+Output: `l1_audit/detect_bug: PASS`; `l2_migrate/generate_skeleton: PASS`.
+
+It shows expected audit and migration outcomes in fixture mode without a live LLM run.
+
 ## Capabilities
 
-### Measurement lanes
-
-- Lane A measures source-contract checks against buggy and fixed implementations.
-- Lane B measures source-to-machine translation validation within its declared profile.
-- Lane C measures audits of existing code, with no-LLM and opt-in LLM runs kept distinct.
-- Lane D measures whether real historical defects in public projects are found and how much specification effort they need; its corpus has six bug-fix pairs from date-fns, Go, and CPython.
-- The lanes report different claims; there is no combined score.
+| Lane | Measures |
+| --- | --- |
+| A | Source-contract checks against buggy and fixed implementations. |
+| B | Source-to-machine translation validation within its declared profile. |
+| C | Existing-code audits, with no-LLM and opt-in LLM runs kept distinct. |
+| D | Whether real historical defects in public projects (six bug-fix pairs from date-fns, Go and CPython) are found and how much specification effort they need. |
+| Reporting | The lanes report different claims; there is no combined score. |
 
 Latest Lane D run (2026-12-25/26 UTC): 0/6 pinned defects matched in both the deterministic and the opt-in LLM arm; two hand-written contracts separate both in-profile buggy/fixed pairs. Details: [docs/BENCHMARKS.md](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md).
 
