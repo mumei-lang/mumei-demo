@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import stat
 from pathlib import Path
 from typing import Literal
 
@@ -29,6 +31,10 @@ def _reject_constant(_: str) -> None:
     raise ValueError("non-finite JSON number")
 
 
+def _open_nonblocking(path: str, flags: int) -> int:
+    return os.open(path, flags | getattr(os, "O_NONBLOCK", 0))
+
+
 def _utf8_text(value: object) -> bool:
     if not isinstance(value, str):
         return False
@@ -50,7 +56,9 @@ def _string_rows(value: object, keys: set[str]) -> bool:
 def read_dual_checker_release(path: Path) -> dict | Literal["unavailable"]:
     """Return the recognized report unchanged; do not evaluate the release gate."""
     try:
-        with path.open("rb") as handle:
+        with open(path, "rb", opener=_open_nonblocking) as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                return "unavailable"
             data = handle.read(MAX_CLAIMBOOK_BYTES + 1)
         if len(data) > MAX_CLAIMBOOK_BYTES:
             return "unavailable"

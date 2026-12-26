@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -239,6 +240,20 @@ def test_release_bounded_read(monkeypatch):
     path = _claimbook()
     monkeypatch.setattr(release_mod, "MAX_CLAIMBOOK_BYTES", path.stat().st_size - 1)
     assert release_mod.read_dual_checker_release(path) == "unavailable"
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="requires Unix named pipes")
+def test_release_fifo_is_unavailable_without_blocking(tmp_path):
+    import subprocess
+
+    pipe = tmp_path / "claimbook.json"
+    os.mkfifo(pipe)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evidence_completeness_matrix.py"),
+         "--dual-checker-report", str(pipe)],
+        capture_output=True, text=True, check=True, timeout=15,
+    )
+    assert result.stdout.endswith("## Dual-checker release\n\nunavailable\n")
 
 
 def test_release_only_adds_section_without_changing_native_or_lane_cells(tmp_path):
