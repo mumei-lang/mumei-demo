@@ -1160,7 +1160,15 @@ def test_run_preflight_forwards_temperature_and_fails_if_dropped(tmp_path, monke
     assert "0.7" in summary["failure_reason"]
 
 
-def _write_recheck_fixture(evidence: Path, corpus: Path, binary: Path, *, bad_transplant: bool = False) -> None:
+def _write_recheck_fixture(
+    evidence: Path,
+    corpus: Path,
+    binary: Path,
+    *,
+    bad_transplant: bool = False,
+    nontransplantable_origin: bool = False,
+    nontransplantable_recomputes_transplantable: bool = False,
+) -> None:
     case_id = "fixture-case"
     buggy = (
         "atom f(x: i64) -> i64\n"
@@ -1196,6 +1204,12 @@ def _write_recheck_fixture(evidence: Path, corpus: Path, binary: Path, *, bad_tr
     generated_path = evidence / f"auto-mm/generated/{case_id}/buggy.mm"
     generated_path.parent.mkdir(parents=True, exist_ok=True)
     generated_path.write_text(generated, encoding="utf-8")
+    if nontransplantable_origin:
+        nontransplantable_generated = (
+            generated if nontransplantable_recomputes_transplantable
+            else generated.replace("atom f(x: i64)", "atom f(y: i64)")
+        )
+        (generated_path.parent / "fixed.mm").write_text(nontransplantable_generated, encoding="utf-8")
     for variant in ("buggy", "fixed"):
         target = (corpus / manifest["cases"][0]["human_contracts"][variant]).read_text(encoding="utf-8")
         result = bench.transplant_contracts(generated, target)
@@ -1205,26 +1219,26 @@ def _write_recheck_fixture(evidence: Path, corpus: Path, binary: Path, *, bad_tr
         frozen.write_text("non-reproducible bytes" if bad_transplant else result["transplanted_source"],
                           encoding="utf-8")
     binary.write_bytes(b"fixture binary")
+    origin_entries = {
+        "buggy": {
+            "status": "transplanted",
+            "targets": {
+                variant: {"result": {"outcome": "proven"}}
+                for variant in ("buggy", "fixed")
+            },
+        },
+    }
+    if nontransplantable_origin:
+        origin_entries["fixed"] = {
+            "status": "not_transplantable",
+            "reason": "frozen parameter signature mismatch",
+        }
     results = {
         "toolchain": {
             "mumei_binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
             "corpus_manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
         },
-        "llm_arm": {
-            "auto_mm": {
-                "discriminative_power": {
-                    case_id: {
-                        "buggy": {
-                            "status": "transplanted",
-                            "targets": {
-                                variant: {"result": {"outcome": "proven"}}
-                                for variant in ("buggy", "fixed")
-                            },
-                        },
-                    },
-                },
-            },
-        },
+        "llm_arm": {"auto_mm": {"discriminative_power": {case_id: origin_entries}}},
         "intent_origin": {"rows": []},
     }
     (evidence / "lane-d-intent-origin.json").write_text(json.dumps(results), encoding="utf-8")
@@ -1336,3 +1350,71 @@ def test_domain_recheck_writes_separate_unrestricted_and_restricted_results(tmp_
         "discriminates": 0, "vacuous_or_weak": 0, "overstrict": 0, "inconclusive": 0,
     }
     recheck.verify_evidence_sums(output_dir)
+
+
+def test_domain_recheck_records_nontransplantable_origins_without_verifying(tmp_path, monkeypatch):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    _write_recheck_fixture(evidence, corpus, binary, nontransplantable_origin=True)
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+    verified_paths = []
+
+    def fake_verify(modules, cwd, env, workspace, mumei_bin, unavailable, *, report_parse_errors):
+        assert report_parse_errors is True
+        path = modules[0]
+        verified_paths.append(path)
+        if "modules" not in path.parts:
+            outcome = "proven"
+        elif path.name.endswith("_onto_buggy.mm"):
+            outcome = "refuted"
+        else:
+            outcome = "proven"
+        return {"modules": [{"result": {"outcome": outcome}}]}
+
+    monkeypatch.setattr(recheck.bench, "verify_modules", fake_verify)
+    output_dir = tmp_path / "output"
+    assert recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary), "--output-dir", str(output_dir),
+    ]) == 0
+    output = json.loads((output_dir / "domain-restricted.json").read_text(encoding="utf-8"))
+    rows = {row["origin"]: row for row in output["rows"]}
+    assert rows["buggy"]["domain_restricted"]["classification"] == "discriminates"
+    assert rows["fixed"]["unrestricted"] == {
+        "buggy": None, "fixed": None, "classification": "inconclusive",
+    }
+    assert rows["fixed"]["domain_restricted"] == {
+        "status": "not_transplantable",
+        "reason": "frozen parameter signature mismatch",
+        "classification": "inconclusive",
+    }
+    assert rows["fixed"]["restricted_requires"] is None
+    assert not any(path.name.startswith("from_fixed_onto_") for path in verified_paths)
+    fixed_summary = output["summary"]["code_origin"]["fixed"]["domain_restricted"]
+    assert fixed_summary["classification_counts"]["inconclusive"] == 1
+    assert fixed_summary["discriminating_count"] == 0
+
+
+def test_domain_recheck_fails_when_frozen_and_recomputed_transplant_status_disagree(
+    tmp_path, monkeypatch, capsys,
+):
+    evidence = tmp_path / "evidence"
+    corpus = tmp_path / "corpus"
+    binary = tmp_path / "mumei"
+    evidence.mkdir()
+    _write_recheck_fixture(
+        evidence,
+        corpus,
+        binary,
+        nontransplantable_origin=True,
+        nontransplantable_recomputes_transplantable=True,
+    )
+    monkeypatch.setattr(recheck, "CORPUS_DIR", corpus)
+    monkeypatch.setattr(recheck.bench, "verify_modules", lambda *args, **kwargs: pytest.fail("unexpected verify"))
+    output_dir = tmp_path / "output"
+    assert recheck.main([
+        "--evidence-dir", str(evidence), "--mumei-bin", str(binary), "--output-dir", str(output_dir),
+    ]) == 1
+    assert "frozen and recomputed transplant status disagree" in capsys.readouterr().err
+    assert not output_dir.exists()

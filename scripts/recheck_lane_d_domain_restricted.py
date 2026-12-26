@@ -92,8 +92,39 @@ def require_path(path: Path, label: str) -> Path:
     return path
 
 
-def frozen_transplants(evidence_dir: Path, manifest: dict) -> dict[tuple[str, str, str], str]:
+def recorded_origin_status(results: dict, case_id: str, origin: str) -> tuple[bool, str | None]:
+    if origin == "intent":
+        intent_origin = results.get("intent_origin")
+        rows = intent_origin.get("rows") if isinstance(intent_origin, dict) else None
+        if not isinstance(rows, list):
+            raise RecheckError(f"missing frozen intent transplant status for {case_id}")
+        rows = [row for row in rows if isinstance(row, dict) and row.get("case_id") == case_id]
+        if len(rows) != 1 or not isinstance(rows[0].get("transplantable"), bool):
+            raise RecheckError(f"missing frozen intent transplant status for {case_id}")
+        row = rows[0]
+        reason = row.get("transplant_reason") or row.get("extract_failure_reason")
+        if reason is not None and not isinstance(reason, str):
+            raise RecheckError(f"invalid frozen intent transplant reason for {case_id}")
+        return row["transplantable"], reason
+
+    llm_arm = results.get("llm_arm")
+    auto_mm = llm_arm.get("auto_mm") if isinstance(llm_arm, dict) else None
+    discriminative_power = auto_mm.get("discriminative_power") if isinstance(auto_mm, dict) else None
+    origins = discriminative_power.get(case_id) if isinstance(discriminative_power, dict) else None
+    entry = origins.get(origin) if isinstance(origins, dict) else None
+    if not isinstance(entry, dict) or entry.get("status") not in ("transplanted", "not_transplantable"):
+        raise RecheckError(f"missing frozen transplant status for {case_id}/{origin}")
+    reason = entry.get("reason")
+    if reason is not None and not isinstance(reason, str):
+        raise RecheckError(f"invalid frozen transplant reason for {case_id}/{origin}")
+    return entry["status"] == "transplanted", reason
+
+
+def frozen_transplants(
+    evidence_dir: Path, manifest: dict, results: dict,
+) -> tuple[dict[tuple[str, str, str], str], dict[tuple[str, str], str]]:
     transplants = {}
+    non_transplantable = {}
     for case in manifest.get("cases", []):
         if case.get("profile_expectation") != "in_profile":
             continue
@@ -107,10 +138,34 @@ def frozen_transplants(evidence_dir: Path, manifest: dict) -> dict[tuple[str, st
                 continue
             require_path(generated_path, f"generated module for {case_id}/{origin}")
             generated_source = generated_path.read_text(encoding="utf-8")
+            recorded_transplantable, recorded_reason = recorded_origin_status(results, case_id, origin)
+            recomputed = {}
             for variant in VARIANTS:
                 target_path = CORPUS_DIR / projections[variant]
                 target = require_path(target_path, f"{variant} projection for {case_id}")
-                result = bench.transplant_contracts(generated_source, target.read_text(encoding="utf-8"))
+                recomputed[variant] = bench.transplant_contracts(
+                    generated_source, target.read_text(encoding="utf-8"),
+                )
+            recomputed_transplantable = all(
+                result["status"] == "transplanted" for result in recomputed.values()
+            )
+            if recorded_transplantable != recomputed_transplantable:
+                recorded_status = "transplanted" if recorded_transplantable else "not_transplantable"
+                recomputed_status = "transplanted" if recomputed_transplantable else "not_transplantable"
+                raise RecheckError(
+                    f"frozen and recomputed transplant status disagree for {case_id}/{origin}: "
+                    f"recorded {recorded_status}, recomputed {recomputed_status}"
+                )
+            if not recorded_transplantable:
+                reason = recorded_reason or next(
+                    (result["reason"] for result in recomputed.values() if result["reason"]),
+                    None,
+                )
+                if not reason:
+                    raise RecheckError(f"missing frozen transplant reason for {case_id}/{origin}")
+                non_transplantable[(case_id, origin)] = reason
+                continue
+            for variant, result in recomputed.items():
                 if result["status"] != "transplanted":
                     raise RecheckError(
                         f"frozen transplant is no longer reproducible for {case_id}/{origin}/{variant}: "
@@ -123,7 +178,7 @@ def frozen_transplants(evidence_dir: Path, manifest: dict) -> dict[tuple[str, st
                         f"frozen transplant bytes differ from recomputed source: {relative.as_posix()}"
                     )
                 transplants[(case_id, origin, variant)] = result["transplanted_source"]
-    return transplants
+    return transplants, non_transplantable
 
 
 def verify_frozen_outcomes(evidence_dir: Path, results: dict, transplants: dict, mumei_bin: Path,
@@ -227,7 +282,7 @@ def run_recheck(evidence_dir: Path, mumei_bin: Path, output_dir: Path) -> dict:
         raise RecheckError("Lane D manifest SHA256 does not match the frozen toolchain pin")
     manifest = load_json(manifest_path, "Lane D corpus manifest")
 
-    transplants = frozen_transplants(evidence_dir, manifest)
+    transplants, non_transplantable = frozen_transplants(evidence_dir, manifest, results)
     with tempfile.TemporaryDirectory(prefix="lane-d-domain-recheck-") as temporary:
         workspace = Path(temporary)
         unrestricted = verify_frozen_outcomes(evidence_dir, results, transplants, mumei_bin, workspace)
@@ -236,7 +291,9 @@ def run_recheck(evidence_dir: Path, mumei_bin: Path, output_dir: Path) -> dict:
         case_ids = [case["case_id"] for case in manifest.get("cases", [])]
         cases_by_id = {case["case_id"]: case for case in manifest.get("cases", [])}
         for case_id in case_ids:
-            if not any(key[0] == case_id and key[2] == "buggy" for key in transplants):
+            if not any(key[0] == case_id for key in transplants) and not any(
+                key[0] == case_id for key in non_transplantable
+            ):
                 continue
             projection_sources = {}
             projection_sha256 = {}
@@ -248,6 +305,25 @@ def run_recheck(evidence_dir: Path, mumei_bin: Path, output_dir: Path) -> dict:
                 projection_sources[variant] = target_bytes.decode("utf-8")
             for origin in ORIGINS:
                 if (case_id, origin, "buggy") not in transplants:
+                    reason = non_transplantable.get((case_id, origin))
+                    if reason is None:
+                        continue
+                    output_rows.append({
+                        "case_id": case_id,
+                        "origin": origin,
+                        "projection_sha256": projection_sha256,
+                        "unrestricted": {
+                            "buggy": None,
+                            "fixed": None,
+                            "classification": "inconclusive",
+                        },
+                        "domain_restricted": {
+                            "status": "not_transplantable",
+                            "reason": reason,
+                            "classification": "inconclusive",
+                        },
+                        "restricted_requires": None,
+                    })
                     continue
                 restricted_sources = {}
                 targets = {}
