@@ -540,7 +540,12 @@ def summarize_llm_arm(rows: list[dict], llm_config: dict, preflight_meta: dict) 
                 reason = str(extract.get("reason") or "unknown")
                 extract_failure_reasons[reason] = extract_failure_reasons.get(reason, 0) + 1
     total_variants = 2 * len(rows)
-    status = "measured_with_silent_fallback" if silent_fallbacks > 0 else "measured"
+    if silent_fallbacks > 0:
+        status = "measured_with_silent_fallback"
+    elif audit_unscorable > 0 or audit_with_calls < total_variants:
+        status = "measured_with_unscorable_audits"
+    else:
+        status = "measured"
     audit_time = round(sum(audit_seconds), 6) if audit_seconds else None
     extract_time = round(sum(extract_seconds), 6) if extract_seconds else None
     total_llm_time = round((audit_time or 0.0) + (extract_time or 0.0), 6) if (audit_seconds or extract_seconds) else None
@@ -647,7 +652,7 @@ def main(argv: list[str] | None = None) -> int:
         ]
     if llm_config is not None:
         llm_arm = summarize_llm_arm(rows, llm_config, preflight_meta)
-        if llm_arm["llm_usage_summary"]["silent_fallback_variants"] > 0:
+        if llm_arm["status"] != "measured":
             exit_code = 1
     else:
         llm_arm = {

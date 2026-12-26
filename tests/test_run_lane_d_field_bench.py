@@ -516,6 +516,33 @@ def test_resolve_llm_config_rejects_remote_http_and_allows_loopback_http():
     assert cfg["base_url_sanitized"] == "http://127.0.0.1:8080/v1"
 
 
+def test_main_llm_arm_fails_when_audits_are_unscorable(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "sk-or-v1-unscorable-test")
+    mumei_bin = _fake_mumei_script(tmp_path)
+    agent_bin = _make_executable(
+        tmp_path / "broken-agent",
+        "#!/usr/bin/env python3\nimport sys\nprint('not-json', file=sys.stderr)\nsys.exit(1)\n",
+    )
+    out_path = tmp_path / "unscorable.json"
+    monkeypatch.setattr(
+        bench,
+        "capture_preflight",
+        lambda *a, **kw: (0, {"status": 200, "ok": True, "compatibility_dropped": []}),
+    )
+    rc = bench.main([
+        "--mumei-bin", str(mumei_bin),
+        "--mumei-agent-bin", str(agent_bin),
+        "--output", str(out_path),
+        "--enable-llm-arm",
+    ])
+    assert rc == 1
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    assert data["llm_arm"]["status"] == "measured_with_unscorable_audits"
+    assert data["llm_arm"]["failures_and_out_of_profile"]["audit_unscorable_variants"] == 12
+    assert data["llm_arm"]["llm_usage_summary"]["audit_variants_with_llm_calls"] == 0
+
+
+
 
 
 
