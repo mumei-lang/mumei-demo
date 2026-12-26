@@ -35,7 +35,7 @@ CI_FIXTURE_MODE=1 make demo-ci
 - Lane D measures whether real historical defects in public projects are found and how much specification effort they need; its corpus has six bug-fix pairs from date-fns, Go, and CPython.
 - The lanes report different claims; there is no combined score.
 
-Latest Lane D run (2026-12-25/26 UTC): 0/6 pinned defects matched in both the deterministic and the opt-in LLM arm; two hand-written contracts separate both in-profile buggy/fixed pairs. Details: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+Latest Lane D run (2026-12-25/26 UTC): 0/6 pinned defects matched in both the deterministic and the opt-in LLM arm; two hand-written contracts separate both in-profile buggy/fixed pairs. Details: [docs/BENCHMARKS.md](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md).
 
 ### Scenario suite
 
@@ -109,16 +109,16 @@ Details, complementarity, findings by kind and per-language numbers: [specimens/
 
 ## Scenarios
 
-The [scenario catalog](docs/SCENARIO_CATALOG.md) covers runnable examples, negative controls, and evidence checks. The [demo showcase](docs/DEMO_SHOWCASE.md) contains recorded walkthroughs; neither scenario success nor replay extends the trust boundary.
+The [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md) covers runnable examples, negative controls, and evidence checks. The [demo showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md) contains recorded walkthroughs; neither scenario success nor replay extends the trust boundary.
 
 ## Documentation
 
-- **Start:** [Demo guide](docs/DEMO_GUIDE.md), [scenario catalog](docs/SCENARIO_CATALOG.md).
-- **Use:** [Make and CLI reference](docs/REFERENCE.md), [CI reference](docs/CI_REFERENCE.md), [showcase](docs/DEMO_SHOWCASE.md).
-- **Reference:** [Benchmark lanes](docs/BENCHMARKS.md), [scenario specification](docs/SCENARIO_SPEC.md), and the complete [documentation hub](docs/README.md).
-- **Trust and design:** [Harness contracts](docs/HARNESS_CONTRACTS.md), [evidence-edge taxonomy](docs/EVIDENCE_EDGE_TAXONOMY.md), and the [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
-- **Project:** [Roadmap](docs/ROADMAP.md).
+- **Start:** [Demo guide](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_GUIDE.md), [scenario catalog](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_CATALOG.md).
+- **Use:** [Make and CLI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/REFERENCE.md), [CI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md), [showcase](https://github.com/mumei-lang/mumei-demo/blob/main/docs/DEMO_SHOWCASE.md).
+- **Reference:** [Benchmark lanes](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md), [scenario specification](https://github.com/mumei-lang/mumei-demo/blob/main/docs/SCENARIO_SPEC.md), and the complete [documentation hub](https://github.com/mumei-lang/mumei-demo/blob/main/docs/README.md).
+- **Trust and design:** [Harness contracts](https://github.com/mumei-lang/mumei-demo/blob/main/docs/HARNESS_CONTRACTS.md), [evidence-edge taxonomy](https://github.com/mumei-lang/mumei-demo/blob/main/docs/EVIDENCE_EDGE_TAXONOMY.md), and the [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+- **Project:** [Roadmap](https://github.com/mumei-lang/mumei-demo/blob/main/docs/ROADMAP.md).
 
 ## License
 
-Apache-2.0; see [`LICENSE`](LICENSE).
+Apache-2.0; see [`LICENSE`](https://github.com/mumei-lang/mumei-demo/blob/main/LICENSE).
