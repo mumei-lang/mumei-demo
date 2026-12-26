@@ -383,6 +383,10 @@ def test_main_llm_arm_detects_403_silent_fallback(tmp_path, monkeypatch):
     assert data["metrics"]["real_bug_detection"]["detected"] == 0
     assert data["metrics"]["real_bug_detection"]["buggy_unscorable_cases"] == 6
     assert data["metrics"]["real_bug_detection"]["fixed_unscorable_cases"] == 6
+    assert data["metrics"]["automatic_spec_generation"]["audit_spec_extracted_variants"] == 0
+    assert data["metrics"]["automatic_spec_generation"]["audit_target_clause_counts"] == {
+        "requires": 0, "ensures": 0,
+    }
 
 
 @pytest.mark.parametrize(

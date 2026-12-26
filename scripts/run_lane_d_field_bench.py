@@ -304,8 +304,11 @@ def score_audit(case: dict, audit: dict, filename: str, *,
         if not has_calls:
             scored.update({
                 "status": "unscorable",
+                "finding_count": None,
                 "matching_defect_findings": None,
                 "other_verified_code_findings": None,
+                "spec_extracted": None,
+                "target_clauses": None,
                 "llm_usage": usage,
                 "silent_fallback_detected": True,
                 "llm_usage_error": "no_llm_calls_recorded",
