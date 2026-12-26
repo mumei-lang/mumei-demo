@@ -249,7 +249,7 @@ def consume(core: Path, bundle: Path, manifest_sha256: str, output: Path) -> dic
     return report
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     producer, consumer = modes.add_parser("produce"), modes.add_parser("consume")
@@ -259,7 +259,11 @@ def main(argv: list[str] | None = None) -> int:
     producer.add_argument("--agent-bin", type=Path, required=True)
     consumer.add_argument("--bundle", type=Path, required=True)
     consumer.add_argument("--manifest-sha256", required=True)
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     try:
         if args.mode == "produce":
             produce(args.mumei_bin.resolve(), args.agent_bin.resolve(), args.output.resolve())
