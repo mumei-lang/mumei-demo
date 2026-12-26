@@ -261,6 +261,65 @@ def test_cli_refuses_to_overwrite_release_report_via_alias(tmp_path, output_flag
     assert path.read_bytes() == body
 
 
+def test_cli_dangling_release_report_is_unavailable_but_cannot_be_populated(tmp_path, monkeypatch, capsys):
+    report = tmp_path / "claimbook.json"
+    target = tmp_path / "missing.json"
+    report.symlink_to(target)
+    output = tmp_path / "matrix.json"
+    args = ["matrix", "--dual-checker-report", str(report), "--json-out"]
+
+    monkeypatch.setattr(sys, "argv", [*args, str(output)])
+    assert matrix_mod.main() == 0
+    assert json.loads(output.read_text(encoding="utf-8"))["dual_checker_release"] == "unavailable"
+    monkeypatch.setattr(sys, "argv", [*args, str(target)])
+    with pytest.raises(SystemExit) as exc:
+        matrix_mod.main()
+    assert exc.value.code == 2
+    assert "may not overwrite the dual-checker report" in capsys.readouterr().err
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("looping_path", ["report", "output"])
+def test_cli_refuses_uncertain_identity_for_symlink_loop(tmp_path, looping_path):
+    import subprocess
+
+    report, output = tmp_path / "claimbook.json", tmp_path / "matrix.json"
+    loop = report if looping_path == "report" else output
+    loop.symlink_to(loop)
+    args = [
+        sys.executable, str(ROOT / "scripts" / "evidence_completeness_matrix.py"),
+        "--dual-checker-report", str(report),
+    ]
+    stdout = subprocess.run(args, capture_output=True, text=True, check=True)
+    assert stdout.stdout.endswith("## Dual-checker release\n\nunavailable\n")
+    result = subprocess.run([*args, "--json-out", str(output)], capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "cannot establish that matrix output is separate" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not output.exists()
+
+
+def test_cli_refuses_to_write_when_release_identity_stat_is_denied(tmp_path, monkeypatch, capsys):
+    report = tmp_path / "claimbook.json"
+    report.write_bytes(_claimbook().read_bytes())
+    output = tmp_path / "matrix.json"
+    output.hardlink_to(report)
+    original_stat = Path.stat
+
+    def deny_report_stat(path, *args, **kwargs):
+        if path == report:
+            raise PermissionError
+        return original_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", deny_report_stat)
+    monkeypatch.setattr(sys, "argv", ["matrix", "--dual-checker-report", str(report), "--json-out", str(output)])
+    with pytest.raises(SystemExit) as exc:
+        matrix_mod.main()
+    assert exc.value.code == 2
+    assert "cannot establish that matrix output is separate" in capsys.readouterr().err
+    assert report.read_bytes() == _claimbook().read_bytes()
+
+
 @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="requires Unix named pipes")
 def test_release_fifo_is_unavailable_without_blocking(tmp_path):
     import subprocess

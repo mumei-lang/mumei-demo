@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from os.path import samestat
 from pathlib import Path
 
 from dual_checker_release import read_dual_checker_release
@@ -485,6 +486,25 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _output_aliases_report(report: Path, output: Path) -> bool:
+    if report == output:
+        return True
+
+    try:
+        report_stat = report.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        report_stat = None
+    try:
+        output_stat = output.stat()
+    except FileNotFoundError:
+        output_stat = None
+    if report_stat is not None and output_stat is not None:
+        return samestat(report_stat, output_stat)
+    if report_stat is None and output_stat is None:
+        return report.resolve() == output.resolve()
+    return False
+
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
@@ -492,13 +512,9 @@ def main() -> int:
         for output in (args.json_out, args.markdown_out):
             if output is None:
                 continue
-            if output == args.dual_checker_report:
-                parser.error("matrix output may not overwrite the dual-checker report")
             try:
-                same_file = args.dual_checker_report.samefile(output)
-            except (FileNotFoundError, NotADirectoryError):
-                continue
-            except OSError:
+                same_file = _output_aliases_report(args.dual_checker_report, output)
+            except (OSError, RuntimeError):
                 parser.error("cannot establish that matrix output is separate from the dual-checker report")
             if same_file:
                 parser.error("matrix output may not overwrite the dual-checker report")
