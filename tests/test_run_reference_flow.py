@@ -1,0 +1,132 @@
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from scripts import run_reference_flow as flow
+
+ANALYSIS = flow.SCENARIO.parents[1] / "docs/analysis"
+RECORDED = ANALYSIS / "evidence/reference-flow-997"
+CORE = Path("/fake/core")
+AGENT = Path("/fake/agent")
+
+
+def saved(path):
+    return json.loads(path.read_bytes())
+
+
+def pin(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_recorded_run_and_analysis_pins():
+    bundle = RECORDED / "producer"
+    report = saved(bundle / "producer.json")
+    consumer = saved(RECORDED / "consumer.json")
+    analysis = (ANALYSIS / "2026-12-26-reference-flow.md").read_text()
+    assert {key: row["state"] for key, row in report["attempts"].items()} == flow.EXPECTED
+    assert report["attempts"]["weak_control"]["verifier"] == "proven"
+    assert report["attempts"]["overstrict_control"]["verifier"] == "refuted"
+    assert report["certificate"] == consumer["certificate"] == flow.certificate_id(
+        (bundle / "certificate.json").read_bytes()
+    )
+    assert consumer["manifest_sha256"] == pin(bundle / "SHA256SUMS")
+    assert consumer["strict_recheck"]["state"] == "matched"
+    assert consumer["changed_projection"]["state"] == "stale"
+    assert consumer["fresh_z3_replay"]["state"] == "proven"
+    assert consumer["source_correspondence"] == "unchecked"
+    for name in (*flow.FILES, "SHA256SUMS"):
+        assert pin(bundle / name) in analysis
+    assert pin(RECORDED / "consumer.json") in analysis
+    assert (bundle / "SHA256SUMS").read_text().splitlines() == [
+        f"{pin(bundle / name)}  {name}" for name in flow.FILES
+    ]
+
+
+def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monkeypatch):
+    bundle = RECORDED / "producer"
+    recorded = saved(bundle / "producer.json")
+
+    def run(binary, work, core, *args):
+        assert core == CORE
+        if binary == AGENT:
+            assert (work / "debit.go").read_bytes() == (flow.SCENARIO / "debit.go").read_bytes()
+            assert args == ("extract-spec", "--code-file", "debit.go", "--code-language", "go", "--output", "spec.json")
+            shutil.copyfile(bundle / "spec.json", work / "spec.json")
+            return recorded["extraction"]["process"]
+        assert binary == CORE
+        name = Path(args[1]).stem
+        attempt = recorded["attempts"][name]
+        assert (work / args[1]).read_text() == attempt["input"]
+        assert list(args[3:]) == attempt["options"]
+        if name == "reviewed":
+            shutil.copyfile(bundle / "certificate.json", work / "certificate.json")
+        return attempt["process"]
+
+    monkeypatch.setattr(flow, "run", run)
+    output = tmp_path / "producer"
+    actual = flow.produce(CORE, AGENT, output)
+    assert actual == recorded
+    assert (output / "review.diff").read_bytes() == (bundle / "review.diff").read_bytes()
+    assert (output / "SHA256SUMS").read_bytes() == (bundle / "SHA256SUMS").read_bytes()
+
+
+def test_consumer_rechecks_in_its_own_workspace(tmp_path, monkeypatch):
+    expected = saved(RECORDED / "consumer.json")
+    bundle = RECORDED / "producer"
+    calls = []
+
+    def run(binary, work, core, *args):
+        calls.append(work)
+        assert binary == core == CORE
+        assert work != bundle
+        assert (work / "certificate.json").read_bytes() == (bundle / "certificate.json").read_bytes()
+        source = args[-1] if args[0] == "verify-cert" else args[1]
+        if source == "changed.mm":
+            assert args[1:3] == ("--strict", "--require-z3-match")
+            assert (work / source).read_text() == expected["changed_projection"]["input"]
+            return expected["changed_projection"]["process"]
+        assert (work / source).read_bytes() == (bundle / "reviewed.mm").read_bytes()
+        if args[0] == "verify":
+            assert args[2:] == ("--json", "--enable-vacuity-check")
+            return expected["fresh_z3_replay"]["process"]
+        assert args[1:3] == ("--strict", "--require-z3-match")
+        return expected["strict_recheck"]["process"]
+
+    monkeypatch.setattr(flow, "run", run)
+    actual = flow.consume(CORE, bundle, pin(bundle / "SHA256SUMS"), tmp_path / "consumer.json")
+    assert actual == expected
+    assert len(calls) == 3
+    assert len(set(calls)) == 1 and not calls[0].exists()
+
+
+def test_tampered_bundle_cannot_dispatch_consumer(tmp_path, monkeypatch):
+    bundle = tmp_path / "producer"
+    shutil.copytree(RECORDED / "producer", bundle)
+    manifest = pin(bundle / "SHA256SUMS")
+
+    def no_run(*args):
+        pytest.fail("untrusted bytes must not be rechecked")
+
+    monkeypatch.setattr(flow, "run", no_run)
+    out = tmp_path / "report.json"
+    with pytest.raises(flow.FlowError, match="manifest digest"):
+        flow.consume(CORE, bundle, "0" * 64, out)
+    (bundle / "reviewed.mm").write_text("changed bytes")
+    with pytest.raises(flow.FlowError, match="artifact digest"):
+        flow.consume(CORE, bundle, manifest, out)
+    assert not out.exists()
+
+
+def test_empty_extraction_and_unstructured_success_fail_closed(tmp_path, monkeypatch):
+    with pytest.raises(flow.FlowError, match="one extracted Go atom"):
+        flow.generation({"atoms": []})
+    result = {"process_status": "exited", "exit_code": 0, "stdout": "{}"}
+    assert flow.verdict(result) == "unchecked"
+    result["stdout"] = '{"exit_code":0,"status":"success","outcome_class":"unknown"}'
+    assert flow.verdict(result) == "unchecked"
+    monkeypatch.setattr(flow, "run", lambda *args: result)
+    with pytest.raises(flow.FlowError, match="extraction failed"):
+        flow.produce(CORE, AGENT, tmp_path / "producer")

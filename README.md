@@ -87,6 +87,8 @@ It shows the audit and migration outcomes in fixture mode without a live LLM run
 
 Latest Lane D run (2026-12-25/26 UTC): 0/6 pinned defects matched in both the deterministic and the opt-in LLM arm; two hand-written contracts separate both in-profile buggy/fixed pairs. Details: [docs/BENCHMARKS.md](https://github.com/mumei-lang/mumei-demo/blob/main/docs/BENCHMARKS.md).
 
+For a reproducible walkthrough, see [existing Go code to independent consumer recheck](scenarios/reference_flow/README.md).
+
 ## Committed benchmark snapshots
 
 <!-- scoreboard:start -->

@@ -1,0 +1,51 @@
+{
+  "name": "Debit Authorization Reference Flow",
+  "version": "1.0.0",
+  "description": "Extract a weak Go contract, apply a reviewable refinement, and strictly recheck the certificate in a separate consumer workspace.",
+  "result_message": "Reviewed projection proven and rechecked; Go correspondence unchecked.",
+  "narrative": {
+    "intro": ["Step 1: Extract a weak contract without an LLM.", "Step 2: Apply the reviewed delta and recheck the projection."],
+    "before": "The extracted contract does not specify the debit policy.",
+    "after": "The reviewed projection satisfies the explicit debit policy.",
+    "audit_status": "PROJECTION ONLY",
+    "moment": "Weak extraction → reviewed contract → consumer recheck"
+  },
+  "layers": ["l1_z3"],
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": ["l1_z3"],
+    "artifact_contracts": ["The producer manifest binds the raw inputs, review delta, certificate, and verifier results.", "The consumer checks that binding and records strict recheck, stale rejection, and fresh proof separately."],
+    "artifact_keys": ["certificate", "strict_recheck", "changed_projection", "fresh_z3_replay", "source_correspondence"]
+  },
+  "intent_fidelity": {
+    "source_intent": "scenarios/reference_flow/intent.md",
+    "success_criteria": ["The reviewed projection implements the explicit debit policy in its integer profile.", "No Go source correspondence is established."]
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "produce",
+        "name": "Extract, refine, verify and certify the projected function",
+        "command": "python3 {root_dir}/scripts/run_reference_flow.py produce --mumei-bin {mumei_bin} --agent-bin {mumei_agent_repo}/.venv/bin/mumei-agent --output {output_dir}/producer",
+        "expected_exit": 0,
+        "expected_patterns": ["reviewed proof and distinct controls recorded"],
+        "harness_stage": "S1_reference_produce",
+        "artifact_contract": "SHA256SUMS binds the reviewed projection, raw certificate, and recorded controls.",
+        "verifier_gate": "Only the reviewed projection is accepted as proof of the reviewed debit policy.",
+        "artifacts": ["producer/spec.json", "producer/generated.mm", "producer/reviewed.mm", "producer/review.diff", "producer/certificate.json", "producer/producer.json", "producer/SHA256SUMS"]
+      },
+      {
+        "id": "consume",
+        "name": "Strictly bind the certificate and rerun the proof without the producer",
+        "command": "pin=$(sha256sum < {output_dir}/producer/SHA256SUMS) && python3 {root_dir}/scripts/run_reference_flow.py consume --mumei-bin {mumei_bin} --bundle {output_dir}/producer --manifest-sha256 \"${pin%  -}\" --output {output_dir}/consumer.json",
+        "expected_exit": 0,
+        "expected_patterns": ["strict recheck matched, changed source rejected, fresh Z3 replay proven"],
+        "harness_stage": "S2_independent_recheck",
+        "artifact_contract": "consumer.json records strict binding, changed-source rejection and fresh Z3 replay.",
+        "verifier_gate": "Consumer success requires all three checks, not a saved producer verdict.",
+        "depends_on": ["produce"],
+        "artifacts": ["consumer.json"]
+      }
+    ]
+  }
+}
