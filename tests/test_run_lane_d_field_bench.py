@@ -474,4 +474,19 @@ def test_run_preflight_redacts_api_key_in_error_message(tmp_path, monkeypatch):
     assert "<redacted>" in summary["error"]
 
 
+def test_resolve_llm_config_does_not_forward_openai_key(monkeypatch):
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-only-secret")
+    parser = bench.build_parser()
+    args = parser.parse_args([
+        "--mumei-bin", "m", "--mumei-agent-bin", "a", "--output", "o",
+        "--enable-llm-arm",
+    ])
+    cfg = bench.resolve_llm_config(args, parser)
+    assert cfg["api_key"] == ""
+    assert cfg["llm_api_key_set"] is False
+    assert cfg["openai_api_key_set"] is True
+
+
+
 

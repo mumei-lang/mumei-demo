@@ -100,7 +100,7 @@ def resolve_llm_config(args: argparse.Namespace, parser: argparse.ArgumentParser
     llm_key = os.environ.get("LLM_API_KEY") or ""
     openai_key = os.environ.get("OPENAI_API_KEY") or ""
     return {
-        "api_key": llm_key or openai_key,
+        "api_key": llm_key,
         "llm_api_key_set": bool(llm_key),
         "openai_api_key_set": bool(openai_key),
         "base_url": base_url.rstrip("/"),
