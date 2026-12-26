@@ -1,12 +1,27 @@
 # Mumei Demo
 
-> Live demonstration scenarios for the Mumei formal verification toolchain. Contains end-to-end demo harnesses, scenario specs, and integration tests.
+Mumei Demo runs reproducible scenarios and four separate benchmark lanes for the Mumei verification ecosystem. It measures recorded outcomes; it does not decide proof acceptance or strengthen evidence.
 
-## Key links
+## Trust boundary
 
-- [GitHub Repository](https://github.com/mumei-lang/mumei-demo)
-- [Mumei Compiler](https://github.com/mumei-lang/mumei)
-- [Mumei Agent](https://github.com/mumei-lang/mumei-agent)
+Scenario success, finite replay, benchmark scores, and LLM output are observations, not proof or approval. Trusted checkers and explicit consumer acceptance rules decide what evidence can establish. The cross-repository boundary is documented in the [Verification-Native architecture](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+
+## Capabilities
+
+- Lane A measures source-contract checks against buggy and fixed implementations.
+- Lane B measures source-to-machine translation validation within its declared profile.
+- Lane C measures existing-code audits with no-LLM and opt-in LLM runs kept distinct.
+- Lane D measures practical-program repairs with separate deterministic, opt-in LLM, and opt-in automatic `.mm` generation arms.
+- Runnable scenarios, benchmark caveats, and reproducible commands are documented in the repository.
+
+## Documentation
+
+- [Documentation hub](docs/README.md)
+- [Demo guide](docs/DEMO_GUIDE.md)
+- [Scenario catalog](docs/SCENARIO_CATALOG.md)
+- [Benchmark lanes](docs/BENCHMARKS.md)
+- [Make and CLI reference](docs/REFERENCE.md)
+- [CI reference](docs/CI_REFERENCE.md)
 
 ## License
 
