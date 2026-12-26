@@ -130,3 +130,42 @@ def test_empty_extraction_and_unstructured_success_fail_closed(tmp_path, monkeyp
     monkeypatch.setattr(flow, "run", lambda *args: result)
     with pytest.raises(flow.FlowError, match="extraction failed"):
         flow.produce(CORE, AGENT, tmp_path / "producer")
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"ensures_outcomes": []}, "unchecked"),
+        ({"ensures_outcomes": [{"clause": "true", "outcome": "proved"}]}, "unchecked"),
+        ({"diagnostics": [None]}, "unchecked"),
+        ({"diagnostics": None}, "unchecked"),
+        ({"atom": "other"}, "unchecked"),
+        ({"outcome_class": "unknown"}, "unchecked"),
+        ({"exit_code": 1, "status": "failed", "outcome_class": "unknown",
+          "diagnostics": [{"message": "Verification Error: Potential failure"}]}, "unknown"),
+        ({"exit_code": 1, "status": "failed", "outcome_class": "unsupported_fragment"}, "unsupported"),
+    ],
+)
+def test_verdict_uses_structured_evidence(changes, expected):
+    replay = saved(RECORDED / "consumer.json")["fresh_z3_replay"]["process"]
+    raw = json.loads(replay["stdout"]) | changes
+    replay.update(stdout=json.dumps(raw), exit_code=raw["exit_code"])
+    assert flow.verdict(replay) == expected
+
+
+def test_consumer_does_not_accept_a_misleading_success_substring(tmp_path, monkeypatch):
+    recorded = saved(RECORDED / "consumer.json")
+    bundle = RECORDED / "producer"
+
+    def run(binary, work, core, *args):
+        if args[0] == "verify":
+            return recorded["fresh_z3_replay"]["process"]
+        if args[-1] == "changed.mm":
+            return recorded["changed_projection"]["process"]
+        return recorded["strict_recheck"]["process"] | {"stdout": "not All verified: true"}
+
+    monkeypatch.setattr(flow, "run", run)
+    output = tmp_path / "consumer.json"
+    with pytest.raises(flow.FlowError, match="consumer checks"):
+        flow.consume(CORE, bundle, pin(bundle / "SHA256SUMS"), output)
+    assert saved(output)["strict_recheck"]["state"] == "unchecked"

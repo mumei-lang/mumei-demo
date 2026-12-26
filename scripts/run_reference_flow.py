@@ -13,10 +13,8 @@ import tempfile
 from pathlib import Path
 
 if __package__:
-    from .mumei_verify import classify
     from .run_lane_d_field_bench import child_environment, run_command
 else:
-    from mumei_verify import classify
     from run_lane_d_field_bench import child_environment, run_command
 
 SCENARIO = Path(__file__).resolve().parents[1] / "scenarios/reference_flow"
@@ -84,33 +82,44 @@ def generation(spec: dict) -> str:
     return module(atom["ensures"])
 
 
-def verdict(result: dict) -> str:
+def verdict(result: dict, *, weak_control: bool = False) -> str:
     if result["process_status"] == "timeout":
         return "unknown"
     raw = document(result["stdout"])
     code = result["exit_code"]
-    if code is None or raw.get("exit_code") != code:
+    if result["process_status"] != "exited" or code is None or raw.get("exit_code") != code:
         return "unchecked"
-    if raw.get("outcome_class") == "unsupported" or (
-        code != 0
-        and any(
-            d.get("code") == "unsupported_semantic_profile"
-            or str(d.get("message", "")).startswith(
+    diagnostics = raw.get("diagnostics")
+    if not isinstance(diagnostics, list) or not all(isinstance(d, dict) for d in diagnostics):
+        return "unchecked"
+    outcome = raw.get("outcome_class")
+    status = raw.get("status")
+    if code != 0:
+        if outcome in ("unsupported", "unsupported_fragment") or any(
+            str(d.get("message", "")).startswith(
                 f"Verification Error: atom '{ATOM}' declares an unknown semantics mode "
             )
-            for d in raw.get("diagnostics", [])
-        )
-    ):
-        return "unsupported"
-    summary = classify(raw, code)
-    if summary["outcome"] == "proven":
-        return "proven" if raw.get("outcome_class") == "passed" else "unchecked"
-    if summary["outcome"] == "refuted":
+            for d in diagnostics
+        ):
+            return "unsupported"
+        if outcome in ("unknown", "timeout", "resource_limit") and status in ("failed", "inconclusive"):
+            return "unknown"
+    if raw.get("atom") != ATOM or raw.get("context_reachability") != "reachable":
+        return "unchecked"
+    clauses = raw.get("ensures_outcomes")
+    if code == 0 and status == "success" and outcome == "passed" and not diagnostics:
+        if weak_control and clauses == []:
+            return "proven"
+        if (
+            isinstance(clauses, list) and len(clauses) == 1
+            and isinstance(clauses[0], dict) and clauses[0].get("outcome") == "proved"
+            and isinstance(clauses[0].get("clause"), str)
+            and clauses[0]["clause"].strip() not in ("", "true")
+        ):
+            return "proven"
+    if code == 1 and status == "failed" and outcome == "refuted":
         return "refuted"
-    return {
-        "unsupported": "unsupported",
-        "inconclusive": "unknown",
-    }.get(summary.get("failure_kind"), "unchecked")
+    return "unchecked"
 
 
 def certificate_id(raw: bytes) -> dict:
@@ -172,7 +181,8 @@ def produce(core: Path, agent: Path, output: Path) -> dict:
                 "resource_limited": ("--verifier-resource-limit", "1"),
             }.get(name, ())
             process = run(core, work, core, "verify", filename, "--json", *flags)
-            attempts[name] = {"input": source, "options": list(flags), "verifier": verdict(process),
+            attempts[name] = {"input": source, "options": list(flags),
+                              "verifier": verdict(process, weak_control=name == "weak_control"),
                               "process": process}
         shutil.copyfile(work / "certificate.json", output / "certificate.json")
     attempts["weak_control"]["state"] = (
@@ -231,8 +241,16 @@ def consume(core: Path, bundle: Path, manifest_sha256: str, output: Path) -> dic
 
         current, stale = recheck("reviewed.mm"), recheck("changed.mm")
         replay = run(core, work, core, "verify", "reviewed.mm", "--json", "--enable-vacuity-check")
-    matched = current["exit_code"] == 0 and "All verified: true" in current["stdout"]
-    rejected = stale["exit_code"] == 1 and "no longer matches" in stale["stderr"]
+    matched = (
+        current["process_status"] == "exited" and current["exit_code"] == 0
+        and "All verified: true" in current["stdout"].splitlines()
+    )
+    rejected = (
+        stale["process_status"] == "exited" and stale["exit_code"] == 1
+        and "All verified: false" in stale["stdout"].splitlines()
+        and "no longer matches 'changed.mm'" in stale["stderr"]
+    )
+    replay_state = verdict(replay)
     report = {
         "schema": "mumei-demo.reference-consumer/v1",
         "manifest_sha256": manifest_sha256,
@@ -240,11 +258,11 @@ def consume(core: Path, bundle: Path, manifest_sha256: str, output: Path) -> dic
         "strict_recheck": {"state": "matched" if matched else "unchecked", "process": current},
         "changed_projection": {"state": "stale" if rejected else "unchecked",
                                "input": changed, "process": stale},
-        "fresh_z3_replay": {"state": verdict(replay), "process": replay},
+        "fresh_z3_replay": {"state": replay_state, "process": replay},
         "source_correspondence": "unchecked",
     }
     write_json(output, report)
-    if not matched or not rejected or verdict(replay) != "proven":
+    if not matched or not rejected or replay_state != "proven":
         raise FlowError("consumer checks did not establish the expected result; inspect the consumer report")
     return report
 
