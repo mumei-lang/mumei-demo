@@ -1,0 +1,1470 @@
+{
+  "cases": [
+    {
+      "bug_category": "signed_rounding",
+      "bug_reference": "https://github.com/date-fns/date-fns/commit/c0aa54cc317b4f0525ac84aa4f7be63bd3bcbdba",
+      "buggy_file": "cases/date-fns-days-to-weeks/buggy.ts",
+      "buggy_revision": "19ed9102da86c9c9537e769f6b3b0e0d01aa6045",
+      "case_id": "date-fns-days-to-weeks",
+      "defect_message_pattern": "(?:floor|rounding|truncat).*(?:negative|toward.zero)|(?:negative|toward.zero).*(?:floor|rounding|truncat)",
+      "expected_human_contract_notes": "Bound integral days and specify the toward-zero quotient, including negative nonmultiples.",
+      "fixed_file": "cases/date-fns-days-to-weeks/fixed.ts",
+      "fixed_revision": "c0aa54cc317b4f0525ac84aa4f7be63bd3bcbdba",
+      "human_contracts": {
+        "buggy": "cases/date-fns-days-to-weeks/buggy.mm",
+        "fixed": "cases/date-fns-days-to-weeks/fixed.mm"
+      },
+      "language": "typescript",
+      "licence": "MIT",
+      "profile_expectation": "in_profile",
+      "target_function": "daysToWeeks",
+      "upstream_file": "src/daysToWeeks/index.ts",
+      "upstream_repo": "https://github.com/date-fns/date-fns",
+      "variants": {
+        "buggy": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.721452,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/date-fns-days-to-weeks-buggy/buggy.ts\",\n  \"language\": \"typescript\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: daysToWeeks.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"daysToWeeks.requires\",\n        \"daysToWeeks.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"daysToWeeks\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"daysToWeeks.requires\",\n            \"daysToWeeks.ensures\"\n          ],\n          \"display\": \"daysToWeeks.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"daysToWeeks.requires\",\n          \"daysToWeeks.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 2\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/date-fns-days-to-weeks-buggy/buggy.ts\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"daysToWeeks\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"daysToWeeks\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/date-fns-days-to-weeks-buggy/buggy.ts\\nlanguage: typescript\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: daysToWeeks.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "days",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "daysToWeeks",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/buggy.mm",
+              "task_id": "code-buggy"
+            },
+            "process_status": "exited",
+            "seconds": 0.780854,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: typescript\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "f93d52436a607a66646cf813417e716f19c6cab8ee89cec6e5be2b652dc35bec",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [
+              {
+                "exit_code": 1,
+                "name": "buggy.mm",
+                "process_status": "exited",
+                "result": {
+                  "diagnostics": [
+                    {
+                      "atom": "days_to_weeks",
+                      "code": "failed",
+                      "message": "Verification Error: Postcondition (ensures) is not satisfied."
+                    }
+                  ],
+                  "outcome": "refuted",
+                  "status": "failed"
+                },
+                "seconds": 0.056345,
+                "source": "atom days_to_weeks(days: i64) -> i64\n  requires: days >= -1000000 && days <= 1000000;\n  ensures: (days >= 0 && result * 7 <= days && days < result * 7 + 7) || (days < 0 && result * 7 >= days && days > result * 7 - 7);\n  effects: [];\n  body: if days < 0 { 0 - ((0 - days + 6) / 7) } else { days / 7 };\n",
+                "stderr": "  [metrics] atom 'days_to_weeks' verification phases:\n    Phase 0-units: unit consistency: 0.001ms\n    Phase 0-nominal: nominal struct types: 0.033ms\n    Phase 0a: spec validation: 26.518ms\n    Phase 1a: resource hierarchy: 0.001ms\n    Phase 1f: effect containment: 0.019ms\n    Phase 1f-1: replayability: 0.011ms\n    Phase 1b: BMC resource safety: 0.002ms\n    Phase 1c: async recursion depth: 0.000ms\n    Phase 1d: atom invariant: 0.000ms\n    Phase 1e: call graph cycles: 0.047ms\n    Phase 1g: effect params: 0.000ms\n    Phase 1h-2: structured concurrency ownership: 0.011ms\n    Phase 1h: MIR move analysis: 0.424ms\n    Phase 1i: vacuity checking: 0.000ms\n    Phase 1j: temporal effects: 0.008ms\n    Phase 4: body evaluation: 0.574ms\n    Phase 5: ensures verification (failed): 2.230ms\n    total_constraints: 51, z3_check: 0.000ms\n    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc\n",
+                "stdout": "{\n  \"atom\": \"days_to_weeks\",\n  \"context_reachability\": \"reachable\",\n  \"counterexample\": {\n    \"days\": \"-6\"\n  },\n  \"counterexample_fidelity\": \"exact\",\n  \"counterexample_provenance\": {\n    \"complete\": true,\n    \"omitted_solver_symbols\": [\n      \"len#days\"\n    ],\n    \"values\": {\n      \"days\": {\n        \"lowering\": \"int\",\n        \"source_type\": \"i64\",\n        \"status\": \"raised\"\n      },\n      \"result\": {\n        \"lowering\": \"int\",\n        \"source_type\": \"i64\",\n        \"status\": \"raised\"\n      }\n    }\n  },\n  \"data_flow_trace\": {\n    \"execution_path\": [\n      {\n        \"expression\": \"if (days < 0) { (0 - (((0 - days) + 6) / 7)) } else { (days / 7) }\",\n        \"line\": 1,\n        \"mutations\": []\n      }\n    ],\n    \"initial_state\": [\n      {\n        \"line\": 1,\n        \"name\": \"days\",\n        \"value\": \"-6\"\n      }\n    ],\n    \"violation\": {\n      \"contract_type\": \"ensures\",\n      \"evaluated_as\": \"-6 >= 0 && -1 * 7 <= -6 && -6 < -1 * 7 + 7 || -6 < 0 && -1 * 7 >= -6 && -6 > -1 * 7 - 7 (FALSE)\",\n      \"expression\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\",\n      \"line\": 1\n    }\n  },\n  \"diagnostics\": [\n    {\n      \"atom\": \"days_to_weeks\",\n      \"code\": \"failed\",\n      \"failure_type\": \"postcondition_violated\",\n      \"message\": \"Verification Error: Postcondition (ensures) is not satisfied.\",\n      \"severity\": \"error\",\n      \"tags\": [\n        \"failed\",\n        \"z3_sat\"\n      ]\n    }\n  ],\n  \"ensures_outcomes\": [\n    {\n      \"clause\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\",\n      \"outcome\": \"fails_on_some_inputs\"\n    }\n  ],\n  \"exit_code\": 1,\n  \"failed_clause\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\",\n  \"failure_type\": \"postcondition_violated\",\n  \"inferred_invariants\": [],\n  \"input_a\": \"-6\",\n  \"input_b\": \"N/A\",\n  \"outcome_class\": \"refuted\",\n  \"raw_reason\": \"Postcondition violated. The postcondition holds for some inputs but not all.\",\n  \"reason\": \"Postcondition violated. The postcondition holds for some inputs but not all.\",\n  \"semantic_feedback\": {\n    \"context\": {\n      \"body_expr\": \"if days < 0 { 0 -((0 - days + 6) / 7)} else { days / 7}\",\n      \"ensures\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\",\n      \"requires\": \"days >= - 1000000 && days <= 1000000\"\n    },\n    \"counterexample_validation_status\": \"validated\",\n    \"reconstruction_loss\": {\n      \"counter_example\": {\n        \"days\": -6,\n        \"result\": -1\n      },\n      \"formalization\": {\n        \"implementation_space\": {\n          \"definition\": \"The verified implementation space induced by the atom body and path constraints.\",\n          \"symbol\": \"V\"\n        },\n        \"metric\": \"L_recon(S,V,c) = ||eval_S(c) - eval_V(c)|| over the Z3 counterexample c.\",\n        \"specification_space\": {\n          \"definition\": \"The contract/specification space induced by requires/ensures clauses.\",\n          \"symbol\": \"S\"\n        },\n        \"zero_loss_condition\": \"L_recon = \u2205 iff the verifier finds no counterexamples.\"\n      },\n      \"is_zero_loss\": false,\n      \"loss_components\": [\n        {\n          \"magnitude\": 6.0,\n          \"observed\": -6,\n          \"variable\": \"days\"\n        },\n        {\n          \"magnitude\": 1.0,\n          \"observed\": -1,\n          \"variable\": \"result\"\n        }\n      ],\n      \"loss_set_size\": 1,\n      \"loss_vector\": [\n        {\n          \"components\": [\n            {\n              \"magnitude\": 6.0,\n              \"observed\": -6,\n              \"variable\": \"days\"\n            },\n            {\n              \"magnitude\": 1.0,\n              \"observed\": -1,\n              \"variable\": \"result\"\n            }\n          ],\n          \"counter_example\": {\n            \"days\": -6,\n            \"result\": -1\n          },\n          \"magnitude\": 7.0,\n          \"violated_property\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\"\n        }\n      ],\n      \"schema_version\": \"p9-de/v1\",\n      \"violated_property\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\"\n    },\n    \"violated_constraints\": []\n  },\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"module.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"failed\",\n  \"structured_feedback\": {\n    \"error_type\": \"postcondition_violated\",\n    \"failed_clause\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\",\n    \"feedback_instruction\": \"The `ensures` clause is not satisfied for inputs: days=\\\"-6\\\". Fix the body to satisfy `ensures`, or adjust `ensures` to match actual behaviour.\\nVerifier suggestion (contextual): The ensures clause is not satisfied when days = -6. Adjust the body or relax ensures (days = -6 \u306e\u3068\u304d ensures \u53e5\u304c\u6e80\u305f\u3055\u308c\u307e\u305b\u3093\u3002\u672c\u4f53\u3092\u4fee\u6b63\u3059\u308b\u304b ensures \u3092\u7de9\u548c\u3057\u3066\u304f\u3060\u3055\u3044)\",\n    \"location\": {\n      \"file\": \"module.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"refuted\",\n    \"raw_reason\": \"Postcondition violated. The postcondition holds for some inputs but not all.\",\n    \"reconstruction_loss\": {\n      \"counter_example\": {\n        \"days\": -6,\n        \"result\": -1\n      },\n      \"formalization\": {\n        \"implementation_space\": {\n          \"definition\": \"The verified implementation space induced by the atom body and path constraints.\",\n          \"symbol\": \"V\"\n        },\n        \"metric\": \"L_recon(S,V,c) = ||eval_S(c) - eval_V(c)|| over the Z3 counterexample c.\",\n        \"specification_space\": {\n          \"definition\": \"The contract/specification space induced by requires/ensures clauses.\",\n          \"symbol\": \"S\"\n        },\n        \"zero_loss_condition\": \"L_recon = \u2205 iff the verifier finds no counterexamples.\"\n      },\n      \"is_zero_loss\": false,\n      \"loss_components\": [\n        {\n          \"magnitude\": 6.0,\n          \"observed\": -6,\n          \"variable\": \"days\"\n        },\n        {\n          \"magnitude\": 1.0,\n          \"observed\": -1,\n          \"variable\": \"result\"\n        }\n      ],\n      \"loss_set_size\": 1,\n      \"loss_vector\": [\n        {\n          \"components\": [\n            {\n              \"magnitude\": 6.0,\n              \"observed\": -6,\n              \"variable\": \"days\"\n            },\n            {\n              \"magnitude\": 1.0,\n              \"observed\": -1,\n              \"variable\": \"result\"\n            }\n          ],\n          \"counter_example\": {\n            \"days\": -6,\n            \"result\": -1\n          },\n          \"magnitude\": 7.0,\n          \"violated_property\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\"\n        }\n      ],\n      \"schema_version\": \"p9-de/v1\",\n      \"violated_property\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\"\n    },\n    \"status\": \"verification_failed\"\n  },\n  \"suggestion\": \"The ensures clause is not satisfied when days = -6. Adjust the body or relax ensures (days = -6 \u306e\u3068\u304d ensures \u53e5\u304c\u6e80\u305f\u3055\u308c\u307e\u305b\u3093\u3002\u672c\u4f53\u3092\u4fee\u6b63\u3059\u308b\u304b ensures \u3092\u7de9\u548c\u3057\u3066\u304f\u3060\u3055\u3044)\",\n  \"timeout_ms\": 10000,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n"
+              }
+            ],
+            "seconds": 0.056345,
+            "status": "attempted"
+          }
+        },
+        "fixed": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.030805,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/date-fns-days-to-weeks-fixed/fixed.ts\",\n  \"language\": \"typescript\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: daysToWeeks.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"daysToWeeks.requires\",\n        \"daysToWeeks.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"daysToWeeks\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"daysToWeeks.requires\",\n            \"daysToWeeks.ensures\"\n          ],\n          \"display\": \"daysToWeeks.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"daysToWeeks.requires\",\n          \"daysToWeeks.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 2\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/date-fns-days-to-weeks-fixed/fixed.ts\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"daysToWeeks\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"daysToWeeks\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/date-fns-days-to-weeks-fixed/fixed.ts\\nlanguage: typescript\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: daysToWeeks.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "days",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "daysToWeeks",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/fixed.mm",
+              "task_id": "code-fixed"
+            },
+            "process_status": "exited",
+            "seconds": 0.792805,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: typescript\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "cb6b4f9d8bbdd6e5c4d84051c312c09f1382f70fe4e257b60707738c0c2bae8b",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [
+              {
+                "exit_code": 0,
+                "name": "fixed.mm",
+                "process_status": "exited",
+                "result": {
+                  "diagnostics": [],
+                  "outcome": "proven",
+                  "status": "success"
+                },
+                "seconds": 0.053763,
+                "source": "atom days_to_weeks(days: i64) -> i64\n  requires: days >= -1000000 && days <= 1000000;\n  ensures: (days >= 0 && result * 7 <= days && days < result * 7 + 7) || (days < 0 && result * 7 >= days && days > result * 7 - 7);\n  effects: [];\n  body: if days < 0 { 0 - ((0 - days) / 7) } else { days / 7 };\n",
+                "stderr": "  [metrics] atom 'days_to_weeks' verification phases:\n    Phase 0-units: unit consistency: 0.002ms\n    Phase 0-nominal: nominal struct types: 0.022ms\n    Phase 0a: spec validation: 24.319ms\n    Phase 1a: resource hierarchy: 0.001ms\n    Phase 1f: effect containment: 0.018ms\n    Phase 1f-1: replayability: 0.010ms\n    Phase 1b: BMC resource safety: 0.002ms\n    Phase 1c: async recursion depth: 0.000ms\n    Phase 1d: atom invariant: 0.000ms\n    Phase 1e: call graph cycles: 0.046ms\n    Phase 1g: effect params: 0.000ms\n    Phase 1h-2: structured concurrency ownership: 0.011ms\n    Phase 1h: MIR move analysis: 0.388ms\n    Phase 1i: vacuity checking: 0.000ms\n    Phase 1j: temporal effects: 0.005ms\n    Phase 4: body evaluation: 0.739ms\n    Phase 5: ensures verification: 1.052ms\n    Phase 6: final Z3 check: 0.257ms\n    Phase 7: cover witnesses: 0.000ms\n    total_constraints: 49, z3_check: 0.257ms\n    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc\n",
+                "stdout": "{\n  \"atom\": \"days_to_weeks\",\n  \"context_reachability\": \"reachable\",\n  \"diagnostics\": [],\n  \"ensures_outcomes\": [\n    {\n      \"clause\": \"(days >= 0 && result * 7 <= days && days < result * 7 + 7) ||(days < 0 && result * 7 >= days && days > result * 7 - 7)\",\n      \"outcome\": \"proved\"\n    }\n  ],\n  \"exit_code\": 0,\n  \"inferred_invariants\": [],\n  \"input_a\": \"N/A\",\n  \"input_b\": \"N/A\",\n  \"outcome_class\": \"passed\",\n  \"raw_reason\": \"Verified safe.\",\n  \"reason\": \"Verified safe.\",\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"module.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"success\",\n  \"structured_feedback\": {\n    \"error_type\": null,\n    \"feedback_instruction\": \"Verification passed; no fix is required.\",\n    \"location\": {\n      \"file\": \"module.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"passed\",\n    \"raw_reason\": \"Verified safe.\",\n    \"reconstruction_loss\": null,\n    \"status\": \"verification_passed\"\n  },\n  \"suggestion\": \"Verification passed; no fix is required.\",\n  \"timeout_ms\": 10000,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n"
+              }
+            ],
+            "seconds": 0.053763,
+            "status": "attempted"
+          }
+        }
+      }
+    },
+    {
+      "bug_category": "quotient_overflow",
+      "bug_reference": "https://github.com/golang/go/commit/ead5d1e316873a63471de31f3d70f97aeb7969f5",
+      "buggy_file": "cases/go-div32/buggy.go",
+      "buggy_revision": "eb6c433eb38d9a0e9ecfcc1604f9ff8e035768f6",
+      "case_id": "go-div32",
+      "defect_message_pattern": "(?:quotient|division|divisor).*(?:overflow|wrap)|(?:overflow|wrap).*(?:quotient|division|divisor)",
+      "expected_human_contract_notes": "Bound upper word and divisor to uint32; require a distinct overflow outcome when a nonzero divisor does not exceed the upper word.",
+      "fixed_file": "cases/go-div32/fixed.go",
+      "fixed_revision": "ead5d1e316873a63471de31f3d70f97aeb7969f5",
+      "human_contracts": {
+        "buggy": "cases/go-div32/buggy.mm",
+        "fixed": "cases/go-div32/fixed.mm"
+      },
+      "language": "go",
+      "licence": "BSD-3-Clause",
+      "profile_expectation": "in_profile",
+      "target_function": "Div32",
+      "upstream_file": "src/math/bits/bits.go",
+      "upstream_repo": "https://github.com/golang/go",
+      "variants": {
+        "buggy": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.130402,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/go-div32-buggy/buggy.go\",\n  \"language\": \"go\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Div32.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"Div32.requires\",\n        \"Div32.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"Div32\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"Div32.requires\",\n            \"Div32.ensures\"\n          ],\n          \"display\": \"Div32.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"Div32.requires\",\n          \"Div32.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 2\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/go-div32-buggy/buggy.go\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"Div32\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"Div32\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/go-div32-buggy/buggy.go\\nlanguage: go\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Div32.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "hi",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "lo",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "y",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "Div32",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/buggy.mm",
+              "task_id": "code-buggy"
+            },
+            "process_status": "exited",
+            "seconds": 0.809589,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: go\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "d7658f67ee9336930cb6f7ca04184a6e222bf8ab71f6ec168ad596e3522de3d1",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [
+              {
+                "exit_code": 1,
+                "name": "buggy.mm",
+                "process_status": "exited",
+                "result": {
+                  "diagnostics": [
+                    {
+                      "atom": "div32_overflow",
+                      "code": "failed",
+                      "message": "Verification Error: Postcondition (ensures) is not satisfied."
+                    }
+                  ],
+                  "outcome": "refuted",
+                  "status": "failed"
+                },
+                "seconds": 0.044544,
+                "source": "atom div32_overflow(hi: i64, y: i64) -> i64\n  requires: hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295;\n  ensures: (y <= hi && result == 1) || (y > hi && result == 0);\n  effects: [];\n  body: 0;\n",
+                "stderr": "  [metrics] atom 'div32_overflow' verification phases:\n    Phase 0-units: unit consistency: 0.001ms\n    Phase 0-nominal: nominal struct types: 0.014ms\n    Phase 0a: spec validation: 17.004ms\n    Phase 1a: resource hierarchy: 0.001ms\n    Phase 1f: effect containment: 0.014ms\n    Phase 1f-1: replayability: 0.008ms\n    Phase 1b: BMC resource safety: 0.001ms\n    Phase 1c: async recursion depth: 0.000ms\n    Phase 1d: atom invariant: 0.000ms\n    Phase 1e: call graph cycles: 0.014ms\n    Phase 1g: effect params: 0.000ms\n    Phase 1h-2: structured concurrency ownership: 0.008ms\n    Phase 1h: MIR move analysis: 0.195ms\n    Phase 1i: vacuity checking: 0.000ms\n    Phase 1j: temporal effects: 0.005ms\n    Phase 4: body evaluation: 0.011ms\n    Phase 5: ensures verification (failed): 1.606ms\n    total_constraints: 16, z3_check: 0.000ms\n    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc\n",
+                "stdout": "{\n  \"atom\": \"div32_overflow\",\n  \"context_reachability\": \"reachable\",\n  \"counterexample\": {\n    \"hi\": \"1\",\n    \"y\": \"1\"\n  },\n  \"counterexample_fidelity\": \"exact\",\n  \"counterexample_provenance\": {\n    \"complete\": true,\n    \"omitted_solver_symbols\": [\n      \"len#hi\",\n      \"len#y\"\n    ],\n    \"values\": {\n      \"hi\": {\n        \"lowering\": \"int\",\n        \"source_type\": \"i64\",\n        \"status\": \"raised\"\n      },\n      \"result\": {\n        \"lowering\": \"int\",\n        \"source_type\": \"i64\",\n        \"status\": \"raised\"\n      },\n      \"y\": {\n        \"lowering\": \"int\",\n        \"source_type\": \"i64\",\n        \"status\": \"raised\"\n      }\n    }\n  },\n  \"data_flow_trace\": {\n    \"execution_path\": [\n      {\n        \"expression\": \"0\",\n        \"line\": 1,\n        \"mutations\": []\n      }\n    ],\n    \"initial_state\": [\n      {\n        \"line\": 1,\n        \"name\": \"hi\",\n        \"value\": \"1\"\n      },\n      {\n        \"line\": 1,\n        \"name\": \"y\",\n        \"value\": \"1\"\n      }\n    ],\n    \"violation\": {\n      \"contract_type\": \"ensures\",\n      \"evaluated_as\": \"1 <= 1 && 0 == 1 || 1 > 1 && 0 == 0 (FALSE)\",\n      \"expression\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\",\n      \"line\": 1\n    }\n  },\n  \"diagnostics\": [\n    {\n      \"atom\": \"div32_overflow\",\n      \"code\": \"failed\",\n      \"failure_type\": \"postcondition_violated\",\n      \"message\": \"Verification Error: Postcondition (ensures) is not satisfied.\",\n      \"severity\": \"error\",\n      \"tags\": [\n        \"failed\",\n        \"z3_sat\"\n      ]\n    }\n  ],\n  \"ensures_outcomes\": [\n    {\n      \"clause\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\",\n      \"outcome\": \"fails_on_some_inputs\"\n    }\n  ],\n  \"exit_code\": 1,\n  \"failed_clause\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\",\n  \"failure_type\": \"postcondition_violated\",\n  \"inferred_invariants\": [],\n  \"input_a\": \"1\",\n  \"input_b\": \"1\",\n  \"outcome_class\": \"refuted\",\n  \"raw_reason\": \"Postcondition violated. The postcondition holds for some inputs but not all.\",\n  \"reason\": \"Postcondition violated. The postcondition holds for some inputs but not all.\",\n  \"semantic_feedback\": {\n    \"context\": {\n      \"body_expr\": \"0\",\n      \"ensures\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\",\n      \"requires\": \"hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295\"\n    },\n    \"counterexample_validation_status\": \"validated\",\n    \"reconstruction_loss\": {\n      \"counter_example\": {\n        \"hi\": 1,\n        \"result\": 0,\n        \"y\": 1\n      },\n      \"formalization\": {\n        \"implementation_space\": {\n          \"definition\": \"The verified implementation space induced by the atom body and path constraints.\",\n          \"symbol\": \"V\"\n        },\n        \"metric\": \"L_recon(S,V,c) = ||eval_S(c) - eval_V(c)|| over the Z3 counterexample c.\",\n        \"specification_space\": {\n          \"definition\": \"The contract/specification space induced by requires/ensures clauses.\",\n          \"symbol\": \"S\"\n        },\n        \"zero_loss_condition\": \"L_recon = \u2205 iff the verifier finds no counterexamples.\"\n      },\n      \"is_zero_loss\": false,\n      \"loss_components\": [\n        {\n          \"magnitude\": 1.0,\n          \"observed\": 1,\n          \"variable\": \"hi\"\n        },\n        {\n          \"magnitude\": 0.0,\n          \"observed\": 0,\n          \"variable\": \"result\"\n        },\n        {\n          \"magnitude\": 1.0,\n          \"observed\": 1,\n          \"variable\": \"y\"\n        }\n      ],\n      \"loss_set_size\": 1,\n      \"loss_vector\": [\n        {\n          \"components\": [\n            {\n              \"magnitude\": 1.0,\n              \"observed\": 1,\n              \"variable\": \"hi\"\n            },\n            {\n              \"magnitude\": 0.0,\n              \"observed\": 0,\n              \"variable\": \"result\"\n            },\n            {\n              \"magnitude\": 1.0,\n              \"observed\": 1,\n              \"variable\": \"y\"\n            }\n          ],\n          \"counter_example\": {\n            \"hi\": 1,\n            \"result\": 0,\n            \"y\": 1\n          },\n          \"magnitude\": 2.0,\n          \"violated_property\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\"\n        }\n      ],\n      \"schema_version\": \"p9-de/v1\",\n      \"violated_property\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\"\n    },\n    \"violated_constraints\": []\n  },\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"module.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"failed\",\n  \"structured_feedback\": {\n    \"error_type\": \"postcondition_violated\",\n    \"failed_clause\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\",\n    \"feedback_instruction\": \"The `ensures` clause is not satisfied for inputs: hi=\\\"1\\\", y=\\\"1\\\". Fix the body to satisfy `ensures`, or adjust `ensures` to match actual behaviour.\\nVerifier suggestion (contextual): The ensures clause is not satisfied when hi = 1, y = 1. Adjust the body or relax ensures (hi = 1, y = 1 \u306e\u3068\u304d ensures \u53e5\u304c\u6e80\u305f\u3055\u308c\u307e\u305b\u3093\u3002\u672c\u4f53\u3092\u4fee\u6b63\u3059\u308b\u304b ensures \u3092\u7de9\u548c\u3057\u3066\u304f\u3060\u3055\u3044)\",\n    \"location\": {\n      \"file\": \"module.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"refuted\",\n    \"raw_reason\": \"Postcondition violated. The postcondition holds for some inputs but not all.\",\n    \"reconstruction_loss\": {\n      \"counter_example\": {\n        \"hi\": 1,\n        \"result\": 0,\n        \"y\": 1\n      },\n      \"formalization\": {\n        \"implementation_space\": {\n          \"definition\": \"The verified implementation space induced by the atom body and path constraints.\",\n          \"symbol\": \"V\"\n        },\n        \"metric\": \"L_recon(S,V,c) = ||eval_S(c) - eval_V(c)|| over the Z3 counterexample c.\",\n        \"specification_space\": {\n          \"definition\": \"The contract/specification space induced by requires/ensures clauses.\",\n          \"symbol\": \"S\"\n        },\n        \"zero_loss_condition\": \"L_recon = \u2205 iff the verifier finds no counterexamples.\"\n      },\n      \"is_zero_loss\": false,\n      \"loss_components\": [\n        {\n          \"magnitude\": 1.0,\n          \"observed\": 1,\n          \"variable\": \"hi\"\n        },\n        {\n          \"magnitude\": 0.0,\n          \"observed\": 0,\n          \"variable\": \"result\"\n        },\n        {\n          \"magnitude\": 1.0,\n          \"observed\": 1,\n          \"variable\": \"y\"\n        }\n      ],\n      \"loss_set_size\": 1,\n      \"loss_vector\": [\n        {\n          \"components\": [\n            {\n              \"magnitude\": 1.0,\n              \"observed\": 1,\n              \"variable\": \"hi\"\n            },\n            {\n              \"magnitude\": 0.0,\n              \"observed\": 0,\n              \"variable\": \"result\"\n            },\n            {\n              \"magnitude\": 1.0,\n              \"observed\": 1,\n              \"variable\": \"y\"\n            }\n          ],\n          \"counter_example\": {\n            \"hi\": 1,\n            \"result\": 0,\n            \"y\": 1\n          },\n          \"magnitude\": 2.0,\n          \"violated_property\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\"\n        }\n      ],\n      \"schema_version\": \"p9-de/v1\",\n      \"violated_property\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\"\n    },\n    \"status\": \"verification_failed\"\n  },\n  \"suggestion\": \"The ensures clause is not satisfied when hi = 1, y = 1. Adjust the body or relax ensures (hi = 1, y = 1 \u306e\u3068\u304d ensures \u53e5\u304c\u6e80\u305f\u3055\u308c\u307e\u305b\u3093\u3002\u672c\u4f53\u3092\u4fee\u6b63\u3059\u308b\u304b ensures \u3092\u7de9\u548c\u3057\u3066\u304f\u3060\u3055\u3044)\",\n  \"timeout_ms\": 10000,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n"
+              }
+            ],
+            "seconds": 0.044544,
+            "status": "attempted"
+          }
+        },
+        "fixed": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.203754,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/go-div32-fixed/fixed.go\",\n  \"language\": \"go\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Div32.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"Div32.requires\",\n        \"Div32.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"Div32\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"Div32.requires\",\n            \"Div32.ensures\"\n          ],\n          \"display\": \"Div32.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"Div32.requires\",\n          \"Div32.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 2\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/go-div32-fixed/fixed.go\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"Div32\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"Div32\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/go-div32-fixed/fixed.go\\nlanguage: go\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Div32.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "hi",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "lo",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "y",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "Div32",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/fixed.mm",
+              "task_id": "code-fixed"
+            },
+            "process_status": "exited",
+            "seconds": 0.783461,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: go\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "91128cd4df9adeeccdc7790c427d2ac51a0f6500c1985663daace009563fee20",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [
+              {
+                "exit_code": 0,
+                "name": "fixed.mm",
+                "process_status": "exited",
+                "result": {
+                  "diagnostics": [],
+                  "outcome": "proven",
+                  "status": "success"
+                },
+                "seconds": 0.04497,
+                "source": "atom div32_overflow(hi: i64, y: i64) -> i64\n  requires: hi >= 0 && hi <= 4294967295 && y > 0 && y <= 4294967295;\n  ensures: (y <= hi && result == 1) || (y > hi && result == 0);\n  effects: [];\n  body: if y != 0 && y <= hi { 1 } else { 0 };\n",
+                "stderr": "  [metrics] atom 'div32_overflow' verification phases:\n    Phase 0-units: unit consistency: 0.001ms\n    Phase 0-nominal: nominal struct types: 0.033ms\n    Phase 0a: spec validation: 18.046ms\n    Phase 1a: resource hierarchy: 0.001ms\n    Phase 1f: effect containment: 0.019ms\n    Phase 1f-1: replayability: 0.012ms\n    Phase 1b: BMC resource safety: 0.002ms\n    Phase 1c: async recursion depth: 0.000ms\n    Phase 1d: atom invariant: 0.000ms\n    Phase 1e: call graph cycles: 0.031ms\n    Phase 1g: effect params: 0.000ms\n    Phase 1h-2: structured concurrency ownership: 0.012ms\n    Phase 1h: MIR move analysis: 0.366ms\n    Phase 1i: vacuity checking: 0.000ms\n    Phase 1j: temporal effects: 0.005ms\n    Phase 4: body evaluation: 0.063ms\n    Phase 5: ensures verification: 0.470ms\n    Phase 6: final Z3 check: 0.065ms\n    Phase 7: cover witnesses: 0.000ms\n    total_constraints: 25, z3_check: 0.065ms\n    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc\n",
+                "stdout": "{\n  \"atom\": \"div32_overflow\",\n  \"context_reachability\": \"reachable\",\n  \"diagnostics\": [],\n  \"ensures_outcomes\": [\n    {\n      \"clause\": \"(y <= hi && result == 1) ||(y > hi && result == 0)\",\n      \"outcome\": \"proved\"\n    }\n  ],\n  \"exit_code\": 0,\n  \"inferred_invariants\": [],\n  \"input_a\": \"N/A\",\n  \"input_b\": \"N/A\",\n  \"outcome_class\": \"passed\",\n  \"raw_reason\": \"Verified safe.\",\n  \"reason\": \"Verified safe.\",\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"module.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"success\",\n  \"structured_feedback\": {\n    \"error_type\": null,\n    \"feedback_instruction\": \"Verification passed; no fix is required.\",\n    \"location\": {\n      \"file\": \"module.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"passed\",\n    \"raw_reason\": \"Verified safe.\",\n    \"reconstruction_loss\": null,\n    \"status\": \"verification_passed\"\n  },\n  \"suggestion\": \"Verification passed; no fix is required.\",\n  \"timeout_ms\": 10000,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n"
+              }
+            ],
+            "seconds": 0.04497,
+            "status": "attempted"
+          }
+        }
+      }
+    },
+    {
+      "bug_category": "missing_negative_guard",
+      "bug_reference": "https://github.com/golang/go/commit/e3b3216242691ab0e02164458bda98346ce36adf",
+      "buggy_file": "cases/go-binomial/buggy.go",
+      "buggy_revision": "6f662188c2e2640712af74a01f589ee31ba0282f",
+      "case_id": "go-binomial",
+      "defect_message_pattern": "(?:negative|k\\s*<\\s*0).*(?:zero|return|guard)|(?:zero|return|guard).*(?:negative|k\\s*<\\s*0)",
+      "expected_human_contract_notes": "Specify zero for negative k, receiver mutation, and an arbitrary-precision recurrence and loop invariant.",
+      "fixed_file": "cases/go-binomial/fixed.go",
+      "fixed_revision": "e3b3216242691ab0e02164458bda98346ce36adf",
+      "language": "go",
+      "licence": "BSD-3-Clause",
+      "profile_expectation": "out_of_profile",
+      "target_function": "Binomial",
+      "upstream_file": "src/math/big/int.go",
+      "upstream_repo": "https://github.com/golang/go",
+      "variants": {
+        "buggy": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.109286,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/go-binomial-buggy/buggy.go\",\n  \"language\": \"go\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Binomial.ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"Binomial.ensures\"\n      ],\n      \"subject_count\": 1,\n      \"subject_groups\": [\n        {\n          \"function\": \"Binomial\",\n          \"clauses\": [\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"Binomial.ensures\"\n          ],\n          \"display\": \"Binomial.ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"Binomial.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 1\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/go-binomial-buggy/buggy.go\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"Binomial\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"Binomial\": {\n      \"requires\": [\n        {\n          \"clause\": \"z != nil\",\n          \"source\": \"inference\",\n          \"quote\": \"return z.SetInt64(0)\",\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/go-binomial-buggy/buggy.go\\nlanguage: go\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Binomial.ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "z != nil",
+                  "line": null,
+                  "quote": "return z.SetInt64(0)",
+                  "source": "inference"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "z",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "n",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "k",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "Binomial",
+                  "requires": "z != nil",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/buggy.mm",
+              "task_id": "code-buggy"
+            },
+            "process_status": "exited",
+            "seconds": 0.782939,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: go\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "02d6db37dafa859c7147c605491278eed7f51afb233700e1137ecd0660d99d23",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        },
+        "fixed": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.096719,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/go-binomial-fixed/fixed.go\",\n  \"language\": \"go\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Binomial.ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"Binomial.ensures\"\n      ],\n      \"subject_count\": 1,\n      \"subject_groups\": [\n        {\n          \"function\": \"Binomial\",\n          \"clauses\": [\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"Binomial.ensures\"\n          ],\n          \"display\": \"Binomial.ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"Binomial.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 1\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/go-binomial-fixed/fixed.go\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"Binomial\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"Binomial\": {\n      \"requires\": [\n        {\n          \"clause\": \"z != nil\",\n          \"source\": \"inference\",\n          \"quote\": \"return z.SetInt64(0)\",\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/go-binomial-fixed/fixed.go\\nlanguage: go\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Binomial.ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "z != nil",
+                  "line": null,
+                  "quote": "return z.SetInt64(0)",
+                  "source": "inference"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "z",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "n",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "k",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "Binomial",
+                  "requires": "z != nil",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/fixed.mm",
+              "task_id": "code-fixed"
+            },
+            "process_status": "exited",
+            "seconds": 0.761071,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: go\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "019cb0f0c5a757de29b4bbb39402f01c60f3f66ae8353d238bbd0400aa1209f4",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        }
+      }
+    },
+    {
+      "bug_category": "backing_array_retention",
+      "bug_reference": "https://github.com/golang/go/commit/2bffb8b3fb2d9137ccfa87fc35137371b86a2e96",
+      "buggy_file": "cases/go-slices-clone/buggy.go",
+      "buggy_revision": "eb6f2c24cd17c0ca1df7e343f8d9187eef7d6e13",
+      "case_id": "go-slices-clone",
+      "defect_message_pattern": "(?:retain|keep|live|lifetime|liveness).*(?:backing array|allocation)|(?:backing array|allocation).*(?:retain|keep|live|lifetime|liveness)",
+      "expected_human_contract_notes": "Specify nilness, element equality and that an empty result does not keep the source backing array alive.",
+      "fixed_file": "cases/go-slices-clone/fixed.go",
+      "fixed_revision": "2bffb8b3fb2d9137ccfa87fc35137371b86a2e96",
+      "language": "go",
+      "licence": "BSD-3-Clause",
+      "profile_expectation": "out_of_profile",
+      "target_function": "Clone",
+      "upstream_file": "src/slices/slices.go",
+      "upstream_repo": "https://github.com/golang/go",
+      "variants": {
+        "buggy": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 0.990602,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/go-slices-clone-buggy/buggy.go\",\n  \"language\": \"go\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Clone.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"Clone.requires\",\n        \"Clone.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"Clone\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"Clone.requires\",\n            \"Clone.ensures\"\n          ],\n          \"display\": \"Clone.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"Clone.requires\",\n          \"Clone.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 2\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/go-slices-clone-buggy/buggy.go\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": null,\n  \"spec_provenance\": {\n    \"Clone\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/go-slices-clone-buggy/buggy.go\\nlanguage: go\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Clone.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "s",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "Clone",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/buggy.mm",
+              "task_id": "code-buggy"
+            },
+            "process_status": "exited",
+            "seconds": 0.88551,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: go\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "cc7b3053485d97d0ec902d9a8f2f13e4bdffe18e2cf2b40873a10b87633d8683",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        },
+        "fixed": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.143561,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/go-slices-clone-fixed/fixed.go\",\n  \"language\": \"go\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Clone.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"Clone.requires\",\n        \"Clone.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"Clone\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"Clone.requires\",\n            \"Clone.ensures\"\n          ],\n          \"display\": \"Clone.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [],\n        \"source_mention_only\": [],\n        \"unknown\": [\n          \"Clone.requires\",\n          \"Clone.ensures\"\n        ],\n        \"counts\": {\n          \"docstring_present\": 0,\n          \"source_mention_only\": 0,\n          \"unknown\": 2\n        }\n      }\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/go-slices-clone-fixed/fixed.go\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": null,\n  \"spec_provenance\": {\n    \"Clone\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/go-slices-clone-fixed/fixed.go\\nlanguage: go\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: Clone.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "s",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "Clone",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/fixed.mm",
+              "task_id": "code-fixed"
+            },
+            "process_status": "exited",
+            "seconds": 0.845325,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: go\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "15444e77d650429c0d09caf008a4b3ab43c13c4f7961ef358e377c1dbcd99ce8",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        }
+      }
+    },
+    {
+      "bug_category": "whitespace_prefix",
+      "bug_reference": "https://github.com/python/cpython/commit/ea4cb63e68d96697ff8eb9ea86da6158f27b95a2",
+      "buggy_file": "cases/cpython-dedent/buggy.py",
+      "buggy_revision": "68b6874f59d80c41785a4d4a6874be89ad08fcd5",
+      "case_id": "cpython-dedent",
+      "defect_message_pattern": "(?:common|shared).*(?:indent|whitespace|prefix).*(?:miss|fail|remain|remove|strip)|(?:miss|fail|remain|remove|strip).*(?:common|shared).*(?:indent|whitespace|prefix)",
+      "expected_human_contract_notes": "Define blank-line normalization and the exact common prefix of spaces and tabs as a loop invariant.",
+      "fixed_file": "cases/cpython-dedent/fixed.py",
+      "fixed_revision": "ea4cb63e68d96697ff8eb9ea86da6158f27b95a2",
+      "language": "python",
+      "licence": "PSF-2.0",
+      "profile_expectation": "out_of_profile",
+      "target_function": "dedent",
+      "upstream_file": "Lib/textwrap.py",
+      "upstream_repo": "https://github.com/python/cpython",
+      "variants": {
+        "buggy": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.23024,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/cpython-dedent-buggy/buggy.py\",\n  \"language\": \"python\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: dedent.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"dedent.requires\",\n        \"dedent.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"dedent\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"dedent.requires\",\n            \"dedent.ensures\"\n          ],\n          \"display\": \"dedent.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"dedent.requires\",\n          \"dedent.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 2,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      }\n    },\n    {\n      \"priority\": \"info\",\n      \"action\": \"underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 2\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\",\n      \"command\": \"\",\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"dedent.requires\",\n          \"dedent.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 2,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      },\n      \"never\": \"provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject\"\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/cpython-dedent-buggy/buggy.py\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"dedent\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"dedent\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/cpython-dedent-buggy/buggy.py\\nlanguage: python\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: dedent.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\\n  - priority: info\\n    action: underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 2\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\\n    command: \",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "text",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "dedent",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/buggy.mm",
+              "task_id": "code-buggy"
+            },
+            "process_status": "exited",
+            "seconds": 0.908373,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: python\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "777e9dec871cc3f04c060e683a37fcf63c0f00eab53504482e47eaae1fb5a395",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        },
+        "fixed": {
+          "audit": {
+            "errors": [],
+            "exit_code": 0,
+            "extraction_status": "full",
+            "finding_count": 0,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 0,
+            "process_status": "exited",
+            "seconds": 1.152299,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": true,\n  \"source_file\": \"<workspace>/cpython-dedent-fixed/fixed.py\",\n  \"language\": \"python\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"verified\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [],\n  \"counterexample_values\": [],\n  \"cross_validation_gaps\": [],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"info\",\n      \"action\": \"\u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\",\n      \"command\": \"\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: dedent.requires+ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"dedent.requires\",\n        \"dedent.ensures\"\n      ],\n      \"subject_count\": 2,\n      \"subject_groups\": [\n        {\n          \"function\": \"dedent\",\n          \"clauses\": [\n            \"requires\",\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"dedent.requires\",\n            \"dedent.ensures\"\n          ],\n          \"display\": \"dedent.requires+ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"dedent.requires\",\n          \"dedent.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 2,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      }\n    },\n    {\n      \"priority\": \"info\",\n      \"action\": \"underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 2\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\",\n      \"command\": \"\",\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"dedent.requires\",\n          \"dedent.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 2,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      },\n      \"never\": \"provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject\"\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 0,\n    \"confirmed\": 0,\n    \"spec\": 0,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [],\n  \"coverage_limitations\": [],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [],\n    \"verified\": [\n      \"<workspace>/cpython-dedent-fixed/fixed.py\"\n    ],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 0,\n      \"verified\": 1,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"dedent\": \"unverifiable\"\n  },\n  \"spec_provenance\": {\n    \"dedent\": {\n      \"requires\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 0,\n    \"actionable\": 0,\n    \"non_actionable\": 0,\n    \"by_bucket\": {},\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 0,\n      \"spec_refinement_candidate\": 0,\n      \"unsupported_extraction\": 0,\n      \"verified_defect_evidence\": 0\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit passed: <workspace>/cpython-dedent-fixed/fixed.py\\nlanguage: python\\nspec_extracted: True\\nverification_status: verified\\nspec_health_issues: []\\nverification_violations: []\\ncounterexample_values: []\\ncross_validation_gaps: []\\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\\nevidence_tiers: \\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: info\\n    action: \u76e3\u67fb\u5b8c\u4e86\u3002\u8ffd\u52a0\u306e .mm \u79fb\u884c\u306f\u4e0d\u8981\\n    command: \\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: dedent.requires+ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\\n  - priority: info\\n    action: underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 2\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\\n    command: \",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "verified"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "text",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "dedent",
+                  "requires": "true",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/fixed.mm",
+              "task_id": "code-fixed"
+            },
+            "process_status": "exited",
+            "seconds": 0.76907,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: python\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "f808229cbaf8058051944124e79536172e1df67ebf053a86a7470256f1aacc82",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        }
+      }
+    },
+    {
+      "bug_category": "locale_width",
+      "bug_reference": "https://github.com/python/cpython/commit/3143ceeb1deea9d5722f14ad4b62cf6ea26d983c",
+      "buggy_file": "cases/cpython-calendar/buggy.py",
+      "buggy_revision": "7fda8b66debb24e0520b94c3769b648c7305f84e",
+      "case_id": "cpython-calendar",
+      "defect_message_pattern": "(?:locale|weekday).*(?:abbrev|width|truncat)|(?:abbrev|width|truncat).*(?:locale|weekday)",
+      "expected_human_contract_notes": "Model the locale-dependent table, longest-name threshold, truncation and centering.",
+      "fixed_file": "cases/cpython-calendar/fixed.py",
+      "fixed_revision": "3143ceeb1deea9d5722f14ad4b62cf6ea26d983c",
+      "language": "python",
+      "licence": "PSF-2.0",
+      "profile_expectation": "out_of_profile",
+      "target_function": "formatweekday",
+      "upstream_file": "Lib/calendar.py",
+      "upstream_repo": "https://github.com/python/cpython",
+      "variants": {
+        "buggy": {
+          "audit": {
+            "errors": [],
+            "exit_code": 1,
+            "extraction_status": "full",
+            "finding_count": 4,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 1,
+            "process_status": "exited",
+            "seconds": 1.074908,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": false,\n  \"source_file\": \"<workspace>/cpython-calendar-buggy/buggy.py\",\n  \"language\": \"python\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"refuted\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [\n    \"Python function `formatweekday` can index `names[day]` without a bounds contract (Z3 counterexample: day=-1, len_names=0)\"\n  ],\n  \"counterexample_values\": [\n    {\n      \"function_name\": \"formatweekday\",\n      \"counterexample\": {\n        \"day\": -1,\n        \"len_names\": 0\n      }\n    }\n  ],\n  \"cross_validation_gaps\": [\n    \"spec precondition assumed, not enforced, by `TextCalendar.formatweekday`\"\n  ],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"high\",\n      \"action\": \"migrate-suggest \u3067 .mm \u30b9\u30b1\u30eb\u30c8\u30f3\u3092\u751f\u6210\",\n      \"command\": \"mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\"\n    },\n    {\n      \"priority\": \"high\",\n      \"action\": \"validate-spec-to-code \u3067\u5236\u7d04\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\",\n      \"command\": \"mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: formatweekday.ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"formatweekday.ensures\"\n      ],\n      \"subject_count\": 1,\n      \"subject_groups\": [\n        {\n          \"function\": \"formatweekday\",\n          \"clauses\": [\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"formatweekday.ensures\"\n          ],\n          \"display\": \"formatweekday.ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"formatweekday.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 1,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      }\n    },\n    {\n      \"priority\": \"info\",\n      \"action\": \"underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 1\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\",\n      \"command\": \"\",\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"formatweekday.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 1,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      },\n      \"never\": \"provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject\"\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 1,\n    \"confirmed\": 0,\n    \"spec\": 1,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"code\",\n      \"severity\": \"error\",\n      \"confidence\": \"high\",\n      \"verification_basis\": \"z3\",\n      \"evidence_tier\": \"verified_defect_evidence\",\n      \"message\": \"Python function `formatweekday` can index `names[day]` without a bounds contract (Z3 counterexample: day=-1, len_names=0)\",\n      \"source_file\": \"<workspace>/cpython-calendar-buggy/buggy.py\",\n      \"line\": null,\n      \"triage_bucket\": \"code_review\",\n      \"fingerprint\": \"dc7e82c2ef813e7f99062f500ddcdc1d7034e00a9f75fe9e58614e5b9e09c7c4\"\n    },\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"spec\",\n      \"severity\": \"warning\",\n      \"confidence\": \"medium\",\n      \"verification_basis\": \"cross-validation\",\n      \"evidence_tier\": \"spec_quality\",\n      \"message\": \"spec precondition assumed, not enforced, by `TextCalendar.formatweekday`\",\n      \"source_file\": \"<workspace>/cpython-calendar-buggy/buggy.py\",\n      \"line\": null,\n      \"triage_bucket\": \"spec_review\",\n      \"fingerprint\": \"6190d82b278944d8aaf0477d2145cca5cd82929678aec1b0bdf9378b16a8a797\"\n    },\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"spec\",\n      \"severity\": \"info\",\n      \"confidence\": \"medium\",\n      \"verification_basis\": \"refinement-counterexample\",\n      \"evidence_tier\": \"spec_refinement_candidate\",\n      \"message\": \"spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): formatweekday\",\n      \"source_file\": \"<workspace>/cpython-calendar-buggy/buggy.py\",\n      \"line\": null,\n      \"triage_bucket\": \"spec_review\",\n      \"fingerprint\": \"ad0aced672a5ee79f55c811d98264e666d0bb3f076f09e0063d84211b4f64792\"\n    },\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"coverage\",\n      \"severity\": \"info\",\n      \"confidence\": \"high\",\n      \"verification_basis\": \"finite-static-observation\",\n      \"evidence_tier\": \"unsupported_extraction\",\n      \"message\": \"coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index \u2014 key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)\",\n      \"source_file\": \"<workspace>/cpython-calendar-buggy/buggy.py\",\n      \"line\": 13,\n      \"triage_bucket\": \"informational\",\n      \"fingerprint\": \"3989aaabb3ccc1b59c69d449b5a230edba882ffc4cc8691894df5d2b85b33ad7\"\n    }\n  ],\n  \"coverage_limitations\": [\n    {\n      \"schema\": \"mumei-agent.adoption-coverage-limitation/v0\",\n      \"pattern\": \"python_mapping_dynamic_keys\",\n      \"classification\": \"coverage_limitation\",\n      \"evidence_class\": \"finite_static_observation\",\n      \"line\": 13,\n      \"detail\": \"subscript with a data-dependent key or index \u2014 key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)\",\n      \"not_established\": \"key-dependent behavior is not_established \u2014 a wrong-key defect is never reported as absent\",\n      \"never\": \"this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding\"\n    }\n  ],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [\n      \"<workspace>/cpython-calendar-buggy/buggy.py\"\n    ],\n    \"verified\": [],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 1,\n      \"verified\": 0,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"formatweekday\": \"refuted\"\n  },\n  \"spec_provenance\": {\n    \"formatweekday\": {\n      \"requires\": [\n        {\n          \"clause\": \"day >= -len_names\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        },\n        {\n          \"clause\": \"day < len_names\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 4,\n    \"actionable\": 3,\n    \"non_actionable\": 1,\n    \"by_bucket\": {\n      \"code_review\": 1,\n      \"informational\": 1,\n      \"spec_review\": 2\n    },\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 1,\n      \"spec_refinement_candidate\": 1,\n      \"unsupported_extraction\": 1,\n      \"verified_defect_evidence\": 1\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit found issues: <workspace>/cpython-calendar-buggy/buggy.py\\nlanguage: python\\nspec_extracted: True\\nverification_status: refuted\\nspec_health_issues: []\\nverification_violations: ['Python function `formatweekday` can index `names[day]` without a bounds contract (Z3 counterexample: day=-1, len_names=0)']\\ncounterexample_values: [{'function_name': 'formatweekday', 'counterexample': {'day': -1, 'len_names': 0}}]\\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `TextCalendar.formatweekday`']\\nfinding_counts: code=1, confirmed=0, spec=1, model_limitations=0, errors=0\\nevidence_tiers: spec_quality=1 spec_refinement_candidate=1 unsupported_extraction=1 verified_defect_evidence=1\\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: high\\n    action: migrate-suggest \u3067 .mm \u30b9\u30b1\u30eb\u30c8\u30f3\u3092\u751f\u6210\\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\\n  - priority: high\\n    action: validate-spec-to-code \u3067\u5236\u7d04\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: formatweekday.ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\\n  - priority: info\\n    action: underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 1\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\\n    command: \",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "day >= -len_names",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                },
+                {
+                  "clause": "day < len_names",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "refuted"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "day",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "width",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "formatweekday",
+                  "requires": "day >= -len_names && day < len_names",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/buggy.mm",
+              "task_id": "code-buggy"
+            },
+            "process_status": "exited",
+            "seconds": 0.782097,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: python\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "eea2ddf2b5eaf4b6e7f17faee14c825a08ccf5995794b0c0d1bad0381d65aff1",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        },
+        "fixed": {
+          "audit": {
+            "errors": [],
+            "exit_code": 1,
+            "extraction_status": "full",
+            "finding_count": 4,
+            "matching_defect_findings": 0,
+            "other_verified_code_findings": 1,
+            "process_status": "exited",
+            "seconds": 1.27457,
+            "spec_extracted": true,
+            "status": "scored",
+            "stderr": "",
+            "stdout": "{\n  \"success\": false,\n  \"source_file\": \"<workspace>/cpython-calendar-fixed/fixed.py\",\n  \"language\": \"python\",\n  \"spec_extracted\": true,\n  \"verification_status\": \"refuted\",\n  \"spec_health_issues\": [],\n  \"verification_violations\": [\n    \"Python function `formatweekday` can index `names[day]` without a bounds contract (Z3 counterexample: day=-1, len_names=0)\"\n  ],\n  \"counterexample_values\": [\n    {\n      \"function_name\": \"formatweekday\",\n      \"counterexample\": {\n        \"day\": -1,\n        \"len_names\": 0\n      }\n    }\n  ],\n  \"cross_validation_gaps\": [\n    \"spec precondition assumed, not enforced, by `TextCalendar.formatweekday`\"\n  ],\n  \"migration_hints\": [],\n  \"healed_files\": [],\n  \"heal_errors\": [],\n  \"trusted_atoms\": [],\n  \"next_steps\": [\n    {\n      \"priority\": \"high\",\n      \"action\": \"migrate-suggest \u3067 .mm \u30b9\u30b1\u30eb\u30c8\u30f3\u3092\u751f\u6210\",\n      \"command\": \"mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\"\n    },\n    {\n      \"priority\": \"high\",\n      \"action\": \"validate-spec-to-code \u3067\u5236\u7d04\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\",\n      \"command\": \"mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"action\": \"underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: formatweekday.ensures\",\n      \"command\": \"mumei-agent validate-spec --input <spec> --format human\",\n      \"subjects\": [\n        \"formatweekday.ensures\"\n      ],\n      \"subject_count\": 1,\n      \"subject_groups\": [\n        {\n          \"function\": \"formatweekday\",\n          \"clauses\": [\n            \"ensures\"\n          ],\n          \"subjects\": [\n            \"formatweekday.ensures\"\n          ],\n          \"display\": \"formatweekday.ensures\"\n        }\n      ],\n      \"subject_group_count\": 1,\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"formatweekday.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 1,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      }\n    },\n    {\n      \"priority\": \"info\",\n      \"action\": \"underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 1\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\",\n      \"command\": \"\",\n      \"provenance_density\": {\n        \"docstring_present\": [\n          \"formatweekday.ensures\"\n        ],\n        \"source_mention_only\": [],\n        \"unknown\": [],\n        \"counts\": {\n          \"docstring_present\": 1,\n          \"source_mention_only\": 0,\n          \"unknown\": 0\n        }\n      },\n      \"never\": \"provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject\"\n    }\n  ],\n  \"body_ports\": [],\n  \"native_replays\": [],\n  \"scheduled_verification\": null,\n  \"scheduled_verification_check\": null,\n  \"finding_counts\": {\n    \"code\": 1,\n    \"confirmed\": 0,\n    \"spec\": 1,\n    \"model_limitations\": 0,\n    \"errors\": 0\n  },\n  \"findings\": [\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"code\",\n      \"severity\": \"error\",\n      \"confidence\": \"high\",\n      \"verification_basis\": \"z3\",\n      \"evidence_tier\": \"verified_defect_evidence\",\n      \"message\": \"Python function `formatweekday` can index `names[day]` without a bounds contract (Z3 counterexample: day=-1, len_names=0)\",\n      \"source_file\": \"<workspace>/cpython-calendar-fixed/fixed.py\",\n      \"line\": null,\n      \"triage_bucket\": \"code_review\",\n      \"fingerprint\": \"0da6e82c564fe1de5933632805032f1ac9f1004111ec406fd2b40e237f28d42d\"\n    },\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"spec\",\n      \"severity\": \"warning\",\n      \"confidence\": \"medium\",\n      \"verification_basis\": \"cross-validation\",\n      \"evidence_tier\": \"spec_quality\",\n      \"message\": \"spec precondition assumed, not enforced, by `TextCalendar.formatweekday`\",\n      \"source_file\": \"<workspace>/cpython-calendar-fixed/fixed.py\",\n      \"line\": null,\n      \"triage_bucket\": \"spec_review\",\n      \"fingerprint\": \"919df6dfa0956034d8817433a946207c510244a2546f328270c8bdef5f1c68a6\"\n    },\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"spec\",\n      \"severity\": \"info\",\n      \"confidence\": \"medium\",\n      \"verification_basis\": \"refinement-counterexample\",\n      \"evidence_tier\": \"spec_refinement_candidate\",\n      \"message\": \"spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): formatweekday\",\n      \"source_file\": \"<workspace>/cpython-calendar-fixed/fixed.py\",\n      \"line\": null,\n      \"triage_bucket\": \"spec_review\",\n      \"fingerprint\": \"7cc44e6d2187c00fd12680cbc81a63a0e1334e67e15e26e55ad53cc7235701ce\"\n    },\n    {\n      \"schema\": \"mumei.audit-findings/v1\",\n      \"category\": \"coverage\",\n      \"severity\": \"info\",\n      \"confidence\": \"high\",\n      \"verification_basis\": \"finite-static-observation\",\n      \"evidence_tier\": \"unsupported_extraction\",\n      \"message\": \"coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index \u2014 key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)\",\n      \"source_file\": \"<workspace>/cpython-calendar-fixed/fixed.py\",\n      \"line\": 13,\n      \"triage_bucket\": \"informational\",\n      \"fingerprint\": \"62b77e6ae6c3fa5a80b7c5324e08d49584ff30766f846186bb0a180dd266d191\"\n    }\n  ],\n  \"coverage_limitations\": [\n    {\n      \"schema\": \"mumei-agent.adoption-coverage-limitation/v0\",\n      \"pattern\": \"python_mapping_dynamic_keys\",\n      \"classification\": \"coverage_limitation\",\n      \"evidence_class\": \"finite_static_observation\",\n      \"line\": 13,\n      \"detail\": \"subscript with a data-dependent key or index \u2014 key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)\",\n      \"not_established\": \"key-dependent behavior is not_established \u2014 a wrong-key defect is never reported as absent\",\n      \"never\": \"this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding\"\n    }\n  ],\n  \"triage\": {\n    \"schema\": \"mumei.audit-triage/v1\",\n    \"refuted\": [\n      \"<workspace>/cpython-calendar-fixed/fixed.py\"\n    ],\n    \"verified\": [],\n    \"unverifiable\": {\n      \"skipped_rate_limited\": [],\n      \"timeout\": [],\n      \"encoding_gap\": [],\n      \"no_function_declarations\": [],\n      \"other\": []\n    },\n    \"counts\": {\n      \"refuted\": 1,\n      \"verified\": 0,\n      \"unverifiable\": 0,\n      \"unverifiable_by_cause\": {\n        \"skipped_rate_limited\": 0,\n        \"timeout\": 0,\n        \"encoding_gap\": 0,\n        \"no_function_declarations\": 0,\n        \"other\": 0\n      }\n    }\n  },\n  \"llm_usage\": null,\n  \"function_verification\": {\n    \"formatweekday\": \"refuted\"\n  },\n  \"spec_provenance\": {\n    \"formatweekday\": {\n      \"requires\": [\n        {\n          \"clause\": \"day >= -len_names\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        },\n        {\n          \"clause\": \"day < len_names\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ],\n      \"ensures\": [\n        {\n          \"clause\": \"true\",\n          \"source\": \"none\",\n          \"quote\": null,\n          \"line\": null\n        }\n      ]\n    }\n  },\n  \"spec_extraction_gaps\": [],\n  \"spec_extraction_transformations\": [],\n  \"finding_summary\": {\n    \"schema\": \"mumei.audit-finding-summary/v1\",\n    \"total\": 4,\n    \"actionable\": 3,\n    \"non_actionable\": 1,\n    \"by_bucket\": {\n      \"code_review\": 1,\n      \"informational\": 1,\n      \"spec_review\": 2\n    },\n    \"by_tier\": {\n      \"environment\": 0,\n      \"llm_hypothesis\": 0,\n      \"spec_quality\": 1,\n      \"spec_refinement_candidate\": 1,\n      \"unsupported_extraction\": 1,\n      \"verified_defect_evidence\": 1\n    },\n    \"not_established_files\": 0,\n    \"tier_policy\": {\n      \"schema\": \"mumei.audit-tier-policy/v1\",\n      \"default_fail_tiers\": [\n        \"verified_defect_evidence\"\n      ],\n      \"report_only_tiers\": [\n        \"llm_hypothesis\",\n        \"spec_quality\",\n        \"unsupported_extraction\",\n        \"environment\",\n        \"spec_refinement_candidate\"\n      ],\n      \"boundary\": \"an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict\"\n    }\n  },\n  \"spec_extraction_llm\": false,\n  \"extraction_status\": \"full\",\n  \"proof_certificate\": null,\n  \"lean_bridge\": null,\n  \"report\": \"Audit found issues: <workspace>/cpython-calendar-fixed/fixed.py\\nlanguage: python\\nspec_extracted: True\\nverification_status: refuted\\nspec_health_issues: []\\nverification_violations: ['Python function `formatweekday` can index `names[day]` without a bounds contract (Z3 counterexample: day=-1, len_names=0)']\\ncounterexample_values: [{'function_name': 'formatweekday', 'counterexample': {'day': -1, 'len_names': 0}}]\\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `TextCalendar.formatweekday`']\\nfinding_counts: code=1, confirmed=0, spec=1, model_limitations=0, errors=0\\nevidence_tiers: spec_quality=1 spec_refinement_candidate=1 unsupported_extraction=1 verified_defect_evidence=1\\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\\nmigration_hints:\\n  []\\nhealed_files: []\\nheal_errors: []\\ntrusted_atoms:\\n  []\\nnext_steps:\\n  - priority: high\\n    action: migrate-suggest \u3067 .mm \u30b9\u30b1\u30eb\u30c8\u30f3\u3092\u751f\u6210\\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\\n  - priority: high\\n    action: validate-spec-to-code \u3067\u5236\u7d04\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\\n  - priority: medium\\n    action: underspecified \u306a\u610f\u56f3\u3092\u660e\u6587\u5316\uff08\u63a8\u6e2c\u3067\u88dc\u5b8c\u3057\u306a\u3044\uff09: formatweekday.ensures\\n    command: mumei-agent validate-spec --input <spec> --format human\\n  - priority: info\\n    action: underspecified provenance-density separation\uff08docstring-backed subjects\u3092\u512a\u5148\u8868\u793a\u30fb\u6291\u5236\u306a\u3057\uff09: docstring 1\u4ef6 / source-mention-only 0\u4ef6 / unknown 0\u4ef6\\n    command: \",\n  \"errors\": [],\n  \"skipped_rate_limited\": false\n}\n",
+            "target_clauses": {
+              "ensures": [
+                {
+                  "clause": "true",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ],
+              "requires": [
+                {
+                  "clause": "day >= -len_names",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                },
+                {
+                  "clause": "day < len_names",
+                  "line": null,
+                  "quote": null,
+                  "source": "none"
+                }
+              ]
+            },
+            "verification_status": "refuted"
+          },
+          "extract_spec": {
+            "counts": {
+              "atoms": 1,
+              "ensures": 1,
+              "requires": 1
+            },
+            "exit_code": 0,
+            "forge_spec": {
+              "atoms": [
+                {
+                  "effects": [],
+                  "ensures": "true",
+                  "inputs": [
+                    {
+                      "name": "day",
+                      "type": "i64"
+                    },
+                    {
+                      "name": "width",
+                      "type": "i64"
+                    }
+                  ],
+                  "name": "formatweekday",
+                  "requires": "day >= -len_names && day < len_names",
+                  "return_type": "i64"
+                }
+              ],
+              "mode": "create",
+              "target_file": "audit/fixed.mm",
+              "task_id": "code-fixed"
+            },
+            "process_status": "exited",
+            "seconds": 0.772235,
+            "status": "extracted",
+            "stderr": "Warning: LLM extraction skipped because LLM_API_KEY/OPENAI_API_KEY is not set.\nCode language: python\n",
+            "stdout": "Extracted spec written to spec.json\n"
+          },
+          "input_sha256": "61d6c37d29de48c71879df8b00b6166dba1fa0aa556774db6367a6c0c840aa15",
+          "mumei_verify_automatic": {
+            "modules": [],
+            "seconds": null,
+            "status": "not_produced"
+          },
+          "mumei_verify_manual": {
+            "modules": [],
+            "seconds": null,
+            "status": "out_of_profile"
+          }
+        }
+      }
+    }
+  ],
+  "llm_arm": {
+    "reason": "No LLM credentials configured for deterministic Lane D run",
+    "status": "not_measured"
+  },
+  "metrics": {
+    "automatic_spec_generation": {
+      "audit_spec_extracted_variants": 12,
+      "audit_target_clause_counts": {
+        "ensures": 12,
+        "requires": 14
+      },
+      "audit_target_nonplaceholder_clause_counts": {
+        "ensures": 0,
+        "requires": 6
+      },
+      "extract_spec_extracted_variants": 12,
+      "extracted_clause_counts": {
+        "atoms": 12,
+        "ensures": 12,
+        "requires": 12
+      },
+      "extraction_failed_variants": 0,
+      "failure_reasons": {},
+      "out_of_profile_cases": 4,
+      "total_variants": 12
+    },
+    "human_editing_required": {
+      "cpython-calendar": {
+        "authored_clauses": null,
+        "auto_audit_target_clauses": {
+          "ensures": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ],
+          "requires": [
+            {
+              "clause": "day >= -len_names",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            },
+            {
+              "clause": "day < len_names",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ]
+        },
+        "notes": "Model the locale-dependent table, longest-name threshold, truncation and centering.",
+        "reused_automatic_clauses": null,
+        "status": "not_measured_out_of_profile"
+      },
+      "cpython-dedent": {
+        "authored_clauses": null,
+        "auto_audit_target_clauses": {
+          "ensures": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ],
+          "requires": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ]
+        },
+        "notes": "Define blank-line normalization and the exact common prefix of spaces and tabs as a loop invariant.",
+        "reused_automatic_clauses": null,
+        "status": "not_measured_out_of_profile"
+      },
+      "date-fns-days-to-weeks": {
+        "authored_clauses": {
+          "ensures": 1,
+          "invariant": 0,
+          "requires": 1
+        },
+        "auto_audit_target_clauses": {
+          "ensures": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ],
+          "requires": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ]
+        },
+        "notes": "Bound integral days and specify the toward-zero quotient, including negative nonmultiples.",
+        "reused_automatic_clauses": 0,
+        "status": "proven"
+      },
+      "go-binomial": {
+        "authored_clauses": null,
+        "auto_audit_target_clauses": {
+          "ensures": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ],
+          "requires": [
+            {
+              "clause": "z != nil",
+              "line": null,
+              "quote": "return z.SetInt64(0)",
+              "source": "inference"
+            }
+          ]
+        },
+        "notes": "Specify zero for negative k, receiver mutation, and an arbitrary-precision recurrence and loop invariant.",
+        "reused_automatic_clauses": null,
+        "status": "not_measured_out_of_profile"
+      },
+      "go-div32": {
+        "authored_clauses": {
+          "ensures": 1,
+          "invariant": 0,
+          "requires": 1
+        },
+        "auto_audit_target_clauses": {
+          "ensures": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ],
+          "requires": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ]
+        },
+        "notes": "Bound upper word and divisor to uint32; require a distinct overflow outcome when a nonzero divisor does not exceed the upper word.",
+        "reused_automatic_clauses": 0,
+        "status": "proven"
+      },
+      "go-slices-clone": {
+        "authored_clauses": null,
+        "auto_audit_target_clauses": {
+          "ensures": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ],
+          "requires": [
+            {
+              "clause": "true",
+              "line": null,
+              "quote": null,
+              "source": "none"
+            }
+          ]
+        },
+        "notes": "Specify nilness, element equality and that an empty result does not keep the source backing array alive.",
+        "reused_automatic_clauses": null,
+        "status": "not_measured_out_of_profile"
+      }
+    },
+    "real_bug_detection": {
+      "buggy_unscorable_cases": 0,
+      "detected": 0,
+      "fixed_cases_with_false_alarms": 0,
+      "fixed_false_alarm_findings": 0,
+      "fixed_unscorable_cases": 0,
+      "per_case": {
+        "cpython-calendar": {
+          "buggy_audit_status": "scored",
+          "detected": false,
+          "fixed_audit_status": "scored",
+          "fixed_false_alarms": 0,
+          "other_fixed_verified_code_findings": 1
+        },
+        "cpython-dedent": {
+          "buggy_audit_status": "scored",
+          "detected": false,
+          "fixed_audit_status": "scored",
+          "fixed_false_alarms": 0,
+          "other_fixed_verified_code_findings": 0
+        },
+        "date-fns-days-to-weeks": {
+          "buggy_audit_status": "scored",
+          "detected": false,
+          "fixed_audit_status": "scored",
+          "fixed_false_alarms": 0,
+          "other_fixed_verified_code_findings": 0
+        },
+        "go-binomial": {
+          "buggy_audit_status": "scored",
+          "detected": false,
+          "fixed_audit_status": "scored",
+          "fixed_false_alarms": 0,
+          "other_fixed_verified_code_findings": 0
+        },
+        "go-div32": {
+          "buggy_audit_status": "scored",
+          "detected": false,
+          "fixed_audit_status": "scored",
+          "fixed_false_alarms": 0,
+          "other_fixed_verified_code_findings": 0
+        },
+        "go-slices-clone": {
+          "buggy_audit_status": "scored",
+          "detected": false,
+          "fixed_audit_status": "scored",
+          "fixed_false_alarms": 0,
+          "other_fixed_verified_code_findings": 0
+        }
+      },
+      "total": 6
+    },
+    "verification_time_seconds": {
+      "by_stage": {
+        "audit": {
+          "attempted_variants": 12,
+          "seconds": 14.158598
+        },
+        "extract_spec": {
+          "attempted_variants": 12,
+          "seconds": 9.673329
+        },
+        "mumei_verify_automatic": {
+          "attempted_variants": 0,
+          "seconds": null
+        },
+        "mumei_verify_manual": {
+          "attempted_variants": 4,
+          "seconds": 0.199622
+        }
+      },
+      "total": 24.031549
+    }
+  },
+  "schema": "mumei-demo.lane-d-results/v1",
+  "toolchain": {
+    "corpus_manifest_sha256": "b5f4d9639022eb9dc3628ff5d653b644241ae2737bd9b9f7a17056183883578e",
+    "demo_head": "c1e56dfc30df40581c15b038ae62c1d3bd457d1c",
+    "mumei_agent_entrypoint_sha256": "c5a1a2be898037d147b09e3b777be9235d367dc5a79baa322f21f427be88ada5",
+    "mumei_agent_head": "c0d0e1970f6b51d2f408e8b672c6b5f877642216",
+    "mumei_binary_sha256": "536e6dd6b9b9f615e32919363457764eee517f447d285df5c20785de56f6cd62",
+    "mumei_head": "acec18cbc4c973d76cd4b0a03f28ef46ba329af8",
+    "python_version": "3.12.16",
+    "runner_sha256": "ca85991b9da5d09f917e04e3cb8987769fe5beb4e4ee0542efa5da68817dfd55",
+    "started_at_utc": "2026-12-26T06:12:50+00:00"
+  }
+}
