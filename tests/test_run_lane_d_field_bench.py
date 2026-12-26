@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -81,6 +82,24 @@ def test_direct_verification_requires_a_proven_atom(tmp_path, monkeypatch, repor
     assert result["modules"][0]["result"]["outcome"] == outcome
 
 
+@pytest.mark.parametrize(("message", "outcome"), [
+    ("Verification Error: unresolved name(s) in requires: __mumei_unexpected_token", "parse_error"),
+    ("Verification Error: Unknown function: unknown", "inconclusive"),
+])
+def test_automatic_verification_distinguishes_syntax_and_encoding_errors(tmp_path, monkeypatch, message, outcome):
+    module = tmp_path / "example.mm"
+    module.write_text("atom f() -> i64 body: 0;", encoding="utf-8")
+    monkeypatch.setattr(bench, "run_command", lambda *args: {
+        "exit_code": 1, "seconds": 0.01, "stdout": json.dumps({
+            "status": "failed", "outcome_class": "encoding_error", "diagnostics": [{"message": message}],
+        }),
+    })
+    result = bench.verify_modules(
+        [module], tmp_path, {}, tmp_path, Path("/mumei"), "not_produced", report_parse_errors=True,
+    )
+    assert result["modules"][0]["result"]["outcome"] == outcome
+
+
 def test_command_gets_only_deterministic_child_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("LD_LIBRARY_PATH", "/test/linux/lib")
     monkeypatch.setenv("DYLD_LIBRARY_PATH", "/test/macos/lib")
@@ -125,6 +144,7 @@ def test_sanitize_base_url_strips_userinfo_query_and_fragment():
         ["--llm-temperature", "0"],
         ["--llm-timeout", "120"],
         ["--preflight-dir", "/tmp/pf"],
+        ["--llm-generate"],
     ],
 )
 def test_llm_options_require_enable_flag(extra_args):
@@ -145,6 +165,8 @@ def test_llm_options_require_enable_flag(extra_args):
         ["--enable-llm-arm", "--llm-temperature", "-0.1"],
         ["--enable-llm-arm", "--llm-temperature", "nan"],
         ["--enable-llm-arm", "--llm-timeout", "0"],
+        ["--enable-llm-arm", "--mumei-repo", "/mumei"],
+        ["--enable-llm-arm", "--auto-mm-dir", "/artifacts"],
     ],
 )
 def test_llm_config_validation_rejects_invalid_values(extra_args):
@@ -352,6 +374,8 @@ def test_main_llm_arm_happy_path_and_secret_redaction(tmp_path, monkeypatch, cap
     assert data["metrics"]["real_bug_detection"]["detected"] == 1
     assert data["metrics"]["automatic_spec_generation"]["extract_spec_extracted_variants"] == 12
     assert "combined_score" not in data["metrics"]
+    assert "auto_mm" not in data["llm_arm"]
+    assert all("auto_mm" not in variant for case in data["cases"] for variant in case["variants"].values())
 
 
 def test_main_llm_arm_detects_403_silent_fallback(tmp_path, monkeypatch):
@@ -398,8 +422,9 @@ def test_main_llm_arm_detects_403_silent_fallback(tmp_path, monkeypatch):
         (0, {"status": 200, "ok": True, "compatibility_dropped": ["temperature"], "error": None}, "temperature 0"),
     ],
 )
+@pytest.mark.parametrize("generate", [False, True])
 def test_main_llm_arm_fails_closed_on_preflight_failure(
-    tmp_path, monkeypatch, preflight_code, preflight_meta, expected_reason
+    tmp_path, monkeypatch, preflight_code, preflight_meta, expected_reason, generate
 ):
     monkeypatch.setenv("LLM_API_KEY", "sk-or-v1-fake-pf-fail")
     mumei_bin = _fake_mumei_script(tmp_path)
@@ -411,12 +436,16 @@ def test_main_llm_arm_fails_closed_on_preflight_failure(
         "--mumei-agent-bin", str(agent_bin),
         "--output", str(out_path),
         "--enable-llm-arm",
+        *(["--llm-generate"] if generate else []),
     ])
     assert rc == 2
     data = json.loads(out_path.read_text(encoding="utf-8"))
     assert data["llm_arm"]["status"] == "preflight_failed"
     assert expected_reason in data["llm_arm"]["preflight"]["failure_reason"]
     assert data["cases"] == []
+    assert ("auto_mm" in data["llm_arm"]) is generate
+    if generate:
+        assert data["llm_arm"]["auto_mm"] == bench.summarize_auto_mm([], {})
 
 
 def test_main_deterministic_arm_ignores_env_llm_key_and_preserves_schema(tmp_path, monkeypatch):
@@ -439,6 +468,222 @@ def test_main_deterministic_arm_ignores_env_llm_key_and_preserves_schema(tmp_pat
     first_audit = data["cases"][0]["variants"]["buggy"]["audit"]
     assert "silent_fallback_detected" not in first_audit
     assert "llm_usage" not in first_audit
+    assert all("auto_mm" not in variant for case in data["cases"] for variant in case["variants"].values())
+
+
+@pytest.mark.parametrize(("source", "reason"), [
+    ("atom f(days: u64) -> i64 requires: true; body: days;", "parameter type mismatch"),
+    ("atom f(x: i64) -> i64 requires: true; body: x;", "parameter name mismatch"),
+    ("atom f() -> i64 requires: true; body: 0;", "parameter count mismatch"),
+    ("atom f(days: i64) -> u64 requires: true; body: 0;", "return type mismatch"),
+    ("atom f(days: i64) -> i64 body: days;", "generated atom has no requires or ensures"),
+    ("atom f days: i64 requires: true; body: 0;", "expected a plain atom header"),
+    ("atom f(days: i64) -> i64 requires: true body: 0;", "unterminated requires clause"),
+    (
+        "atom f(days: i64) -> i64 ensures: true; body: 0;"
+        "atom g(days: i64) -> i64 ensures: true; body: 0;",
+        "multiple generated atoms match the target signature",
+    ),
+], ids=["type", "name", "count", "return", "no-clauses", "header", "semicolon", "ambiguous"])
+def test_transplant_rejects_incompatible_atoms(source, reason):
+    target = (bench.ROOT / "lane_d/cases/date-fns-days-to-weeks/buggy.mm").read_text(encoding="utf-8")
+    assert bench.transplant_contracts(source, target) == {
+        "status": "not_transplantable", "reason": reason, "transplanted_source": None,
+    }
+
+
+def test_transplant_copies_only_clauses_from_unique_matching_atom():
+    source = (
+        "atom helper() -> i64 body: { let x = 1; x };\n"
+        "atom f(days: i64) -> i64\n"
+        "  ensures: (result >= 0\n    || days < 0); // comment with ;\n"
+        "  body: { let x = 1; x };\n"
+    )
+    target = (
+        "atom days_to_weeks(days: i64) -> i64\n"
+        "  requires: days >= -100;\n"
+        "  ensures: result == 0;\n"
+        "  effects: [];\n"
+        "  body: if days < 0 { 0 } else { days / 7 };\n"
+    )
+    result = bench.transplant_contracts(source, target)
+    assert result == {
+        "status": "transplanted", "reason": None,
+        "transplanted_source": target.replace("requires: days >= -100;", "").replace(
+            "ensures: result == 0;", "ensures: (result >= 0\n    || days < 0);"
+        ),
+    }
+
+
+def test_transplant_accepts_trailing_comma_and_unterminated_block_body():
+    source = (
+        "atom helper() -> i64 body: { 0 } // not a clause;\n"
+        "atom f( x: i64, ) -> i64\n"
+        "  ensures: result == x;\n"
+        "  body: { let y = x; y }\n"
+    )
+    result = bench.transplant_contracts(source, "atom projection(x: i64) -> i64 body: { x };")
+    assert result["status"] == "transplanted"
+    assert result["transplanted_source"] == "atom projection(x: i64) -> i64 ensures: result == x; body: { x };"
+
+
+@pytest.mark.parametrize("kind", ["populated", "file", "symlink"])
+def test_auto_mm_dir_rejects_existing_artifacts_and_symlinks(tmp_path, capsys, kind):
+    destination = tmp_path / "evidence"
+    if kind == "populated":
+        destination.mkdir()
+        (destination / "previous.mm").touch()
+    elif kind == "file":
+        destination.touch()
+    else:
+        destination.symlink_to(tmp_path / "missing", target_is_directory=True)
+    with pytest.raises(SystemExit) as error:
+        bench.main([
+            "--mumei-bin", "/m", "--mumei-agent-bin", "/a", "--output", "/o.json",
+            "--enable-llm-arm", "--llm-generate", "--auto-mm-dir", str(destination),
+        ])
+    assert error.value.code == 2
+    assert "--auto-mm-dir must be a new or empty directory" in capsys.readouterr().err
+
+
+def test_raw_artifacts_refuse_overwrite(tmp_path):
+    artifact = tmp_path / "evidence/generated/test.mm"
+    bench.write_source(artifact, "original")
+    with pytest.raises(FileExistsError):
+        bench.write_source(artifact, "replacement")
+    assert artifact.read_bytes() == b"original"
+
+
+def test_main_llm_generate_tracks_outputs_and_transplant_outcomes(tmp_path, monkeypatch):
+    sentinel = "sk-or-v1-FAKE-GENERATION-KEY"
+    monkeypatch.setenv("LLM_API_KEY", sentinel)
+    mumei_bin = _fake_mumei_script(tmp_path)
+    agent_bin = _fake_agent_script(tmp_path, mode="llm_ok")
+    monkeypatch.setattr(bench, "run_preflight", lambda *_: (True, {"ok": True}))
+    generated_sources = {
+        "date-fns-days-to-weeks-buggy": ("days: i64", "result == days", "proven"),
+        "date-fns-days-to-weeks-fixed": ("days: i64", "true", "inconclusive"),
+        "go-div32-buggy": ("x: i64, y: i64", "true", "refuted"),
+        "cpython-calendar-buggy": ("x: i64", "true", "parse_error"),
+    }
+
+    def fake_command(command, cwd, env, workspace, **kwargs):
+        def process(exit_code=0, report=None, stderr=""):
+            return {"exit_code": exit_code, "process_status": "exited", "seconds": 0.25,
+                    "stdout": json.dumps(report) if report else "", "stderr": stderr}
+
+        if command[1] == "audit":
+            assert env["LLM_API_KEY"] == sentinel
+            return process(report={"spec_extracted": True, "findings": [],
+                                   "llm_usage": dict(calls=1, prompt_tokens=10, completion_tokens=5, total_tokens=15)})
+        if command[1] == "extract-spec":
+            variant = cwd.name.rsplit("-", 1)[-1]
+            output = cwd / f"auto/{variant}.mm"
+            assert command[-5:] == [
+                "--generate", "--generate-output", f"auto/{variant}.mm", "--mumei-repo", str(tmp_path),
+            ]
+            assert output.parent.is_dir()
+            (cwd / "spec.json").write_text('{"atoms": [{"name": "g"}]}', encoding="utf-8")
+            case = generated_sources.get(cwd.name)
+            if case:
+                params, ensures, outcome = case
+                output.write_text(
+                    f"atom g({params}) -> i64\n  ensures: {ensures};\n  body: 1;\n// {outcome}: {sentinel}\n",
+                    encoding="utf-8",
+                )
+            elif cwd.name == "go-div32-fixed":
+                output.touch()
+            if cwd.name == "go-div32-buggy":
+                return process(1, stderr="internal verification failed")
+            return process()
+
+        assert command == [str(mumei_bin), "verify", "module.mm", "--json"]
+        assert env["LLM_API_KEY"] == ""
+        source = (cwd / "module.mm").read_text(encoding="utf-8")
+        if "// parse_error:" in source:
+            assert kwargs["redactions"] == (sentinel,)
+            return process(4, {"status": "input_error", "diagnostics": [
+                {"code": "input_error", "message": "Syntax error(s) in 'module.mm': unknown token"}
+            ]})
+        if "// inconclusive:" in source:
+            return process(0, {"status": "success", "verified": 0})
+        if "// refuted:" in source or ("from_buggy_onto_buggy" in str(cwd) and "result == days;" in source):
+            return process(1, {"status": "failed", "diagnostics": [
+                {"code": "failed", "message": "Verification Error: Postcondition failed"}
+            ]})
+        return process(0, {"status": "success", "verified": 1})
+
+    monkeypatch.setattr(bench, "run_command", fake_command)
+    report_path = tmp_path / "report.json"
+    sources_path = tmp_path / "artifacts"
+    assert bench.main([
+        "--mumei-bin", str(mumei_bin), "--mumei-agent-bin", str(agent_bin), "--output", str(report_path),
+        "--enable-llm-arm", "--llm-generate", "--mumei-repo", str(tmp_path), "--auto-mm-dir", str(sources_path),
+    ]) == 0
+    raw = report_path.read_text(encoding="utf-8")
+    assert sentinel not in raw
+    result = json.loads(raw)
+    assert result["schema"] == "mumei-demo.lane-d-results/v1"
+    assert result["llm_arm"]["llm_usage_summary"]["total_calls"] == 12
+    assert result["metrics"]["real_bug_detection"]["detected"] == 0
+    assert result["metrics"]["automatic_spec_generation"]["extract_spec_extracted_variants"] == 12
+    summary = result["llm_arm"]["auto_mm"]
+    assert summary["enabled"] is True
+    assert (summary["generated_variants"], summary["total_variants"], summary["generation_rate"]) == (4, 12, 4 / 12)
+    assert summary["verify_outcomes"] == {"proven": 1, "refuted": 1, "inconclusive": 1, "parse_error": 1, "other": 0}
+    assert summary["failure_reasons"] == {"no_mm_produced": 8, "internal verification failed": 1}
+    assert summary["extract_generate_seconds"] == 3.0
+    assert summary["verify_seconds"] == 1.0
+    assert summary["out_of_profile_cases"] == 4
+    discrimination = summary["discriminative_power"]
+    assert set(discrimination) == {"date-fns-days-to-weeks", "go-div32"}
+    assert discrimination["date-fns-days-to-weeks"]["buggy"]["discriminates"] is True
+    assert discrimination["date-fns-days-to-weeks"]["fixed"]["discriminates"] is False
+    assert discrimination["go-div32"]["fixed"]["reason"] == "no generated .mm"
+    mismatch = discrimination["go-div32"]["buggy"]
+    assert mismatch["status"] == "not_transplantable"
+    assert "parameter name mismatch" in mismatch["reason"]
+    assert mismatch["discriminates"] is None
+    go = next(case["variants"] for case in result["cases"] if case["case_id"] == "go-div32")
+    assert go["buggy"]["auto_mm"]["extract_exit_code"] == 1
+    generated_path = sources_path / "generated/go-div32/buggy.mm"
+    assert go["buggy"]["auto_mm"]["source_sha256"] == hashlib.sha256(generated_path.read_bytes()).hexdigest()
+    assert go["buggy"]["mumei_verify_automatic"]["modules"][0]["result"]["outcome"] == "refuted"
+    assert go["fixed"]["auto_mm"]["source"] is None
+    assert go["fixed"]["mumei_verify_automatic"]["modules"] == []
+    assert not (sources_path / "generated/go-div32/fixed.mm").exists()
+    assert not (sources_path / "transplanted/go-div32").exists()
+    transplanted_path = sources_path / "transplanted/date-fns-days-to-weeks/from_buggy_onto_fixed.mm"
+    verify_result = discrimination["date-fns-days-to-weeks"]["buggy"]["targets"]["fixed"]
+    assert transplanted_path.read_text(encoding="utf-8") == verify_result["source"]
+    assert "ensures: result == days;" in verify_result["source"]
+    assert len(list(sources_path.rglob("*.mm"))) == 8
+    assert all(sentinel not in path.read_text(encoding="utf-8") for path in sources_path.rglob("*.mm"))
+
+
+def test_auto_mm_summary_without_attempts():
+    summary = bench.summarize_auto_mm([], {})
+    assert summary["generated_variants"] == summary["total_variants"] == 0
+    assert summary["generation_rate"] is None
+    assert summary["verify_seconds"] is None
+    assert summary["extract_generate_seconds"] is None
+    assert summary["discriminative_power"] == {}
+
+
+def test_discrimination_does_not_transplant_a_parse_error(tmp_path):
+    corpus = bench.ROOT / "lane_d"
+    case = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))["cases"][0]
+    source = (corpus / case["human_contracts"]["buggy"]).read_text(encoding="utf-8")
+    result = bench.measure_discrimination([{
+        **case,
+        "variants": {variant: {"auto_mm": {"source": source, "verify_outcome": "parse_error"}}
+                     for variant in bench.VARIANTS},
+    }], corpus, tmp_path, Path("/must-not-run"), None)
+    assert result[case["case_id"]] == {
+        variant: {"status": "not_transplantable", "reason": "generated .mm has a parse error", "discriminates": None}
+        for variant in bench.VARIANTS
+    }
+    assert not list(tmp_path.iterdir())
 
 
 def test_sanitize_base_url_preserves_ipv6_brackets():
@@ -565,10 +810,3 @@ def test_run_preflight_forwards_temperature_and_fails_if_dropped(tmp_path, monke
     assert seen["temperature"] == 0.7
     assert ok is False
     assert "0.7" in summary["failure_reason"]
-
-
-
-
-
-
-

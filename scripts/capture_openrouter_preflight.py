@@ -165,7 +165,9 @@ def capture(
         return 2, meta
 
     secret_echoed = key.encode() in raw
-    meta["response_headers"] = _safe_headers(headers)
+    meta["response_headers"] = {
+        name: value for name, value in _safe_headers(headers).items() if key not in value
+    }
     request_id = meta["response_headers"].get("x-request-id")
     meta["llm_request_id"] = request_id if isinstance(request_id, str) else None
     if not secret_echoed:
