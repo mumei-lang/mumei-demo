@@ -1318,6 +1318,10 @@ def test_domain_recheck_writes_separate_unrestricted_and_restricted_results(tmp_
     assert output["rows"] == [{
         "case_id": "fixture-case",
         "origin": "buggy",
+        "projection_sha256": {
+            "buggy": hashlib.sha256((corpus / "cases/fixture-case/buggy.mm").read_bytes()).hexdigest(),
+            "fixed": hashlib.sha256((corpus / "cases/fixture-case/fixed.mm").read_bytes()).hexdigest(),
+        },
         "unrestricted": {
             "buggy": "proven", "fixed": "proven", "classification": "vacuous_or_weak",
         },

@@ -236,16 +236,24 @@ def run_recheck(evidence_dir: Path, mumei_bin: Path, output_dir: Path) -> dict:
         case_ids = [case["case_id"] for case in manifest.get("cases", [])]
         cases_by_id = {case["case_id"]: case for case in manifest.get("cases", [])}
         for case_id in case_ids:
+            if not any(key[0] == case_id and key[2] == "buggy" for key in transplants):
+                continue
+            projection_sources = {}
+            projection_sha256 = {}
+            for variant in VARIANTS:
+                target_path = CORPUS_DIR / cases_by_id[case_id]["human_contracts"][variant]
+                target = require_path(target_path, f"{variant} projection for {case_id}")
+                target_bytes = target.read_bytes()
+                projection_sha256[variant] = sha256_bytes(target_bytes)
+                projection_sources[variant] = target_bytes.decode("utf-8")
             for origin in ORIGINS:
                 if (case_id, origin, "buggy") not in transplants:
                     continue
                 restricted_sources = {}
                 targets = {}
                 for variant in VARIANTS:
-                    target_path = CORPUS_DIR / cases_by_id[case_id]["human_contracts"][variant]
-                    target_source = target_path.read_text(encoding="utf-8")
                     restricted = bench.restrict_to_projection_domain(
-                        transplants[(case_id, origin, variant)], target_source,
+                        transplants[(case_id, origin, variant)], projection_sources[variant],
                     )
                     if restricted["status"] != "transplanted":
                         raise RecheckError(
@@ -274,6 +282,7 @@ def run_recheck(evidence_dir: Path, mumei_bin: Path, output_dir: Path) -> dict:
                 row = {
                     "case_id": case_id,
                     "origin": origin,
+                    "projection_sha256": projection_sha256,
                     "unrestricted": {
                         "buggy": unrestricted_statuses["buggy"],
                         "fixed": unrestricted_statuses["fixed"],
