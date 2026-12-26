@@ -371,8 +371,27 @@ four cases outside the declared profile. The first deterministic run
 | Human editing | **2 preconditions, 2 postconditions, 0 invariants** authored across two scoped contracts; both buggy projections refuted and both fixed projections proven. Four out-of-profile cases had no edit count. |
 | Wall-clock time | **16.684019 s** audit; **8.604241 s** standalone extraction attempts; **0.390305 s** direct verification of human projections; **25.678565 s** total. |
 
-The LLM arm was not measured. See the [measurement report, raw artifact
-digest and reproduction command](analysis/2026-12-26-lane-d-practical-field.md).
+The deterministic run did not configure LLM credentials (`llm_arm: not_measured`).
+See the [deterministic measurement report, raw artifact digest and reproduction command](analysis/2026-12-26-lane-d-practical-field.md).
+
+### Lane D opt-in LLM arm (2026-12-26 UTC)
+
+A separate opt-in LLM arm (`--enable-llm-arm`, `openai/gpt-6-luna` via
+`https://openrouter.ai/api/v1`, temperature `0.0`, spec cache disabled,
+1-completion preflight HTTP `200`, **0** silent fallbacks across **12/12**
+audit variants) was measured on the same six pairs (Core
+[`10a8a3dd`](https://github.com/mumei-lang/mumei/commit/10a8a3dd007bde4dd12bbe4ae8f5e39cb0bf9fda);
+Agent [`99180ca5`](https://github.com/mumei-lang/mumei-agent/commit/99180ca5cce22d4d01e1e24bf43b42d85c3f6970)).
+Its metrics are kept separate from the deterministic arm with no combined score:
+
+| Metric | Observed result (opt-in LLM arm) |
+| --- | --- |
+| Real-bug detection | **0/6** pinned defects matched (0/2 in profile, 0/4 out of profile); **0/6** fixed variants had scoped false alarms; **0** silent fallbacks. |
+| Automatic specification | Audit extracted on **12/12** (11 non-placeholder preconditions, 25 non-placeholder postconditions at target functions, in model notation not directly verifiable by `mumei verify`). Standalone `extract-spec` extracted on **12/12** (12 atoms, 12 `requires`, 12 `ensures`; 0 failures). |
+| Human editing | Unchanged (**2** preconditions, **2** postconditions, **0** invariants across two in-profile projections; **0** automatic clauses reused; 2/2 buggy refuted, 2/2 fixed proven; 4/6 cases out of profile). |
+| Time, tokens, and cost | **225.479455 s** audit (24 LLM calls; **48,251** prompt + **25,299** completion = **73,550** total tokens); **215.104830 s** standalone `extract-spec` (CLI does not report tokens); **0.334540 s** direct verification of human projections; **440.918825 s** total. `cost_usd: null` (provider-rate dependent). |
+
+See the [LLM arm measurement report, raw artifact digests, and reproduction command](analysis/2026-12-26-lane-d-llm-arm.md).
 
 ## Roadmap snapshot
 

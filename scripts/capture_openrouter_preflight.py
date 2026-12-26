@@ -44,11 +44,11 @@ def _safe_headers(headers) -> dict[str, str]:
     return out
 
 
-def _request_body(model: str, openrouter: bool) -> dict:
+def _request_body(model: str, openrouter: bool, *, temperature: float = 0) -> dict:
     body = {
         "model": model,
         "messages": [{"role": "user", "content": 'Reply with JSON only: {"ok": true}.'}],
-        "temperature": 0,
+        "temperature": temperature,
         "seed": 0,
         "max_tokens": 32,
         "response_format": {"type": "json_object"},
@@ -90,6 +90,7 @@ def capture(
     base_url: str,
     model: str,
     timeout: int,
+    temperature: float = 0,
     environ: Mapping[str, str] | None = None,
     opener: Callable | None = None,
 ) -> tuple[int, dict]:
@@ -129,7 +130,7 @@ def capture(
         _write_bytes_once(metadata_path, (json.dumps(meta, indent=2, sort_keys=True) + "\n").encode())
         return 2, meta
 
-    body = _request_body(model, openrouter)
+    body = _request_body(model, openrouter, temperature=temperature)
     raw = b""
     headers = {}
     compat_dropped: list[str] = []
