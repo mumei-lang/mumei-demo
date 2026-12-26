@@ -259,6 +259,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_three_layer_spec_sqrt.py` | 4 | Run the bounded integer-square-root three-layer scenario slice without promoting finite execution to deductive evidence. |
 | `scripts/run_io_behavioral_refinement.py` | 3 | Check a finite observable refinement of an in-memory serial line reader. |
 | `scripts/run_runtime_scheduler_mutation.py` | 2 | Run and display deterministic runtime scheduler & mutation test results (#2071). Compiles `runtime/mumei_runtime.c` with `-DMUMEI_RUNTIME_TEST_HOOKS` against `tests/fixtures/runtime_scheduler_harness.c` from the sibling `mumei` repo, executes representative baseline schedules and predefined fault fixtures in isolated subprocesses under a finite wall-clock protection budget, and writes a `mumei.runtime-scheduler-report/v1` JSON report. |
+| `scripts/run_world_effect_traces.py` | 2 | Capture actual line-read executions and check them against Mumei world profiles. |
 | `scripts/run_verified_kernel_benchmarks.py` | 8 | Produce or independently recheck the bounded i64 kernel benchmark series. |
 | `scripts/run_external_verifier_controls.py` | 6 | Run mumei-agent's composite consumer gate over a valid chain and broken ones. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
@@ -1692,6 +1693,15 @@ Run and display deterministic runtime scheduler & mutation test results (#2071).
 |---|---|---|---|---|
 | `--mumei-repo` | `<MUMEI_REPO>` | no | — | Path to the sibling mumei repository (defaults to MUMEI_REPO or ../mumei). |
 | `--output` | `<OUTPUT>` | no | — | Optional path to write the JSON report. |
+
+### `scripts/run_world_effect_traces.py`
+
+Capture actual line-read executions and check them against Mumei world profiles.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | Mumei executable (defaults to MUMEI_BIN or the sibling debug binary) |
+| `--output-dir` | `<OUTPUT_DIR>` | no | — | Required directory for traces, the kill log, and the check report |
 
 ### `scripts/run_verified_kernel_benchmarks.py`
 

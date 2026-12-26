@@ -1,0 +1,20 @@
+{
+  "schema_version": "mumei.environment-premise-ledger/v1",
+  "premises": [
+    {
+      "id": "io.trace-capture-fidelity",
+      "statement": "The reader captures each observable request and response in order, and the worker's flushed log records the full observed prefix up to the SIGKILL boundary.",
+      "breaker": "The instrumentation, worker synchronization, or trace projection maintainer.",
+      "status": "assumed",
+      "invalidation_impact": "The checker diagnoses only the supplied bytes; its results no longer characterize the executed reader.",
+      "scope": "The three instrumented serial line-reader runs, including the blocked r2 kill boundary.",
+      "dependent_evidence_refs": [
+        "world_ideal_trace.json",
+        "world_error_trace.json",
+        "world_kill_trace.json",
+        "kill-events.jsonl",
+        "world_effect_trace_checks.json"
+      ]
+    }
+  ]
+}

@@ -25,14 +25,16 @@ def ledger(tmp_path):
     return path
 
 
-def test_one_scenario_opts_in_and_resolves_distinct_statuses():
+def test_opted_in_scenarios_validate_and_pilot_resolves_distinct_statuses():
     opted_in = [
         path for path in contracts.SCENARIO_FILES
         if "environment_premise_ids" in json.loads(path.read_text(encoding="utf-8"))
     ]
-    assert opted_in == [PILOT / "scenario.json"]
-    assert contracts._check_file(opted_in[0]) == []
-    scenario = json.loads(opted_in[0].read_text(encoding="utf-8"))
+    pilot = PILOT / "scenario.json"
+    assert pilot in opted_in
+    for path in opted_in:
+        assert contracts._check_file(path) == []
+    scenario = json.loads(pilot.read_text(encoding="utf-8"))
     rows = resolve_environment_premises(scenario, PILOT)
     assert [row["id"] for row in rows] == scenario["environment_premise_ids"]
     assert [row["status"] for row in rows] == ["assumed", "tested"]
