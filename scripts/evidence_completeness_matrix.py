@@ -486,6 +486,20 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+    if args.dual_checker_report is not None:
+        for output in (args.json_out, args.markdown_out):
+            if output is None:
+                continue
+            if output == args.dual_checker_report:
+                parser.error("matrix output may not overwrite the dual-checker report")
+            try:
+                same_file = args.dual_checker_report.samefile(output)
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            except OSError:
+                parser.error("cannot establish that matrix output is separate from the dual-checker report")
+            if same_file:
+                parser.error("matrix output may not overwrite the dual-checker report")
     dependencies = (args.native_bundle, args.source, args.expected_build_id)
     reports = (args.llvm_evidence, args.machine_evidence, args.acceptance_evidence)
     coverage = None

@@ -242,6 +242,25 @@ def test_release_bounded_read(monkeypatch):
     assert release_mod.read_dual_checker_release(path) == "unavailable"
 
 
+@pytest.mark.parametrize("output_flag", ["--json-out", "--markdown-out"])
+def test_cli_refuses_to_overwrite_release_report_via_alias(tmp_path, output_flag):
+    import subprocess
+
+    path = tmp_path / "claimbook.json"
+    body = _claimbook().read_bytes()
+    path.write_bytes(body)
+    output = tmp_path / "alias.json"
+    output.hardlink_to(path)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evidence_completeness_matrix.py"),
+         "--dual-checker-report", str(path), output_flag, str(output)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 2
+    assert "may not overwrite the dual-checker report" in result.stderr
+    assert path.read_bytes() == body
+
+
 @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="requires Unix named pipes")
 def test_release_fifo_is_unavailable_without_blocking(tmp_path):
     import subprocess
