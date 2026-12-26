@@ -391,7 +391,8 @@ def build_matrix(
 
 
 _MARKDOWN_ENTITIES = str.maketrans({
-    char: f"&#{ord(char)};" for char in "&<>|\\`*_[]~\r\n"
+    **{char: f"&#{ord(char)};" for char in "&<>|\\`*_[]~\r\n"},
+    **{chr(code): f"&#92;u{code:04x}" for code in (*range(32), *range(127, 160)) if code not in (10, 13)},
 })
 
 

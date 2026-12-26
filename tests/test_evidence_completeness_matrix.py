@@ -280,15 +280,16 @@ def test_release_disagreement_is_not_recomputed_and_markdown_escapes_text(tmp_pa
     book = json.loads(_claimbook().read_text(encoding="utf-8"))
     report = book["dual_checker_release"]
     report["atoms"][0].update(
-        atom="a|b\n<script>", comparison="disagreement", reason="opposite_decisions",
+        atom="a|b\n<script>\x1bx", comparison="disagreement", reason="opposite_decisions",
     )
     path = tmp_path / "claimbook.json"
     path.write_text(json.dumps(book), encoding="utf-8")
     matrix = matrix_mod.build_matrix(dual_checker_report=path)
     assert matrix["dual_checker_release"] == report
     markdown = matrix_mod.render_markdown(matrix)
-    assert "| a&#124;b&#10;&#60;script&#62; | disagreement | opposite&#95;decisions |" in markdown
+    assert "| a&#124;b&#10;&#60;script&#62;&#92;u001bx | disagreement | opposite&#95;decisions |" in markdown
     assert "<script>" not in markdown
+    assert "\x1b" not in markdown
 
 
 def test_spec_validation_current_discovered_for_single_artifact_lanes():
