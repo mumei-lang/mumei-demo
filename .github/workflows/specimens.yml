@@ -49,6 +49,11 @@ on:
       - "lane_d/**"
       - "scripts/run_lane_d_field_bench.py"
       - "tests/test_run_lane_d_field_bench.py"
+      - "scenarios/reference_flow/**"
+      - "docs/analysis/2026-12-26-reference-flow.md"
+      - "docs/analysis/evidence/reference-flow-997/**"
+      - "scripts/run_reference_flow.py"
+      - "tests/test_run_reference_flow.py"
       - "scripts/mumei_verify.py"
       - "tests/test_run_contract_bench.py"
       - "scripts/recheck_lean_dual_checks.py"
@@ -132,6 +137,8 @@ jobs:
         run: python3 -m pytest tests/test_reference.py -q
       - name: Run practical-program benchmark tests
         run: python3 -m pytest tests/test_run_lane_d_field_bench.py -q
+      - name: Check reference-flow evidence and consumer rejection
+        run: python3 -m pytest tests/test_run_reference_flow.py -q
       - name: Run native-replay tests
         run: python3 -m pytest tests/test_run_native_replay.py tests/test_exact_step_replay_projection.py -q
       - name: Check native-replay results (offline)

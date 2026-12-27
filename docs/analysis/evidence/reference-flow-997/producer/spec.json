@@ -1,0 +1,24 @@
+{
+  "task_id": "code-debit",
+  "target_file": "audit/debit.mm",
+  "mode": "create",
+  "atoms": [
+    {
+      "name": "mayDebit",
+      "inputs": [
+        {
+          "name": "balance",
+          "type": "i64"
+        },
+        {
+          "name": "amount",
+          "type": "i64"
+        }
+      ],
+      "return_type": "bool",
+      "requires": "true",
+      "ensures": "true",
+      "effects": []
+    }
+  ]
+}
