@@ -1,0 +1,11 @@
+{
+  "input": "atom inclusive_window(value: i64, lo: i64, hi: i64) -> bool\n  requires: lo <= hi;\n  ensures: true;\n  body: value >= lo && value <= hi;\n",
+  "options": [],
+  "process": {
+    "process_status": "exited",
+    "exit_code": 0,
+    "seconds": 0.148807,
+    "stdout": "{\n  \"atom\": \"inclusive_window\",\n  \"context_reachability\": \"reachable\",\n  \"diagnostics\": [],\n  \"ensures_outcomes\": [],\n  \"exit_code\": 0,\n  \"inferred_invariants\": [],\n  \"input_a\": \"N/A\",\n  \"input_b\": \"N/A\",\n  \"outcome_class\": \"passed\",\n  \"raw_reason\": \"Verified safe.\",\n  \"reason\": \"Verified safe.\",\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"weak_control.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"success\",\n  \"structured_feedback\": {\n    \"error_type\": null,\n    \"feedback_instruction\": \"Verification passed; no fix is required.\",\n    \"location\": {\n      \"file\": \"weak_control.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"passed\",\n    \"raw_reason\": \"Verified safe.\",\n    \"reconstruction_loss\": null,\n    \"status\": \"verification_passed\"\n  },\n  \"suggestion\": \"Verification passed; no fix is required.\",\n  \"timeout_ms\": 10000,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n",
+    "stderr": ""
+  }
+}

@@ -82,7 +82,7 @@ def generation(spec: dict) -> str:
     return module(atom["ensures"])
 
 
-def verdict(result: dict, *, weak_control: bool = False) -> str:
+def verdict(result: dict, *, weak_control: bool = False, atom: str = ATOM) -> str:
     if result["process_status"] == "timeout":
         return "unknown"
     raw = document(result["stdout"])
@@ -97,14 +97,14 @@ def verdict(result: dict, *, weak_control: bool = False) -> str:
     if code != 0:
         if outcome in ("unsupported", "unsupported_fragment") or any(
             str(d.get("message", "")).startswith(
-                f"Verification Error: atom '{ATOM}' declares an unknown semantics mode "
+                f"Verification Error: atom '{atom}' declares an unknown semantics mode "
             )
             for d in diagnostics
         ):
             return "unsupported"
         if outcome in ("unknown", "timeout", "resource_limit") and status in ("failed", "inconclusive"):
             return "unknown"
-    if raw.get("atom") != ATOM or raw.get("context_reachability") != "reachable":
+    if raw.get("atom") != atom or raw.get("context_reachability") != "reachable":
         return "unchecked"
     clauses = raw.get("ensures_outcomes")
     if code == 0 and status == "success" and outcome == "passed" and not diagnostics:
@@ -122,7 +122,7 @@ def verdict(result: dict, *, weak_control: bool = False) -> str:
     return "unchecked"
 
 
-def certificate_id(raw: bytes) -> dict:
+def certificate_id(raw: bytes, *, name: str = ATOM) -> dict:
     cert = document(raw)
     entries = cert.get("atoms")
     certificate_hash = cert.get("certificate_hash")
@@ -137,12 +137,12 @@ def certificate_id(raw: bytes) -> dict:
         raise FlowError("missing or incomplete reviewed proof certificate")
     atom = entries[0]
     if (atom.get("name"), atom.get("status"), atom.get("z3_check_result"), atom.get("encoding")) != (
-        ATOM, "verified", "unsat", "int",
+        name, "verified", "unsat", "int",
     ):
         raise FlowError("reviewed certificate must record a Z3 discharge in the integer profile")
     return {
         "certificate_hash": certificate_hash, "sha256": digest(raw),
-        "atom": ATOM, "integer_encoding": atom["encoding"], "z3_version": cert.get("z3_version"),
+        "atom": name, "integer_encoding": atom["encoding"], "z3_version": cert.get("z3_version"),
     }
 
 

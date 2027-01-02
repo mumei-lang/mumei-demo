@@ -28,6 +28,7 @@ CLI_SCRIPTS = (
     ("scripts/run_contract_bench.py", "run_contract_bench"),
     ("scripts/run_lane_d_field_bench.py", "run_lane_d_field_bench"),
     ("scripts/run_reference_flow.py", "run_reference_flow"),
+    ("scripts/run_field_effectiveness_rust.py", "run_field_effectiveness_rust"),
     ("scripts/recheck_lane_d_domain_restricted.py", "recheck_lane_d_domain_restricted"),
     ("scripts/contract_bench_preregistration.py", "contract_bench_preregistration"),
     ("scripts/recheck_lean_dual_checks.py", "recheck_lean_dual_checks"),

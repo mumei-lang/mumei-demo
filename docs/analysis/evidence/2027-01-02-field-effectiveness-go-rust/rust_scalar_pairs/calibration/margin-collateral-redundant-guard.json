@@ -1,0 +1,16 @@
+{
+  "input": "atom margin_collateral(collateral: i64, exposure: i64) -> bool\n  requires: exposure <= 4611686018427387903;\n  ensures: result == (collateral > 0 && exposure > 0 && collateral >= exposure * 2);\n  body: collateral > 0 && exposure > 0 && collateral >= exposure * 2;\n",
+  "options": [
+    "--proof-cert",
+    "--output",
+    "certificate.json",
+    "--enable-vacuity-check"
+  ],
+  "process": {
+    "process_status": "exited",
+    "exit_code": 1,
+    "seconds": 0.261564,
+    "stdout": "{\n  \"diagnostics\": [\n    {\n      \"atom\": \"margin_collateral\",\n      \"code\": \"failed\",\n      \"message\": \"Verification Error: Specification is vacuous: surviving mutants [constant:0->1@3]; tested 10, killed 9, unanalyzable 0.\",\n      \"severity\": \"error\",\n      \"tags\": [\n        \"failed\",\n        \"z3_sat\"\n      ]\n    }\n  ],\n  \"escalation_candidates\": 0,\n  \"exit_code\": 1,\n  \"failed\": 1,\n  \"inferred_invariants\": {},\n  \"infra_errors\": 0,\n  \"outcome_class\": \"vacuous\",\n  \"raw_reason\": \"Verification Error: Specification is vacuous: surviving mutants [constant:0->1@3]; tested 10, killed 9, unanalyzable 0.\",\n  \"skipped\": 0,\n  \"skipped_clauses\": 0,\n  \"status\": \"failed\",\n  \"structured_feedback\": [\n    {\n      \"error_type\": null,\n      \"failure_triage\": {\n        \"category\": \"vacuous_spec\",\n        \"guidance\": [\n          \"Check whether the obligation is reachable and whether it constrains the result.\"\n        ],\n        \"outcome_class\": \"vacuous\",\n        \"repair_candidates\": [],\n        \"requires_human_review\": false,\n        \"weakening_warning\": false\n      },\n      \"feedback_instruction\": \"Verification failed. Review the verifier report and repair the atom.\",\n      \"location\": {\n        \"file\": \"reviewed.mm\",\n        \"line\": 1\n      },\n      \"outcome_class\": \"vacuous\",\n      \"raw_reason\": \"Verification Error: Specification is vacuous: surviving mutants [constant:0->1@3]; tested 10, killed 9, unanalyzable 0.\",\n      \"reconstruction_loss\": null,\n      \"status\": \"verification_failed\"\n    }\n  ],\n  \"unverifiable\": 0,\n  \"verified\": 0,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "input": "atom inclusive_window(value: i64, lo: i64, hi: i64) -> bool\n  requires: lo <= hi;\n  ensures: result == (value >= lo && value <= hi);\n  body: value >= lo && value <= hi;\n",
+  "options": [
+    "--verifier-resource-limit",
+    "1"
+  ],
+  "process": {
+    "process_status": "exited",
+    "exit_code": 3,
+    "seconds": 0.068766,
+    "stdout": "{\n  \"atom\": \"inclusive_window\",\n  \"diagnostics\": [\n    {\n      \"atom\": \"inclusive_window\",\n      \"code\": \"failed\",\n      \"failure_type\": \"resource_limit\",\n      \"message\": \"Verification Error: Z3 resource limit exceeded (rlimit 1)\",\n      \"severity\": \"error\",\n      \"tags\": [\n        \"failed\",\n        \"z3_resource_limit\"\n      ]\n    }\n  ],\n  \"exit_code\": 3,\n  \"failure_type\": \"resource_limit\",\n  \"inferred_invariants\": [],\n  \"input_a\": \"N/A\",\n  \"input_b\": \"N/A\",\n  \"outcome_class\": \"resource_limit\",\n  \"raw_reason\": \"Z3 resource limit exceeded (rlimit 1)\",\n  \"reason\": \"Verification Error: Z3 resource limit exceeded (rlimit 1)\",\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"resource_limited.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"inconclusive\",\n  \"structured_feedback\": {\n    \"error_type\": \"resource_limit\",\n    \"failure_triage\": {\n      \"category\": \"solver_inconclusive\",\n      \"guidance\": [\n        \"Reduce obligation complexity or retry with a larger solver resource budget.\"\n      ],\n      \"outcome_class\": \"resource_limit\",\n      \"repair_candidates\": [],\n      \"requires_human_review\": false,\n      \"weakening_warning\": false\n    },\n    \"feedback_instruction\": \"Review the verification failure and adjust the code or contracts accordingly (検証失敗を確認し、コードまたは契約を適宜修正してください)\",\n    \"location\": {\n      \"file\": \"resource_limited.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"resource_limit\",\n    \"raw_reason\": \"Z3 resource limit exceeded (rlimit 1)\",\n    \"reconstruction_loss\": null,\n    \"status\": \"verification_failed\"\n  },\n  \"suggestion\": \"Review the verification failure and adjust the code or contracts accordingly (検証失敗を確認し、コードまたは契約を適宜修正してください)\",\n  \"timeout_ms\": 10000,\n  \"verifier_resource\": {\n    \"checks\": {\n      \"inclusive_window\": {\n        \"exhausted\": true,\n        \"limit\": 1,\n        \"unknown_retry_fired\": true\n      }\n    },\n    \"exhausted\": true,\n    \"limit\": 1,\n    \"unknown_retry_fired\": true\n  },\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n",
+    "stderr": ""
+  }
+}

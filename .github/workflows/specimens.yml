@@ -54,6 +54,10 @@ on:
       - "docs/analysis/evidence/reference-flow-997/**"
       - "scripts/run_reference_flow.py"
       - "tests/test_run_reference_flow.py"
+      - "scripts/run_field_effectiveness_rust.py"
+      - "tests/test_field_effectiveness_rust.py"
+      - "docs/analysis/2027-01-02-field-effectiveness-go-rust.md"
+      - "docs/analysis/evidence/2027-01-02-field-effectiveness-go-rust/**"
       - "scripts/mumei_verify.py"
       - "tests/test_run_contract_bench.py"
       - "scripts/recheck_lean_dual_checks.py"
@@ -138,7 +142,7 @@ jobs:
       - name: Run practical-program benchmark tests
         run: python3 -m pytest tests/test_run_lane_d_field_bench.py -q
       - name: Check reference-flow evidence and consumer rejection
-        run: python3 -m pytest tests/test_run_reference_flow.py -q
+        run: python3 -m pytest tests/test_run_reference_flow.py tests/test_field_effectiveness_rust.py -q
       - name: Run native-replay tests
         run: python3 -m pytest tests/test_run_native_replay.py tests/test_exact_step_replay_projection.py -q
       - name: Check native-replay results (offline)
