@@ -47,9 +47,17 @@ def digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def evidence_bytes(path: Path) -> bytes:
+def canonical_entry(path: Path) -> Path:
+    path = path.absolute()
     try:
-        return closed_read_bytes(path)
+        return path.parent.resolve(strict=True) / path.name
+    except RuntimeError as error:
+        raise FlowError("evidence root parent cannot be resolved") from error
+
+
+def evidence_bytes(root: Path, name: str) -> bytes:
+    try:
+        return closed_read_bytes(canonical_entry(root) / name)
     except UntrustedSourceRefused as error:
         raise FlowError("evidence inputs must be regular files without symlinks") from error
 
@@ -156,6 +164,7 @@ def certificate_id(raw: bytes, *, name: str = ATOM) -> dict:
 
 
 def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False) -> dict:
+    output = canonical_entry(output)
     output.mkdir()
     for name in ("debit.go", "intent.md"):
         shutil.copyfile(SCENARIO / name, output / name)
@@ -164,7 +173,7 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
                      "--code-language", "go", "--output", "spec.json")
     if extraction["exit_code"] != 0 or not (output / "spec.json").is_file():
         raise FlowError("deterministic extraction failed")
-    generated = generation(document(evidence_bytes(output / "spec.json")))
+    generated = generation(document(evidence_bytes(output, "spec.json")))
     ensures = (SCENARIO / "reviewed.ensures").read_text(encoding="utf-8").strip()
     reviewed = module(ensures)
     (output / "generated.mm").write_text(generated, encoding="utf-8")
@@ -194,7 +203,7 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
             attempts[name] = {"input": source, "options": list(flags),
                               "verifier": verdict(process, weak_control=name == "weak_control"),
                               "process": process}
-        cert_bytes = evidence_bytes(work / "certificate.json")
+        cert_bytes = evidence_bytes(work, "certificate.json")
         with (output / "certificate.json").open("xb") as stream:
             stream.write(cert_bytes)
     attempts["weak_control"]["state"] = (
@@ -223,7 +232,7 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
         },
     }
     write_json(output / "producer.json", report)
-    manifest = "".join(f"{digest(evidence_bytes(output / name))}  {name}\n" for name in FILES)
+    manifest = "".join(f"{digest(evidence_bytes(output, name))}  {name}\n" for name in FILES)
     (output / "SHA256SUMS").write_text(manifest, encoding="utf-8")
     if {name: row["state"] for name, row in attempts.items()} != EXPECTED:
         raise FlowError("one or more verifier controls produced an unexpected state; inspect producer.json")
@@ -231,10 +240,10 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
 
 
 def consume(core: Path, bundle: Path, manifest_sha256: str, output: Path) -> dict:
-    manifest = evidence_bytes(bundle / "SHA256SUMS")
+    manifest = evidence_bytes(bundle, "SHA256SUMS")
     if digest(manifest) != manifest_sha256:
         raise FlowError("manifest digest does not match consumer pin")
-    artifacts = {name: evidence_bytes(bundle / name) for name in FILES}
+    artifacts = {name: evidence_bytes(bundle, name) for name in FILES}
     actual = "".join(f"{digest(data)}  {name}\n" for name, data in artifacts.items())
     if actual.encode() != manifest:
         raise FlowError("artifact digest does not match manifest")

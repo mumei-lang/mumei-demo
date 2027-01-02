@@ -9,9 +9,13 @@ import tempfile
 from pathlib import Path
 
 if __package__:
-    from .run_reference_flow import EXPECTED, FlowError, certificate_id, digest, evidence_bytes, run, verdict, write_json
+    from .run_reference_flow import (
+        EXPECTED, FlowError, canonical_entry, certificate_id, digest, evidence_bytes, run, verdict, write_json,
+    )
 else:
-    from run_reference_flow import EXPECTED, FlowError, certificate_id, digest, evidence_bytes, run, verdict, write_json
+    from run_reference_flow import (
+        EXPECTED, FlowError, canonical_entry, certificate_id, digest, evidence_bytes, run, verdict, write_json,
+    )
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]
@@ -45,6 +49,7 @@ def inputs(path: Path) -> dict[str, str]:
 
 def measure(core: Path, output: Path) -> dict:
     frozen = {pair: inputs(FIXTURES / pair) for pair in PAIRS}
+    output = canonical_entry(output)
     output.mkdir()
     cases = {}
     for pair, variants in frozen.items():
@@ -62,7 +67,7 @@ def measure(core: Path, output: Path) -> dict:
                 verifier = verdict(process, atom=pair, weak_control=control == "weak_control")
                 proof_path = work / "certificate.json"
                 if control == "reviewed" and (proof_path.exists() or proof_path.is_symlink()):
-                    proof_bytes = evidence_bytes(proof_path)
+                    proof_bytes = evidence_bytes(work, proof_path.name)
                     with (case_dir / proof_path.name).open("xb") as stream:
                         stream.write(proof_bytes)
             state = {

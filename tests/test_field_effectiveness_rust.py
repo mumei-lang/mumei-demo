@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -45,12 +46,21 @@ def test_recorded_artifact_pins_and_go_consumer():
     assert consumer["source_correspondence"] == "unchecked"
 
 
-def test_measure_regenerates_inputs_and_reclassifies_verifier_evidence(tmp_path, monkeypatch):
+@pytest.mark.parametrize("linked_tmpdir", [False, True])
+def test_measure_regenerates_inputs_and_reclassifies_verifier_evidence(tmp_path, monkeypatch, linked_tmpdir):
     expected = load(RECORDED / "rust_pairs_results.json")
     workspaces = set()
+    temp_parent = tmp_path / "temp"
+    temp_parent.mkdir()
+    if linked_tmpdir:
+        alias = tmp_path / "alias"
+        alias.symlink_to(temp_parent, target_is_directory=True)
+        temp_parent = alias
+    monkeypatch.setattr(tempfile, "tempdir", str(temp_parent))
 
     def run(binary, work, core, *args):
         assert binary == core == CORE
+        assert work.parent == temp_parent
         assert args[0] == "verify" and args[2] == "--json"
         assert work not in workspaces
         workspaces.add(work)

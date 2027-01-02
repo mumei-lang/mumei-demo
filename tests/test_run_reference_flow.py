@@ -45,7 +45,8 @@ def test_recorded_run_and_analysis_pins():
     ]
 
 
-def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monkeypatch):
+@pytest.mark.parametrize("linked_parent", [False, True])
+def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monkeypatch, linked_parent):
     bundle = RECORDED / "producer"
     recorded = saved(bundle / "producer.json")
 
@@ -67,10 +68,30 @@ def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monke
 
     monkeypatch.setattr(flow, "run", run)
     output = tmp_path / "producer"
+    if linked_parent:
+        alias = tmp_path / "alias"
+        alias.symlink_to(tmp_path, target_is_directory=True)
+        assert flow.main(["produce", "--mumei-bin", str(CORE), "--agent-bin", str(AGENT),
+                          "--output", str(alias / "producer")]) == 0
+        assert saved(output / "producer.json") == recorded
+        assert (output / "SHA256SUMS").read_bytes() == (bundle / "SHA256SUMS").read_bytes()
+        return
     actual = flow.produce(CORE, AGENT, output)
     assert actual == recorded
     assert (output / "review.diff").read_bytes() == (bundle / "review.diff").read_bytes()
     assert (output / "SHA256SUMS").read_bytes() == (bundle / "SHA256SUMS").read_bytes()
+
+
+def test_producer_rejects_link_at_output_target_before_writing(tmp_path, monkeypatch, capsys):
+    target = tmp_path / "target"
+    target.mkdir()
+    output = tmp_path / "producer"
+    output.symlink_to(target, target_is_directory=True)
+    monkeypatch.setattr(flow, "run", lambda *_: pytest.fail("existing output must not start a run"))
+    assert flow.main(["produce", "--mumei-bin", str(CORE), "--agent-bin", str(AGENT),
+                      "--output", str(output)]) == 1
+    assert "FileExistsError" in capsys.readouterr().err
+    assert not list(target.iterdir())
 
 
 def test_producer_uses_selected_agent_python_without_resolving_venv_symlink(tmp_path, monkeypatch):
