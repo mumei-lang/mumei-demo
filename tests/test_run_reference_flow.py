@@ -137,6 +137,28 @@ def test_tampered_bundle_cannot_dispatch_consumer(tmp_path, monkeypatch):
     assert not out.exists()
 
 
+@pytest.mark.parametrize("name", ["SHA256SUMS", "reviewed.mm"])
+def test_consumer_rejects_symlink_even_when_bytes_match(tmp_path, monkeypatch, capsys, name):
+    bundle = tmp_path / "producer"
+    shutil.copytree(RECORDED / "producer", bundle)
+    manifest = pin(bundle / "SHA256SUMS")
+    outside = tmp_path / "outside"
+    (bundle / name).rename(outside)
+    (bundle / name).symlink_to(outside)
+    monkeypatch.setattr(flow, "run", lambda *_: pytest.fail("linked evidence must not be rechecked"))
+    output = tmp_path / "consumer.json"
+    assert flow.main(["consume", "--mumei-bin", str(CORE), "--bundle", str(bundle),
+                      "--manifest-sha256", manifest, "--output", str(output)]) == 1
+    assert "regular files without symlinks" in capsys.readouterr().err
+    assert not output.exists()
+
+
+def test_weak_control_rejects_a_proved_nontrivial_clause():
+    replay = saved(RECORDED / "consumer.json")["fresh_z3_replay"]["process"]
+    assert flow.verdict(replay) == "proven"
+    assert flow.verdict(replay, weak_control=True) == "unchecked"
+
+
 def test_empty_extraction_and_unstructured_success_fail_closed(tmp_path, monkeypatch):
     with pytest.raises(flow.FlowError, match="one extracted Go atom"):
         flow.generation({"atoms": []})

@@ -13,8 +13,10 @@ import tempfile
 from pathlib import Path
 
 if __package__:
+    from .evidence_containment import UntrustedSourceRefused, closed_read_bytes
     from .run_lane_d_field_bench import child_environment, run_command
 else:
+    from evidence_containment import UntrustedSourceRefused, closed_read_bytes
     from run_lane_d_field_bench import child_environment, run_command
 
 SCENARIO = Path(__file__).resolve().parents[1] / "scenarios/reference_flow"
@@ -43,6 +45,13 @@ class FlowError(ValueError):
 
 def digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def evidence_bytes(path: Path) -> bytes:
+    try:
+        return closed_read_bytes(path)
+    except UntrustedSourceRefused as error:
+        raise FlowError("evidence inputs must be regular files without symlinks") from error
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -108,8 +117,8 @@ def verdict(result: dict, *, weak_control: bool = False, atom: str = ATOM) -> st
         return "unchecked"
     clauses = raw.get("ensures_outcomes")
     if code == 0 and status == "success" and outcome == "passed" and not diagnostics:
-        if weak_control and clauses == []:
-            return "proven"
+        if weak_control:
+            return "proven" if clauses == [] else "unchecked"
         if (
             isinstance(clauses, list) and len(clauses) == 1
             and isinstance(clauses[0], dict) and clauses[0].get("outcome") == "proved"
@@ -155,7 +164,7 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
                      "--code-language", "go", "--output", "spec.json")
     if extraction["exit_code"] != 0 or not (output / "spec.json").is_file():
         raise FlowError("deterministic extraction failed")
-    generated = generation(document((output / "spec.json").read_bytes()))
+    generated = generation(document(evidence_bytes(output / "spec.json")))
     ensures = (SCENARIO / "reviewed.ensures").read_text(encoding="utf-8").strip()
     reviewed = module(ensures)
     (output / "generated.mm").write_text(generated, encoding="utf-8")
@@ -185,7 +194,9 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
             attempts[name] = {"input": source, "options": list(flags),
                               "verifier": verdict(process, weak_control=name == "weak_control"),
                               "process": process}
-        shutil.copyfile(work / "certificate.json", output / "certificate.json")
+        cert_bytes = evidence_bytes(work / "certificate.json")
+        with (output / "certificate.json").open("xb") as stream:
+            stream.write(cert_bytes)
     attempts["weak_control"]["state"] = (
         "vacuous_or_weak" if attempts["weak_control"]["verifier"] == "proven" else attempts["weak_control"]["verifier"]
     )
@@ -200,7 +211,7 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
         "extraction": {"mode": "deterministic_no_llm", "result": "extracted", "process": extraction},
         "generation": {"mode": "extracted_contract_on_manual_projection", "result": "candidate_generated"},
         "review_delta": "review.diff",
-        "certificate": certificate_id((output / "certificate.json").read_bytes()),
+        "certificate": certificate_id(cert_bytes),
         "attempts": attempts,
         "assurance": {
             "proven": "reviewed .mm projection only, in the recorded integer profile",
@@ -212,7 +223,7 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
         },
     }
     write_json(output / "producer.json", report)
-    manifest = "".join(f"{digest((output / name).read_bytes())}  {name}\n" for name in FILES)
+    manifest = "".join(f"{digest(evidence_bytes(output / name))}  {name}\n" for name in FILES)
     (output / "SHA256SUMS").write_text(manifest, encoding="utf-8")
     if {name: row["state"] for name, row in attempts.items()} != EXPECTED:
         raise FlowError("one or more verifier controls produced an unexpected state; inspect producer.json")
@@ -220,10 +231,10 @@ def produce(core: Path, agent: Path, output: Path, *, agent_module: bool = False
 
 
 def consume(core: Path, bundle: Path, manifest_sha256: str, output: Path) -> dict:
-    manifest = (bundle / "SHA256SUMS").read_bytes()
+    manifest = evidence_bytes(bundle / "SHA256SUMS")
     if digest(manifest) != manifest_sha256:
         raise FlowError("manifest digest does not match consumer pin")
-    artifacts = {name: (bundle / name).read_bytes() for name in FILES}
+    artifacts = {name: evidence_bytes(bundle / name) for name in FILES}
     actual = "".join(f"{digest(data)}  {name}\n" for name, data in artifacts.items())
     if actual.encode() != manifest:
         raise FlowError("artifact digest does not match manifest")
@@ -273,12 +284,12 @@ def build_parser() -> argparse.ArgumentParser:
     modes = parser.add_subparsers(dest="mode", required=True)
     producer, consumer = modes.add_parser("produce"), modes.add_parser("consume")
     for mode in (producer, consumer):
-        mode.add_argument("--mumei-bin", type=Path, required=True)
-        mode.add_argument("--output", type=Path, required=True)
+        mode.add_argument("--mumei-bin", type=Path, default=None, required=True)
+        mode.add_argument("--output", type=Path, default=None, required=True)
     agent = producer.add_mutually_exclusive_group(required=True)
-    agent.add_argument("--agent-python", type=Path, help="Interpreter with mumei-agent installed")
-    agent.add_argument("--agent-bin", type=Path, help="mumei-agent executable")
-    consumer.add_argument("--bundle", type=Path, required=True)
+    agent.add_argument("--agent-python", type=Path, default=None, help="Interpreter with mumei-agent installed")
+    agent.add_argument("--agent-bin", type=Path, default=None, help="mumei-agent executable")
+    consumer.add_argument("--bundle", type=Path, default=None, required=True)
     consumer.add_argument("--manifest-sha256", required=True)
     return parser
 
@@ -288,11 +299,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.mode == "produce":
             # Keep the interpreter's venv symlink so Python can find pyvenv.cfg.
-            agent = args.agent_python.expanduser().absolute() if args.agent_python else args.agent_bin.resolve()
-            produce(args.mumei_bin.resolve(), agent, args.output.resolve(), agent_module=args.agent_python is not None)
+            agent = (args.agent_python or args.agent_bin).expanduser().absolute()
+            produce(args.mumei_bin.absolute(), agent, args.output.absolute(), agent_module=args.agent_python is not None)
             print("Reference producer: reviewed proof and distinct controls recorded.")
         else:
-            consume(args.mumei_bin.resolve(), args.bundle.resolve(), args.manifest_sha256, args.output.resolve())
+            consume(args.mumei_bin.absolute(), args.bundle.absolute(), args.manifest_sha256, args.output.absolute())
             print("Reference consumer: strict recheck matched, changed source rejected, fresh Z3 replay proven.")
     except FlowError as error:
         print(f"Reference flow: {error}", file=sys.stderr)

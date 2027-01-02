@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import argparse
 import re
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 if __package__:
-    from .run_reference_flow import EXPECTED, FlowError, certificate_id, digest, run, verdict, write_json
+    from .run_reference_flow import EXPECTED, FlowError, certificate_id, digest, evidence_bytes, run, verdict, write_json
 else:
-    from run_reference_flow import EXPECTED, FlowError, certificate_id, digest, run, verdict, write_json
+    from run_reference_flow import EXPECTED, FlowError, certificate_id, digest, evidence_bytes, run, verdict, write_json
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]
@@ -62,8 +61,10 @@ def measure(core: Path, output: Path) -> dict:
                 process = run(core, work, core, "verify", filename, "--json", *flags)
                 verifier = verdict(process, atom=pair, weak_control=control == "weak_control")
                 proof_path = work / "certificate.json"
-                if control == "reviewed" and proof_path.is_file():
-                    shutil.copyfile(proof_path, case_dir / proof_path.name)
+                if control == "reviewed" and (proof_path.exists() or proof_path.is_symlink()):
+                    proof_bytes = evidence_bytes(proof_path)
+                    with (case_dir / proof_path.name).open("xb") as stream:
+                        stream.write(proof_bytes)
             state = {
                 ("weak_control", "proven"): "vacuous_or_weak",
                 ("overstrict_control", "refuted"): "overstrict",
@@ -100,7 +101,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        report = measure(args.mumei_bin.resolve(), args.output.resolve())
+        report = measure(args.mumei_bin.absolute(), args.output.absolute())
     except FlowError as error:
         print(f"Rust scalar measurement: {error}", file=sys.stderr)
         return 1

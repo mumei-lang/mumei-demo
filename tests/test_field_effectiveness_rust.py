@@ -19,7 +19,10 @@ def load(path):
 
 
 def test_recorded_artifact_pins_and_go_consumer():
-    pins = dict(re.findall(r"^\| `([^`]+)` \| `([a-f0-9]{64})` \|$", ANALYSIS.read_text(), re.MULTILINE))
+    section = ANALYSIS.read_text().split("## Raw artifact SHA-256 digest pins\n", 1)[1]
+    rows = re.findall(r"^\| `([^`]+)` \| `([a-f0-9]{64})` \|$", section, re.MULTILINE)
+    pins = dict(rows)
+    assert len(pins) == len(rows)
     assert pins == {
         path.relative_to(EVIDENCE).as_posix(): rust.digest(path.read_bytes())
         for path in EVIDENCE.rglob("*") if path.is_file()
@@ -33,9 +36,13 @@ def test_recorded_artifact_pins_and_go_consumer():
     )
     assert consumer["certificate"]["z3_version"] == "4.14.1"
     assert consumer["manifest_sha256"] == rust.digest((bundle / "SHA256SUMS").read_bytes())
+    assert (bundle / "SHA256SUMS").read_text().splitlines() == [
+        f"{pins[(bundle / name).relative_to(EVIDENCE).as_posix()]}  {name}" for name in go.FILES
+    ]
     assert [consumer[key]["state"] for key in ("strict_recheck", "changed_projection", "fresh_z3_replay")] == [
         "matched", "stale", "proven",
     ]
+    assert consumer["source_correspondence"] == "unchecked"
 
 
 def test_measure_regenerates_inputs_and_reclassifies_verifier_evidence(tmp_path, monkeypatch):
@@ -74,6 +81,16 @@ def test_empty_fixture_directory_fails_before_creating_output(tmp_path, monkeypa
     assert rust.main(["--mumei-bin", str(CORE), "--output", str(output)]) == 1
     assert "FileNotFoundError" in capsys.readouterr().err
     assert not output.exists()
+
+
+def test_existing_dangling_output_symlink_is_not_followed(tmp_path, monkeypatch, capsys):
+    output = tmp_path / "measurement"
+    outside = tmp_path / "outside"
+    output.symlink_to(outside, target_is_directory=True)
+    monkeypatch.setattr(rust, "run", lambda *_: pytest.fail("existing output must not start a run"))
+    assert rust.main(["--mumei-bin", str(CORE), "--output", str(output)]) == 1
+    assert "FileExistsError" in capsys.readouterr().err
+    assert not outside.exists()
 
 
 def test_unexpected_verifier_output_fails_but_preserves_measurement(tmp_path, monkeypatch):
