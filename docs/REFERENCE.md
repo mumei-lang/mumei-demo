@@ -143,6 +143,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_contract_bench.py` | 13 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/run_lane_d_field_bench.py` | 14 | Measure Lane D's frozen historical bug-fix pairs (deterministic or opt-in LLM arm). |
 | `scripts/run_reference_flow.py` | 0 | Produce and independently recheck the debit-authorization reference evidence. |
+| `scripts/run_field_effectiveness_rust.py` | 2 | Measure contract discrimination on three frozen Rust scalar projections. |
 | `scripts/recheck_lane_d_domain_restricted.py` | 3 | Recheck Lane D domain-restricted classifications from frozen evidence. |
 | `scripts/contract_bench_preregistration.py` | 0 | Contract-benchmark additional-measurement pre-registration machinery. Template/freeze machinery only — this module never executes a measurement, never calls an LLM, and never selects positive-control targets. It provides: - cohort content-hash pinning: every corpus entry is pinned by relpath, byte length and sha256; the corpus digest is the sha256 of the canonical entry list, so any corpus mutation (content, membership, ordering) invalidates the pre-registration and is machine-detectable. - strict arm pinning: exactly one control arm, unique arm ids, intervention artifacts pinned by sha256 when frozen. - strict fail-closed validation of the pre-registration document, including the operational-failure / measurement-outcome vocabulary separation, the whole-round retry ceiling, and the correctness/adequacy non-promotion boundary statements (exact membership, machine-checkable). A document in state ``template`` carries the pinned cohort but null harness pins; transition to ``frozen`` happens exactly once, before any measurement execution, by filling the harness pins and a UTC timestamp. No field may be edited after freezing except through a transparent pre-execution amendment recorded outside the frozen document (the frozen bytes never change). |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
@@ -480,6 +481,15 @@ Produce and independently recheck the debit-authorization reference evidence.
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `mode` | `{produce, consume}` | yes | — | — |
+
+### `scripts/run_field_effectiveness_rust.py`
+
+Measure contract discrimination on three frozen Rust scalar projections.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
+| `--output` | `<OUTPUT>` | yes | — | New measurement directory |
 
 ### `scripts/recheck_lane_d_domain_restricted.py`
 

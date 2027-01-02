@@ -305,6 +305,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/report_prompt_round3.py": ["--evidence-dir", "--output-dir", "--mumei-bin", "--skip-mutation"],
         "scripts/run_contract_bench.py": ["--arm", "--only", "--runs", "--contract-prompt-round", "--strict-temperature", "--jobs", "--timeout", "--mumei-bin", "--lean-bridge", "--check", "--render-only", "--fidelity-rescore", "--reverify"],
         "scripts/run_reference_flow.py": [],
+        "scripts/run_field_effectiveness_rust.py": ["--mumei-bin", "--output"],
         "scripts/run_lane_d_field_bench.py": [
             "--mumei-bin",
             "--mumei-agent-bin",

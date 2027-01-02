@@ -1,0 +1,43 @@
+{
+  "schema": "mumei-demo.reference-consumer/v1",
+  "manifest_sha256": "aefc6d04ab52f09828b5004847f04bad9e808e742dc590f6932fd823e6bc7924",
+  "certificate": {
+    "certificate_hash": "cb24677ccbd1d238def4c5ec045a6d650930d90d573a31bb368a7f2704b199c4",
+    "sha256": "70c6ea32a315016bef9d999f146a26effa6ce40375f9eb398e1f2e2281c3f8b3",
+    "atom": "mayDebit",
+    "integer_encoding": "int",
+    "z3_version": "4.14.1"
+  },
+  "strict_recheck": {
+    "state": "matched",
+    "process": {
+      "process_status": "exited",
+      "exit_code": 0,
+      "seconds": 0.066843,
+      "stdout": "🔍 Mumei verify-cert: checking 'certificate.json' against 'reviewed.mm'...\nObserved toolchain (recorded in certificate):\n  core_build_profile: \"debug\"\n  core_git_commit: \"0ccb63db88db20fdec8f56ebff295fa09b607395\"\n  core_target_triple: \"x86_64-unknown-linux-gnu\"\n  mumei_version: \"0.7.8\"\n  std_tree_digest: \"7efdd421374bf082f1ccfd8f6c400ec67877464d38357d82b8db274bd0c15374\"\n  verifier_policy_version: 106\n  z3_version: \"4.14.1\"\nToolchain pin verification: unchecked\n  ✅ mayDebit: proven\n      proof_hash: 8d05476ba9ade1fd6dff4fffddc67d336d43cb2c8c24811edba40933f7f17716\n      requires: true\n      ensures: result ==(amount > 0 && amount <= balance)\n\nCertificate: certificate.json (generated 2027-01-02T09:11:40Z by mumei v0.7.8)\nCertificate hash: cb24677ccbd1d238def4c5ec045a6d650930d90d573a31bb368a7f2704b199c4\n  ✅ certificate_hash recomputed: match\nAll verified: true\nResults: 1 proven, 0 trusted (body not checked), 0 changed, 0 dependency_changed, 0 dependency_unchecked, 0 unproven, 0 axiom_rejected, 0 missing\nRuntime effective-configuration validation: valid\n",
+      "stderr": ""
+    }
+  },
+  "changed_projection": {
+    "state": "stale",
+    "input": "atom mayDebit(balance: i64, amount: i64) -> bool\n  requires: true;\n  ensures: result == (amount > 0 && amount <= balance);\n  body: amount > 0 && amount < balance;\n",
+    "process": {
+      "process_status": "exited",
+      "exit_code": 1,
+      "seconds": 0.053215,
+      "stdout": "🔍 Mumei verify-cert: checking 'certificate.json' against 'changed.mm'...\nObserved toolchain (recorded in certificate):\n  core_build_profile: \"debug\"\n  core_git_commit: \"0ccb63db88db20fdec8f56ebff295fa09b607395\"\n  core_target_triple: \"x86_64-unknown-linux-gnu\"\n  mumei_version: \"0.7.8\"\n  std_tree_digest: \"7efdd421374bf082f1ccfd8f6c400ec67877464d38357d82b8db274bd0c15374\"\n  verifier_policy_version: 106\n  z3_version: \"4.14.1\"\nToolchain pin verification: unchecked\n  ⚠️ mayDebit: changed\n      proof_hash: 8d05476ba9ade1fd6dff4fffddc67d336d43cb2c8c24811edba40933f7f17716\n      requires: true\n      ensures: result ==(amount > 0 && amount <= balance)\n\nCertificate: certificate.json (generated 2027-01-02T09:11:40Z by mumei v0.7.8)\nCertificate hash: cb24677ccbd1d238def4c5ec045a6d650930d90d573a31bb368a7f2704b199c4\n  ✅ certificate_hash recomputed: match\nAll verified: false\nResults: 0 proven, 0 trusted (body not checked), 1 changed, 0 dependency_changed, 0 dependency_unchecked, 0 unproven, 0 axiom_rejected, 0 missing\n\n⚠️  1 atom(s) have changed since certification. Re-run `mumei verify --proof-cert` to update.\n\nRuntime effective-configuration validation: valid\n",
+      "stderr": "❌ --strict: certificate 'certificate.json' no longer matches 'changed.mm' (1 changed atom(s)).\n"
+    }
+  },
+  "fresh_z3_replay": {
+    "state": "proven",
+    "process": {
+      "process_status": "exited",
+      "exit_code": 0,
+      "seconds": 0.126223,
+      "stdout": "{\n  \"atom\": \"mayDebit\",\n  \"context_reachability\": \"reachable\",\n  \"diagnostics\": [],\n  \"ensures_outcomes\": [\n    {\n      \"clause\": \"result ==(amount > 0 && amount <= balance)\",\n      \"outcome\": \"proved\"\n    }\n  ],\n  \"exit_code\": 0,\n  \"inferred_invariants\": [],\n  \"input_a\": \"N/A\",\n  \"input_b\": \"N/A\",\n  \"outcome_class\": \"passed\",\n  \"raw_reason\": \"Verified safe.\",\n  \"reason\": \"Verified safe.\",\n  \"skipped_clauses\": 0,\n  \"span\": {\n    \"col\": 1,\n    \"file\": \"reviewed.mm\",\n    \"len\": 4,\n    \"line\": 1\n  },\n  \"status\": \"success\",\n  \"structured_feedback\": {\n    \"error_type\": null,\n    \"feedback_instruction\": \"Verification passed; no fix is required.\",\n    \"location\": {\n      \"file\": \"reviewed.mm\",\n      \"line\": 1\n    },\n    \"outcome_class\": \"passed\",\n    \"raw_reason\": \"Verified safe.\",\n    \"reconstruction_loss\": null,\n    \"status\": \"verification_passed\"\n  },\n  \"suggestion\": \"Verification passed; no fix is required.\",\n  \"timeout_ms\": 10000,\n  \"warnings\": [],\n  \"z3_version\": \"4.14.1.0\"\n}\n",
+      "stderr": "  ✓ Vacuity check passed for 'mayDebit': tested 4, killed 4, survived 0, unanalyzable 0\n"
+    }
+  },
+  "source_correspondence": "unchecked"
+}

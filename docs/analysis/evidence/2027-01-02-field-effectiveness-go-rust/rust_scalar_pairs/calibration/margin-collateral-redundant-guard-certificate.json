@@ -1,0 +1,1132 @@
+{
+  "version": "1.1",
+  "timestamp": "2027-01-02T09:12:36Z",
+  "mumei_version": "0.7.8",
+  "z3_version": "4.14.1",
+  "file": "reviewed.mm",
+  "atoms": [
+    {
+      "name": "margin_collateral",
+      "z3_check_result": "sat",
+      "content_hash": "8588181940e88f0fa0123bff5699d6854011b1b92ba1be3ee9a4cc108aed66f5",
+      "status": "failed",
+      "acceptance_path": "not_accepted",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "reviewed.mm"
+        },
+        "traceability_hash": "850eafe328c6cf059174af5de9b764ed3a78bfa7466c1765fc4e34f2b3dd8b09",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "assurance_classification": {
+        "schema": "mumei.assurance-classification/v2",
+        "boundary": "evidence classification only; it does not upgrade solver verdicts, establish semantic equivalence, validate certificates, or model runtime resource exhaustion and panic/abort behavior; termination=proven is limited to schema-versioned structural loop-free non-recursive static-call closure evidence and excludes OS/runtime/time/resource behavior",
+        "atom_identity": {
+          "name": "margin_collateral",
+          "content_hash": "8588181940e88f0fa0123bff5699d6854011b1b92ba1be3ee9a4cc108aed66f5",
+          "proof_hash": "848184242acdc181f5c48cb1423fcb9a47193f5f9885a08c11e626ec5d36ec4d",
+          "canonical_contract_hash": "e93703ccf1cd0080d2c3112cbdb7576c32b8cc226ebb439a1ec8946efad034be",
+          "canonical_contract_hash_algorithm": "sha256(canonical-contract-json-v1)",
+          "canonical_contract_hash_scope": "elaborated_representation_not_semantic_equivalence"
+        },
+        "partial_correctness": {
+          "status": "not_checked",
+          "basis": "vacuity_control_failed_before_proof",
+          "detail": "the mutation vacuity control stopped the run before a partial-correctness proof attempt; this is not a postcondition counterexample"
+        },
+        "termination": {
+          "status": "proven",
+          "basis": "mumei.structural-termination/loop-free-static-dag/v1",
+          "detail": "structural termination evidence applies only to the loop-free, non-recursive, statically resolvable, effect-free call closure; it does not cover panic/abort, runtime resource exhaustion, time bounds, OS/runtime/loader behavior, dynamic calls, concurrency, effects, type/encoding well-formedness, or semantic equivalence; transitive_static_call_closure=none"
+        },
+        "success_witness": {
+          "status": "not_checked",
+          "basis": "no_positive_reachability_evidence"
+        },
+        "vacuity": {
+          "status": "vacuous",
+          "basis": "mutation_negative_control",
+          "detail": "at least one behavior mutant still satisfied the specification"
+        },
+        "resource_exhaustion": {
+          "status": "outside_model",
+          "basis": "runtime_resources_not_modeled",
+          "detail": "time, memory, and other runtime resource exhaustion are not modeled by the verifier"
+        },
+        "panic_abort": {
+          "status": "outside_model",
+          "basis": "panic_abort_not_modeled",
+          "detail": "panic and abort behavior are outside the current verification model"
+        },
+        "covers": []
+      },
+      "proof_hash": "848184242acdc181f5c48cb1423fcb9a47193f5f9885a08c11e626ec5d36ec4d",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "exposure <= 4611686018427387903",
+      "ensures": "result ==(collateral > 0 && exposure > 0 && collateral >= exposure * 2)",
+      "forall_constraints": [],
+      "body_expr": "collateral > 0 && exposure > 0 && collateral >= exposure * 2",
+      "body_summary": "collateral > 0 && exposure > 0 && collateral >= exposure * 2",
+      "z3_result_class": "sat",
+      "encoding": "int",
+      "evidence_generation": {
+        "schema": "mumei.evidence-generation/v1",
+        "semantic_model": {
+          "integer_encoding": "int",
+          "f64_model": "exact_rational"
+        },
+        "additional_checks": {
+          "fixed_width_overflow_check": false
+        },
+        "assurance_checks": {
+          "vacuity_check": true
+        },
+        "execution_envelope": {
+          "status": "deferred",
+          "detail": "execution-envelope provenance is operational policy, not semantic evidence identity; solver timeout/resource bounds are not represented as semantic evidence strength in v1"
+        }
+      },
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "collateral": "collateral",
+        "exposure": "exposure",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "collateral",
+            "lean_name": "collateral",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "exposure",
+            "lean_name": "exposure",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(exposure <= 4611686018427387903) -> (result ==(collateral > 0 && exposure > 0 && collateral >= exposure * 2))",
+        "provenance_span": {
+          "file": "reviewed.mm",
+          "line": 1,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "counterexample_validation": {
+        "validation_status": "unvalidated",
+        "validated_at": "2027-01-02T09:12:36Z",
+        "failed_constraints": [
+          "requires: exposure <= 4611686018427387903",
+          "ensures: result ==(collateral > 0 && exposure > 0 && collateral >= exposure * 2)",
+          "requires not replayable: missing model value for 'exposure'"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "c333417d1ca7ef2ffcad0f368994caa3e8e12f36b934a477b71a34c0a7c4cf62",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2027-01-02T09:12:36Z"
+      }
+    }
+  ],
+  "certificate_hash": "ebcd52be0efe22753839ebe651d5a5d5a9ab6bf6c440fb727dfd0d57ade2c899",
+  "all_verified": false,
+  "verifier_policy_version": 106,
+  "core_build_identity": {
+    "git_commit": "0ccb63db88db20fdec8f56ebff295fa09b607395",
+    "build_profile": "debug",
+    "target_triple": "x86_64-unknown-linux-gnu"
+  },
+  "std_tree_digest": "7efdd421374bf082f1ccfd8f6c400ec67877464d38357d82b8db274bd0c15374",
+  "runtime_effective_configuration": {
+    "atoms": [
+      {
+        "assurance_checks": {
+          "fixed_width_overflow_check": {
+            "kind": "boolean",
+            "value": false
+          },
+          "loop_detection": {
+            "kind": "boolean",
+            "value": false
+          },
+          "vacuity_check": {
+            "kind": "boolean",
+            "value": true
+          }
+        },
+        "atom_index": 0,
+        "cache_reuse": {
+          "import_reuse": {
+            "applicability_state": "applicable",
+            "detail": "import_reuse_not_used",
+            "execution_state": "resolved",
+            "outcome": "miss"
+          },
+          "project_cache": {
+            "applicability_state": "applicable",
+            "detail": "project_cache_lookup_miss",
+            "execution_state": "resolved",
+            "outcome": "miss"
+          },
+          "proof_store": {
+            "applicability_state": "not_applicable",
+            "detail": "proof_store_disabled",
+            "execution_state": "not_applicable",
+            "outcome": "disabled"
+          },
+          "query_cache": {
+            "applicability_state": "not_applicable",
+            "detail": "query_cache_disabled",
+            "execution_state": "not_applicable",
+            "outcome": "disabled"
+          }
+        },
+        "property_based_test": {
+          "configured": false,
+          "count": {
+            "kind": "integer",
+            "value": 100
+          },
+          "execution_state": "feature_not_executed",
+          "max_shrink_steps": {
+            "kind": "integer",
+            "value": 64
+          },
+          "seed": {
+            "kind": "absent"
+          }
+        },
+        "semantic_model": {
+          "f64_model": {
+            "crosscheck": "consistent",
+            "facet_id": "semantic_model.f64_model",
+            "input_refs": [
+              "mumei.cli.verify.ieee754_f64"
+            ],
+            "provenance_kind": "default",
+            "resolution_state": "resolved",
+            "value": {
+              "kind": "string",
+              "value": "exact_rational"
+            }
+          },
+          "integer_encoding": {
+            "crosscheck": "consistent",
+            "facet_id": "semantic_model.integer_encoding",
+            "input_refs": [
+              "mumei.cli.verify.bitvec_i64"
+            ],
+            "provenance_kind": "default",
+            "resolution_state": "resolved",
+            "value": {
+              "kind": "string",
+              "value": "int"
+            }
+          }
+        },
+        "solver_execution": {
+          "detail": "solver_invocation_observed",
+          "execution_state": "resolved",
+          "fresh_solver_invocation": true,
+          "reuse_kind": "none"
+        },
+        "solver_timeout": {
+          "base_ms": 10000,
+          "effective_ms": 10000,
+          "multiplier": 1,
+          "multiplier_reasons": [],
+          "resolution_state": "resolved"
+        }
+      }
+    ],
+    "coverage": {
+      "complete_for_slice": true,
+      "notes": [
+        "solver_cache_scope_dead_write",
+        "runtime_facts_producer_declared",
+        "mcp_compatibility_env_not_inferred"
+      ],
+      "unmapped_evidence_affecting_surfaces": []
+    },
+    "effective_settings": [
+      {
+        "applicability_state": "applicable",
+        "detail": "solver_base_timeout_ms",
+        "execution_state": "resolved",
+        "facet_id": "solver_resource.timeout",
+        "input_refs": [
+          "mumei.cli.verify.solver_timeout",
+          "mumei.config.proof.timeout_ms",
+          "mumei.env.MUMEI_ORCHESTRATION_SOLVER_TIMEOUT_MS",
+          "mumei.env.MUMEI_VERIFICATION_TIMEOUT_MS"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "integer",
+          "value": 10000
+        }
+      },
+      {
+        "applicability_state": "not_applicable",
+        "detail": "verify_lane_does_not_consult_proof_cache_key",
+        "execution_state": "not_applicable",
+        "facet_id": "cache_reuse.proof_cache",
+        "input_refs": [
+          "mumei.config.proof.cache"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": true
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "project_cache_scope_selection",
+        "execution_state": "resolved",
+        "facet_id": "cache_reuse.verification_cache_scope",
+        "input_refs": [
+          "mumei.cli.verify.cache_scope"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "string",
+          "value": "module"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "proof_store_lane_enablement",
+        "execution_state": "feature_not_executed",
+        "facet_id": "cache_reuse.proof_store",
+        "input_refs": [
+          "mumei.cli.verify.proof_store",
+          "mumei.config.proof.store"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "query_cache_lane_enablement",
+        "execution_state": "feature_not_executed",
+        "facet_id": "cache_reuse.query_cache",
+        "input_refs": [
+          "mumei.env.MUMEI_QUERY_CACHE"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "whole_run_integer_encoding_opt_in",
+        "execution_state": "resolved",
+        "facet_id": "semantic_model.integer_encoding",
+        "input_refs": [
+          "mumei.cli.verify.bitvec_i64"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "string",
+          "value": "int"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "whole_run_f64_model_selection",
+        "execution_state": "resolved",
+        "facet_id": "semantic_model.f64_model",
+        "input_refs": [
+          "mumei.cli.verify.ieee754_f64"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "string",
+          "value": "exact_rational"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "fixed_width_overflow_check_enablement",
+        "execution_state": "resolved",
+        "facet_id": "additional_assurance.fixed_width_overflow_check",
+        "input_refs": [
+          "mumei.cli.verify.check_i64_overflow"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "vacuity_check_enablement",
+        "execution_state": "resolved",
+        "facet_id": "additional_assurance.vacuity_check",
+        "input_refs": [
+          "mumei.cli.verify.enable_vacuity_check",
+          "mumei.cli.verify.profile",
+          "mumei.config.verify.profile"
+        ],
+        "provenance_kind": "explicit_cli",
+        "resolution_state": "resolved",
+        "value": {
+          "kind": "boolean",
+          "value": true
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "loop_detection_enablement",
+        "execution_state": "resolved",
+        "facet_id": "additional_assurance.loop_detection",
+        "input_refs": [
+          "mumei.cli.verify.detect_loops",
+          "mumei.cli.verify.profile",
+          "mumei.config.verify.profile"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "strict_imports_enablement",
+        "execution_state": "resolved",
+        "facet_id": "trust_admission.strict_imports",
+        "input_refs": [
+          "mumei.cli.verify.strict_imports",
+          "mumei.cli.verify.profile",
+          "mumei.config.verify.profile"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "lean_verified_acceptance_enablement",
+        "execution_state": "resolved",
+        "facet_id": "trust_admission.lean_verified_acceptance",
+        "input_refs": [
+          "mumei.cli.verify.allow_lean_verified",
+          "mumei.cli.verify.escalate_lean"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "external_proof_bridge_enablement",
+        "execution_state": "feature_not_executed",
+        "facet_id": "trust_admission.external_proof_bridge",
+        "input_refs": [
+          "mumei.cli.verify.escalate_lean"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "detail": "property_test_budget_enablement",
+        "execution_state": "feature_not_executed",
+        "facet_id": "solver_resource.property_test_budget",
+        "input_refs": [
+          "mumei.cli.verify.property_based_test",
+          "mumei.cli.verify.property_based_test_count",
+          "mumei.cli.verify.property_based_test_seed",
+          "mumei.cli.verify.property_based_test_max_shrink_steps"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "not_applicable",
+        "detail": "parent_wall_clock_cancellation_timeout",
+        "execution_state": "not_applicable",
+        "facet_id": "solver_resource.external_tool_timeout",
+        "input_refs": [
+          "mumei.env.MUMEI_ORCHESTRATION_WALL_CLOCK_TIMEOUT_MS"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "not_applicable",
+        "detail": "parent_worker_memory_limit",
+        "execution_state": "not_applicable",
+        "facet_id": "solver_resource.worker_memory",
+        "input_refs": [
+          "mumei.env.MUMEI_ORCHESTRATION_MEMORY_LIMIT_MB"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "not_applicable",
+        "detail": "parent_cache_lookup_outcome",
+        "execution_state": "not_applicable",
+        "facet_id": "cache_reuse.orchestration_result_cache",
+        "input_refs": [
+          "mumei.env.MUMEI_ORCHESTRATION_CACHE_POLICY",
+          "mumei.mcp.verify_with_orchestration.enable_cache"
+        ],
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "value": {
+          "kind": "absent"
+        }
+      }
+    ],
+    "lane_binding": {
+      "capability_id": "verify_contract",
+      "execution_lane_instance_id": "verify-main",
+      "invocation_surface": "mumei.cli.verify"
+    },
+    "lanes": [
+      {
+        "applicability_state": "applicable",
+        "capability_id": "verify_contract",
+        "detail": "primary_verify_lane",
+        "execution_lane_instance_id": "verify-main",
+        "execution_state": "resolved"
+      },
+      {
+        "applicability_state": "applicable",
+        "capability_id": "verify_contract",
+        "detail": "project_cache_lane_executed",
+        "execution_lane_instance_id": "verify-project-cache",
+        "execution_state": "resolved"
+      },
+      {
+        "applicability_state": "applicable",
+        "capability_id": "verify_contract",
+        "detail": "proof_store_lane_not_executed",
+        "execution_lane_instance_id": "verify-proof-store",
+        "execution_state": "feature_not_executed"
+      },
+      {
+        "applicability_state": "applicable",
+        "capability_id": "verify_contract",
+        "detail": "query_cache_lane_not_executed",
+        "execution_lane_instance_id": "verify-query-cache",
+        "execution_state": "feature_not_executed"
+      },
+      {
+        "applicability_state": "applicable",
+        "capability_id": "verify_contract",
+        "detail": "import_reuse_lane_observation",
+        "execution_lane_instance_id": "verify-import-reuse",
+        "execution_state": "feature_not_executed"
+      },
+      {
+        "applicability_state": "not_applicable",
+        "capability_id": "verify_contract",
+        "detail": "orchestration_handoff_absent",
+        "execution_lane_instance_id": "mcp-orchestration-parent",
+        "execution_state": "not_applicable"
+      }
+    ],
+    "producer": {
+      "name": "mumei",
+      "producer_schema_revision": "2026-12-20",
+      "version": "0.7.8"
+    },
+    "schema": "mumei.runtime-effective-configuration/v1",
+    "semantic_crosscheck": {
+      "checks": [
+        {
+          "atom_index": 0,
+          "dimension": "integer_encoding",
+          "state": "consistent"
+        },
+        {
+          "atom_index": 0,
+          "dimension": "f64_model",
+          "state": "consistent"
+        }
+      ],
+      "state": "consistent"
+    },
+    "static_mapping": {
+      "mapping_revision": "2026-12-20.1",
+      "schema_version": "mumei.option-surface-mapping/v1"
+    },
+    "surface_inputs": [
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.solver_timeout",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--solver-timeout",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.config.proof.timeout_ms",
+        "capture_point": "manifest_parse",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "raw_manifest_key_presence",
+        "spelling": "proof.timeout_ms",
+        "surface_kind": "config_key",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.config.proof.cache",
+        "capture_point": "manifest_parse",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "raw_manifest_key_presence",
+        "spelling": "proof.cache",
+        "surface_kind": "config_key",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.config.proof.store",
+        "capture_point": "manifest_parse",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "raw_manifest_key_presence",
+        "spelling": "proof.store",
+        "surface_kind": "config_key",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.config.verify.profile",
+        "capture_point": "manifest_parse",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "raw_manifest_key_presence",
+        "spelling": "verify.profile",
+        "surface_kind": "config_key",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_VERIFICATION_TIMEOUT_MS",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "process_start_whitelist",
+        "spelling": "MUMEI_VERIFICATION_TIMEOUT_MS",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_VERIFICATION_TIMEOUT_MS",
+        "capture_point": "pre_internal_propagation",
+        "provenance_kind": "internal_propagation",
+        "resolution_state": "resolved",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "verify_set_var_propagation",
+        "spelling": "MUMEI_VERIFICATION_TIMEOUT_MS",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "integer",
+          "value": 10000
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_QUERY_CACHE",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "process_start_whitelist",
+        "spelling": "MUMEI_QUERY_CACHE",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "not_applicable",
+        "canonical_id": "mumei.env.MUMEI_ENABLE_VACUITY_CHECK",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "verify_lane_non_applicable",
+        "spelling": "MUMEI_ENABLE_VACUITY_CHECK",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_WORKER_STACK_SIZE",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "process_start_whitelist",
+        "spelling": "MUMEI_WORKER_STACK_SIZE",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_ORCHESTRATION_ACTIVE",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "explicit_orchestration_handoff",
+        "spelling": "MUMEI_ORCHESTRATION_ACTIVE",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_ORCHESTRATION_SOLVER_TIMEOUT_MS",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "explicit_orchestration_handoff",
+        "spelling": "MUMEI_ORCHESTRATION_SOLVER_TIMEOUT_MS",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_ORCHESTRATION_WALL_CLOCK_TIMEOUT_MS",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "explicit_orchestration_handoff",
+        "spelling": "MUMEI_ORCHESTRATION_WALL_CLOCK_TIMEOUT_MS",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_ORCHESTRATION_MEMORY_LIMIT_MB",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "explicit_orchestration_handoff",
+        "spelling": "MUMEI_ORCHESTRATION_MEMORY_LIMIT_MB",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_ORCHESTRATION_CACHE_POLICY",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "explicit_orchestration_handoff",
+        "spelling": "MUMEI_ORCHESTRATION_CACHE_POLICY",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.env.MUMEI_ORCHESTRATION_TASK_ID_SOURCE",
+        "capture_point": "process_start",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "explicit_orchestration_handoff",
+        "spelling": "MUMEI_ORCHESTRATION_TASK_ID_SOURCE",
+        "surface_kind": "environment_variable",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.cache_scope",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--cache-scope",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "string",
+          "value": "module"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.proof_store",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--proof-store",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.escalate_lean",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--escalate-lean",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.allow_lean_verified",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--allow-lean-verified",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.bitvec_i64",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--bitvec-i64",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.ieee754_f64",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--ieee754-f64",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.check_i64_overflow",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--check-i64-overflow",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.enable_vacuity_check",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "explicit_cli",
+        "resolution_state": "resolved",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--enable-vacuity-check",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": true
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.detect_loops",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--detect-loops",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.strict_imports",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--strict-imports",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.strict_array_types",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--strict-array-types",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.warn_fragment",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--warn-fragment",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.warn_untyped_arrays",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--warn-untyped-arrays",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.property_based_test",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--property-based-test",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.property_based_test_count",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--property-based-test-count",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "integer",
+          "value": 100
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.property_based_test_max_shrink_steps",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "defaulted",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--property-based-test-max-shrink-steps",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "integer",
+          "value": 64
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.property_based_test_seed",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "unknown",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--property-based-test-seed",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "absent"
+        }
+      },
+      {
+        "applicability_state": "applicable",
+        "canonical_id": "mumei.cli.verify.profile",
+        "capture_point": "argv_pre_profile",
+        "provenance_kind": "default",
+        "resolution_state": "absent",
+        "secret_value_policy": "not_sensitive",
+        "source_detail": "clap_value_source",
+        "spelling": "--profile",
+        "surface_kind": "cli_option",
+        "value": {
+          "kind": "absent"
+        }
+      }
+    ],
+    "taxonomy": {
+      "schema_version": "mumei.option-taxonomy/v1",
+      "taxonomy_revision": "2026-12-20"
+    }
+  }
+}

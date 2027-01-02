@@ -1,0 +1,131 @@
+{
+  "schema": "mumei-demo.field-effectiveness-rust/v1",
+  "pairs": {
+    "margin_collateral": {
+      "source_correspondence": "unchecked",
+      "certificate": {
+        "certificate_hash": "85b7c9923371190b88e1e9b6403e7686fd0a69928d3158b661b87ce8df9e1de5",
+        "sha256": "f17ec6346927805900affc5492ad781557b2f8100d74569e3ef5d20bef6318cc",
+        "atom": "margin_collateral",
+        "integer_encoding": "int",
+        "z3_version": "4.14.1"
+      },
+      "attempts": {
+        "reviewed": {
+          "state": "proven",
+          "verifier": "proven",
+          "raw": "margin_collateral/reviewed.json"
+        },
+        "buggy_projection": {
+          "state": "refuted",
+          "verifier": "refuted",
+          "raw": "margin_collateral/buggy_projection.json"
+        },
+        "weak_control": {
+          "state": "vacuous_or_weak",
+          "verifier": "proven",
+          "raw": "margin_collateral/weak_control.json"
+        },
+        "overstrict_control": {
+          "state": "overstrict",
+          "verifier": "refuted",
+          "raw": "margin_collateral/overstrict_control.json"
+        },
+        "resource_limited": {
+          "state": "unknown",
+          "verifier": "unknown",
+          "raw": "margin_collateral/resource_limited.json"
+        },
+        "unsupported_profile": {
+          "state": "unsupported",
+          "verifier": "unsupported",
+          "raw": "margin_collateral/unsupported_profile.json"
+        }
+      }
+    },
+    "fee_within_cap": {
+      "source_correspondence": "unchecked",
+      "certificate": {
+        "certificate_hash": "69d7b489c1319bf0274225f7321988f0e3813ccdc90fcdb7eb3cdcbe4aa96415",
+        "sha256": "485ee1f7469e0b0ee0f1be462f2c5766e99a7a8db23e32d78d7b0f0f6e8bba1b",
+        "atom": "fee_within_cap",
+        "integer_encoding": "int",
+        "z3_version": "4.14.1"
+      },
+      "attempts": {
+        "reviewed": {
+          "state": "proven",
+          "verifier": "proven",
+          "raw": "fee_within_cap/reviewed.json"
+        },
+        "buggy_projection": {
+          "state": "refuted",
+          "verifier": "refuted",
+          "raw": "fee_within_cap/buggy_projection.json"
+        },
+        "weak_control": {
+          "state": "vacuous_or_weak",
+          "verifier": "proven",
+          "raw": "fee_within_cap/weak_control.json"
+        },
+        "overstrict_control": {
+          "state": "overstrict",
+          "verifier": "refuted",
+          "raw": "fee_within_cap/overstrict_control.json"
+        },
+        "resource_limited": {
+          "state": "unknown",
+          "verifier": "unknown",
+          "raw": "fee_within_cap/resource_limited.json"
+        },
+        "unsupported_profile": {
+          "state": "unsupported",
+          "verifier": "unsupported",
+          "raw": "fee_within_cap/unsupported_profile.json"
+        }
+      }
+    },
+    "inclusive_window": {
+      "source_correspondence": "unchecked",
+      "certificate": {
+        "certificate_hash": "1d94bd2a59729eeb263a5833c7bf9be450d52b4a4d9f93ab1a40a4b4f4202d13",
+        "sha256": "896b925257b5e319c707784c34a10d582cf747f4c31a7041a6f19fcf43314708",
+        "atom": "inclusive_window",
+        "integer_encoding": "int",
+        "z3_version": "4.14.1"
+      },
+      "attempts": {
+        "reviewed": {
+          "state": "proven",
+          "verifier": "proven",
+          "raw": "inclusive_window/reviewed.json"
+        },
+        "buggy_projection": {
+          "state": "refuted",
+          "verifier": "refuted",
+          "raw": "inclusive_window/buggy_projection.json"
+        },
+        "weak_control": {
+          "state": "vacuous_or_weak",
+          "verifier": "proven",
+          "raw": "inclusive_window/weak_control.json"
+        },
+        "overstrict_control": {
+          "state": "overstrict",
+          "verifier": "refuted",
+          "raw": "inclusive_window/overstrict_control.json"
+        },
+        "resource_limited": {
+          "state": "unknown",
+          "verifier": "unknown",
+          "raw": "inclusive_window/resource_limited.json"
+        },
+        "unsupported_profile": {
+          "state": "unsupported",
+          "verifier": "unsupported",
+          "raw": "inclusive_window/unsupported_profile.json"
+        }
+      }
+    }
+  }
+}

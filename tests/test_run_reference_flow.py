@@ -45,7 +45,8 @@ def test_recorded_run_and_analysis_pins():
     ]
 
 
-def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monkeypatch):
+@pytest.mark.parametrize("linked_parent", [False, True])
+def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monkeypatch, linked_parent):
     bundle = RECORDED / "producer"
     recorded = saved(bundle / "producer.json")
 
@@ -67,10 +68,30 @@ def test_producer_builds_reviewable_delta_and_preserves_controls(tmp_path, monke
 
     monkeypatch.setattr(flow, "run", run)
     output = tmp_path / "producer"
+    if linked_parent:
+        alias = tmp_path / "alias"
+        alias.symlink_to(tmp_path, target_is_directory=True)
+        assert flow.main(["produce", "--mumei-bin", str(CORE), "--agent-bin", str(AGENT),
+                          "--output", str(alias / "producer")]) == 0
+        assert saved(output / "producer.json") == recorded
+        assert (output / "SHA256SUMS").read_bytes() == (bundle / "SHA256SUMS").read_bytes()
+        return
     actual = flow.produce(CORE, AGENT, output)
     assert actual == recorded
     assert (output / "review.diff").read_bytes() == (bundle / "review.diff").read_bytes()
     assert (output / "SHA256SUMS").read_bytes() == (bundle / "SHA256SUMS").read_bytes()
+
+
+def test_producer_rejects_link_at_output_target_before_writing(tmp_path, monkeypatch, capsys):
+    target = tmp_path / "target"
+    target.mkdir()
+    output = tmp_path / "producer"
+    output.symlink_to(target, target_is_directory=True)
+    monkeypatch.setattr(flow, "run", lambda *_: pytest.fail("existing output must not start a run"))
+    assert flow.main(["produce", "--mumei-bin", str(CORE), "--agent-bin", str(AGENT),
+                      "--output", str(output)]) == 1
+    assert "FileExistsError" in capsys.readouterr().err
+    assert not list(target.iterdir())
 
 
 def test_producer_uses_selected_agent_python_without_resolving_venv_symlink(tmp_path, monkeypatch):
@@ -135,6 +156,28 @@ def test_tampered_bundle_cannot_dispatch_consumer(tmp_path, monkeypatch):
     with pytest.raises(flow.FlowError, match="artifact digest"):
         flow.consume(CORE, bundle, manifest, out)
     assert not out.exists()
+
+
+@pytest.mark.parametrize("name", ["SHA256SUMS", "reviewed.mm"])
+def test_consumer_rejects_symlink_even_when_bytes_match(tmp_path, monkeypatch, capsys, name):
+    bundle = tmp_path / "producer"
+    shutil.copytree(RECORDED / "producer", bundle)
+    manifest = pin(bundle / "SHA256SUMS")
+    outside = tmp_path / "outside"
+    (bundle / name).rename(outside)
+    (bundle / name).symlink_to(outside)
+    monkeypatch.setattr(flow, "run", lambda *_: pytest.fail("linked evidence must not be rechecked"))
+    output = tmp_path / "consumer.json"
+    assert flow.main(["consume", "--mumei-bin", str(CORE), "--bundle", str(bundle),
+                      "--manifest-sha256", manifest, "--output", str(output)]) == 1
+    assert "regular files without symlinks" in capsys.readouterr().err
+    assert not output.exists()
+
+
+def test_weak_control_rejects_a_proved_nontrivial_clause():
+    replay = saved(RECORDED / "consumer.json")["fresh_z3_replay"]["process"]
+    assert flow.verdict(replay) == "proven"
+    assert flow.verdict(replay, weak_control=True) == "unchecked"
 
 
 def test_empty_extraction_and_unstructured_success_fail_closed(tmp_path, monkeypatch):
